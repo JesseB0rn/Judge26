@@ -10,6 +10,7 @@ import {
 } from '@lucide/vue'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import PageHeader from '@/shared/components/PageHeader.vue'
+import DashboardStatus from '../components/DashboardStatus.vue'
 import { useSessionStore } from '@/shared/auth/session'
 import { ROLE_LABELS, type RoleAssignmentRecord } from '@/shared/types/records'
 
@@ -31,6 +32,9 @@ function roleLink(r: RoleAssignmentRecord) {
         : t('system.dashboard.welcome')
     "
   />
+
+  <!-- D6-04: what needs you now, before the ways in. -->
+  <DashboardStatus />
 
   <section v-if="session.roles.length" class="mb-6">
     <h2 class="mb-2 text-sm font-medium text-muted-foreground">

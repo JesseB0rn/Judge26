@@ -34,6 +34,9 @@
     "events": "Wettbewerbe und ihre Teams ansehen.",
     "library": "Kategorienbibliothek",
     "libraryDescription": "Wiederverwendbare Kategorievorlagen.",
-    "users": "Konten und Administratorrollen."
+    "users": "Konten und Administratorrollen.",
+    "now": "Jetzt",
+    "today": "{event} findet heute statt",
+    "setup": "{event}: Einrichtung {done} von {total} Schritten"
   }
 }

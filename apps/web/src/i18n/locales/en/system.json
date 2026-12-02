@@ -34,6 +34,9 @@
     "events": "Browse competitions and their teams.",
     "library": "Category library",
     "libraryDescription": "Reusable category templates.",
-    "users": "Accounts and administrator roles."
+    "users": "Accounts and administrator roles.",
+    "now": "Now",
+    "today": "{event} takes place today",
+    "setup": "{event}: setup {done} of {total} steps"
   }
 }

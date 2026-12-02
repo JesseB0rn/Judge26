@@ -34,6 +34,9 @@
     "events": "Consulti le competizioni e le loro squadre.",
     "library": "Biblioteca delle categorie",
     "libraryDescription": "Modelli di categoria riutilizzabili.",
-    "users": "Account e ruoli di amministrazione."
+    "users": "Account e ruoli di amministrazione.",
+    "now": "Ora",
+    "today": "{event} si svolge oggi",
+    "setup": "{event}: configurazione {done} di {total} passi"
   }
 }
