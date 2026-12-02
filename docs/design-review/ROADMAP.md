@@ -489,11 +489,13 @@ High → P1, Medium → P2, Low → P3.
 
 - **What:** "Not yet placed" lists "R1 Check, R1 Scoring, R2 Check…" three times, once
   per category, with nothing to tell the categories apart. A 50-word instruction paragraph
-  and a full-width pink "3 warnings" bar sit above the canvas; the warnings are not
-  listed.
+  and a full-width pink "3 warnings" bar sit above the canvas. The bar is collapsed: it
+  does list each warning with a link to its block, but only once opened, so the screen
+  shows an alarm without its content.
 - **Fix:** Group unplaced blocks under category headings (code + color). Move the
-  instructions behind a "?" popover, shown expanded only on first visit. Make the warnings
-  bar expandable to list each warning with "Show" (scroll to block).
+  instructions behind a "?" popover, shown expanded only on first visit. Open the warnings
+  bar by default when there are three or fewer, and use the neutral callout style with one
+  warning icon instead of a full pink bar.
 - Evidence: [planner](screenshots/ev-planner--desktop.png).
 
 #### ANI-35 · Medium · Category grid: cryptic metadata, repeated labels
@@ -679,7 +681,7 @@ tokens. D2 and D3 can run in parallel (shell vs. judging module). D6's accent co
 | D4-02 | Time field                          | 24/12 h follows app language; no clipping at 390 px or 1280 px                                                          | 31  | P1       |
 | D4-03 | Read-only Overview                  | Overview shows status, counts, progress, next round, waiting sheets; day editing lives in Setup                         | 32  | P2       |
 | D4-04 | Assignments toolbar and conflicts   | Horizontal headers; conflicts grouped by cause, each with one action                                                    | 33  | P2       |
-| D4-05 | Planner side panel                  | Unplaced blocks grouped by category; instructions behind help; warnings listed and linkable                             | 34  | P2       |
+| D4-05 | Planner side panel                  | Unplaced blocks grouped by category; instructions behind help; up to 3 warnings shown open                              | 34  | P2       |
 | D4-06 | Category grid labels                | Metadata labeled; round names once; row opens the category                                                              | 35  | P2       |
 | D4-07 | Compact tables                      | Rankings and Users render as rows below 640 px; no horizontal page overflow on any route                                | 36  | P2       |
 | D4-08 | Event list                          | Date range column, default sort by start, Upcoming/Drafts/Archived filter                                               | 37  | P3       |
