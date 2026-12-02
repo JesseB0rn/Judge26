@@ -99,13 +99,14 @@ const currentClass = 'bg-primary/10 font-medium !text-primary hover:bg-primary/1
     <ViewAsBanner ref="banner" />
     <header class="border-b print:hidden">
       <div class="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center gap-x-4 px-4">
-        <RouterLink to="/" class="flex h-14 items-center font-semibold">{{
+        <!-- D5-01: for visitors the app's home is the live results. -->
+        <RouterLink :to="signedIn ? '/' : '/live'" class="flex h-14 items-center font-semibold">{{
           config.appName
         }}</RouterLink>
         <!-- Phones, signed in: the places are in the tab bar instead (or a focused task's back). -->
         <nav
           class="min-w-0 items-center gap-1 overflow-x-auto"
-          :class="phoneTabs ? 'hidden sm:flex' : 'flex'"
+          :class="phoneTabs || !signedIn ? 'hidden sm:flex' : 'flex'"
           :aria-label="t('shell.mainNavigation')"
           data-testid="main-nav"
         >

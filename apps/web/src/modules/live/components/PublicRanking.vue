@@ -64,7 +64,15 @@ const sourceModel = computed({
           {{ t('live.ranking.liveHint') }}
         </p>
       </div>
-      <Alert v-if="provisional" data-testid="provisional">
+      <p class="text-sm text-muted-foreground" data-testid="ranked-by">
+        {{
+          t('live.rankedBy', {
+            keys: shown.ranking.result.keys.map((k) => k.label).join(' › '),
+          })
+        }}
+      </p>
+      <!-- D5-01: on phones the ranking comes first; why it is provisional, below it. -->
+      <Alert v-if="provisional" class="max-sm:order-last" data-testid="provisional">
         <AlertDescription>
           {{
             t('live.ranking.provisional', {
@@ -74,7 +82,7 @@ const sourceModel = computed({
           }}
         </AlertDescription>
       </Alert>
-      <ProgressBar v-if="shown.source === 'live'" :progress="progress" />
+      <ProgressBar v-if="shown.source === 'live'" class="max-sm:order-last" :progress="progress" />
       <RankingTable
         :ranking="shown.ranking.result"
         :config="shown.ranking.config"

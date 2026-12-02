@@ -80,5 +80,6 @@
     "button": "QR-Code",
     "label": "QR-Code der Live-Rangliste",
     "caption": "Live-Rangliste"
-  }
+  },
+  "rankedBy": "Rangfolge nach {keys}"
 }
