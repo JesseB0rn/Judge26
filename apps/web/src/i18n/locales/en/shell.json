@@ -47,5 +47,6 @@
   "adminHome": {
     "title": "Administration",
     "description": "Event templates, categories, users, emails and system health."
-  }
+  },
+  "reviewWaiting": "{count} waiting | {count} waiting"
 }

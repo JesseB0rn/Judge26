@@ -21,6 +21,7 @@ import AccountMenu from './AccountMenu.vue'
 import AppTabBar from './AppTabBar.vue'
 import { useRouteFocus } from '@/shared/composables/useRouteFocus'
 import { adminPages, currentPlace, places } from '@/shared/navigation'
+import { useReviewCount } from '@/shared/composables/useReviewCount'
 
 const session = useSessionStore()
 const router = useRouter()
@@ -72,6 +73,9 @@ const work = computed(() => nav.value.filter((p) => p.group === 'work'))
 const browse = computed(() => nav.value.filter((p) => p.group === 'browse'))
 const admin = computed(() => (nav.value.some((p) => p.group === 'admin') ? adminPages() : []))
 const current = computed(() => currentPlace(route))
+// D2-04: the Review place carries the number of sheets waiting.
+const { waiting } = useReviewCount(() => signedIn.value && session.canReview)
+const badges = computed(() => ({ review: waiting.value }))
 
 // D2-01: phones get a tab bar when signed in; a focused task (score sheet, robot check) has its
 // own bottom bar and hides it, as a pushed detail view hides the tab bar on iOS.
@@ -109,9 +113,18 @@ const currentClass = 'bg-primary/10 font-medium !text-primary hover:bg-primary/1
             v-for="place in work"
             :key="place.to"
             :to="place.to"
-            :class="[linkClass, current === place.key && currentClass]"
+            :class="[linkClass, 'gap-1.5', current === place.key && currentClass]"
             :aria-current="current === place.key ? 'page' : undefined"
-            >{{ place.label }}</RouterLink
+            >{{ place.label
+            }}<span
+              v-if="badges[place.key as 'review']"
+              class="min-w-5 rounded-full bg-highlight px-1.5 text-center text-xs leading-5 font-semibold text-highlight-foreground tabular-nums"
+              :data-badge="place.key"
+              ><span aria-hidden="true">{{ badges[place.key as 'review'] }}</span
+              ><span class="sr-only"
+                >, {{ t('shell.reviewWaiting', badges[place.key as 'review']) }}</span
+              ></span
+            ></RouterLink
           >
           <span v-if="work.length" class="mx-1 h-5 w-px shrink-0 bg-border" aria-hidden="true" />
           <RouterLink
@@ -192,7 +205,7 @@ const currentClass = 'bg-primary/10 font-medium !text-primary hover:bg-primary/1
       <slot />
     </main>
     <ViewAsDialog v-if="session.canViewAs" v-model:open="viewAsOpen" :event-id="currentEvent" />
-    <AppTabBar v-if="tabBar" :places="nav" :current="current" />
+    <AppTabBar v-if="tabBar" :places="nav" :current="current" :badges="badges" />
     <!-- Toasts stay above the tab bar on phones. -->
     <Toaster
       rich-colors

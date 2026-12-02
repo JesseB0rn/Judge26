@@ -977,6 +977,55 @@ function eventGames(app, auth, eventId) {
     .sort(compareSummaries)
 }
 
+/**
+ * Score sheets waiting for review (D2-04 in docs/design-review/ROADMAP.md): the count behind
+ * the Review badge in the navigation. Only the user's own review events (head judge or event
+ * manager; every event for admins), archived events left out. One query per event and no game
+ * summaries, so the header can ask on every page.
+ */
+function reviewCount(app, auth) {
+  const a = access()
+  if (!a.isVerifiedUser(auth)) return { waiting: 0, events: [] }
+  let events
+  if (a.isAdmin(app, auth)) {
+    events = app.findRecordsByFilter('events', 'status != "archived"', 'name', 0, 0)
+  } else {
+    const ids = {}
+    app
+      .findRecordsByFilter(
+        'role_assignments',
+        'user = {:user} && (role = "head_judge" || role = "event_manager") && event != ""',
+        '',
+        0,
+        0,
+        { user: auth.id },
+      )
+      .forEach((r) => (ids[r.getString('event')] = true))
+    events = Object.keys(ids)
+      .map((id) => {
+        try {
+          return app.findRecordById('events', id)
+        } catch (_) {
+          return null
+        }
+      })
+      .filter((e) => e && e.getString('status') !== 'archived')
+  }
+  const list = events.map((event) => ({
+    id: event.id,
+    name: event.getString('name'),
+    waiting: app.findRecordsByFilter(
+      'score_sheets',
+      'status = "submitted" && game.team.event = {:event}',
+      '',
+      0,
+      0,
+      { event: event.id },
+    ).length,
+  }))
+  return { waiting: list.reduce((sum, e) => sum + e.waiting, 0), events: list }
+}
+
 const SCORED_FIELDS = ['status', 'points', 'time_ms', 'values', 'ruleset']
 
 /**
@@ -1015,6 +1064,7 @@ module.exports = {
   assignments,
   headJudgeTables,
   eventGames,
+  reviewCount,
   guardDirectEdit,
   snapshot,
   audit,

@@ -691,9 +691,11 @@ Notes from the implementation:
 - **D2-01:** the score sheet and the robot check hide the tab bar (they have their own
   bottom bar and back), as a pushed detail view does on iOS. The Admin tab opens a new
   `/admin` page; the desktop keeps its Admin menu.
-- **D2-04:** the count badge for work queues is not built: it would load every event's
-  scores on every page. The queues lost their heavier font instead. Follow-up once there
-  is a cheap count endpoint.
+- **D2-04:** the Review badge uses a new endpoint, `GET /api/judging/review-count`
+  (`{ waiting, events: [{ id, name, waiting }] }`): one count per review event of the user,
+  archived events left out. The header asks on every page change, when the window regains
+  focus and once a minute. The badge is Scoreboard Yellow, "waiting now"; screen readers
+  hear "Review, 2 waiting".
 - **D2-06:** the score sheet already unlocks by itself when the round is released (M10);
   ANI-21 applies to the judging queue, checks and review pages, not the sheet.
 - **D2-T03** (one primary per view) is a review rule, not an automated test yet.

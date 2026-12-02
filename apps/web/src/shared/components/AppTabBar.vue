@@ -9,7 +9,12 @@ import type { Place } from '@/shared/navigation'
  * navigation"). Tabs only navigate; the current one is marked in Field Blue and with
  * aria-current. Shown below 640 px; wider screens keep the header navigation.
  */
-defineProps<{ places: Place[]; current?: Place['key'] }>()
+defineProps<{
+  places: Place[]
+  current?: Place['key']
+  /** Counts shown on a tab, e.g. sheets waiting for review (D2-04). */
+  badges?: Partial<Record<Place['key'], number>>
+}>()
 </script>
 
 <template>
@@ -27,13 +32,27 @@ defineProps<{ places: Place[]; current?: Place['key'] }>()
           :aria-current="place.key === current ? 'page' : undefined"
           :data-tab="place.key"
         >
-          <component
-            :is="place.icon"
-            class="size-6"
-            :stroke-width="place.key === current ? 2.5 : 2"
-            aria-hidden="true"
-          />
-          <span class="max-w-full truncate">{{ place.tab }}</span>
+          <span class="relative">
+            <component
+              :is="place.icon"
+              class="size-6"
+              :stroke-width="place.key === current ? 2.5 : 2"
+              aria-hidden="true"
+            />
+            <span
+              v-if="badges?.[place.key]"
+              class="absolute -top-1.5 left-4 min-w-5 rounded-full bg-highlight px-1 text-center text-[11px] leading-5 font-semibold text-highlight-foreground tabular-nums ring-2 ring-background"
+              :data-badge="place.key"
+              aria-hidden="true"
+              >{{ badges[place.key] }}</span
+            >
+          </span>
+          <span class="max-w-full truncate"
+            >{{ place.tab
+            }}<span v-if="badges?.[place.key]" class="sr-only"
+              >, {{ t('shell.reviewWaiting', badges[place.key]!) }}</span
+            ></span
+          >
         </RouterLink>
       </li>
     </ul>

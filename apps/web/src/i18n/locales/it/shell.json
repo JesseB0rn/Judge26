@@ -47,5 +47,6 @@
   "adminHome": {
     "title": "Amministrazione",
     "description": "Modelli di evento, categorie, utenti, e-mail e stato del sistema."
-  }
+  },
+  "reviewWaiting": "{count} in attesa | {count} in attesa"
 }

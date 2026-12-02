@@ -47,5 +47,6 @@
   "adminHome": {
     "title": "Administration",
     "description": "Anlassvorlagen, Kategorien, Benutzer, E-Mails und Systemzustand."
-  }
+  },
+  "reviewWaiting": "{count} wartet | {count} warten"
 }
