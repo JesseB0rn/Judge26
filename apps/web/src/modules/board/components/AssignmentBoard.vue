@@ -444,7 +444,7 @@ function nextOf(groupIndex: number, tableIndex: number) {
         >
           <!-- Category divider (M8-27) -->
           <div
-            class="flex w-10 shrink-0 flex-col items-center gap-2 rounded-md bg-muted py-2"
+            class="flex w-14 shrink-0 flex-col items-center gap-2 rounded-md bg-muted px-1 py-2"
             :class="[
               editable && g > 0 ? 'cursor-grab touch-none select-none' : '',
               drag?.active && drag.payload.kind === 'divider' && drag.payload.group === g
@@ -456,10 +456,16 @@ function nextOf(groupIndex: number, tableIndex: number) {
             @pointerdown="g > 0 && startDivider($event, g)"
           >
             <GripVerticalIcon v-if="editable && g > 0" class="size-4 text-muted-foreground" />
+            <!--
+              D4-04 (ANI-33): the category's code reads across instead of its name rotated 90°;
+              the narrow divider keeps the tables within reach on a tablet. Full name on hover
+              and for screen readers.
+            -->
             <span
-              class="text-sm font-semibold whitespace-nowrap [writing-mode:vertical-rl]"
+              class="text-center text-sm leading-tight font-semibold break-all"
               :title="group.category?.name"
-              >{{ group.category?.name ?? t('board.unsorted') }}</span
+              :aria-label="group.category?.name"
+              >{{ group.category?.code ?? t('board.unsorted') }}</span
             >
             <DropdownMenu v-if="editable && group.category">
               <DropdownMenuTrigger as-child>

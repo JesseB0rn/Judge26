@@ -35,7 +35,8 @@ test.describe('M8-E assignment board', () => {
 
   /** Drags with real pointer events, in steps (like a hand would). */
   async function drag(page: Page, source: Locator, target: Locator, offset = 0.5) {
-    // Category groups wrap (M10-27): on tablets a divider can start below the fold.
+    // Category groups wrap (M10-27): on tablets a divider or a table can start below the fold.
+    await target.scrollIntoViewIfNeeded()
     await source.scrollIntoViewIfNeeded()
     const from = (await source.boundingBox())!
     const to = (await target.boundingBox())!

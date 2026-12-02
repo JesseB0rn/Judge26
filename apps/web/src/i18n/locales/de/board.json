@@ -1,7 +1,7 @@
 {
   "description": "Tische anlegen und Schiedsrichter/innen und Teams zuteilen. Karten ziehen oder über ihr Menü verschieben.",
   "reload": "Neu laden",
-  "scope": "Bearbeiten",
+  "scope": "Gilt für",
   "allRounds": "Alle Runden",
   "roundOnly": "Nur Runde {n}",
   "allRoundsHint": "Jede weitere Runde verschiebt die Reihenfolge um einen Platz.",
