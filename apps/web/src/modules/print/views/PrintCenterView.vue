@@ -2,7 +2,7 @@
 import { t } from '@/i18n'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { PrinterIcon } from '@lucide/vue'
+import { DownloadIcon, PrinterIcon, Trash2Icon, UploadIcon } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -10,9 +10,22 @@ import EventFrame from '@/modules/events/components/EventFrame.vue'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
 import QrCode from '@/shared/components/QrCode.vue'
 import { isPublicEvent, liveRankingUrl } from '@/modules/live/lib'
-import { toAppError, type AppError } from '@/shared/api/errors'
+import { AppError, toAppError } from '@/shared/api/errors'
 import { useQueryRefs } from '@/shared/composables/useQueryRefs'
-import { getPrintData } from '../api'
+import { confirmAction } from '@/shared/confirm'
+import { downloadBlob } from '@/shared/export/download'
+import { useSubmit } from '@/shared/composables/useSubmit'
+import { getPrintData, savePrintTemplate } from '../api'
+import {
+  defaultTemplate,
+  fillTemplate,
+  MAX_TEMPLATE,
+  pageDocument,
+  PLACEHOLDERS,
+  placeholderKey,
+  templateFilename,
+  templateValues,
+} from '../template'
 import {
   categoryOf,
   categoryPages,
@@ -24,14 +37,15 @@ import {
   teamSchedule,
   teamTables,
 } from '../lib'
-import type { PrintData, PrintoutKind, TableLayout, TableVariant } from '../types'
+import type { PrintData, PrintoutKind, PrintTeam, TableLayout, TableVariant } from '../types'
 
 /**
  * Print center (M10-31): printouts for the venue, one A4 page per record — robot parking labels
  * and workplace sheets per team (M10-32, M10-33), table assignments per table of a round, or
  * on a single page per category with all its tables
  * (M10-34). Filters by category and day; records can be left out; the browser prints the pages
- * or saves them as PDF, like the reports of M7-07.
+ * or saves them as PDF, like the reports of M7-07. "Custom template" fills the event's own
+ * HTML/CSS page (or the default one) per team.
  */
 const props = defineProps<{ id: string }>()
 
@@ -47,7 +61,7 @@ const { kind, category, day, round, variant, layout, key } = useQueryRefs({
   layout: 'pages',
   key: '',
 })
-const ALL_KINDS: PrintoutKind[] = ['parking', 'workplace', 'tables', 'qr']
+const ALL_KINDS: PrintoutKind[] = ['parking', 'workplace', 'tables', 'custom', 'qr']
 /** The QR poster only while the event is public (M10-35). */
 const KINDS = computed(() =>
   ALL_KINDS.filter((k) => k !== 'qr' || (data.value && isPublicEvent(data.value.event.status))),
@@ -136,6 +150,60 @@ const nameSize = (name: string) =>
 
 function print() {
   window.print()
+}
+
+// --- Custom template ---------------------------------------------------------------
+
+/** The template the pages use: the event's own, else the default one. */
+const template = computed(() => data.value?.template || defaultTemplate)
+const teamPage = (team: PrintTeam) =>
+  data.value ? pageDocument(fillTemplate(template.value, templateValues(data.value, team))) : ''
+
+function download(content: string) {
+  const blob = new Blob([content], { type: 'text/html;charset=utf-8' })
+  downloadBlob(templateFilename(data.value?.event.name ?? ''), blob)
+}
+
+const fileInput = ref<HTMLInputElement | null>(null)
+const templateError = ref<AppError | null>(null)
+
+const saveTemplate = useSubmit(
+  async (content: string) => {
+    const result = await savePrintTemplate(props.id, content)
+    if (data.value) data.value.template = result.template
+  },
+  { success: () => t('print.template.saved') },
+)
+
+async function onTemplateFile(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  templateError.value = null
+  if (!file) return
+  const content = await file.text()
+  if (!content.trim() || content.length > MAX_TEMPLATE) {
+    templateError.value = new AppError(
+      'validation',
+      t(content.trim() ? 'print.template.tooLarge' : 'print.template.empty'),
+    )
+    return
+  }
+  await saveTemplate.run(content)
+}
+
+async function removeTemplate() {
+  if (
+    !(await confirmAction({
+      title: t('print.template.removeConfirm'),
+      description: t('print.template.removeDescription'),
+      confirmLabel: t('print.template.remove'),
+      destructive: true,
+    }))
+  ) {
+    return
+  }
+  await saveTemplate.run('')
 }
 </script>
 
@@ -226,6 +294,69 @@ function print() {
           >
         </div>
         <p class="text-sm text-muted-foreground">{{ t('rankings.report.printHint') }}</p>
+
+        <section
+          v-if="shownKind === 'custom'"
+          class="flex flex-col gap-3 rounded-lg border p-3"
+          data-testid="print-template"
+        >
+          <p class="text-sm" data-testid="print-template-status">
+            {{ data.template ? t('print.template.own') : t('print.template.usingDefault') }}
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <template v-if="data.can_edit_template">
+              <input
+                ref="fileInput"
+                type="file"
+                accept=".html,.htm,text/html"
+                class="hidden"
+                data-testid="print-template-file"
+                @change="onTemplateFile"
+              />
+              <Button
+                variant="outline"
+                :disabled="saveTemplate.pending.value"
+                data-testid="print-template-upload"
+                @click="fileInput?.click()"
+                ><UploadIcon /> {{ t('print.template.upload') }}</Button
+              >
+            </template>
+            <Button
+              v-if="data.template"
+              variant="outline"
+              data-testid="print-template-download"
+              @click="download(data.template)"
+              ><DownloadIcon /> {{ t('print.template.download') }}</Button
+            >
+            <Button
+              variant="outline"
+              data-testid="print-template-default"
+              @click="download(defaultTemplate)"
+              ><DownloadIcon /> {{ t('print.template.downloadDefault') }}</Button
+            >
+            <Button
+              v-if="data.template && data.can_edit_template"
+              variant="outline"
+              :disabled="saveTemplate.pending.value"
+              data-testid="print-template-remove"
+              @click="removeTemplate"
+              ><Trash2Icon /> {{ t('print.template.remove') }}</Button
+            >
+          </div>
+          <ErrorAlert :error="templateError ?? saveTemplate.error.value" />
+          <details class="text-sm">
+            <summary class="cursor-pointer font-medium">
+              {{ t('print.template.placeholders') }}
+            </summary>
+            <p class="mt-2 text-muted-foreground">{{ t('print.template.help') }}</p>
+            <ul class="mt-2 grid gap-1 sm:grid-cols-2">
+              <li v-for="p in PLACEHOLDERS" :key="p">
+                <code class="rounded bg-muted px-1" v-text="`{{${p}}}`" />
+                {{ t(`print.template.values.${placeholderKey(p)}`) }}
+              </li>
+            </ul>
+          </details>
+        </section>
 
         <details
           v-if="shownKind !== 'qr'"
@@ -378,6 +509,20 @@ function print() {
             </table>
           </div>
         </section>
+      </template>
+
+      <template v-else-if="shownKind === 'custom'">
+        <!-- The event's template per team, in a sandboxed frame: its scripts never run. -->
+        <iframe
+          v-for="team in shownTeams"
+          :key="team.id"
+          class="print-page print-frame block"
+          sandbox=""
+          :title="team.name"
+          :srcdoc="teamPage(team)"
+          data-page="custom"
+          :data-record="team.id"
+        />
       </template>
 
       <template v-else-if="shownKind === 'qr'">
@@ -539,6 +684,12 @@ function print() {
   background: white;
   color: black;
   box-shadow: 0 1px 6px rgb(0 0 0 / 0.2);
+}
+
+.print-frame {
+  /* The template sets its own padding. */
+  padding: 0;
+  border: 0;
 }
 
 @media print {

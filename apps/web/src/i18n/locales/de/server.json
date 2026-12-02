@@ -190,5 +190,8 @@
   "read_only": "Dieses Feld wird durch die Freigabe oder den Abschluss gesetzt.",
   "print_not_allowed": "Nur Eventverantwortliche und Oberschiedsrichter können das Druckcenter nutzen.",
   "event_create_draft": "Ein neuer Anlass wird immer als Entwurf erstellt.",
-  "invalid_time": "Zeiten im Format HH:MM angeben."
+  "invalid_time": "Zeiten im Format HH:MM angeben.",
+  "print_template_not_allowed": "Nur Eventverantwortliche und Admins können die Druckvorlage ändern.",
+  "print_template_invalid": "Die Druckvorlage muss Text sein.",
+  "print_template_too_large": "Die Druckvorlage ist zu gross."
 }

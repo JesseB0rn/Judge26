@@ -1,0 +1,70 @@
+<!doctype html>
+<!--
+  Judge26 print template: one A4 page per team, filled in by the print center.
+
+  Placeholders (double curly braces around the name; values are inserted as plain text):
+    {{event.name}}  {{event.season}}  {{event.venue}}
+    {{team.name}}   {{team.organization}}  {{team.country}}
+    {{category.name}}  {{category.code}}
+    {{team.tables}}  the game tables of the team, e.g. "Table 1, Table 3"
+    {{team.judges}}  the judges at those tables
+
+  The page is 210 × 297 mm without printer margins; keep your own padding. Scripts do not run;
+  images and fonts must be data: URIs or https: addresses.
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body {
+        box-sizing: border-box;
+        height: 297mm;
+        margin: 0;
+        padding: 18mm;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 10mm;
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+        text-align: center;
+        color: #000;
+      }
+      .event {
+        font-size: 18pt;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: #555;
+      }
+      .team {
+        margin: 0;
+        font-size: 60pt;
+        line-height: 1.1;
+        overflow-wrap: anywhere;
+      }
+      .category {
+        font-size: 28pt;
+        font-weight: 600;
+      }
+      .organization {
+        font-size: 22pt;
+      }
+      .footer {
+        margin-top: auto;
+        font-size: 11pt;
+        color: #555;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="event">{{event.name}}</div>
+    <h1 class="team">{{team.name}}</h1>
+    <div class="category">{{category.name}} ({{category.code}})</div>
+    <div class="organization">{{team.organization}}</div>
+    <div class="footer">{{event.venue}} · {{event.season}}</div>
+  </body>
+</html>

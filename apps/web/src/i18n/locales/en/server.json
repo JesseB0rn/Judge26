@@ -190,5 +190,8 @@
   "read_only": "This field is set by the release or completion action.",
   "print_not_allowed": "Only event managers and head judges can use the print center.",
   "event_create_draft": "A new event is always created as a draft.",
-  "invalid_time": "Times must be given as HH:MM."
+  "invalid_time": "Times must be given as HH:MM.",
+  "print_template_not_allowed": "Only event managers and admins can change the print template.",
+  "print_template_invalid": "The print template must be text.",
+  "print_template_too_large": "The print template is too large."
 }

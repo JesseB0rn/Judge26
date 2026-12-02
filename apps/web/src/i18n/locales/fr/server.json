@@ -190,5 +190,8 @@
   "read_only": "Ce champ est défini par la libération ou la clôture.",
   "print_not_allowed": "Seuls les responsables de l’événement et les juges principaux peuvent utiliser le centre d’impression.",
   "event_create_draft": "Un nouvel événement est toujours créé en brouillon.",
-  "invalid_time": "Indiquez les heures au format HH:MM."
+  "invalid_time": "Indiquez les heures au format HH:MM.",
+  "print_template_not_allowed": "Seuls les responsables de l’événement et les admins peuvent modifier le modèle d’impression.",
+  "print_template_invalid": "Le modèle d’impression doit être du texte.",
+  "print_template_too_large": "Le modèle d’impression est trop volumineux."
 }

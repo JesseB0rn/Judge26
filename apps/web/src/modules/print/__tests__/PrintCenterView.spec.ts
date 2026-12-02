@@ -22,6 +22,8 @@ const sun = { id: 'sun', date: '2026-06-14', label: 'Sunday' }
 
 const DATA: PrintData = {
   event: { id: 'event1', name: 'WRO Final', season: 2026, venue: 'Bern', status: 'published' },
+  template: '',
+  can_edit_template: false,
   days: [sat, sun],
   categories: [
     { id: 'rmj', name: 'RoboMission Junior', code: 'RMJ' },
@@ -238,5 +240,38 @@ describe('PrintCenterView (M10-31)', () => {
     await flushPromises()
     expect(rmj.find('[data-testid=row-teams]').exists()).toBe(false)
     expect(rmj.find('[data-testid=row-judges]').exists()).toBe(true)
+  })
+})
+
+describe('custom print template', () => {
+  it('pages show the default template filled per team, in a sandboxed frame', async () => {
+    const { wrapper } = await mountPrint('?kind=custom&category=rmj')
+    expect(pages(wrapper)).toEqual(['a', 'b'])
+    const frame = wrapper.get('iframe[data-record=a]')
+    expect(frame.attributes('sandbox')).toBe('')
+    const doc = frame.attributes('srcdoc')!
+    expect(doc).toContain('Alpha')
+    expect(doc).toContain('RoboMission Junior (RMJ)')
+    expect(doc).toContain('Content-Security-Policy')
+    expect(wrapper.get('[data-testid=print-template-status]').text()).toContain('default')
+    // Head judges print but do not change the template.
+    expect(wrapper.find('[data-testid=print-template-upload]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid=print-template-default]').exists()).toBe(true)
+  })
+
+  it('managers upload a template; the pages use it', async () => {
+    mocked.getPrintData.mockResolvedValue({ ...DATA, can_edit_template: true })
+    const html = '<p class="x">{{ team.name }} / {{team.tables}}</p>'
+    mocked.savePrintTemplate.mockResolvedValue({ template: html })
+    const { wrapper } = await mountPrint('?kind=custom&category=rmj')
+    const input = wrapper.get('[data-testid=print-template-file]')
+    const file = new File([html], 'tpl.html', { type: 'text/html' })
+    Object.defineProperty(input.element, 'files', { value: [file] })
+    await input.trigger('change')
+    await flushPromises()
+    expect(mocked.savePrintTemplate).toHaveBeenCalledWith('event1', html)
+    const doc = wrapper.get('iframe[data-record=a]').attributes('srcdoc')!
+    expect(doc).toContain('<p class="x">Alpha / Table 1, Table 2</p>')
+    expect(wrapper.find('[data-testid=print-template-remove]').exists()).toBe(true)
   })
 })

@@ -12,3 +12,15 @@ routerAdd(
   },
   $apis.requireAuth('users', '_superusers'),
 )
+
+// PUT /api/events/{id}/print-template { content } -> { template } (managers, admins; "" removes)
+routerAdd(
+  'PUT',
+  '/api/events/{id}/print-template',
+  (e) => {
+    const print = require(`${__hooks}/lib/print.js`)
+    const body = e.requestInfo().body || {}
+    return e.json(200, print.setTemplate(e, e.request.pathValue('id'), body.content))
+  },
+  $apis.requireAuth('users', '_superusers'),
+)

@@ -11,6 +11,10 @@ export interface PrintPhase {
 
 export interface PrintData {
   event: { id: string; name: string; season: number; venue: string; status: string }
+  /** The event's custom print template (HTML/CSS), or "" for none. */
+  template: string
+  /** Whether the person may upload or remove the template (event managers, admins). */
+  can_edit_template: boolean
   days: { id: string; date: string; label: string }[]
   categories: { id: string; name: string; code: string }[]
   rounds: {
@@ -45,8 +49,8 @@ export type PrintTeam = PrintData['teams'][number]
 export type PrintTable = PrintData['tables'][number]
 export type PrintRound = PrintData['rounds'][number]
 
-/** The printouts of the print center (M10-32 – M10-35). */
-export type PrintoutKind = 'parking' | 'workplace' | 'tables' | 'qr'
+/** The printouts of the print center (M10-32 – M10-35); custom: the event's own template. */
+export type PrintoutKind = 'parking' | 'workplace' | 'tables' | 'custom' | 'qr'
 
 /** What a table assignment page lists (M10-34). */
 export type TableVariant = 'teams' | 'judges' | 'both'

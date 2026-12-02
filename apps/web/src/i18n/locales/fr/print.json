@@ -6,6 +6,7 @@
     "parking": "Étiquettes de parking des robots",
     "workplace": "Fiches de poste de travail",
     "tables": "Attributions des tables",
+    "custom": "Modèle personnalisé",
     "qr": "Affiche avec code QR"
   },
   "category": "Catégorie",
@@ -49,5 +50,32 @@
     "single": "Une page par catégorie"
   },
   "tableAssignment": "Attribution des tables",
-  "noCategories": "Aucune catégorie n’a de matchs aux tables dans ce tour."
+  "noCategories": "Aucune catégorie n’a de matchs aux tables dans ce tour.",
+  "template": {
+    "own": "Le modèle propre à l’événement est utilisé.",
+    "usingDefault": "Aucun modèle téléversé : le modèle par défaut est affiché. Téléchargez-le, adaptez le HTML et le CSS, puis téléversez-le.",
+    "upload": "Téléverser le modèle",
+    "download": "Télécharger le modèle",
+    "downloadDefault": "Télécharger le modèle par défaut",
+    "remove": "Supprimer le modèle",
+    "removeConfirm": "Supprimer le modèle d’impression ?",
+    "removeDescription": "Le centre d’impression revient au modèle par défaut.",
+    "saved": "Modèle d’impression enregistré.",
+    "empty": "Le fichier est vide.",
+    "tooLarge": "Le modèle est trop volumineux (200 000 caractères au plus).",
+    "placeholders": "Champs de remplacement",
+    "help": "Écrivez un champ dans le HTML, p. ex. {'{{'}team.name{'}}'} ; chaque page le remplace par la valeur de l’équipe. Une page A4 par équipe ; les scripts ne s’exécutent pas, images et polices doivent être des adresses data: ou https:. Le modèle est enregistré dans l’événement et inclus dans les exports de modèles d’événement.",
+    "values": {
+      "event_name": "Événement",
+      "event_season": "Saison",
+      "event_venue": "Lieu",
+      "team_name": "Nom de l’équipe",
+      "team_organization": "Organisation",
+      "team_country": "Pays",
+      "category_name": "Catégorie",
+      "category_code": "Code de catégorie",
+      "team_tables": "Tables de jeu de l’équipe",
+      "team_judges": "Juges à ces tables"
+    }
+  }
 }

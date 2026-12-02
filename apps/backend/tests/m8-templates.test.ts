@@ -19,6 +19,7 @@ const definition = (points: number) => ({
 interface Template {
   format: string
   version: number
+  event: Record<string, unknown>
   days: { offset: number; label: string; starts_at: string }[]
   categories: {
     code: string
@@ -302,6 +303,26 @@ describe('M8-D event templates', () => {
       .collection('audit_log')
       .getFullList({ filter: `action = "template.create_event" && event = "${created.id}"` })
     expect(log).toHaveLength(1)
+  })
+
+  it('the print template travels with the exported event into new events', async () => {
+    const { event } = await fullEvent()
+    const html = '<h1>{{team.name}}</h1>'
+    await fx.su.send(`/api/events/${event.id}/print-template`, {
+      method: 'PUT',
+      body: { content: html },
+    })
+    const file = await exportOf(admin, event.id)
+    expect(file.event.print_template).toBe(html)
+    const stored = await upload(admin, file)
+    const created = await createFrom(admin, stored.id, { name: 'Copy', first_day: '2027-05-15' })
+    const record = await fx.su.collection('events').getOne(created.id)
+    expect(record.print_template).toBe(html)
+
+    // Files exported before the print template still load; a template of the wrong type does not.
+    const { print_template: _, ...older } = file.event
+    await upload(admin, { ...file, event: older })
+    await expectDenied(upload(admin, { ...file, event: { ...older, print_template: 1 } }))
   })
 
   it('M8-21: admins save an event into the library directly', async () => {

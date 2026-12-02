@@ -6,6 +6,7 @@
     "parking": "Robot parking labels",
     "workplace": "Workplace sheets",
     "tables": "Table assignments",
+    "custom": "Custom template",
     "qr": "QR code poster"
   },
   "category": "Category",
@@ -49,5 +50,32 @@
     "single": "Single page per category"
   },
   "tableAssignment": "Table assignment",
-  "noCategories": "No category has games at tables in this round."
+  "noCategories": "No category has games at tables in this round.",
+  "template": {
+    "own": "The event's own template is used.",
+    "usingDefault": "No template uploaded: the default template is shown. Download it, adapt the HTML and CSS, and upload it.",
+    "upload": "Upload template",
+    "download": "Download template",
+    "downloadDefault": "Download default template",
+    "remove": "Remove template",
+    "removeConfirm": "Remove the print template?",
+    "removeDescription": "The print center goes back to the default template.",
+    "saved": "Print template saved.",
+    "empty": "The file is empty.",
+    "tooLarge": "The template is too large (at most 200,000 characters).",
+    "placeholders": "Placeholders",
+    "help": "Write a placeholder in the HTML, e.g. {'{{'}team.name{'}}'}; each page fills it with the team's value. One A4 page per team; scripts do not run, images and fonts must be data: or https: addresses. The template is saved in the event and carried in event template exports.",
+    "values": {
+      "event_name": "Event",
+      "event_season": "Season",
+      "event_venue": "Venue",
+      "team_name": "Team name",
+      "team_organization": "Organization",
+      "team_country": "Country",
+      "category_name": "Category",
+      "category_code": "Category code",
+      "team_tables": "The team's game tables",
+      "team_judges": "Judges at those tables"
+    }
+  }
 }
