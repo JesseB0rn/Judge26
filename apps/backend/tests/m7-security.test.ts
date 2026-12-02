@@ -70,6 +70,7 @@ const ROUTES: { method: string; path: string; access: 'public' | 'dev' | 'auth' 
   { method: 'GET', path: '/api/judging/assignments', access: 'auth' },
   // M10-07: tables a head judge can step in at.
   { method: 'GET', path: '/api/judging/tables', access: 'auth' },
+  { method: 'GET', path: '/api/judging/review-count', access: 'auth' },
   // M10-B: robot check, parts check and round file (guests get 404 for the file).
   { method: 'GET', path: '/api/rounds/{id}/checks', access: 'auth' },
   { method: 'PUT', path: '/api/rounds/{id}/checks', access: 'auth' },
