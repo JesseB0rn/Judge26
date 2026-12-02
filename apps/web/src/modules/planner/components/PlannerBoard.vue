@@ -121,6 +121,21 @@ const layouts = computed(() => {
   return map
 })
 const tray = computed(() => (props.editable ? unplacedPhases(props.data) : []))
+/**
+ * D4-05 (ANI-34): unplaced phases under their category, so three "R1 Check" rows of three
+ * categories can be told apart. Categories in the board's order.
+ */
+const trayGroups = computed(() => {
+  const byCategory = new Map<string, typeof tray.value>()
+  for (const phase of tray.value) {
+    const category = rounds.value.get(phase.round)?.category ?? ''
+    byCategory.set(category, [...(byCategory.get(category) ?? []), phase])
+  }
+  const order = props.data.categories.map((c) => c.id)
+  return [...byCategory]
+    .sort(([a], [b]) => order.indexOf(a) - order.indexOf(b))
+    .map(([id, phases]) => ({ category: props.data.categories.find((c) => c.id === id), phases }))
+})
 
 // --- Column widths: adjustable, remembered per browser --------------------------------
 
@@ -739,25 +754,40 @@ function dayShade(day: PlannerDay) {
       <p class="px-1 text-xs text-muted-foreground">
         {{ t('planner.board.trayHint') }}
       </p>
-      <ul class="flex max-h-48 flex-col gap-1 overflow-auto lg:max-h-[60vh]">
-        <li v-for="phase in tray" :key="phase.id">
-          <div
-            role="button"
-            tabindex="0"
-            class="flex touch-none cursor-grab items-center gap-1 rounded border px-2 py-1 pointer-coarse:min-h-11 text-xs"
-            :class="PHASE_CLASSES[phase.phase]"
-            :data-tray="phase.id"
-            :title="`${rounds.get(phase.round)?.name} · ${PHASE_LABELS[phase.phase]} · ${t('planner.minutesShort', { count: phase.duration_minutes })}`"
-            @pointerdown="onTrayDown($event, phase)"
-            @keydown.enter.prevent="emit('open', { kind: 'phase', id: phase.id })"
+      <div class="flex max-h-48 flex-col gap-2 overflow-auto lg:max-h-[60vh]">
+        <section
+          v-for="group in trayGroups"
+          :key="group.category?.id ?? 'none'"
+          :aria-label="group.category?.name"
+          data-testid="tray-group"
+        >
+          <h3
+            class="sticky top-0 z-10 bg-background px-1 py-0.5 text-xs font-semibold text-muted-foreground"
+            :title="group.category?.name"
           >
-            <GripVerticalIcon class="size-3 shrink-0 opacity-60" />
-            <span class="truncate font-medium">{{ rounds.get(phase.round)?.key }}</span>
-            <span class="truncate">{{ PHASE_SHORT[phase.phase] }}</span>
-            <span class="ml-auto shrink-0 opacity-80">{{ phase.duration_minutes }}′</span>
-          </div>
-        </li>
-      </ul>
+            {{ group.category?.code ?? '–' }}
+          </h3>
+          <ul class="flex flex-col gap-1">
+            <li v-for="phase in group.phases" :key="phase.id">
+              <div
+                role="button"
+                tabindex="0"
+                class="flex touch-none cursor-grab items-center gap-1 rounded border px-2 py-1 pointer-coarse:min-h-11 text-xs"
+                :class="PHASE_CLASSES[phase.phase]"
+                :data-tray="phase.id"
+                :title="`${rounds.get(phase.round)?.name} · ${PHASE_LABELS[phase.phase]} · ${t('planner.minutesShort', { count: phase.duration_minutes })}`"
+                @pointerdown="onTrayDown($event, phase)"
+                @keydown.enter.prevent="emit('open', { kind: 'phase', id: phase.id })"
+              >
+                <GripVerticalIcon class="size-3 shrink-0 opacity-60" />
+                <span class="truncate font-medium">{{ rounds.get(phase.round)?.key }}</span>
+                <span class="truncate">{{ PHASE_SHORT[phase.phase] }}</span>
+                <span class="ml-auto shrink-0 opacity-80">{{ phase.duration_minutes }}′</span>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
     </aside>
 
     <div

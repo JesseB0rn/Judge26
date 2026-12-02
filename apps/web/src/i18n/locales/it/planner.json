@@ -95,7 +95,8 @@
     "warnings": "nessun avviso | un avviso | {count} avvisi",
     "narrow": "La modifica è disponibile su tablet e schermi più grandi.",
     "help": "Trascini i blocchi per spostarli, il bordo inferiore per ridimensionarli. Faccia doppio clic su uno spazio vuoto per aggiungere un blocco, o lo trascini (su più colonne per un blocco che le copre). Clicchi sugli orari di una giornata per modificarli. Con la tastiera: le frecce spostano (Maiusc: 15 min, sinistra/destra: giorno), Alt+frecce ridimensionano, Invio apre.",
-    "shiftOutside": "Nulla è stato spostato: «{item}» uscirebbe dalla sua giornata."
+    "shiftOutside": "Nulla è stato spostato: «{item}» uscirebbe dalla sua giornata.",
+    "helpTitle": "Come usare il pianificatore"
   },
   "dayTimes": {
     "edit": "Modifichi gli orari di {day}",

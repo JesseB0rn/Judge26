@@ -95,7 +95,8 @@
     "warnings": "no warnings | one warning | {count} warnings",
     "narrow": "Editing is available on tablets and larger screens.",
     "help": "Drag blocks to move them, drag their lower edge to resize. Double-click empty space to add a block, or drag across it (over several columns for one block covering them). Click a day’s times to change them. With the keyboard: arrow keys move (Shift: 15 min, left/right: day), Alt+arrows resize, Enter opens.",
-    "shiftOutside": "Nothing was moved: “{item}” would leave its day."
+    "shiftOutside": "Nothing was moved: “{item}” would leave its day.",
+    "helpTitle": "How to use the planner"
   },
   "dayTimes": {
     "edit": "Edit the times of {day}",
