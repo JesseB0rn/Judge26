@@ -23,9 +23,11 @@ const decimals = computed(() => decimalsOfResolution(props.ranking.config.timeRe
 </script>
 
 <template>
-  <table class="w-full border-separate border-spacing-y-1.5 text-[clamp(1rem,2.4vh,2.25rem)]">
+  <table
+    class="w-full border-separate border-spacing-y-1.5 text-(length:--tv-base,clamp(1.5rem,3.2vh,3rem))"
+  >
     <thead>
-      <tr class="text-left text-[0.6em] tracking-wider text-slate-400 uppercase">
+      <tr class="text-left text-[0.75em] tracking-wider text-slate-400 uppercase">
         <th class="w-[3.5em] px-4 font-medium">{{ t('live.tv.rank') }}</th>
         <th class="px-4 font-medium">{{ t('teams.team') }}</th>
         <th v-for="key in keys" :key="key.label" class="px-4 text-right font-medium">
@@ -46,12 +48,12 @@ const decimals = computed(() => decimalsOfResolution(props.ranking.config.timeRe
         </td>
         <td class="px-4 py-[0.35em]">
           <span class="font-semibold">{{ entry.name }}</span>
-          <span v-if="entry.provisional" class="ml-2 text-[0.6em] text-amber-300">{{
+          <span v-if="entry.provisional" class="ml-2 text-[0.75em] text-amber-300">{{
             t('live.provisional')
           }}</span>
           <span
             v-if="teams[entry.team]?.organization || teams[entry.team]?.country"
-            class="ml-3 text-[0.65em] text-slate-400"
+            class="ml-3 text-[0.75em] text-slate-400"
           >
             {{
               [teams[entry.team]?.organization, teams[entry.team]?.country]

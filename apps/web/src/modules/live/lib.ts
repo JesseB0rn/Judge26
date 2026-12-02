@@ -254,6 +254,27 @@ export type TvSlide =
   | { kind: 'timetable' }
   | { kind: 'progress' }
 
+/**
+ * Base font size of a TV display (D1-06, ANI-05): 3.2 % of the screen height, 24–48 px. Read
+ * from across a hall, so all TV text is at least 0.75 of it: ≥ 18 px at 720p, ≈ 26 px at
+ * 1080p (HIG typography.md: "People need to be able to read your content at various viewing
+ * distances").
+ */
+export function tvBaseFontPx(height: number): number {
+  return Math.min(48, Math.max(24, height * 0.032))
+}
+
+/**
+ * Ranking rows that fit on a TV screen of this height with the base font of tvBaseFontPx. A row
+ * is 2.2 em (1.5 em of text, 0.35 em of padding above and below) plus 6 px of spacing; the
+ * header, footer, padding and the table's heading row take the rest.
+ */
+export function tvRowsPerPage(height: number): number {
+  const base = tvBaseFontPx(height)
+  const chrome = height * 0.1 + 150 + base * 1.2
+  return Math.max(3, Math.floor((height - chrome) / (base * 2.2 + 6)))
+}
+
 export function pageCount(items: number, perPage: number): number {
   return Math.max(1, Math.ceil(items / Math.max(1, perPage)))
 }

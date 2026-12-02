@@ -6,7 +6,13 @@ import { cn } from '@/lib/utils'
 import type { LiveStatus } from '../useLiveUpdates'
 
 /** Tells viewers whether what they see is current (M6-01, M6-T09). */
-const props = defineProps<{ status: LiveStatus; stale?: boolean; updatedAt?: Date }>()
+const props = defineProps<{
+  status: LiveStatus
+  stale?: boolean
+  updatedAt?: Date
+  /** TV size: read from across a hall (D1-06). */
+  large?: boolean
+}>()
 
 const time = computed(() => (props.updatedAt ? formatTime(props.updatedAt, true) : undefined))
 const offline = computed(() => props.stale || props.status === 'offline')
@@ -26,6 +32,7 @@ const label = computed(() => {
     :class="
       cn(
         'inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium',
+        large && 'px-4 py-1.5 text-[clamp(1.125rem,2.2vh,1.5rem)]',
         offline
           ? 'border-warning-edge bg-warning-surface text-warning-ink'
           : 'border-success-edge bg-success-surface text-success-ink',

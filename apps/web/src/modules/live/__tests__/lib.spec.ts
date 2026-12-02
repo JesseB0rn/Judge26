@@ -13,6 +13,8 @@ import {
   publishedCategories,
   scheduleGroups,
   tableQueues,
+  tvBaseFontPx,
+  tvRowsPerPage,
   tvSlides,
 } from '../lib'
 import { makePublicEvent, makePublicRanking, official, SAT, SUN } from './fixtures'
@@ -162,5 +164,29 @@ describe('live lib', () => {
     expect(parseRotate('1')).toBe(5)
     expect(parseRotate('x')).toBe(15)
     expect(parseRotate('9999')).toBe(300)
+  })
+})
+
+describe('TV sizing (D1-06)', () => {
+  it('scales the base font with the screen height, 24–48 px', () => {
+    expect(tvBaseFontPx(600)).toBe(24)
+    expect(tvBaseFontPx(1080)).toBeCloseTo(34.56)
+    expect(tvBaseFontPx(2160)).toBe(48)
+  })
+
+  it('keeps the smallest TV text (0.75 em) at 18 px or more', () => {
+    for (const height of [600, 720, 800, 1080, 2160]) {
+      expect(tvBaseFontPx(height) * 0.75).toBeGreaterThanOrEqual(18)
+    }
+  })
+
+  it('fits as many rows as the screen holds at that size, at least 3', () => {
+    // Measured in the browser: a row is 2.2 em + 6 px, and these counts leave room above the
+    // footer at 1280 × 720, 1280 × 800, 1920 × 1080 and 3840 × 2160.
+    expect(tvRowsPerPage(720)).toBe(7)
+    expect(tvRowsPerPage(800)).toBe(8)
+    expect(tvRowsPerPage(1080)).toBe(9)
+    expect(tvRowsPerPage(2160)).toBe(15)
+    expect(tvRowsPerPage(300)).toBe(3)
   })
 })

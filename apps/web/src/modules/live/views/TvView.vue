@@ -21,6 +21,8 @@ import {
   parseRotate,
   parseTvView,
   tableQueues,
+  tvBaseFontPx,
+  tvRowsPerPage,
   tvSlides,
 } from '../lib'
 import type { PublicRanking, RankingSource } from '../types'
@@ -107,7 +109,8 @@ const dayInfo = computed(() => event.data.value?.days.find((d) => d.id === day.v
 // Rows per ranking page follow the screen height.
 const height = ref(window.innerHeight)
 const onResize = () => (height.value = window.innerHeight)
-const rowsPerPage = computed(() => Math.max(5, Math.floor((height.value - 260) / 64)))
+const rowsPerPage = computed(() => tvRowsPerPage(height.value))
+const base = computed(() => tvBaseFontPx(height.value))
 
 const slides = computed(() =>
   tvSlides({
@@ -235,12 +238,13 @@ const title = computed(() => {
 <template>
   <div
     class="flex h-svh flex-col overflow-hidden bg-slate-950 text-slate-50"
+    :style="{ '--tv-base': `${base}px` }"
     :class="{ 'cursor-none': fullscreen }"
     data-testid="tv"
   >
     <header class="flex items-center gap-6 border-b border-slate-800 px-8 py-4">
       <div class="min-w-0 flex-1">
-        <p class="truncate text-[clamp(0.9rem,1.8vh,1.5rem)] text-slate-400">
+        <p class="truncate text-[clamp(1.125rem,2.4vh,2rem)] text-slate-400">
           {{ event.data.value?.event.name }}
         </p>
         <h1 class="truncate text-[clamp(1.5rem,4vh,3.5rem)] font-bold" data-testid="tv-title">
@@ -249,7 +253,7 @@ const title = computed(() => {
       </div>
       <span
         v-if="slideRanking"
-        class="rounded-full px-4 py-1 text-[clamp(0.8rem,1.6vh,1.25rem)] font-semibold"
+        class="rounded-full px-4 py-1 text-[clamp(1.125rem,2.2vh,1.75rem)] font-semibold"
         :class="
           slideRanking.picked.source === 'official'
             ? 'bg-emerald-500/20 text-emerald-300'
@@ -270,7 +274,8 @@ const title = computed(() => {
       </span>
     </header>
 
-    <main class="min-h-0 flex-1 px-8 py-6">
+    <!-- The QR code is fixed bottom right; content keeps clear of it (D1-06). -->
+    <main class="min-h-0 flex-1 px-8 py-6" :class="{ 'pr-[calc(16vh+4rem)]': showQr }">
       <p v-if="!event.data.value && event.error.value" class="text-2xl text-slate-400">
         {{ event.error.value.message }}
       </p>
@@ -304,7 +309,7 @@ const title = computed(() => {
 
       <div
         v-else-if="slide?.kind === 'tables'"
-        class="grid gap-4 text-[clamp(1rem,2.4vh,2rem)]"
+        class="grid gap-4 text-(length:--tv-base)"
         :style="{
           gridTemplateColumns: `repeat(${Math.min(4, Math.max(1, queues.length))}, minmax(0, 1fr))`,
         }"
@@ -326,7 +331,7 @@ const title = computed(() => {
 
       <div
         v-else-if="slide?.kind === 'progress'"
-        class="flex flex-col gap-6 text-[clamp(1rem,2.6vh,2.25rem)]"
+        class="flex flex-col gap-6 text-(length:--tv-base)"
       >
         <div v-for="row in progressRows" :key="row.category.id" data-testid="tv-progress">
           <div class="mb-2 flex justify-between">
@@ -358,7 +363,7 @@ const title = computed(() => {
               />
             </div>
           </div>
-          <p v-if="row.segments.length > 1" class="mt-1 text-[0.6em] text-slate-400 tabular-nums">
+          <p v-if="row.segments.length > 1" class="mt-1 text-[0.75em] text-slate-400 tabular-nums">
             {{ row.segments.map(segmentLabel).join(' · ') }}
           </p>
         </div>
@@ -372,10 +377,13 @@ const title = computed(() => {
       data-testid="tv-qr"
     >
       <QrCode class="size-[16vh]" :value="rankingUrl" :label="t('live.qr.label')" />
-      <span class="text-[1.4vh] font-medium">{{ t('live.qr.caption') }}</span>
+      <span class="text-[clamp(1.125rem,2.2vh,1.5rem)] font-medium">{{
+        t('live.qr.caption')
+      }}</span>
     </aside>
     <footer class="flex items-center gap-4 border-t border-slate-800 px-8 py-3">
       <LiveIndicator
+        large
         :status="live.status.value"
         :stale="event.stale.value || rankings.stale.value"
         :updated-at="event.updatedAt.value"
