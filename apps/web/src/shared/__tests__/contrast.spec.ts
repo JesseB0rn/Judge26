@@ -107,3 +107,10 @@ it('every ring halo in the components uses the 70 % that the ratios above assume
     )
   expect(lighter).toEqual([])
 })
+
+it('D6-T01: fonts come from the bundle, not a third-party host', () => {
+  // A Google Fonts import was an extra render-blocking request that told Google about every
+  // visitor, children at public result pages included (ANI-60).
+  expect(css).not.toMatch(/fonts\.(googleapis|gstatic)\.com/)
+  expect(css).toContain("@import '@fontsource-variable/inter'")
+})

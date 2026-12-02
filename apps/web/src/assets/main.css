@@ -1,5 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
+/* D6-02 (ANI-60): Inter comes from the bundle only; no request to a third-party font host. */
 @import '@fontsource-variable/inter';
 @import 'tailwindcss';
 @import 'tw-animate-css';
