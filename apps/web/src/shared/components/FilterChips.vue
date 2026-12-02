@@ -23,10 +23,10 @@ const model = defineModel<string>({ required: true })
       type="button"
       role="radio"
       :aria-checked="model === option.value"
-      class="min-h-10 rounded-full border px-4 text-sm font-medium transition-colors"
+      class="min-h-10 pointer-coarse:min-h-11 rounded-full border px-4 text-sm font-medium transition-colors"
       :class="
         model === option.value
-          ? 'border-foreground bg-foreground text-background'
+          ? 'border-primary bg-primary/10 text-primary'
           : 'bg-background hover:bg-muted'
       "
       @click="model = option.value"

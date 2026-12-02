@@ -41,7 +41,7 @@ onMounted(load)
     <CardHeader>
       <CardTitle class="flex items-center gap-2">
         {{ t('system.status.backend') }}
-        <Badge v-if="info" data-testid="backend-status-badge">{{
+        <Badge v-if="info" variant="success" data-testid="backend-status-badge">{{
           t('system.status.online')
         }}</Badge>
         <Badge v-else-if="error" variant="destructive" data-testid="backend-status-badge">

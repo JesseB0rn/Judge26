@@ -101,7 +101,11 @@ describe('AssignmentBoard (M8-E)', () => {
 
   it('M8-25: shows tables by category with judge slots, teams and trays', () => {
     const wrapper = mountBoard()
-    expect(wrapper.findAll('[data-testid=category-divider]').map((d) => d.text())).toEqual([
+    // D4-04: dividers show the code; the full name is the label for screen readers.
+    const names = wrapper
+      .findAll('[data-testid=category-divider] > span[aria-label]')
+      .map((d) => d.attributes('aria-label'))
+    expect(names).toEqual([
       expect.stringContaining('Junior'),
       expect.stringContaining('Elementary'),
     ])

@@ -34,7 +34,7 @@ watch(
 
 /** Event tab where each step is done. */
 const TAB: Record<SetupStepKey, string> = {
-  days: 'overview',
+  days: 'setup',
   categories: 'categories',
   rounds: 'categories',
   tables: 'assignments',
@@ -81,7 +81,9 @@ function summary(step: SetupStep): string {
 }
 
 function link(step: SetupStep): RouteLocationRaw {
-  return { name: 'event', params: { id: props.event.id }, query: { tab: TAB[step.key] } }
+  // D4-03: the days are edited right below the checklist.
+  const hash = step.key === 'days' ? '#days' : undefined
+  return { name: 'event', params: { id: props.event.id }, query: { tab: TAB[step.key] }, hash }
 }
 
 /**
@@ -151,7 +153,7 @@ defineExpose({ reload: load })
         >
           <CircleCheckIcon
             v-if="step.done"
-            class="size-5 shrink-0 text-green-600"
+            class="size-5 shrink-0 text-success"
             aria-hidden="true"
           />
           <CircleIcon v-else class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -178,7 +180,7 @@ defineExpose({ reload: load })
               >
                 <CircleCheckIcon
                   v-if="line.done"
-                  class="size-4 shrink-0 text-green-600"
+                  class="size-4 shrink-0 text-success"
                   aria-hidden="true"
                 />
                 <CircleIcon

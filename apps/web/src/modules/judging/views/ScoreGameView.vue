@@ -23,6 +23,7 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import ScoreSheet from '@/modules/scoring/components/ScoreSheet.vue'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
+import NotYourTable from '../components/NotYourTable.vue'
 import { backTarget } from '@/shared/composables/useQueryRefs'
 import { formatDay } from '@/shared/format'
 import { useLiveUpdates } from '@/modules/live/useLiveUpdates'
@@ -113,6 +114,14 @@ const showMissing = ref(false)
 onMounted(() => {
   installAutoSync()
   void s.load()
+})
+
+/** What the action bar says when there is nothing to do on the sheet (D2-06). */
+const sheetStatus = computed(() => {
+  if (s.status.value === 'finalized') return t('judging.sheet.final')
+  if (s.status.value === 'submitted') return t('judging.sheet.waiting')
+  if (s.locked.value) return `${gateLabel(s.gate.value)} · ${t('judging.sheet.opensByItself')}`
+  return ''
 })
 
 // A locked sheet unlocks without a reload when the round is released or the check confirmed
@@ -269,7 +278,12 @@ function setManualPoints(raw: string | number) {
       {{ back.review ? t('judging.reviewQueue') : t('judging.myGames') }}
     </RouterLink>
 
-    <ErrorAlert :error="s.loadError.value" />
+    <NotYourTable
+      v-if="s.loadError.value?.kind === 'forbidden'"
+      kind="game"
+      :to="back.review ? back.to : { name: 'judging' }"
+    />
+    <ErrorAlert v-else :error="s.loadError.value" />
     <Skeleton v-if="s.loading.value && !p" class="h-28 w-full" />
 
     <template v-if="p">
@@ -301,7 +315,7 @@ function setManualPoints(raw: string | number) {
               <ScoreStateBadge :state="state" size="lg" />
               <span
                 v-if="s.correcting.value"
-                class="rounded-full border border-violet-300 bg-violet-50 px-3 py-1 text-sm font-medium text-violet-900"
+                class="rounded-full border border-accent-edge bg-accent-surface px-3 py-1 text-sm font-medium text-accent-ink"
                 >{{ t('judging.sheet.correcting') }}</span
               >
               <SaveIndicator
@@ -327,9 +341,14 @@ function setManualPoints(raw: string | number) {
           </div>
           <div
             class="flex min-w-24 flex-col items-end rounded-xl border-2 px-3 py-1.5"
-            :class="state === 'final' ? 'border-emerald-400' : 'border-foreground/80'"
+            :class="
+              state === 'final'
+                ? 'border-success-edge bg-success-surface text-success-ink'
+                : 'border-highlight bg-highlight text-highlight-foreground'
+            "
           >
-            <span class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">{{
+            <!-- The scoreboard: Scoreboard Yellow marks what is happening now (ANI-60). -->
+            <span class="text-xs font-semibold tracking-wider uppercase">{{
               t('judging.sheet.total')
             }}</span>
             <span
@@ -352,11 +371,18 @@ function setManualPoints(raw: string | number) {
       />
 
       <!-- What is going on with this sheet. -->
-      <Alert v-if="s.notice.value" role="alert" class="border-amber-300 bg-amber-50 text-amber-950">
+      <Alert
+        v-if="s.notice.value"
+        role="alert"
+        class="border-warning-edge bg-warning-surface text-warning-ink"
+      >
         <CircleAlertIcon />
         <AlertDescription data-testid="sync-notice">{{ s.notice.value }}</AlertDescription>
       </Alert>
-      <Alert v-if="s.fromCache.value" class="border-amber-300 bg-amber-50 text-amber-950">
+      <Alert
+        v-if="s.fromCache.value"
+        class="border-warning-edge bg-warning-surface text-warning-ink"
+      >
         <CloudOffIcon />
         <AlertTitle>{{ t('judging.sheet.noConnection') }}</AlertTitle>
         <AlertDescription>{{ t('judging.sheet.offline') }}</AlertDescription>
@@ -374,7 +400,7 @@ function setManualPoints(raw: string | number) {
         }}</AlertTitle>
         <AlertDescription>{{ sheet.review_note }}</AlertDescription>
       </Alert>
-      <Alert v-if="state === 'submitted'" class="border-sky-300 bg-sky-50 text-sky-950">
+      <Alert v-if="state === 'submitted'" class="border-info-edge bg-info-surface text-info-ink">
         <AlertTitle>{{ t('judging.sheet.waiting') }}</AlertTitle>
         <AlertDescription>{{
           t('judging.sheet.submittedBy', {
@@ -384,7 +410,7 @@ function setManualPoints(raw: string | number) {
       </Alert>
       <Alert
         v-if="state === 'final' && !s.correcting.value"
-        class="border-emerald-300 bg-emerald-50 text-emerald-950"
+        class="border-success-edge bg-success-surface text-success-ink"
       >
         <CheckIcon />
         <AlertTitle>{{ t('judging.sheet.final') }}</AlertTitle>
@@ -414,7 +440,7 @@ function setManualPoints(raw: string | number) {
       <!-- M10-B: scoring waits for the release, the team's check or the parts check. -->
       <Alert
         v-if="s.locked.value && s.status.value !== 'submitted' && s.status.value !== 'finalized'"
-        class="border-amber-300 bg-amber-50 text-amber-950"
+        class="border-warning-edge bg-warning-surface text-warning-ink"
         data-testid="sheet-locked"
         :data-gate="s.gate.value"
       >
@@ -580,18 +606,19 @@ function setManualPoints(raw: string | number) {
               <button
                 v-if="!s.complete.value"
                 type="button"
-                class="flex min-h-12 flex-1 items-center gap-2 rounded-lg px-2 text-left text-amber-800 hover:bg-amber-50"
+                class="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left text-warning hover:bg-warning-surface"
                 data-testid="missing"
                 @click="scrollToMissing"
               >
                 <CircleAlertIcon class="size-5 shrink-0" />
-                <span class="text-sm">
+                <!-- D3-03: one line; the list scrolls to the first missing criterion. -->
+                <span class="min-w-0 truncate text-sm">
                   <strong>{{ t('judging.sheet.missing', { count: missingLabels.length }) }}</strong>
                   {{ missingLabels.slice(0, 3).join(', ')
                   }}{{ missingLabels.length > 3 ? ', …' : '' }}
                 </span>
               </button>
-              <span v-else class="flex flex-1 items-center gap-2 text-sm text-emerald-700">
+              <span v-else class="flex flex-1 items-center gap-2 text-sm text-success">
                 <CheckIcon class="size-5" /> {{ t('judging.sheet.ready') }}
               </span>
               <Button size="touch" class="min-w-40" :disabled="s.busy.value" @click="requestSubmit">
@@ -619,7 +646,7 @@ function setManualPoints(raw: string | number) {
 
             <!-- Head judge: correct a final score. -->
             <template v-else-if="s.correcting.value">
-              <span class="flex-1 text-sm text-violet-900">
+              <span class="flex-1 text-sm text-accent-ink">
                 {{ t('judging.sheet.correctingHint') }}
               </span>
               <Button size="touch" variant="outline" @click="s.cancelCorrection">{{
@@ -639,16 +666,13 @@ function setManualPoints(raw: string | number) {
               </Button>
             </template>
 
+            <!-- D2-06: nothing to do here; the bar says why instead of offering a second back. -->
             <template v-else>
-              <span class="flex-1" />
-              <Button size="touch" as-child>
-                <RouterLink :to="back.to"
-                  ><ArrowLeftIcon />
-                  {{
-                    back.review ? t('judging.sheet.backToReview') : t('judging.sheet.backToGames')
-                  }}</RouterLink
-                >
-              </Button>
+              <span
+                class="flex min-h-12 flex-1 items-center text-sm text-muted-foreground"
+                data-testid="sheet-status"
+                >{{ sheetStatus }}</span
+              >
             </template>
           </div>
         </div>

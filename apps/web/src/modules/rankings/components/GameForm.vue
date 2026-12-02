@@ -19,6 +19,7 @@ import type {
 } from '@/shared/types/records'
 import { deleteGame, saveGame } from '../api'
 import { secondsToMs } from '../lib'
+import { confirmAction } from '@/shared/confirm'
 
 /**
  * Result form of a team in a round. Created each time the dialog opens, so its
@@ -92,7 +93,11 @@ const save = useSubmit(async () => {
 const remove = useSubmit(async () => {
   if (
     !current.value ||
-    !confirm(t('rankings.game.confirmDelete', { attempt: current.value.attempt }))
+    !(await confirmAction({
+      title: t('rankings.game.confirmDelete', { attempt: current.value.attempt }),
+      confirmLabel: t('common.delete'),
+      destructive: true,
+    }))
   ) {
     return
   }

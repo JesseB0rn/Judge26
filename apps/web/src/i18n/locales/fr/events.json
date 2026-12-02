@@ -14,7 +14,10 @@
     "endOf": "Fin le {day}",
     "empty": "Aucun jour de compétition pour l’instant.",
     "labelPlaceholder": "p. ex. Jour 1",
-    "add": "Ajouter un jour"
+    "add": "Ajouter un jour",
+    "confirmDelete": "Supprimer {day} ?",
+    "confirmDeleteDetail": "Ses blocs d’horaire sont supprimés et les tours de ce jour perdent leur place dans le planificateur. Cette action est irréversible.",
+    "delete": "Supprimer le jour"
   },
   "form": {
     "editTitle": "Modifier l’événement",
@@ -66,11 +69,14 @@
   },
   "nav": {
     "label": "Événement",
-    "print": "Imprimer"
+    "print": "Imprimer",
+    "section": "Section"
   },
   "list": {
     "description": "Les compétitions auxquelles vous avez accès.",
-    "empty": "Aucun événement disponible."
+    "empty": "Aucun événement disponible.",
+    "current": "En cours",
+    "dates": "Dates"
   },
   "publish": {
     "title": "Publier avant la fin de la configuration ?",
@@ -84,5 +90,10 @@
     "emptyHint": "Configurer jours, catégories et tours pas à pas.",
     "template": "À partir d’un modèle",
     "templateHint": "Reprendre jours, catégories, règles, tours et tables de la bibliothèque."
+  },
+  "overview": {
+    "status": "État",
+    "waiting": "Aucune feuille de score n’attend le contrôle | Une feuille de score attend le contrôle | {count} feuilles de score attendent le contrôle",
+    "editDays": "Modifier les jours dans Configuration"
   }
 }

@@ -11,6 +11,7 @@ import { deleteCategory, listEventCategories, listTemplates } from '../api'
 import CategoryFormDialog from './CategoryFormDialog.vue'
 import CategoryRoundsGrid from './CategoryRoundsGrid.vue'
 import CopyCategoryDialog from './CopyCategoryDialog.vue'
+import { confirmAction } from '@/shared/confirm'
 
 const props = defineProps<{ event: EventRecord; editable: boolean }>()
 const session = useSessionStore()
@@ -31,7 +32,14 @@ const toLibrarySource = ref<CategoryRecord>()
 
 const remove = useSubmit(
   async (c: CategoryRecord) => {
-    if (!confirm(t('categories.confirmDelete', { code: c.code }))) return
+    if (
+      !(await confirmAction({
+        title: t('categories.confirmDelete', { code: c.code }),
+        confirmLabel: t('common.deleteItem', { item: c.code }),
+        destructive: true,
+      }))
+    )
+      return
     await deleteCategory(c.id)
     await load()
   },

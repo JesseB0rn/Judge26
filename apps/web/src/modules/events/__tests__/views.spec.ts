@@ -35,6 +35,7 @@ describe('event views', () => {
     ])
     mocked.getEvent.mockResolvedValue(makeEvent())
     mocked.listDays.mockResolvedValue([])
+    mocked.listAllDayDates.mockResolvedValue([])
   })
   afterEach(() => document.body.replaceChildren())
 
@@ -44,6 +45,25 @@ describe('event views', () => {
     expect(text).toContain('WRO Final')
     expect(text).toContain('Draft Cup')
     expect(text).not.toContain('Registration')
+  })
+
+  it('D4-08: shows when events take place and hides archived ones until asked', async () => {
+    mocked.listEvents.mockResolvedValue([
+      makeEvent({ id: 'e1', name: 'WRO Final' }),
+      makeEvent({ id: 'e3', name: 'Old Cup', status: 'archived' }),
+    ])
+    mocked.listAllDayDates.mockResolvedValue([
+      { event: 'e1', date: '2026-06-13 00:00:00.000Z' },
+      { event: 'e1', date: '2026-06-14 00:00:00.000Z' },
+    ])
+    const { wrapper } = await mountView(EventListView)
+    const list = () => wrapper.get('[data-testid=event-list]').text()
+    expect(list()).toContain('WRO Final')
+    expect(list()).not.toContain('Old Cup')
+    expect(wrapper.get('[data-testid=event-dates]').text()).toBe('13–14 Jun 2026')
+
+    await click(buttonByText('All'))
+    expect(list()).toContain('Old Cup')
   })
 
   it('only admins can create events (M1-06)', async () => {
@@ -265,6 +285,11 @@ describe('event views', () => {
     expect(wrapper.get('[data-testid=competition-days]').text()).toContain('Day 1')
 
     mocked.deleteDay.mockResolvedValue(true)
+    // D4-01: deleting a day is confirmed, with what it takes along; Cancel keeps it.
+    const ask = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+    await click(wrapper.get('button[aria-label="Remove 2026-06-13"]').element as HTMLElement)
+    expect(ask).toHaveBeenLastCalledWith(expect.stringContaining('schedule blocks are deleted'))
+    expect(mocked.deleteDay).not.toHaveBeenCalled()
     await click(wrapper.get('button[aria-label="Remove 2026-06-13"]').element as HTMLElement)
     expect(mocked.deleteDay).toHaveBeenCalledWith('d1')
   })

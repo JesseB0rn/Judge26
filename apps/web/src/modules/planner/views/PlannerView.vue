@@ -14,6 +14,7 @@ import {
   RectangleVerticalIcon,
   SettingsIcon,
   Undo2Icon,
+  ChevronRightIcon,
 } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -607,25 +608,27 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
+    <!-- D4-05: a few warnings are shown open; the warning tone, not a red bar. -->
     <details
       v-if="data.internal && issueList.length"
-      class="mb-3 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm print:hidden"
+      :open="issueList.length <= 3"
+      class="mb-3 rounded-md border border-warning-edge bg-warning-surface px-3 py-2 text-sm text-warning-ink print:hidden"
       data-testid="planner-issues"
     >
-      <summary class="flex cursor-pointer items-center gap-2 font-medium">
-        <AlertTriangleIcon class="size-4 text-destructive" />
+      <summary class="flex cursor-pointer items-center gap-2 font-medium pointer-coarse:min-h-11">
+        <AlertTriangleIcon class="size-4" />
         {{ t('planner.view.warnings', issueList.length) }}
       </summary>
       <ul class="mt-2 flex flex-col gap-1">
         <li v-for="entry in issueList" :key="entry.key" class="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            class="font-medium underline-offset-2 hover:underline"
+            class="font-medium underline-offset-2 hover:underline pointer-coarse:min-h-11"
             @click="openItem(entry.issue.items[0]!)"
           >
             {{ entry.names.join(' / ') }}
           </button>
-          <span class="text-muted-foreground">{{ issueText(entry.issue) }}</span>
+          <span class="opacity-90">{{ issueText(entry.issue) }}</span>
         </li>
       </ul>
     </details>
@@ -637,9 +640,23 @@ onBeforeUnmount(() => {
     >
       {{ t('planner.view.narrow') }}
     </p>
-    <p v-if="editable" class="mb-2 text-xs text-muted-foreground print:hidden">
-      {{ t('planner.view.help') }}
-    </p>
+    <!-- D4-05 (ANI-34): the how-to is one tap away instead of a paragraph over the canvas. -->
+    <details
+      v-if="editable"
+      class="group mb-2 text-xs text-muted-foreground print:hidden"
+      data-testid="planner-help"
+    >
+      <summary
+        class="inline-flex cursor-pointer list-none items-center gap-1 font-medium pointer-coarse:min-h-11"
+      >
+        <ChevronRightIcon
+          class="size-3.5 transition-transform group-open:rotate-90"
+          aria-hidden="true"
+        />
+        {{ t('planner.view.helpTitle') }}
+      </summary>
+      <p class="mt-1 max-w-3xl">{{ t('planner.view.help') }}</p>
+    </details>
 
     <PlannerBoard
       ref="board"

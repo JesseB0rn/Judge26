@@ -267,6 +267,28 @@ describe('M5 judge interface and scoring workflow', () => {
     expect(payload.sheet).toBeNull()
   })
 
+  it('D2-04: the review count names the sheets waiting in the user’s review events', async () => {
+    const ctx = await setup()
+    type Count = { waiting: number; events: { id: string; name: string; waiting: number }[] }
+    const count = (user: TestUser) =>
+      user.pb.send<Count>('/api/judging/review-count', { method: 'GET' })
+
+    expect(await count(ctx.headJudge)).toEqual({
+      waiting: 0,
+      events: [{ id: ctx.event.id, name: ctx.event.name, waiting: 0 }],
+    })
+    await submitted(ctx)
+    expect((await count(ctx.headJudge)).waiting).toBe(1)
+    expect((await count(ctx.manager)).events).toEqual([
+      { id: ctx.event.id, name: ctx.event.name, waiting: 1 },
+    ])
+    // Judges do not review: no events, nothing waiting.
+    expect(await count(ctx.judge)).toEqual({ waiting: 0, events: [] })
+
+    await post(ctx.headJudge, ctx, 'approve')
+    expect((await count(ctx.headJudge)).waiting).toBe(0)
+  })
+
   it('M5-T08: submitting a valid sheet sets the status to submitted; the judge can no longer edit', async () => {
     const ctx = await setup()
     const res = await post(ctx.judge, ctx, 'submit', {

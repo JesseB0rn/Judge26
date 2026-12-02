@@ -44,7 +44,8 @@
     "steps": "Passi del controllo del robot",
     "previous": "Precedente",
     "next": "Squadra successiva",
-    "finish": "Concludi il controllo del robot"
+    "finish": "Concludi il controllo del robot",
+    "chooseTeam": "Scegli una squadra"
   },
   "review": {
     "waiting": "In attesa di verifica",
@@ -111,6 +112,8 @@
     "todo": "Da fare",
     "progress": "{done} di {total} valutate",
     "empty": "Non è ancora assegnato/a a nessun tavolo.",
+    "emptyNext": "Il giudice capo la assegna a un tavolo. Le sue manche compaiono qui appena succede, senza ricaricare.",
+    "schedule": "Programma di {event}",
     "toReview": "Vai alla coda di verifica",
     "yourTable": "Lei è al",
     "steppingIn": "Sta giudicando al",
@@ -151,8 +154,6 @@
     "saveCorrection": "Salva la correzione",
     "points": "{points} punti",
     "correct": "Correggi il punteggio",
-    "backToReview": "Torna alla coda di verifica",
-    "backToGames": "Torna alle mie manche",
     "returnTitle": "Rimanda al giudice",
     "returnDescription": "Il giudice vede il motivo e può correggere e inviare di nuovo il foglio.",
     "returnConfirm": "Rimanda il foglio",
@@ -165,11 +166,12 @@
     "mulliganBy": "Ripetizione concessa da {name}",
     "mulliganMeanwhile": "Nel frattempo è stata concessa una ripetizione. Le modifiche salvate su questo dispositivo appartenevano alla prova scartata e non sono state applicate.",
     "zeroPointsTime": "0 punti: questa manche conta come {time} (regola del regolamento). Il tempo misurato resta sul foglio.",
-    "submittedTeam": "Punteggio di {team} inviato."
+    "submittedTeam": "Punteggio di {team} inviato.",
+    "opensByItself": "si apre da sola"
   },
   "program": {
     "label": "Programma",
-    "placeholder": "Nome del programma sul robot",
+    "placeholder": "Nome del programma",
     "none": "Nessun programma registrato al controllo del robot.",
     "edit": "Modifica programma",
     "verify": "Prima della partenza, verificare che questo programma sia selezionato sul robot.",
@@ -202,5 +204,11 @@
     "noJudges": "Nessun giudice assegnato",
     "open": "Giudicare a un tavolo",
     "switch": "Cambia tavolo"
+  },
+  "notYours": {
+    "title": "Non è al suo tavolo",
+    "game": "Solo i giudici del suo tavolo e il giudice capo possono aprire questa manche. Le sue manche sono nel suo elenco.",
+    "check": "Solo i giudici di questo tavolo e il giudice capo possono aprire questo controllo del robot. I suoi controlli sono nel suo elenco.",
+    "open": "Apri le mie manche"
   }
 }

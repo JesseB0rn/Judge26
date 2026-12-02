@@ -53,6 +53,7 @@ import RulesetBuilder from '../components/RulesetBuilder.vue'
 import RulesetEditor from '../components/RulesetEditor.vue'
 import EditorModeToggle from '@/shared/diagram/EditorModeToggle.vue'
 import ScoreSheet from '../components/ScoreSheet.vue'
+import { confirmAction } from '@/shared/confirm'
 
 /**
  * Games of a category, each with its own versioned scoring ruleset (M2) and a live score sheet
@@ -182,7 +183,13 @@ const save = useSubmit(
 const publishSubmit = useSubmit(
   async () => {
     if (!selected.value || !parsed.value.ruleset) return
-    if (!confirm(t('scoring.view.confirmPublish', { version: selected.value.version }))) return
+    if (
+      !(await confirmAction({
+        title: t('scoring.view.confirmPublish', { version: selected.value.version }),
+        confirmLabel: t('events.detail.publish'),
+      }))
+    )
+      return
     const published = await publish(selected.value.id, parsed.value.definition)
     applyLocal(versions.value.map((v) => (v.id === published.id ? published : v)))
   },
@@ -192,7 +199,11 @@ const publishSubmit = useSubmit(
 const remove = useSubmit(async () => {
   if (
     !selected.value ||
-    !confirm(t('scoring.view.confirmDeleteDraft', { version: selected.value.version }))
+    !(await confirmAction({
+      title: t('scoring.view.confirmDeleteDraft', { version: selected.value.version }),
+      confirmLabel: t('common.delete'),
+      destructive: true,
+    }))
   )
     return
   const id = selected.value.id
@@ -222,7 +233,14 @@ const removeRule = useSubmit(
   async () => {
     const rule = selectedRule.value
     if (!rule) return
-    if (!confirm(t('scoring.view.confirmDeleteGame', { game: rule.name }))) return
+    if (
+      !(await confirmAction({
+        title: t('scoring.view.confirmDeleteGame', { game: rule.name }),
+        confirmLabel: t('common.deleteItem', { item: rule.name }),
+        destructive: true,
+      }))
+    )
+      return
     await deleteGameRule(rule.id)
     game.value = ''
     await load()
@@ -348,7 +366,7 @@ onMounted(() => load())
         </NativeSelect>
         <Badge
           v-if="selected"
-          :variant="selected.status === 'published' ? 'default' : 'outline'"
+          :variant="selected.status === 'published' ? 'success' : 'outline'"
           data-testid="ruleset-status"
         >
           {{

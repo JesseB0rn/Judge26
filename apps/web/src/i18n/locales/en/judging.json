@@ -44,7 +44,8 @@
     "steps": "Robot check steps",
     "previous": "Previous",
     "next": "Next team",
-    "finish": "Finish robot check"
+    "finish": "Finish robot check",
+    "chooseTeam": "Choose a team"
   },
   "review": {
     "waiting": "Waiting for review",
@@ -111,6 +112,8 @@
     "todo": "To do",
     "progress": "{done} of {total} scored",
     "empty": "You are not assigned to a table yet.",
+    "emptyNext": "The head judge places you at a table. Your games appear here as soon as that happens, without refreshing.",
+    "schedule": "Schedule of {event}",
     "toReview": "Go to the review queue",
     "yourTable": "You are at",
     "steppingIn": "You are judging at",
@@ -151,8 +154,6 @@
     "saveCorrection": "Save correction",
     "points": "{points} points",
     "correct": "Correct score",
-    "backToReview": "Back to review queue",
-    "backToGames": "Back to my games",
     "returnTitle": "Return to the judge",
     "returnDescription": "The judge sees the reason and can fix and resubmit the sheet.",
     "returnConfirm": "Return sheet",
@@ -165,11 +166,12 @@
     "mulliganBy": "Re-run granted by {name}",
     "mulliganMeanwhile": "A re-run was granted meanwhile. The changes stored on this device belonged to the discarded run and were not applied.",
     "zeroPointsTime": "0 points: this run counts as {time} (ruleset rule). The measured time stays on the sheet.",
-    "submittedTeam": "Score of {team} submitted."
+    "submittedTeam": "Score of {team} submitted.",
+    "opensByItself": "opens by itself"
   },
   "program": {
     "label": "Program",
-    "placeholder": "Name of the program on the robot",
+    "placeholder": "Program name",
     "none": "No program recorded at the robot check.",
     "edit": "Change program",
     "verify": "Check that this program is selected on the robot before starting.",
@@ -202,5 +204,11 @@
     "noJudges": "No judge assigned",
     "open": "Judge at a table",
     "switch": "Switch table"
+  },
+  "notYours": {
+    "title": "This is not on your table",
+    "game": "Only the judges at its table and the head judge can open this game. Your own games are in your list.",
+    "check": "Only the judges at this table and the head judge can open its robot check. Your own checks are in your list.",
+    "open": "Open my games"
   }
 }

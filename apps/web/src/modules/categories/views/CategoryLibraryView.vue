@@ -12,6 +12,7 @@ import { deleteCategory, listTemplates } from '../api'
 import CategoryFormDialog from '../components/CategoryFormDialog.vue'
 import CategoryTable from '../components/CategoryTable.vue'
 import CopyCategoryDialog from '../components/CopyCategoryDialog.vue'
+import { confirmAction } from '@/shared/confirm'
 
 const { data: templates, loading, error, load } = useLoader(listTemplates)
 const events = useLoader(listEvents)
@@ -28,7 +29,14 @@ const copySource = ref<CategoryRecord>()
 
 const remove = useSubmit(
   async (c: CategoryRecord) => {
-    if (!confirm(t('categories.library.confirmDelete', { code: c.code }))) return
+    if (
+      !(await confirmAction({
+        title: t('categories.library.confirmDelete', { code: c.code }),
+        confirmLabel: t('common.deleteItem', { item: c.code }),
+        destructive: true,
+      }))
+    )
+      return
     await deleteCategory(c.id)
     await load()
   },

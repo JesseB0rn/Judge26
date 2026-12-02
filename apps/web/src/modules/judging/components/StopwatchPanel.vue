@@ -63,18 +63,19 @@ function save() {
 
 <template>
   <section
-    class="flex flex-col gap-3 rounded-xl border p-3 sm:flex-row sm:items-center"
-    :class="phase === 'running' ? 'border-sky-400 bg-sky-50/60' : 'bg-card'"
+    class="flex flex-wrap items-center gap-3 rounded-xl border p-3"
+    :class="phase === 'running' ? 'border-info-edge bg-info-surface/60' : 'bg-card'"
     :aria-label="t('judging.stopwatch.title')"
     data-testid="stopwatch"
   >
-    <div class="min-w-44">
+    <!-- D3-03: time and buttons share a row on phones too. -->
+    <div class="min-w-0 sm:min-w-44">
       <div class="text-xs font-medium tracking-wide text-muted-foreground uppercase">
         {{ label }}
       </div>
       <div
         class="font-mono text-4xl font-semibold tabular-nums"
-        :class="{ 'text-sky-800': phase === 'running' }"
+        :class="{ 'text-info': phase === 'running' }"
         data-testid="stopwatch-display"
         aria-live="off"
       >
@@ -117,7 +118,7 @@ function save() {
         v-if="phase !== 'running'"
         size="touch"
         :disabled="disabled"
-        class="min-w-32"
+        class="min-w-28"
         @click="emit('start')"
       >
         <PlayIcon />
@@ -157,9 +158,12 @@ function save() {
         size="touch"
         variant="outline"
         :disabled="disabled"
+        :aria-label="t('judging.stopwatch.edit')"
+        :title="t('judging.stopwatch.edit')"
         @click="edit"
       >
-        <PencilIcon /> {{ t('judging.stopwatch.edit') }}
+        <!-- Phones: the pencil alone, so time, Start and Edit share one row (D3-03). -->
+        <PencilIcon /> <span class="hidden sm:inline">{{ t('judging.stopwatch.edit') }}</span>
       </Button>
     </div>
   </section>

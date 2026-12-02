@@ -6,7 +6,16 @@ import type { EventCheckProgress, RoundProgress } from '../types'
 import ChecksView from '../views/ChecksView.vue'
 
 vi.mock('../api')
-vi.mock('@/modules/live/useLiveUpdates', () => ({ useLiveUpdates: vi.fn<() => void>() }))
+vi.mock('@/modules/live/useLiveUpdates', async () => {
+  const { ref } = await import('vue')
+  return {
+    useLiveUpdates: vi.fn<() => unknown>(() => ({
+      status: ref('live'),
+      lastChecked: ref(undefined),
+      check: vi.fn<() => void>(),
+    })),
+  }
+})
 const mocked = vi.mocked(api)
 
 const headJudge = { roles: [makeRole('head_judge', 'event1')] }

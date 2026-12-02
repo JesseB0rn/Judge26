@@ -68,9 +68,9 @@ describe('EventScheduleTab', () => {
     expect(wrapper.get('[data-testid=schedule-issues]').text()).toContain(
       'One conflict in the current schedule',
     )
-    expect(wrapper.get('[data-testid=schedule-issues]').text()).toContain(
-      'Alpha (Round 1): That sequence number is already used on this table in this round.',
-    )
+    const group = wrapper.get('[data-testid=issue-group]').text()
+    expect(group).toContain('That sequence number is already used on this table in this round.')
+    expect(group).toContain('Alpha (Round 1)')
   })
 
   it('shows the server message for issue codes it does not know', async () => {
@@ -78,9 +78,7 @@ describe('EventScheduleTab', () => {
       { code: 'something_new', field: 'sequence', gameId: 'g1', message: 'As sent.' },
     ])
     const { wrapper } = await mountTab()
-    expect(wrapper.get('[data-testid=schedule-issues]').text()).toContain(
-      'Alpha (Round 1): As sent.',
-    )
+    expect(wrapper.get('[data-testid=issue-group]').text()).toContain('As sent.')
   })
 
   it('explains why staff without manager access cannot generate the schedule', async () => {

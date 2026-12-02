@@ -14,7 +14,10 @@
     "endOf": "Fine il {day}",
     "empty": "Ancora nessun giorno di gara.",
     "labelPlaceholder": "p. es. Giorno 1",
-    "add": "Aggiungi giorno"
+    "add": "Aggiungi giorno",
+    "confirmDelete": "Eliminare {day}?",
+    "confirmDeleteDetail": "I suoi blocchi del programma vengono eliminati e i turni di quel giorno perdono il loro posto nel pianificatore. L’operazione è irreversibile.",
+    "delete": "Elimina giorno"
   },
   "form": {
     "editTitle": "Modifica evento",
@@ -66,11 +69,14 @@
   },
   "nav": {
     "label": "Evento",
-    "print": "Stampa"
+    "print": "Stampa",
+    "section": "Sezione"
   },
   "list": {
     "description": "Le competizioni a cui ha accesso.",
-    "empty": "Nessun evento disponibile."
+    "empty": "Nessun evento disponibile.",
+    "current": "In corso",
+    "dates": "Date"
   },
   "publish": {
     "title": "Pubblicare prima che la configurazione sia terminata?",
@@ -84,5 +90,10 @@
     "emptyHint": "Configurare giorni, categorie e turni passo dopo passo.",
     "template": "Da un modello",
     "templateHint": "Riprendere giorni, categorie, regolamenti, turni e tavoli dalla biblioteca."
+  },
+  "overview": {
+    "status": "Stato",
+    "waiting": "Nessun foglio di punteggio in attesa di verifica | Un foglio di punteggio in attesa di verifica | {count} fogli di punteggio in attesa di verifica",
+    "editDays": "Modifica i giorni in Configurazione"
   }
 }

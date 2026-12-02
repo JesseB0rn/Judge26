@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { t } from '@/i18n'
 import { computed, ref } from 'vue'
-import { WandSparklesIcon } from '@lucide/vue'
+import { TriangleAlertIcon, WandSparklesIcon } from '@lucide/vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
 import { useSubmit } from '@/shared/composables/useSubmit'
 import { generateSchedule, type GenerationOutcome, type ScheduleIssue } from '../api'
-import { issueMessage, reasonLabel } from '../lib'
+import { groupIssues, issueMessage, reasonLabel } from '../lib'
 
 const props = defineProps<{
   eventId: string
@@ -20,8 +20,9 @@ const props = defineProps<{
 const emit = defineEmits<{ changed: [] }>()
 
 const outcome = ref<GenerationOutcome>()
-const issueLabel = (issue: ScheduleIssue) =>
-  `${props.labels[issue.gameId] ?? issue.gameId}: ${issueMessage(issue)}`
+const groups = computed(() => groupIssues(props.issues))
+const gameLabel = (issue: ScheduleIssue) => props.labels[issue.gameId] ?? issue.gameId
+const issueLabel = (issue: ScheduleIssue) => `${gameLabel(issue)}: ${issueMessage(issue)}`
 
 const run = useSubmit(async (dryRun: boolean) => {
   outcome.value = await generateSchedule(props.eventId, dryRun)
@@ -64,11 +65,24 @@ const summary = computed(() => {
         <p v-if="!issues.length" class="text-sm text-muted-foreground">
           {{ t('scheduling.generate.noConflicts') }}
         </p>
-        <Alert v-else variant="destructive">
+        <!--
+          D4-04 (ANI-33): one warning for the list, one line per cause with the games it
+          affects, in the warning tone rather than a wall of red.
+        -->
+        <Alert v-else class="border-warning-edge bg-warning-surface text-warning-ink">
+          <TriangleAlertIcon />
           <AlertTitle>{{ t('scheduling.generate.conflicts', issues.length) }}</AlertTitle>
-          <AlertDescription>
-            <ul class="list-disc pl-5">
-              <li v-for="(issue, i) in issues" :key="i">{{ issueLabel(issue) }}</li>
+          <AlertDescription class="text-warning-ink">
+            <ul class="flex flex-col gap-2">
+              <li v-for="group in groups" :key="group.message" data-testid="issue-group">
+                <span class="font-medium">{{ group.message }}</span>
+                <span class="block opacity-90">{{
+                  t('scheduling.generate.affects', {
+                    games: group.issues.map(gameLabel).join(', '),
+                    count: group.issues.length,
+                  })
+                }}</span>
+              </li>
             </ul>
           </AlertDescription>
         </Alert>

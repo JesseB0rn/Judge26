@@ -213,8 +213,11 @@ test.describe('M5 judge interface and scoring workflow', () => {
     const ctx = await setup({ otherJudge: true })
     await login(page, ctx.otherJudge!.email, ctx.otherJudge!.password)
     await page.goto(`/judging/games/${ctx.first.id}`)
-    await expect(page.getByRole('alert')).toContainText('not assigned to you')
+    // D3-01: access is still denied, explained without alarm and with the way back.
+    await expect(page.getByTestId('not-your-table')).toContainText('This is not on your table')
     await expect(page.getByTestId('team-name')).toHaveCount(0)
+    await page.getByRole('link', { name: 'Open my games' }).click()
+    await expect(page).toHaveURL(/\/judging$/)
   })
 
   test('M5-T13 / M5-T14: scoring continues offline and synchronizes on reconnect', async ({

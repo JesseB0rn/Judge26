@@ -36,6 +36,7 @@ import {
   type StaffStatus,
 } from '../invitations'
 import StaffImportDialog from './StaffImportDialog.vue'
+import { confirmAction } from '@/shared/confirm'
 
 /**
  * Staff of an event (M8-B): who has which role, whether they accepted their invitation, and
@@ -58,8 +59,8 @@ const { sorted, toggle, directionOf } = useSort(staff, {
 const form = reactive({ name: '', email: '', role: 'judge' as Role })
 const importOpen = ref(false)
 
-const STATUS_VARIANT: Record<StaffStatus, 'default' | 'secondary' | 'outline' | 'destructive'> = {
-  active: 'default',
+const STATUS_VARIANT: Record<StaffStatus, 'success' | 'secondary' | 'outline' | 'destructive'> = {
+  active: 'success',
   invited: 'secondary',
   expired: 'destructive',
   revoked: 'outline',
@@ -84,7 +85,14 @@ const add = useSubmit(async () => {
 })
 const remove = useSubmit(async (member: StaffMember) => {
   const name = member.user.name || member.user.email
-  if (!confirm(t('administration.staff.confirmRemove', { name }))) return
+  if (
+    !(await confirmAction({
+      title: t('administration.staff.confirmRemove', { name }),
+      confirmLabel: t('common.removeItem', { item: name }),
+      destructive: true,
+    }))
+  )
+    return
   await removeStaff(props.event.id, member.id)
   await load()
 })

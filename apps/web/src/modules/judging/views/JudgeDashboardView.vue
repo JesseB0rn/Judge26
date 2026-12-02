@@ -4,19 +4,20 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import {
   ArrowLeftRightIcon,
+  CalendarClockIcon,
   ClipboardListIcon,
   CloudOffIcon,
   ListChecksIcon,
   LockIcon,
   MapPinIcon,
   PlayIcon,
-  RefreshCwIcon,
   ScanSearchIcon,
 } from '@lucide/vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
+import LiveRefresh from '@/shared/components/LiveRefresh.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import { toAppError, type AppError } from '@/shared/api/errors'
 import { useSessionStore } from '@/shared/auth/session'
@@ -172,9 +173,20 @@ onMounted(() => {
 onBeforeUnmount(() => window.removeEventListener('online', load))
 // Switching tables (head judges) loads that table.
 watch(seat, () => void load())
+/** Events the user judges at, from their roles: known before any game is placed (D3-01). */
+const judgeEvents = computed(() => {
+  const seen = new Map<string, string>()
+  for (const r of session.roles)
+    if ((r.role === 'judge' || r.role === 'head_judge') && r.event && !seen.has(r.event))
+      seen.set(r.event, r.expand?.event?.name ?? '')
+  return [...seen].map(([id, name]) => ({ id, name }))
+})
+
 // A release, a completed parts check or another device's check shows without a reload (M10-T15).
-useLiveUpdates(
-  () => rows.value[0]?.event.id,
+// Without games yet, the judge's first event is watched, so the first table assignment shows
+// up by itself too (D3-01).
+const live = useLiveUpdates(
+  () => rows.value[0]?.event.id ?? judgeEvents.value[0]?.id,
   () => (offline.value ? undefined : load()),
 )
 
@@ -192,32 +204,30 @@ const context = (row: Assignment) =>
 <template>
   <PageHeader :title="t('shell.nav.judging')" :description="t('judging.dashboard.description')">
     <template #actions>
+      <!-- D3-06: the table comes first; switching it is on its card. -->
       <Button v-if="session.canReview" as-child variant="outline" size="touch">
         <RouterLink :to="{ name: 'judging-checks' }" data-testid="checks-link">
           <ListChecksIcon /> {{ t('checks.title') }}
         </RouterLink>
       </Button>
-      <Button v-if="session.canStepIn" as-child variant="outline" size="touch">
-        <RouterLink :to="{ name: 'judging-tables' }" data-testid="step-in">
-          <ArrowLeftRightIcon />
-          {{ seat ? t('judging.tables.switch') : t('judging.tables.open') }}
-        </RouterLink>
-      </Button>
-      <Button variant="outline" size="touch" :disabled="loading" @click="load">
-        <RefreshCwIcon :class="{ 'animate-spin': loading }" /> {{ t('common.refresh') }}
-      </Button>
+      <LiveRefresh
+        :status="live.status.value"
+        :updated-at="live.lastChecked.value"
+        :loading="loading"
+        @refresh="load"
+      />
     </template>
   </PageHeader>
 
   <div class="flex flex-col gap-4">
     <ErrorAlert :error="error" />
-    <Alert v-if="offline" class="border-amber-300 bg-amber-50 text-amber-950">
+    <Alert v-if="offline" class="border-warning-edge bg-warning-surface text-warning-ink">
       <CloudOffIcon />
       <AlertDescription>{{ t('judging.dashboard.offline') }}</AlertDescription>
     </Alert>
     <Alert
       v-if="pending"
-      class="border-amber-300 bg-amber-50 text-amber-950"
+      class="border-warning-edge bg-warning-surface text-warning-ink"
       data-testid="pending-sync"
     >
       <CloudOffIcon />
@@ -229,11 +239,11 @@ const context = (row: Assignment) =>
     <!-- M10-01: the table the judge is at, so nobody gets lost. -->
     <section
       v-if="atTables.length"
-      class="flex flex-wrap items-center gap-3 rounded-2xl bg-foreground px-4 py-3 text-background"
+      class="flex flex-wrap items-center gap-3 rounded-2xl bg-highlight px-4 py-3 text-highlight-foreground"
       data-testid="my-table"
     >
       <MapPinIcon class="size-6 shrink-0" aria-hidden="true" />
-      <span class="text-sm font-medium opacity-80">{{
+      <span class="text-sm font-medium">{{
         seat ? t('judging.dashboard.steppingIn') : t('judging.dashboard.yourTable')
       }}</span>
       <span
@@ -243,9 +253,30 @@ const context = (row: Assignment) =>
         data-testid="my-table-name"
       >
         <span class="text-2xl font-bold">{{ entry.name }}</span>
-        <span class="text-sm opacity-80">{{ entry.categories.join(', ') }}</span>
+        <span class="text-sm">{{ entry.categories.join(', ') }}</span>
       </span>
+      <RouterLink
+        v-if="session.canStepIn"
+        :to="{ name: 'judging-tables' }"
+        class="ml-auto inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium underline-offset-4 hover:underline"
+        data-testid="step-in"
+      >
+        <ArrowLeftRightIcon class="size-4" aria-hidden="true" />
+        {{ t('judging.tables.switch') }}
+      </RouterLink>
     </section>
+    <!-- Head judges without a seat choose one here. -->
+    <Button
+      v-else-if="session.canStepIn && !loading"
+      as-child
+      variant="outline"
+      size="touch"
+      class="self-start"
+    >
+      <RouterLink :to="{ name: 'judging-tables' }" data-testid="step-in">
+        <ArrowLeftRightIcon /> {{ t('judging.tables.open') }}
+      </RouterLink>
+    </Button>
 
     <!-- The one thing a judge needs right now. -->
     <div
@@ -305,7 +336,7 @@ const context = (row: Assignment) =>
         <span class="block text-muted-foreground">{{ context(nextGame) }}</span>
         <span
           v-if="gateOf(nextGame) && scoreState(nextGame) === 'open'"
-          class="mt-1 flex items-center gap-1 text-sm font-medium text-amber-800"
+          class="mt-1 flex items-center gap-1 text-sm font-medium text-warning"
           data-testid="up-next-locked"
           ><LockIcon class="size-4" /> {{ gateLabel(gateOf(nextGame)) }}</span
         >
@@ -319,7 +350,7 @@ const context = (row: Assignment) =>
     </RouterLink>
     <p
       v-else-if="!loading && scoped.length"
-      class="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-900"
+      class="rounded-xl border border-success-edge bg-success-surface p-4 text-success-ink"
       data-testid="all-done"
     >
       {{ t('judging.dashboard.allDone') }}
@@ -377,7 +408,27 @@ const context = (row: Assignment) =>
       class="rounded-xl border border-dashed p-8 text-center text-muted-foreground"
       data-testid="no-assignments"
     >
-      {{ seat ? t('judging.dashboard.emptyTable') : t('judging.dashboard.empty') }}
+      <span class="block font-medium text-foreground">{{
+        seat ? t('judging.dashboard.emptyTable') : t('judging.dashboard.empty')
+      }}</span>
+      <!-- D3-01: what happens next, instead of a dead end. -->
+      <span v-if="!seat && judgeEvents.length" class="mt-2 block">{{
+        t('judging.dashboard.emptyNext')
+      }}</span>
+      <span
+        v-if="!seat && judgeEvents.length"
+        class="mt-3 flex flex-wrap justify-center gap-2"
+        data-testid="judge-events"
+      >
+        <Button v-for="ev in judgeEvents" :key="ev.id" as-child variant="outline" size="touch">
+          <RouterLink :to="{ name: 'event-planner', params: { id: ev.id } }"
+            ><CalendarClockIcon />
+            {{
+              t('judging.dashboard.schedule', { event: ev.name || t('shell.nav.events') })
+            }}</RouterLink
+          >
+        </Button>
+      </span>
       <RouterLink
         v-if="session.canReview"
         :to="{ name: 'review' }"

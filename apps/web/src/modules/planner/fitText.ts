@@ -28,25 +28,41 @@ function shrink(elements: HTMLElement[], max: number, min: number): HTMLElement[
 }
 
 /**
+ * The smallest font the planner uses: the HIG minimum for text (accessibility.md › Vision:
+ * 11 pt on iOS/iPadOS; D1-02, ANI-02 in docs/design-review/ROADMAP.md).
+ */
+export const MIN_FONT_PX = 11
+
+/** Line height of fitted text at the smallest font, as set by the planner's CSS. */
+const LINE_HEIGHT = 1.1
+
+/**
  * Shrinks the font of each element (down to `min` px) until its content fits without breaking
  * words. Elements that still overflow are marked `data-compact`, so their lines flow inline, and
- * are fitted once more. Those that overflow even then are marked `data-overflow`: their CSS lets
- * them break words and grow beyond their box, so no text is hidden.
+ * are fitted once more. Those that overflow even then are marked `data-overflow` and get
+ * `--fit-lines`, the number of whole lines their box holds: on screen their CSS shows that many
+ * lines, the last ending in an ellipsis (the full text is in their title and accessible name). A
+ * box lower than one line grows to one line. In print, overflowing text grows its box instead,
+ * so no text is hidden.
  * `max` is the font size of the elements' own CSS; elements that fit at it keep it.
  */
-export function fitText(elements: Iterable<HTMLElement>, max = 12, min = 6) {
+export function fitText(elements: Iterable<HTMLElement>, max = 12, min = MIN_FONT_PX) {
   const list = [...elements]
   for (const el of list) {
     el.style.fontSize = ''
     el.style.minHeight = ''
+    el.style.removeProperty('--fit-lines')
     delete el.dataset.compact
     delete el.dataset.overflow
   }
   const tooBig = list.filter(overflows)
   const failing = shrink(tooBig, max, min)
   for (const el of failing) el.dataset.compact = ''
+  const line = min * LINE_HEIGHT
   for (const el of shrink(failing, max, min)) {
-    el.style.minHeight = el.style.height
+    const lines = Math.floor(el.clientHeight / line)
+    if (lines < 1) el.style.minHeight = `${Math.ceil(line) + 2}px`
+    el.style.setProperty('--fit-lines', String(Math.max(1, lines)))
     el.dataset.overflow = ''
   }
 }

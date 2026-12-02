@@ -81,7 +81,11 @@ describe('ScoreGameView', () => {
       }),
     )
     const { wrapper } = await mountGame()
-    expect(wrapper.text()).toContain('This game is not assigned to you.')
+    // D3-01: explained without alarm, with the way back to the judge's own games.
+    const state = wrapper.get('[data-testid=not-your-table]')
+    expect(state.text()).toContain('This is not on your table')
+    expect(state.text()).toContain('Open my games')
+    expect(wrapper.find('[role=alert]').exists()).toBe(false)
     expect(wrapper.find('[data-testid=team-name]').exists()).toBe(false)
   })
 

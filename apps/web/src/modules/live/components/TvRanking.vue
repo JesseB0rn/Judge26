@@ -23,12 +23,28 @@ const decimals = computed(() => decimalsOfResolution(props.ranking.config.timeRe
 </script>
 
 <template>
-  <table class="w-full border-separate border-spacing-y-1.5 text-[clamp(1rem,2.4vh,2.25rem)]">
+  <!-- D5-02 (ANI-41): the rule, so 195 above 205 does not look like a mistake. -->
+  <p
+    v-if="keys.length"
+    class="mb-2 text-slate-300"
+    style="font-size: calc(var(--tv-base, 1.5rem) * 0.75)"
+    data-testid="tv-ranked-by"
+  >
+    {{ t('live.rankedBy', { keys: keys.map((k) => k.label).join(' › ') }) }}
+  </p>
+  <table
+    class="w-full border-separate border-spacing-y-1.5 text-(length:--tv-base,clamp(1.5rem,3.2vh,3rem))"
+  >
     <thead>
-      <tr class="text-left text-[0.6em] tracking-wider text-slate-400 uppercase">
+      <tr class="text-left text-[0.75em] tracking-wider text-slate-400 uppercase">
         <th class="w-[3.5em] px-4 font-medium">{{ t('live.tv.rank') }}</th>
         <th class="px-4 font-medium">{{ t('teams.team') }}</th>
-        <th v-for="key in keys" :key="key.label" class="px-4 text-right font-medium">
+        <th
+          v-for="(key, k) in keys"
+          :key="key.label"
+          class="px-4 text-right font-medium"
+          :class="k === 0 && 'text-slate-100'"
+        >
           {{ key.label }}
         </th>
       </tr>
@@ -46,12 +62,12 @@ const decimals = computed(() => decimalsOfResolution(props.ranking.config.timeRe
         </td>
         <td class="px-4 py-[0.35em]">
           <span class="font-semibold">{{ entry.name }}</span>
-          <span v-if="entry.provisional" class="ml-2 text-[0.6em] text-amber-300">{{
+          <span v-if="entry.provisional" class="ml-2 text-[0.75em] text-amber-300">{{
             t('live.provisional')
           }}</span>
           <span
             v-if="teams[entry.team]?.organization || teams[entry.team]?.country"
-            class="ml-3 text-[0.65em] text-slate-400"
+            class="ml-3 text-[0.75em] text-slate-400"
           >
             {{
               [teams[entry.team]?.organization, teams[entry.team]?.country]
@@ -64,6 +80,7 @@ const decimals = computed(() => decimalsOfResolution(props.ranking.config.timeRe
           v-for="(value, i) in entry.values"
           :key="i"
           class="px-4 py-[0.35em] text-right tabular-nums last:rounded-r-lg"
+          :class="i === 0 ? 'font-bold' : 'text-slate-300'"
         >
           {{ formatValue(value, keys[i]!.field, decimals, secondsOnly) }}
         </td>

@@ -18,14 +18,14 @@ defineProps<{
   <RouterLink
     :to="checkRoute(block, from)"
     class="flex min-h-16 items-center gap-3 rounded-xl border px-3 py-2 hover:bg-muted/60 focus-visible:bg-muted focus-visible:outline-none"
-    :class="{ 'bg-sky-50/70': highlight }"
+    :class="{ 'bg-info-surface/70': highlight }"
     :data-check="block.key"
     :data-done="done"
     :aria-label="`${t('judging.check.title')} ${block.round.name} ${block.category.code}`"
   >
     <span
       class="flex size-11 shrink-0 items-center justify-center rounded-lg"
-      :class="done ? 'bg-emerald-100 text-emerald-900' : 'bg-violet-100 text-violet-900'"
+      :class="done ? 'bg-success-surface text-success-ink' : 'bg-accent-surface text-accent-ink'"
     >
       <CheckIcon v-if="done" class="size-5" aria-hidden="true" />
       <ScanSearchIcon v-else class="size-5" aria-hidden="true" />

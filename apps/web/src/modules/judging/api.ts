@@ -32,6 +32,16 @@ export function listHeadJudgeTables() {
   return pb.send<HeadJudgeTable[]>('/api/judging/tables', { method: 'GET' })
 }
 
+export interface ReviewCount {
+  waiting: number
+  events: { id: string; name: string; waiting: number }[]
+}
+
+/** Score sheets waiting for review in the user's review events (the Review badge, D2-04). */
+export function getReviewCount() {
+  return pb.send<ReviewCount>('/api/judging/review-count', { method: 'GET' })
+}
+
 /** All games of an event with their score status (head judges and event managers). */
 export function listEventScores(eventId: string) {
   return pb.send<Assignment[]>(`/api/events/${eventId}/judging`, { method: 'GET' })

@@ -12,9 +12,9 @@ const LABELS = translatedLabels<GameState>(['upcoming', 'scoring', 'in_review', 
 )
 const STYLES: Record<GameState, string> = {
   upcoming: 'border-border bg-background text-muted-foreground',
-  scoring: 'border-amber-300 bg-amber-50 text-amber-900',
-  in_review: 'border-sky-300 bg-sky-50 text-sky-900',
-  done: 'border-emerald-300 bg-emerald-50 text-emerald-900',
+  scoring: 'border-warning-edge bg-warning-surface text-warning-ink',
+  in_review: 'border-info-edge bg-info-surface text-info-ink',
+  done: 'border-success-edge bg-success-surface text-success-ink',
 }
 const ICONS = {
   upcoming: CircleDashedIcon,

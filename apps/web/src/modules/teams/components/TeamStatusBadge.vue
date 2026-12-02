@@ -8,7 +8,7 @@ defineProps<{ status: TeamStatus }>()
 const variants = {
   draft: 'outline',
   submitted: 'secondary',
-  approved: 'default',
+  approved: 'success',
   rejected: 'destructive',
   withdrawn: 'outline',
 } as const

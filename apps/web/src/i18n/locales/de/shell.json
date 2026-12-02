@@ -1,9 +1,11 @@
 {
   "language": "Sprache",
   "mainNavigation": "Hauptnavigation",
+  "skipToContent": "Zum Inhalt springen",
   "signIn": "Anmelden",
   "signOut": "Abmelden",
   "register": "Registrieren",
+  "account": "Konto: {name}",
   "nav": {
     "judging": "Bewerten",
     "review": "Prüfen",
@@ -17,6 +19,13 @@
     "monitoring": "Systemzustand",
     "mailbox": "Postfach (Dev)",
     "templates": "Anlassvorlagen"
+  },
+  "tabs": {
+    "judging": "Bewerten",
+    "review": "Prüfen",
+    "events": "Anlässe",
+    "live": "Live",
+    "admin": "Admin"
   },
   "viewAs": {
     "open": "Ansicht als",
@@ -34,5 +43,10 @@
     "until": "bis {date}",
     "exit": "Zurück zu Admin",
     "hotkey": "Alt+Umschalt+V"
-  }
+  },
+  "adminHome": {
+    "title": "Administration",
+    "description": "Anlassvorlagen, Kategorien, Benutzer, E-Mails und Systemzustand."
+  },
+  "reviewWaiting": "{count} wartet | {count} warten"
 }

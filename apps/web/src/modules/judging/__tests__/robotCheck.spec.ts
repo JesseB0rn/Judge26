@@ -21,7 +21,16 @@ import RobotCheckView from '../views/RobotCheckView.vue'
 import { makeAssignment } from './fixtures'
 
 vi.mock('../api')
-vi.mock('@/modules/live/useLiveUpdates', () => ({ useLiveUpdates: vi.fn<() => void>() }))
+vi.mock('@/modules/live/useLiveUpdates', async () => {
+  const { ref } = await import('vue')
+  return {
+    useLiveUpdates: vi.fn<() => unknown>(() => ({
+      status: ref('live'),
+      lastChecked: ref(undefined),
+      check: vi.fn<() => void>(),
+    })),
+  }
+})
 vi.mock('@/modules/teams/documents', async (original) => ({
   ...(await original<typeof documents>()),
   listTeamDocuments: vi.fn<typeof documents.listTeamDocuments>(),
@@ -291,7 +300,7 @@ describe('JudgeDashboardView robot checks', () => {
     const next = wrapper.get('[data-testid=up-next]')
     expect(next.text()).toContain('Robot check · Round 2')
     expect(next.attributes('href')).toContain('judging-check')
-    expect(wrapper.get('[data-check="r2:tA"]').classes()).toContain('bg-sky-50/70')
+    expect(wrapper.get('[data-check="r2:tA"]').classes()).toContain('bg-info-surface/70')
   })
 
   it('moves on to the round’s first game once the check is finished', async () => {
@@ -410,10 +419,20 @@ describe('RobotCheckView (M5-15)', () => {
     expect(wrapper.get('[data-testid=team-check]').attributes('disabled')).toBeDefined()
   })
 
-  it('opens the team from the URL and links to its score sheet', async () => {
+  it('opens the team from the URL and links to its score sheet once scoring is open', async () => {
     const { wrapper } = await mountCheck('?table=tA&team=b')
     const current = wrapper.get('[data-testid=check-current]')
     expect(current.text()).toContain('Bravo')
+    // D3-05: before the release the sheet is locked, so there is no Score link to it.
+    expect(current.find('a[href*=g2]').exists()).toBe(false)
+  })
+
+  it('D3-05: a released round links each team to its score sheet', async () => {
+    const released = tableState()
+    released.round.released_at = '2026-06-13 09:50:00.000Z'
+    mocked.getTableCheck.mockResolvedValue(released)
+    const { wrapper } = await mountCheck('?table=tA&team=b')
+    const current = wrapper.get('[data-testid=check-current]')
     expect(current.get('a[href*=g2]').text()).toContain('Score')
   })
 

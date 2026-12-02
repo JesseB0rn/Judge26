@@ -34,6 +34,9 @@
     "events": "Parcourir les compétitions et leurs équipes.",
     "library": "Bibliothèque de catégories",
     "libraryDescription": "Modèles de catégories réutilisables.",
-    "users": "Comptes et rôles d’administration."
+    "users": "Comptes et rôles d’administration.",
+    "now": "Maintenant",
+    "today": "{event} a lieu aujourd’hui",
+    "setup": "{event} : configuration {done} étapes sur {total}"
   }
 }

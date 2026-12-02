@@ -44,7 +44,8 @@
     "steps": "Schritte der Roboterkontrolle",
     "previous": "Zurück",
     "next": "Nächstes Team",
-    "finish": "Roboterkontrolle abschliessen"
+    "finish": "Roboterkontrolle abschliessen",
+    "chooseTeam": "Team wählen"
   },
   "review": {
     "waiting": "Wartet auf Prüfung",
@@ -111,6 +112,8 @@
     "todo": "Offen",
     "progress": "{done} von {total} bewertet",
     "empty": "Sie sind noch keinem Tisch zugeteilt.",
+    "emptyNext": "Die Oberschiedsrichterin oder der Oberschiedsrichter teilt Sie einem Tisch zu. Ihre Läufe erscheinen hier, sobald das geschieht, ohne neu zu laden.",
+    "schedule": "Zeitplan von {event}",
     "toReview": "Zur Prüfliste",
     "yourTable": "Sie sind an",
     "steppingIn": "Sie werten an",
@@ -151,8 +154,6 @@
     "saveCorrection": "Korrektur speichern",
     "points": "{points} Punkte",
     "correct": "Punkte korrigieren",
-    "backToReview": "Zurück zur Prüfliste",
-    "backToGames": "Zurück zu meinen Läufen",
     "returnTitle": "An den Schiedsrichter zurückweisen",
     "returnDescription": "Der Schiedsrichter sieht die Begründung und kann den Bogen korrigieren und erneut einreichen.",
     "returnConfirm": "Bogen zurückweisen",
@@ -165,11 +166,12 @@
     "mulliganBy": "Wiederholung gewährt von {name}",
     "mulliganMeanwhile": "Inzwischen wurde eine Wiederholung gewährt. Die auf diesem Gerät gespeicherten Änderungen gehörten zum verworfenen Lauf und wurden nicht übernommen.",
     "zeroPointsTime": "0 Punkte: Dieser Lauf zählt mit {time} (Regel des Regelwerks). Die gemessene Zeit bleibt auf dem Bogen.",
-    "submittedTeam": "Bewertung von {team} eingereicht."
+    "submittedTeam": "Bewertung von {team} eingereicht.",
+    "opensByItself": "öffnet sich von selbst"
   },
   "program": {
     "label": "Programm",
-    "placeholder": "Name des Programms auf dem Roboter",
+    "placeholder": "Programmname",
     "none": "Bei der Roboterkontrolle wurde kein Programm erfasst.",
     "edit": "Programm ändern",
     "verify": "Vor dem Start prüfen, dass dieses Programm auf dem Roboter gewählt ist.",
@@ -202,5 +204,11 @@
     "noJudges": "Niemand zugeteilt",
     "open": "An einem Tisch werten",
     "switch": "Tisch wechseln"
+  },
+  "notYours": {
+    "title": "Das ist nicht an Ihrem Tisch",
+    "game": "Nur die Schiedsrichter dieses Tisches und die Oberschiedsrichterin oder der Oberschiedsrichter können diesen Lauf öffnen. Ihre eigenen Läufe finden Sie in Ihrer Liste.",
+    "check": "Nur die Schiedsrichter dieses Tisches und die Oberschiedsrichterin oder der Oberschiedsrichter können diese Roboterkontrolle öffnen. Ihre eigenen Kontrollen finden Sie in Ihrer Liste.",
+    "open": "Meine Läufe öffnen"
   }
 }

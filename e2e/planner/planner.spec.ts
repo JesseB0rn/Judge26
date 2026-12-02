@@ -10,7 +10,7 @@ import {
   getRoundPhases,
   placePhase,
 } from '../support/backend'
-import { login, logout, section } from '../support/pages'
+import { login, logout, section, confirmDialog } from '../support/pages'
 
 // M4-14: multi-day schedule planner. The grid's time axis starts at 08:00 (default day hours)
 // and shows 1.6 px per minute.
@@ -210,9 +210,9 @@ test.describe('Schedule planner', () => {
     await expect.poll(async () => (await meeting.boundingBox())!.x).toBeGreaterThan(box.x + 168 * 2)
 
     // A column with blocks cannot be deleted.
-    page.once('dialog', (d) => void d.accept())
     await page.getByRole('button', { name: 'Custom columns' }).click()
     await page.getByRole('button', { name: 'Delete Visitors' }).click()
+    await confirmDialog(page, 'Delete Visitors')
     await expect(page.getByRole('dialog')).toContainText('Blocks are still placed in this column')
 
     // Visitors see public columns only.

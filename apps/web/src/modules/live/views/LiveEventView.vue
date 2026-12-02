@@ -4,6 +4,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { QrCodeIcon, TvIcon } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -224,7 +225,8 @@ const shownRound = computed(() =>
           :stale="stale"
           :updated-at="event.updatedAt.value"
         />
-        <Button as-child variant="outline">
+        <!-- D5-01: TV mode is for a screen in the hall, not for a phone. -->
+        <Button as-child variant="outline" class="hidden sm:inline-flex">
           <RouterLink
             :to="{
               name: 'live-tv',
@@ -240,12 +242,30 @@ const shownRound = computed(() =>
     <div class="mb-4 flex flex-col gap-3">
       <FilterChips
         v-if="categoryOptions.length > 1"
+        class="hidden sm:flex"
         :model-value="tab === 'rankings' ? rankingCategory : category"
         :label="t('teams.category')"
         :required="tab === 'rankings'"
         @update:model-value="category = $event"
         :options="categoryOptions"
       />
+      <!-- D5-01 (ANI-40): one picker on phones instead of chips wrapping over three rows. -->
+      <label v-if="categoryOptions.length > 1" class="flex flex-col gap-1 text-sm sm:hidden">
+        <span class="text-muted-foreground">{{ t('teams.category') }}</span>
+        <NativeSelect
+          class="w-full"
+          :model-value="tab === 'rankings' ? rankingCategory : category"
+          data-testid="category-picker"
+          @update:model-value="category = String($event)"
+        >
+          <NativeSelectOption v-if="tab !== 'rankings'" value="">{{
+            t('common.all')
+          }}</NativeSelectOption>
+          <NativeSelectOption v-for="o in categoryOptions" :key="o.value" :value="o.value">{{
+            o.label
+          }}</NativeSelectOption>
+        </NativeSelect>
+      </label>
       <FilterChips
         v-if="tab !== 'rankings' && tab !== 'timetable' && dayOptions.length > 1"
         v-model="dayModel"

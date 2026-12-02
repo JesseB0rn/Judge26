@@ -10,6 +10,8 @@ declare module 'vue-router' {
     requiresAdmin?: boolean
     /** `bare`: rendered without the application shell (TV mode). */
     layout?: 'bare'
+    /** A focused task with its own bottom bar: the phone tab bar steps aside (D2-01). */
+    hideTabBar?: boolean
   }
 }
 

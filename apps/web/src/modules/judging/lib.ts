@@ -1,3 +1,4 @@
+import { dayName } from '@/shared/format'
 import { formatRunTime } from '@judge26/ranking-engine'
 import { t, translatedLabels } from '@/i18n'
 import type { Assignment, NamedRef, RoundCheck, RoundRef, ScoringGate, SheetStatus } from './types'
@@ -131,7 +132,7 @@ export function dayOptions(rows: Assignment[]): FilterOption[] {
     if (!map.has(value)) {
       map.set(value, {
         value,
-        label: day ? day.label || day.date : t('judging.noDay'),
+        label: day ? dayName(day) : t('judging.noDay'),
         sort: day?.date ?? '9999',
       })
     }
@@ -166,7 +167,7 @@ export function groupByRound(rows: Assignment[]) {
       group = {
         key,
         title: `${row.round.name} · ${row.category.code}`,
-        subtitle: [row.day?.label || row.day?.date, row.event.name].filter(Boolean).join(' · '),
+        subtitle: [row.day ? dayName(row.day) : '', row.event.name].filter(Boolean).join(' · '),
         rows: [],
       }
       groups.push(group)
@@ -253,7 +254,7 @@ export function robotChecks(rows: Assignment[]): RobotCheckBlock[] {
 
 /** Day and time of a robot check, e.g. "Friday · 16:00–16:20". */
 export function checkWhen(block: RobotCheckBlock) {
-  const day = block.check.day ? block.check.day.label || block.check.day.date : ''
+  const day = block.check.day ? dayName(block.check.day) : ''
   const time = timeRange(block.check.starts_at, block.check.duration_minutes)
   return [day, time || t('judging.check.unscheduled', { minutes: block.check.duration_minutes })]
     .filter(Boolean)

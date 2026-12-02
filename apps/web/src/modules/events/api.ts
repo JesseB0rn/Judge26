@@ -31,6 +31,11 @@ export function updateEvent(id: string, data: Partial<EventInput & Pick<EventRec
   return events().update(id, data)
 }
 
+/** The dates of every competition day the user can see, for the event list (D4-08). */
+export function listAllDayDates() {
+  return days().getFullList<{ event: string; date: string }>({ fields: 'event,date', sort: 'date' })
+}
+
 export function listDays(eventId: string) {
   return days().getFullList({
     filter: pb.filter('event = {:event}', { event: eventId }),

@@ -95,7 +95,8 @@
     "warnings": "keine Warnungen | eine Warnung | {count} Warnungen",
     "narrow": "Bearbeiten ist auf Tablets und grösseren Bildschirmen möglich.",
     "help": "Ziehen Sie Blöcke, um sie zu verschieben, ziehen Sie den unteren Rand, um die Grösse zu ändern. Doppelklicken Sie auf freie Fläche, um einen Block hinzuzufügen, oder ziehen Sie darüber (über mehrere Spalten für einen Block, der alle abdeckt). Klicken Sie auf die Zeiten eines Tages, um sie zu ändern. Mit der Tastatur: Pfeiltasten verschieben (Umschalt: 15 Min., links/rechts: Tag), Alt+Pfeile ändern die Grösse, Enter öffnet.",
-    "shiftOutside": "Nichts wurde verschoben: «{item}» würde aus seinem Tag fallen."
+    "shiftOutside": "Nichts wurde verschoben: «{item}» würde aus seinem Tag fallen.",
+    "helpTitle": "So bedienen Sie den Planer"
   },
   "dayTimes": {
     "edit": "Zeiten von {day} bearbeiten",

@@ -28,11 +28,13 @@ export const judgingRoutes: RouteRecordRaw[] = [
     name: 'judging-check',
     component: () => import('./views/RobotCheckView.vue'),
     props: true,
+    meta: { hideTabBar: true },
   },
   {
     path: '/judging/games/:id',
     name: 'judging-game',
     component: () => import('./views/ScoreGameView.vue'),
     props: true,
+    meta: { hideTabBar: true },
   },
 ]

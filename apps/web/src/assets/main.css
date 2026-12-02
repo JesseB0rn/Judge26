@@ -1,10 +1,13 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
+/* D6-02 (ANI-60): Inter comes from the bundle only; no request to a third-party font host. */
 @import '@fontsource-variable/inter';
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-@custom-variant dark (&:is(.dark *));
+/*
+ * D1-05 (ANI-04): the app follows the system appearance (HIG dark-mode.md: "Avoid offering an
+ * app-specific appearance setting"). Screens only: printouts stay dark text on white paper.
+ */
+@custom-variant dark (@media screen and (prefers-color-scheme: dark));
 
 @theme inline {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
@@ -24,6 +27,27 @@
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
+  --color-input-border: var(--input-border);
+  --color-warning: var(--warning);
+  --color-warning-surface: var(--warning-surface);
+  --color-warning-edge: var(--warning-edge);
+  --color-warning-ink: var(--warning-ink);
+  --color-success: var(--success);
+  --color-success-surface: var(--success-surface);
+  --color-success-edge: var(--success-edge);
+  --color-success-ink: var(--success-ink);
+  --color-info: var(--info);
+  --color-info-surface: var(--info-surface);
+  --color-info-edge: var(--info-edge);
+  --color-info-ink: var(--info-ink);
+  --color-danger: var(--danger);
+  --color-danger-surface: var(--danger-surface);
+  --color-danger-edge: var(--danger-edge);
+  --color-danger-ink: var(--danger-ink);
+  --color-accent: var(--accent);
+  --color-accent-surface: var(--accent-surface);
+  --color-accent-edge: var(--accent-edge);
+  --color-accent-ink: var(--accent-ink);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
@@ -33,6 +57,8 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
   --color-primary: var(--primary);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
@@ -50,6 +76,8 @@
 }
 
 :root {
+  /* Native controls, scrollbars and form fields follow the appearance too (D1-05). */
+  color-scheme: light dark;
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -57,18 +85,55 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
+  /*
+   * Colors with a meaning (D2, ANI-11 / ANI-60 in docs/design-review/ROADMAP.md):
+   * - primary, "Field Blue": you can act here, you are here. Primary actions, the current tab
+   *   and section. White on it 6.6:1, as text on white 6.6:1.
+   * - highlight, "Scoreboard Yellow": what is happening now. The score total, the table you
+   *   judge at, up next. A fill with its foreground (9.9:1), never text or a lone border.
+   */
+  --primary: oklch(0.49 0.2 266);
+  --primary-foreground: oklch(1 0 0);
+  --highlight: oklch(0.87 0.16 95);
+  --highlight-foreground: oklch(0.28 0.06 95);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  /* D1-03 (ANI-03): 5.49:1 on background, 5.04:1 on muted (was 4.74 and 4.35). */
+  --muted-foreground: oklch(0.52 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  /* Outline of text fields and selects: 3.36:1 on background (WCAG 1.4.11; was 1.26). */
+  --input-border: oklch(0.64 0 0);
+  /* Focus: solid 7.44:1, the ring-ring/70 halo 3.54:1 on background (was 2.58 and 1.54). */
+  --ring: oklch(0.45 0 0);
+  /*
+   * Status tones (D1-05, ANI-11): <tone>-surface, -edge and -ink for callouts and badges,
+   * <tone> for colored text and strong outlines on the page (≥ 4.5:1 on background).
+   */
+  --warning: var(--color-amber-700);
+  --warning-surface: var(--color-amber-50);
+  --warning-edge: var(--color-amber-300);
+  --warning-ink: var(--color-amber-950);
+  --success: var(--color-emerald-700);
+  --success-surface: var(--color-emerald-50);
+  --success-edge: var(--color-emerald-300);
+  --success-ink: var(--color-emerald-950);
+  --info: var(--color-sky-700);
+  --info-surface: var(--color-sky-50);
+  --info-edge: var(--color-sky-300);
+  --info-ink: var(--color-sky-950);
+  --danger: var(--color-red-700);
+  --danger-surface: var(--color-red-50);
+  --danger-edge: var(--color-red-300);
+  --danger-ink: var(--color-red-950);
+  --accent: var(--color-violet-700);
+  --accent-surface: var(--color-violet-50);
+  --accent-edge: var(--color-violet-300);
+  --accent-ink: var(--color-violet-950);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -84,45 +149,110 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+@media print {
+  :root {
+    color-scheme: light;
+  }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --warning: var(--color-amber-300);
+    --warning-surface: color-mix(in oklab, var(--color-amber-400) 14%, var(--background));
+    --warning-edge: color-mix(in oklab, var(--color-amber-400) 45%, var(--background));
+    --warning-ink: var(--color-amber-100);
+    --success: var(--color-emerald-300);
+    --success-surface: color-mix(in oklab, var(--color-emerald-400) 14%, var(--background));
+    --success-edge: color-mix(in oklab, var(--color-emerald-400) 45%, var(--background));
+    --success-ink: var(--color-emerald-100);
+    --info: var(--color-sky-300);
+    --info-surface: color-mix(in oklab, var(--color-sky-400) 14%, var(--background));
+    --info-edge: color-mix(in oklab, var(--color-sky-400) 45%, var(--background));
+    --info-ink: var(--color-sky-100);
+    --danger: var(--color-red-300);
+    --danger-surface: color-mix(in oklab, var(--color-red-400) 14%, var(--background));
+    --danger-edge: color-mix(in oklab, var(--color-red-400) 45%, var(--background));
+    --danger-ink: var(--color-red-100);
+    --accent: var(--color-violet-300);
+    --accent-surface: color-mix(in oklab, var(--color-violet-400) 14%, var(--background));
+    --accent-edge: color-mix(in oklab, var(--color-violet-400) 45%, var(--background));
+    --accent-ink: var(--color-violet-100);
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.205 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.205 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    /* 7.9:1 on background, 7.1:1 on card; dark text on it 7.9:1. */
+    --primary: oklch(0.72 0.14 266);
+    --primary-foreground: oklch(0.145 0 0);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    /* 3.14:1 on background, 3.23:1 on card. */
+    --input-border: oklch(1 0 0 / 35%);
+    /* The ring-ring/70 halo: 4.20:1 on background. */
+    --ring: oklch(0.708 0 0);
+    --chart-1: oklch(0.488 0.243 264.376);
+    --chart-2: oklch(0.696 0.17 162.48);
+    --chart-3: oklch(0.769 0.188 70.08);
+    --chart-4: oklch(0.627 0.265 303.9);
+    --chart-5: oklch(0.645 0.246 16.439);
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.488 0.243 264.376);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.556 0 0);
+  }
+}
+
+/*
+ * D1-04 (ANI-03): Increase Contrast (HIG color.md: colors work in increased contrast contexts).
+ * Borders, field outlines and secondary text get darker (lighter in dark appearance).
+ */
+@media (prefers-contrast: more) {
+  :root {
+    --muted-foreground: oklch(0.4 0 0);
+    --border: oklch(0.6 0 0);
+    --input-border: oklch(0.45 0 0);
+  }
+}
+@media screen and (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root {
+    --muted-foreground: oklch(0.85 0 0);
+    --border: oklch(1 0 0 / 40%);
+    --input-border: oklch(1 0 0 / 60%);
+  }
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring/70;
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/*
+ * D1-01 (ANI-01): on touch screens a checkbox or radio and its label form one 44 px target
+ * (HIG accessibility.md › Mobility: 44 × 44 pt default). Unlayered so it wins over size-4.
+ */
+@media (pointer: coarse) {
+  input:is([type='checkbox'], [type='radio']) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  label:has(> input:is([type='checkbox'], [type='radio'])) {
+    min-height: 2.75rem;
   }
 }

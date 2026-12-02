@@ -121,6 +121,21 @@ const layouts = computed(() => {
   return map
 })
 const tray = computed(() => (props.editable ? unplacedPhases(props.data) : []))
+/**
+ * D4-05 (ANI-34): unplaced phases under their category, so three "R1 Check" rows of three
+ * categories can be told apart. Categories in the board's order.
+ */
+const trayGroups = computed(() => {
+  const byCategory = new Map<string, typeof tray.value>()
+  for (const phase of tray.value) {
+    const category = rounds.value.get(phase.round)?.category ?? ''
+    byCategory.set(category, [...(byCategory.get(category) ?? []), phase])
+  }
+  const order = props.data.categories.map((c) => c.id)
+  return [...byCategory]
+    .sort(([a], [b]) => order.indexOf(a) - order.indexOf(b))
+    .map(([id, phases]) => ({ category: props.data.categories.find((c) => c.id === id), phases }))
+})
 
 // --- Column widths: adjustable, remembered per browser --------------------------------
 
@@ -739,25 +754,40 @@ function dayShade(day: PlannerDay) {
       <p class="px-1 text-xs text-muted-foreground">
         {{ t('planner.board.trayHint') }}
       </p>
-      <ul class="flex max-h-48 flex-col gap-1 overflow-auto lg:max-h-[60vh]">
-        <li v-for="phase in tray" :key="phase.id">
-          <div
-            role="button"
-            tabindex="0"
-            class="flex touch-none cursor-grab items-center gap-1 rounded border px-2 py-1 text-xs"
-            :class="PHASE_CLASSES[phase.phase]"
-            :data-tray="phase.id"
-            :title="`${rounds.get(phase.round)?.name} · ${PHASE_LABELS[phase.phase]} · ${t('planner.minutesShort', { count: phase.duration_minutes })}`"
-            @pointerdown="onTrayDown($event, phase)"
-            @keydown.enter.prevent="emit('open', { kind: 'phase', id: phase.id })"
+      <div class="flex max-h-48 flex-col gap-2 overflow-auto lg:max-h-[60vh]">
+        <section
+          v-for="group in trayGroups"
+          :key="group.category?.id ?? 'none'"
+          :aria-label="group.category?.name"
+          data-testid="tray-group"
+        >
+          <h3
+            class="sticky top-0 z-10 bg-background px-1 py-0.5 text-xs font-semibold text-muted-foreground"
+            :title="group.category?.name"
           >
-            <GripVerticalIcon class="size-3 shrink-0 opacity-60" />
-            <span class="truncate font-medium">{{ rounds.get(phase.round)?.key }}</span>
-            <span class="truncate">{{ PHASE_SHORT[phase.phase] }}</span>
-            <span class="ml-auto shrink-0 opacity-80">{{ phase.duration_minutes }}′</span>
-          </div>
-        </li>
-      </ul>
+            {{ group.category?.code ?? '–' }}
+          </h3>
+          <ul class="flex flex-col gap-1">
+            <li v-for="phase in group.phases" :key="phase.id">
+              <div
+                role="button"
+                tabindex="0"
+                class="flex touch-none cursor-grab items-center gap-1 rounded border px-2 py-1 pointer-coarse:min-h-11 text-xs"
+                :class="PHASE_CLASSES[phase.phase]"
+                :data-tray="phase.id"
+                :title="`${rounds.get(phase.round)?.name} · ${PHASE_LABELS[phase.phase]} · ${t('planner.minutesShort', { count: phase.duration_minutes })}`"
+                @pointerdown="onTrayDown($event, phase)"
+                @keydown.enter.prevent="emit('open', { kind: 'phase', id: phase.id })"
+              >
+                <GripVerticalIcon class="size-3 shrink-0 opacity-60" />
+                <span class="truncate font-medium">{{ rounds.get(phase.round)?.key }}</span>
+                <span class="truncate">{{ PHASE_SHORT[phase.phase] }}</span>
+                <span class="ml-auto shrink-0 opacity-80">{{ phase.duration_minutes }}′</span>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
     </aside>
 
     <div
@@ -784,7 +814,7 @@ function dayShade(day: PlannerDay) {
             <span
               v-for="m in hours"
               :key="m"
-              class="absolute right-1 -translate-y-1/2 text-[11px] tabular-nums text-muted-foreground first:translate-y-0"
+              class="absolute right-1 -translate-y-1/2 text-xs tabular-nums text-muted-foreground first:translate-y-0"
               :style="{ top: y(m) }"
               >{{ formatTime(m) }}</span
             >
@@ -823,7 +853,7 @@ function dayShade(day: PlannerDay) {
               <span
                 v-for="m in hours"
                 :key="m"
-                class="absolute right-1 -mt-[0.5em] text-[9px] leading-none tabular-nums first:mt-0 last:-mt-[1em]"
+                class="absolute right-1 -mt-[0.5em] text-[11px] leading-none tabular-nums first:mt-0 last:-mt-[1em]"
                 :style="{ top: y(m) }"
                 >{{ formatTime(m) }}</span
               >
@@ -841,7 +871,7 @@ function dayShade(day: PlannerDay) {
                   <button
                     v-if="editable"
                     type="button"
-                    class="ml-auto flex shrink-0 items-center gap-1 rounded px-1 text-xs tabular-nums text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    class="ml-auto flex shrink-0 items-center gap-1 rounded px-1 pointer-coarse:min-h-11 pointer-coarse:px-2 text-xs tabular-nums text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     :title="t('planner.dayTimes.edit', { day: dayName(day) })"
                     :aria-label="t('planner.dayTimes.edit', { day: dayName(day) })"
                     data-testid="planner-day-times"
@@ -923,7 +953,7 @@ function dayShade(day: PlannerDay) {
                   role="button"
                   tabindex="0"
                   data-fit
-                  class="planner-item absolute flex flex-col overflow-hidden rounded-md border px-1.5 py-0.5 text-left text-xs leading-tight shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 print:rounded-sm print:px-1 print:shadow-none"
+                  class="planner-item absolute flex flex-col overflow-hidden rounded-md border px-1.5 py-0.5 text-left text-xs leading-tight shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/70 print:rounded-sm print:px-1 print:shadow-none"
                   :class="[
                     view(item.ref)?.classes,
                     editable ? 'touch-none cursor-grab' : 'cursor-pointer',
@@ -949,20 +979,23 @@ function dayShade(day: PlannerDay) {
                   @mouseenter="hoveredRound = view(item.ref)?.round"
                   @mouseleave="hoveredRound = undefined"
                 >
-                  <span class="font-semibold"
-                    >{{ view(item.ref)?.title
-                    }}<EyeOffIcon
-                      v-if="view(item.ref)?.internal && data.internal"
-                      class="ml-1 inline size-[1em] align-[-0.125em] opacity-70"
-                      aria-hidden="true" /><AlertTriangleIcon
-                      v-if="issues[refKey(item.ref)]"
-                      class="ml-1 inline size-[1.1em] align-[-0.15em] text-destructive"
-                      aria-hidden="true"
-                  /></span>
-                  <span class="opacity-80 tabular-nums">{{ view(item.ref)?.time }}</span>
-                  <span v-if="view(item.ref)?.subtitle" class="opacity-80">{{
-                    view(item.ref)?.subtitle
-                  }}</span>
+                  <!-- The text in its own box, so a line clamp stops at a whole line (D1-02). -->
+                  <span class="planner-text flex min-h-0 flex-col">
+                    <span class="font-semibold"
+                      >{{ view(item.ref)?.title
+                      }}<EyeOffIcon
+                        v-if="view(item.ref)?.internal && data.internal"
+                        class="ml-1 inline size-[1em] align-[-0.125em] opacity-70"
+                        aria-hidden="true" /><AlertTriangleIcon
+                        v-if="issues[refKey(item.ref)]"
+                        class="ml-1 inline size-[1.1em] align-[-0.15em] text-destructive"
+                        aria-hidden="true"
+                    /></span>
+                    <span class="opacity-80 tabular-nums">{{ view(item.ref)?.time }}</span>
+                    <span v-if="view(item.ref)?.subtitle" class="opacity-80">{{
+                      view(item.ref)?.subtitle
+                    }}</span>
+                  </span>
                   <span
                     v-if="editable"
                     class="absolute inset-x-0 bottom-0 h-2 cursor-ns-resize"
@@ -1029,14 +1062,14 @@ function dayShade(day: PlannerDay) {
   );
 }
 
-/* Words break only where even the smallest font does not fit them (see fitText). */
-[data-fit][data-overflow] {
-  overflow-wrap: anywhere;
-}
-/* Cells too small for their text even then grow downwards instead of hiding it. */
-.planner-item[data-overflow] {
-  height: auto !important;
-  z-index: 5;
+@media print {
+  [data-fit][data-overflow] {
+    overflow-wrap: anywhere;
+  }
+  .planner-item[data-overflow] {
+    height: auto !important;
+    z-index: 5;
+  }
 }
 /* Cells too small for stacked lines: title, time and place flow as one paragraph. */
 .planner-item[data-compact] {
@@ -1044,10 +1077,29 @@ function dayShade(day: PlannerDay) {
   padding-block: 0;
   line-height: 1.1;
 }
-.planner-item[data-compact] > span {
+.planner-item[data-compact] > .planner-text {
+  display: block;
+}
+.planner-item[data-compact] > .planner-text > span {
   display: inline;
 }
-.planner-item[data-compact] > span + span::before {
+.planner-item[data-compact] > .planner-text > span + span::before {
   content: ' · ';
+}
+/*
+ * Text that does not fit even at the smallest font (11 px, see fitText): as many lines as the
+ * cell holds, the last ending in an ellipsis; title, tooltip and inspector hold the full text
+ * (D1-02). In print nothing is hidden (above).
+ */
+@media screen {
+  [data-fit][data-overflow]:not(.planner-item),
+  .planner-item[data-overflow] > .planner-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--fit-lines, 1);
+    line-clamp: var(--fit-lines, 1);
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
 }
 </style>

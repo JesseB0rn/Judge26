@@ -15,18 +15,26 @@ import {
   LockIcon,
   PlayIcon,
   Undo2Icon,
+  ChevronsUpDownIcon,
 } from '@lucide/vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import NotYourTable from '../components/NotYourTable.vue'
 import { toAppError, type AppError } from '@/shared/api/errors'
 import { useSessionStore } from '@/shared/auth/session'
 import { useFileToken } from '@/shared/composables/useFileToken'
 import { backTarget, useQueryRefs } from '@/shared/composables/useQueryRefs'
 import type { TeamDocumentRecord } from '@/shared/types/records'
 import { documentKind, documentUrl, listTeamDocuments } from '@/modules/teams/documents'
-import { formatTimeOfDay } from '@/shared/format'
+import { formatTimeOfDay, dayName } from '@/shared/format'
 import { useLiveUpdates } from '@/modules/live/useLiveUpdates'
 import { getTableCheck, listAssignments, setTableReady, setTeamCheck } from '../api'
 import {
@@ -43,6 +51,7 @@ import type { Assignment, TableCheckState } from '../types'
 import ProgramNameField from '../components/ProgramNameField.vue'
 import RoundFilePanel from '../components/RoundFilePanel.vue'
 import MarqueeText from '@/shared/components/MarqueeText.vue'
+import { confirmAction } from '@/shared/confirm'
 
 /**
  * Guided robot check (M5-15): steps through the teams of one round at the judge's table in
@@ -127,7 +136,14 @@ async function toggleCheck(teamId: string) {
 /** The table's check is complete: ready for the run (M10-11), and back to the dashboard. */
 async function finish() {
   if (!block.value || !tableId.value) return
-  if (unchecked.value && !confirm(t('checks.robot.confirmReady', unchecked.value))) return
+  if (
+    unchecked.value &&
+    !(await confirmAction({
+      title: t('checks.robot.confirmReady', unchecked.value),
+      confirmLabel: t('checks.robot.ready'),
+    }))
+  )
+    return
   busy.value = true
   actionError.value = null
   try {
@@ -177,13 +193,26 @@ const index = computed(() => {
   return found === -1 ? 0 : found
 })
 const current = computed(() => teams.value[index.value])
+/**
+ * Whether the current team's score sheet is open (D3-05): without a check, once a synchronous
+ * round is released, or once this team is checked in an asynchronous one. Before that the
+ * Score link would only lead to a locked sheet, so it is not offered.
+ */
+const canScore = computed(() => {
+  const round = state.value?.round
+  const team = current.value
+  if (!round || !team) return false
+  if (round.check_mode === 'off') return true
+  if (round.check_mode === 'synchronous') return !!round.released_at
+  return isChecked(team.id)
+})
 const currentDocs = computed(() => documents.value.filter((d) => d.team === current.value?.id))
 const countFor = (id: string) => documents.value.filter((d) => d.team === id).length
 
 const when = computed(() => {
   const check = block.value?.check
   if (!check) return ''
-  const day = check.day ? check.day.label || check.day.date : ''
+  const day = check.day ? dayName(check.day) : ''
   return [day, timeRange(check.starts_at, check.duration_minutes)].filter(Boolean).join(' · ')
 })
 
@@ -290,7 +319,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-4xl flex-col gap-4 pb-28" data-testid="robot-check">
+  <div
+    class="mx-auto flex max-w-4xl flex-col gap-4 pb-[calc(7rem+env(safe-area-inset-bottom))]"
+    data-testid="robot-check"
+  >
     <RouterLink
       :to="back"
       class="-mt-4 inline-flex min-h-11 items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground"
@@ -299,8 +331,9 @@ onBeforeUnmount(() => {
       <ArrowLeftIcon class="size-4" /> {{ t('judging.myGames') }}
     </RouterLink>
 
-    <ErrorAlert :error="error" />
-    <Alert v-if="offline" class="border-amber-300 bg-amber-50 text-amber-950">
+    <NotYourTable v-if="error?.kind === 'forbidden'" kind="check" :to="{ name: 'judging' }" />
+    <ErrorAlert v-else :error="error" />
+    <Alert v-if="offline" class="border-warning-edge bg-warning-surface text-warning-ink">
       <CloudOffIcon />
       <AlertDescription>{{ t('judging.check.offline') }}</AlertDescription>
     </Alert>
@@ -336,7 +369,7 @@ onBeforeUnmount(() => {
 
       <Alert
         v-if="done"
-        class="border-emerald-300 bg-emerald-50 text-emerald-950"
+        class="border-success-edge bg-success-surface text-success-ink"
         data-testid="check-done"
       >
         <CheckIcon />
@@ -365,7 +398,7 @@ onBeforeUnmount(() => {
       <!-- M10-16: the day's parts check comes first. -->
       <Alert
         v-if="state?.parts_check"
-        class="border-amber-300 bg-amber-50 text-amber-950"
+        class="border-warning-edge bg-warning-surface text-warning-ink"
         data-testid="check-parts-open"
       >
         <LockIcon />
@@ -388,8 +421,9 @@ onBeforeUnmount(() => {
       <RoundFilePanel v-if="state?.file" :round-id="roundId" :file="state.file" />
 
       <!-- All teams of the check; the current one is highlighted. -->
+      <!-- Phones: the team list is in the footer (D3-05); a clipped chip row hid the last team. -->
       <ol
-        class="flex gap-2 overflow-x-auto pb-1"
+        class="hidden gap-2 overflow-x-auto pb-1 sm:flex"
         :aria-label="t('events.tabs.teams')"
         data-testid="check-teams"
       >
@@ -397,15 +431,13 @@ onBeforeUnmount(() => {
           <button
             type="button"
             class="flex min-h-11 items-center gap-2 rounded-lg border px-3 text-sm"
-            :class="
-              i === index ? 'border-foreground bg-foreground text-background' : 'hover:bg-muted/60'
-            "
+            :class="i === index ? 'border-primary bg-primary/10 text-primary' : 'hover:bg-muted/60'"
             :aria-current="i === index ? 'step' : undefined"
             @click="go(i)"
           >
             <CheckIcon
               v-if="isChecked(team.id)"
-              class="size-4 text-emerald-600"
+              class="size-4 text-success"
               :aria-label="t('checks.robot.checked')"
             />
             <span class="font-bold tabular-nums">{{ team.sequence }}</span>
@@ -414,7 +446,7 @@ onBeforeUnmount(() => {
             <span
               v-if="countFor(team.id)"
               class="rounded bg-muted px-1.5 text-xs text-muted-foreground"
-              :class="{ 'bg-background/20 text-background': i === index }"
+              :class="{ 'bg-primary/15 text-primary': i === index }"
               >{{ countFor(team.id) }}</span
             >
           </button>
@@ -440,7 +472,7 @@ onBeforeUnmount(() => {
               t('judging.check.teamOf', { n: index + 1, total: teams.length })
             }}</span>
           </span>
-          <Button as-child variant="outline" size="touch">
+          <Button v-if="canScore" as-child variant="outline" size="touch">
             <RouterLink
               :to="{
                 name: 'judging-game',
@@ -457,7 +489,7 @@ onBeforeUnmount(() => {
           <Button
             size="touch"
             :variant="isChecked(current.id) ? 'outline' : 'default'"
-            :class="isChecked(current.id) ? 'border-emerald-500 text-emerald-800' : ''"
+            :class="isChecked(current.id) ? 'border-success text-success' : ''"
             :disabled="
               locked ||
               readOnly ||
@@ -556,7 +588,7 @@ onBeforeUnmount(() => {
 
       <!-- Step navigation stays in reach on tablets. -->
       <nav
-        class="fixed inset-x-0 bottom-0 z-10 border-t bg-background/95 p-3 backdrop-blur"
+        class="fixed inset-x-0 bottom-0 z-10 border-t bg-background/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur"
         :aria-label="t('judging.check.steps')"
       >
         <div class="mx-auto flex max-w-4xl items-center gap-3">
@@ -564,14 +596,45 @@ onBeforeUnmount(() => {
             variant="outline"
             size="touch"
             :disabled="index === 0"
+            :aria-label="t('judging.check.previous')"
             data-testid="check-prev"
             @click="go(index - 1)"
           >
-            <ChevronLeftIcon /> {{ t('judging.check.previous') }}
+            <!-- Phones: the arrow alone, so the footer fits 390 px with the team picker. -->
+            <ChevronLeftIcon />
+            <span class="hidden sm:inline">{{ t('judging.check.previous') }}</span>
           </Button>
-          <span class="flex-1 text-center text-sm text-muted-foreground tabular-nums"
-            >{{ index + 1 }} / {{ teams.length }}</span
-          >
+          <!-- D3-05: the position is also the way to any team, in thumb reach. -->
+          <span class="flex flex-1 justify-center">
+            <DropdownMenu>
+              <DropdownMenuTrigger as-child>
+                <Button
+                  variant="ghost"
+                  size="touch"
+                  class="tabular-nums"
+                  :aria-label="t('judging.check.chooseTeam')"
+                  data-testid="check-position"
+                  >{{ index + 1 }} / {{ teams.length }} <ChevronsUpDownIcon
+                /></Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="center" side="top" class="min-w-56">
+                <DropdownMenuItem
+                  v-for="(team, i) in teams"
+                  :key="team.id"
+                  :class="i === index && 'font-medium text-primary'"
+                  @select="go(i)"
+                >
+                  <span class="w-6 tabular-nums">{{ team.sequence }}</span>
+                  <span class="min-w-0 flex-1 truncate">{{ team.name }}</span>
+                  <CheckIcon
+                    v-if="isChecked(team.id)"
+                    class="text-success"
+                    :aria-label="t('checks.robot.checked')"
+                  />
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </span>
           <Button
             v-if="index < teams.length - 1"
             size="touch"

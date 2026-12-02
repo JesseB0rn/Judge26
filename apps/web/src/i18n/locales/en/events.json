@@ -14,7 +14,10 @@
     "endOf": "End of {day}",
     "empty": "No competition days yet.",
     "labelPlaceholder": "e.g. Day 1",
-    "add": "Add day"
+    "add": "Add day",
+    "confirmDelete": "Delete {day}?",
+    "confirmDeleteDetail": "Its schedule blocks are deleted, and the rounds on it lose their place in the planner. This cannot be undone.",
+    "delete": "Delete day"
   },
   "form": {
     "editTitle": "Edit event",
@@ -66,11 +69,14 @@
   },
   "nav": {
     "label": "Event",
-    "print": "Print"
+    "print": "Print",
+    "section": "Section"
   },
   "list": {
     "description": "Competitions you can access.",
-    "empty": "No events available."
+    "empty": "No events available.",
+    "current": "Current",
+    "dates": "Dates"
   },
   "publish": {
     "title": "Publish before the setup is done?",
@@ -84,5 +90,10 @@
     "emptyHint": "Set up days, categories and rounds step by step.",
     "template": "From a template",
     "templateHint": "Copy days, categories, rulesets, rounds and tables from the library."
+  },
+  "overview": {
+    "status": "Status",
+    "waiting": "No score sheets waiting for review | One score sheet waiting for review | {count} score sheets waiting for review",
+    "editDays": "Edit days in Setup"
   }
 }

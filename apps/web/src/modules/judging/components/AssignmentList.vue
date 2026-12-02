@@ -68,7 +68,7 @@ function time(row: Assignment) {
             <RouterLink
               :to="{ name: 'judging-game', params: { id: row.id }, query: from ? { from } : {} }"
               class="flex min-h-16 items-center gap-3 px-3 py-2 hover:bg-muted/60 focus-visible:bg-muted focus-visible:outline-none"
-              :class="{ 'bg-sky-50/70': row.id === highlight }"
+              :class="{ 'bg-info-surface/70': row.id === highlight }"
               :data-game="row.id"
               :aria-label="t('judging.list.score', { team: row.team.name })"
             >
@@ -114,7 +114,7 @@ function time(row: Assignment) {
                   <!-- M10-B: scoring of this game is locked until the check, release or parts check. -->
                   <LockIcon
                     v-if="gateOf(row) && scoreState(row) === 'open'"
-                    class="size-5 shrink-0 text-amber-700"
+                    class="size-5 shrink-0 text-warning"
                     role="img"
                     :aria-label="gateLabel(gateOf(row))"
                     :data-gate="gateOf(row)"

@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import { t } from '@/i18n'
 import { computed, ref, watch } from 'vue'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import EventCategoriesTab from '@/modules/categories/components/EventCategoriesTab.vue'
 import EventTeamsTab from '@/modules/teams/components/EventTeamsTab.vue'
 import EventScheduleTab from '@/modules/scheduling/components/EventScheduleTab.vue'
@@ -14,6 +12,7 @@ import { useSessionStore } from '@/shared/auth/session'
 import { useQueryRefs } from '@/shared/composables/useQueryRefs'
 import type { EventRecord } from '@/shared/types/records'
 import CompetitionDays from '../components/CompetitionDays.vue'
+import EventOverview from '../components/EventOverview.vue'
 import EventFrame from '../components/EventFrame.vue'
 import { canSee, defaultTab, EVENT_TABS, eventAccess, type EventTab } from '../nav'
 
@@ -55,33 +54,20 @@ function requestPublish() {
 <template>
   <EventFrame ref="frame" v-model:event="event" :event-id="id" :section="visibleTab">
     <template v-if="event">
-      <div v-if="visibleTab === 'overview'" class="grid gap-4 md:grid-cols-2">
-        <Card>
-          <CardHeader
-            ><CardTitle>{{ t('events.detail.details') }}</CardTitle></CardHeader
-          >
-          <CardContent class="flex flex-col gap-2 text-sm">
-            <p v-if="event.description" class="whitespace-pre-line">{{ event.description }}</p>
-            <p>
-              <span class="text-muted-foreground">{{ t('events.season') }}</span>
-              {{ event.season }}
-            </p>
-            <p v-if="event.venue">
-              <span class="text-muted-foreground">{{ t('events.venue') }}</span>
-              {{ event.venue }}
-            </p>
-          </CardContent>
-        </Card>
-        <CompetitionDays :event-id="event.id" :editable="canManage && !archived" />
-      </div>
-
-      <EventSetupChecklist
-        v-else-if="visibleTab === 'setup'"
+      <!-- D4-03: the Overview reads; the days are edited under Setup. -->
+      <EventOverview
+        v-if="visibleTab === 'overview'"
         :event="event"
-        :publishing="publishing"
-        @publish="requestPublish"
+        :can-manage="canManage"
+        :can-review="access.canReview"
       />
 
+      <div v-else-if="visibleTab === 'setup'" class="flex flex-col gap-6">
+        <EventSetupChecklist :event="event" :publishing="publishing" @publish="requestPublish" />
+        <div id="days" class="scroll-mt-4">
+          <CompetitionDays :event-id="event.id" :editable="canManage && !archived" />
+        </div>
+      </div>
       <EventCategoriesTab
         v-else-if="visibleTab === 'categories'"
         :event="event"

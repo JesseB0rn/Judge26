@@ -29,6 +29,7 @@ import { validateMembers } from '../lib'
 import MembersEditor from '../components/MembersEditor.vue'
 import TeamDocuments from '../components/TeamDocuments.vue'
 import TeamStatusBadge from '../components/TeamStatusBadge.vue'
+import { confirmAction } from '@/shared/confirm'
 
 /**
  * Create (`eventId`) or view/edit (`id`) a team. Event managers edit, withdraw and reactivate
@@ -122,7 +123,15 @@ const save = useSubmit(async (status?: TeamStatus) => {
 })
 
 const remove = useSubmit(async () => {
-  if (!team.value || !confirm(t('teams.form.confirmDelete', { team: team.value.name }))) return
+  if (
+    !team.value ||
+    !(await confirmAction({
+      title: t('teams.form.confirmDelete', { team: team.value.name }),
+      confirmLabel: t('common.deleteItem', { item: team.value.name }),
+      destructive: true,
+    }))
+  )
+    return
   await deleteTeam(team.value.id)
   await router.replace({ name: 'event', params: { id: team.value.event }, query: { tab: 'teams' } })
 })

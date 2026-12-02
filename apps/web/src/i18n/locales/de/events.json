@@ -14,7 +14,10 @@
     "endOf": "Ende am {day}",
     "empty": "Noch keine Wettbewerbstage.",
     "labelPlaceholder": "z. B. Tag 1",
-    "add": "Tag hinzufügen"
+    "add": "Tag hinzufügen",
+    "confirmDelete": "{day} löschen?",
+    "confirmDeleteDetail": "Seine Zeitplanblöcke werden gelöscht, und die Runden darauf verlieren ihren Platz im Planer. Das lässt sich nicht rückgängig machen.",
+    "delete": "Tag löschen"
   },
   "form": {
     "editTitle": "Anlass bearbeiten",
@@ -66,11 +69,14 @@
   },
   "nav": {
     "label": "Anlass",
-    "print": "Drucken"
+    "print": "Drucken",
+    "section": "Bereich"
   },
   "list": {
     "description": "Wettbewerbe, auf die Sie Zugriff haben.",
-    "empty": "Keine Anlässe verfügbar."
+    "empty": "Keine Anlässe verfügbar.",
+    "current": "Aktuell",
+    "dates": "Daten"
   },
   "publish": {
     "title": "Veröffentlichen, bevor die Einrichtung fertig ist?",
@@ -84,5 +90,10 @@
     "emptyHint": "Tage, Kategorien und Runden Schritt für Schritt einrichten.",
     "template": "Aus einer Vorlage",
     "templateHint": "Tage, Kategorien, Bewertungsregeln, Runden und Tische aus der Bibliothek übernehmen."
+  },
+  "overview": {
+    "status": "Stand",
+    "waiting": "Keine Bewertungsbogen warten auf die Prüfung | Ein Bewertungsbogen wartet auf die Prüfung | {count} Bewertungsbogen warten auf die Prüfung",
+    "editDays": "Tage unter Einrichtung bearbeiten"
   }
 }

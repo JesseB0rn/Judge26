@@ -11,6 +11,7 @@ import { useLoader, useSubmit } from '@/shared/composables/useSubmit'
 import { formatDay } from '@/shared/format'
 import type { CompetitionDayRecord } from '@/shared/types/records'
 import { createDay, deleteDay, listDays, updateDayWindow } from '../api'
+import { confirmAction } from '@/shared/confirm'
 
 const DEFAULT_START = '08:00'
 const DEFAULT_END = '18:00'
@@ -32,8 +33,18 @@ const add = useSubmit(async () => {
   label.value = ''
   await load()
 })
-const remove = useSubmit(async (id: string) => {
-  await deleteDay(id)
+// D4-01 (ANI-30): deleting a day also deletes its schedule blocks and unplaces its rounds,
+// and cannot be undone, so it is confirmed.
+const remove = useSubmit(async (day: CompetitionDayRecord) => {
+  const name = day.label ? `${formatDay(day.date)} (${day.label})` : formatDay(day.date)
+  const confirmed = await confirmAction({
+    title: t('events.days.confirmDelete', { day: name }),
+    description: t('events.days.confirmDeleteDetail'),
+    confirmLabel: t('events.days.delete'),
+    destructive: true,
+  })
+  if (!confirmed) return
+  await deleteDay(day.id)
   await load()
 })
 // Hours of a day (M4-14-01): the planner's time axis covers them.
@@ -68,18 +79,32 @@ onMounted(load)
         <li
           v-for="day in days"
           :key="day.id"
-          class="flex flex-wrap items-center justify-between gap-2 py-2"
+          class="grid grid-cols-[1fr_auto] items-center gap-2 py-2 sm:flex sm:justify-between"
         >
           <span>
             <span class="font-medium">{{ formatDay(day.date) }}</span>
             <span v-if="day.label" class="text-muted-foreground"> · {{ day.label }}</span>
           </span>
-          <span class="flex items-center gap-1 text-sm">
+          <!--
+            D4-02 (ANI-31): the times fit their fields, also as "08:00 AM". On phones they take
+            the row below the day, and Delete sits next to the day's name.
+          -->
+          <Button
+            v-if="editable"
+            variant="ghost"
+            size="icon-sm"
+            class="sm:order-last"
+            :aria-label="t('common.removeItem', { item: day.date })"
+            @click="remove.run(day)"
+          >
+            <Trash2Icon />
+          </Button>
+          <span class="col-span-2 flex items-center gap-1 text-sm sm:ml-auto">
             <template v-if="editable">
               <Input
                 type="time"
                 step="300"
-                class="h-8 w-28"
+                class="h-8 min-w-0 flex-1 sm:w-[8.5rem] sm:flex-none pointer-coarse:sm:w-[9.75rem]"
                 :model-value="day.starts_at || DEFAULT_START"
                 :aria-label="t('events.days.startOf', { day: day.date })"
                 @change="
@@ -90,19 +115,11 @@ onMounted(load)
               <Input
                 type="time"
                 step="300"
-                class="h-8 w-28"
+                class="h-8 min-w-0 flex-1 sm:w-[8.5rem] sm:flex-none pointer-coarse:sm:w-[9.75rem]"
                 :model-value="day.ends_at || DEFAULT_END"
                 :aria-label="t('events.days.endOf', { day: day.date })"
                 @change="saveWindow.run(day, 'ends_at', ($event.target as HTMLInputElement).value)"
               />
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                :aria-label="t('common.removeItem', { item: day.date })"
-                @click="remove.run(day.id)"
-              >
-                <Trash2Icon />
-              </Button>
             </template>
             <span v-else class="tabular-nums text-muted-foreground"
               >{{ day.starts_at || DEFAULT_START }}–{{ day.ends_at || DEFAULT_END }}</span

@@ -16,6 +16,7 @@ import ErrorAlert from '@/shared/components/ErrorAlert.vue'
 import { useSubmit } from '@/shared/composables/useSubmit'
 import { createColumn, deleteColumn, updateColumn } from '../api'
 import type { PlannerColumn } from '../types'
+import { confirmAction } from '@/shared/confirm'
 
 /**
  * Custom columns next to the categories (M4-14-33), e.g. visitors or judges: add, rename,
@@ -57,7 +58,14 @@ const move = useSubmit(async (index: number, offset: number) => {
 })
 
 const remove = useSubmit(async (column: PlannerColumn) => {
-  if (!confirm(t('planner.columns.confirmDelete', { column: column.name }))) return
+  if (
+    !(await confirmAction({
+      title: t('planner.columns.confirmDelete', { column: column.name }),
+      confirmLabel: t('common.deleteItem', { item: column.name }),
+      destructive: true,
+    }))
+  )
+    return
   await deleteColumn(column.id)
   emit('changed')
 })

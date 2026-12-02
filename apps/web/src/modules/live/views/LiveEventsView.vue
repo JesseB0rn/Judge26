@@ -27,7 +27,7 @@ onMounted(load)
       v-for="event in events"
       :key="event.id"
       :to="{ name: 'live-event', params: { id: event.id } }"
-      class="rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      class="rounded-xl focus-visible:ring-3 focus-visible:ring-ring/70 focus-visible:outline-none"
       :data-event="event.id"
     >
       <Card class="h-full transition-colors hover:bg-muted/40">

@@ -19,6 +19,7 @@ import type { CompetitionDayRecord, GameRuleRecord, RoundRecord } from '@/shared
 import { gameRuleIdForRound } from '@/modules/scoring/lib'
 import { deleteRound } from '../api'
 import RoundForm from './RoundForm.vue'
+import { confirmAction } from '@/shared/confirm'
 
 /** Rounds of a category (M3-01). Keys are referenced by the ranking configuration. */
 const props = defineProps<{
@@ -77,7 +78,14 @@ watch(
 )
 
 const remove = useSubmit(async (round: RoundRecord) => {
-  if (!confirm(t('rankings.rounds.confirmDelete', { round: round.name }))) return
+  if (
+    !(await confirmAction({
+      title: t('rankings.rounds.confirmDelete', { round: round.name }),
+      confirmLabel: t('common.deleteItem', { item: round.name }),
+      destructive: true,
+    }))
+  )
+    return
   await deleteRound(round.id)
   if (editingId.value === round.id) editingId.value = undefined
   emit('changed')

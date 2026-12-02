@@ -80,5 +80,6 @@
     "button": "Code QR",
     "label": "Code QR du classement en direct",
     "caption": "Classement en direct"
-  }
+  },
+  "rankedBy": "Classement par {keys}"
 }

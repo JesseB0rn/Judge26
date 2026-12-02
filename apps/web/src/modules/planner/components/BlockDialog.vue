@@ -26,6 +26,7 @@ import {
   type PlannerColumn,
   type PlannerDay,
 } from '../types'
+import { confirmAction } from '@/shared/confirm'
 
 /** Create, edit, duplicate or delete a custom block (M4-14-03, M4-14-18); details when read-only. */
 const props = defineProps<{
@@ -110,7 +111,14 @@ const duplicate = useSubmit(async () => {
 })
 
 const remove = useSubmit(async () => {
-  if (!props.block?.id || !confirm(t('common.confirmDeleteItem', { item: props.block.title })))
+  if (
+    !props.block?.id ||
+    !(await confirmAction({
+      title: t('common.confirmDeleteItem', { item: props.block.title }),
+      confirmLabel: t('common.deleteItem', { item: props.block.title }),
+      destructive: true,
+    }))
+  )
     return
   await deleteBlock(props.block.id)
   emit('deleted', props.block.id)

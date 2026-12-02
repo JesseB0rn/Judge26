@@ -8,7 +8,7 @@ defineProps<{ status: EventStatus }>()
 
 <template>
   <Badge
-    :variant="status === 'published' ? 'default' : status === 'draft' ? 'outline' : 'secondary'"
+    :variant="status === 'published' ? 'success' : status === 'draft' ? 'outline' : 'secondary'"
   >
     {{ EVENT_STATUS_LABELS[status] }}
   </Badge>

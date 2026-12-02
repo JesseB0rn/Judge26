@@ -5,7 +5,6 @@ import {
   CheckIcon,
   CircleDashedIcon,
   LockIcon,
-  RefreshCwIcon,
   ShuffleIcon,
   Trash2Icon,
   UnlockIcon,
@@ -15,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Skeleton } from '@/components/ui/skeleton'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
+import LiveRefresh from '@/shared/components/LiveRefresh.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import { toAppError, type AppError } from '@/shared/api/errors'
 import { useSessionStore } from '@/shared/auth/session'
@@ -36,6 +36,7 @@ import { timeRange } from '../lib'
 import type { CheckMode, EventCheckProgress, PartsCheckProgress, RoundProgress } from '../types'
 import ReasonDialog from '../components/ReasonDialog.vue'
 import RoundFilePanel from '../components/RoundFilePanel.vue'
+import { confirmAction } from '@/shared/confirm'
 
 /**
  * Checks of an event for head judges (M10-13): each parts check with the tables that confirmed
@@ -88,7 +89,7 @@ watch(eventId, () => {
   void load()
 })
 // Checks at the tables update this page without a reload (M10-T19).
-useLiveUpdates(() => eventId.value || undefined, load)
+const live = useLiveUpdates(() => eventId.value || undefined, load)
 
 const readOnly = computed(() => data.value?.event.status === 'archived')
 
@@ -118,7 +119,14 @@ const openTables = (block: PartsCheckProgress) =>
 
 async function complete(block: PartsCheckProgress) {
   const open = openTables(block)
-  if (open.length && !confirm(t('checks.parts.confirmOpen', { tables: open.join(', ') }))) return
+  if (
+    open.length &&
+    !(await confirmAction({
+      title: t('checks.parts.confirmOpen', { tables: open.join(', ') }),
+      confirmLabel: t('checks.parts.complete'),
+    }))
+  )
+    return
   await act(`parts:${block.id}`, () => completePartsCheck(block.id, open.length > 0))
 }
 
@@ -163,7 +171,14 @@ async function upload(round: RoundProgress, event: Event) {
 }
 
 async function removeFile(round: RoundProgress) {
-  if (!confirm(t('checks.file.confirmRemove'))) return
+  if (
+    !(await confirmAction({
+      title: t('checks.file.confirmRemove'),
+      confirmLabel: t('checks.file.remove'),
+      destructive: true,
+    }))
+  )
+    return
   await act(`file:${round.id}`, () => removeRoundFile(round.id))
 }
 
@@ -173,9 +188,12 @@ const shownFile = ref('')
 <template>
   <PageHeader :title="t('checks.title')" :description="t('checks.description')">
     <template #actions>
-      <Button variant="outline" size="touch" :disabled="loading" @click="load">
-        <RefreshCwIcon :class="{ 'animate-spin': loading }" /> {{ t('common.refresh') }}
-      </Button>
+      <LiveRefresh
+        :status="live.status.value"
+        :updated-at="live.lastChecked.value"
+        :loading="loading"
+        @refresh="load"
+      />
     </template>
   </PageHeader>
 
@@ -221,7 +239,7 @@ const shownFile = ref('')
             </div>
             <template v-if="block.completed_at">
               <span
-                class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-sm font-medium text-emerald-900"
+                class="inline-flex items-center gap-1 rounded-full bg-success-surface px-3 py-1 text-sm font-medium text-success-ink"
                 data-testid="parts-completed"
               >
                 <CheckIcon class="size-4" />
@@ -254,7 +272,9 @@ const shownFile = ref('')
               v-for="tb in block.tables"
               :key="tb.id"
               class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm"
-              :class="tb.confirmed_at ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : ''"
+              :class="
+                tb.confirmed_at ? 'border-success-edge bg-success-surface text-success-ink' : ''
+              "
               :data-table="tb.name"
               :data-confirmed="!!tb.confirmed_at"
             >
@@ -318,7 +338,7 @@ const shownFile = ref('')
 
           <p
             v-if="round.parts_check"
-            class="flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-950"
+            class="flex items-center gap-2 rounded-lg bg-warning-surface px-3 py-2 text-sm text-warning-ink"
           >
             <LockIcon class="size-4" />
             {{ t('checks.robot.partsOpen', { title: round.parts_check.title }) }}
@@ -348,7 +368,7 @@ const shownFile = ref('')
                   <td class="py-2">
                     <span
                       v-if="tb.ready"
-                      class="inline-flex items-center gap-1 text-emerald-800"
+                      class="inline-flex items-center gap-1 text-success"
                       data-testid="table-ready"
                       ><CheckIcon class="size-4" /> {{ t('checks.ready') }}
                       {{ formatTimeOfDay(tb.ready.at) }}</span
@@ -365,7 +385,7 @@ const shownFile = ref('')
             >
               <template v-if="round.released_at">
                 <span
-                  class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-sm font-medium text-emerald-900"
+                  class="inline-flex items-center gap-1 rounded-full bg-success-surface px-3 py-1 text-sm font-medium text-success-ink"
                   data-testid="round-released"
                 >
                   <UnlockIcon class="size-4" />

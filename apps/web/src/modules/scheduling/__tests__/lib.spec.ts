@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { makeGame, makeTable } from '@/test/utils'
-import { gameLabel, isPlaced, reasonLabel, sortForSchedule } from '../lib'
+import { gameLabel, groupIssues, isPlaced, reasonLabel, sortForSchedule } from '../lib'
 
 describe('scheduling lib', () => {
   it('labels known unplaced reasons and passes unknown ones through', () => {
@@ -42,5 +42,25 @@ describe('scheduling lib', () => {
 
   it('makeTable builds a table record with defaults', () => {
     expect(makeTable({ name: 'T9' })).toMatchObject({ name: 'T9', active: true, categories: [] })
+  })
+})
+
+describe('groupIssues (D4-04)', () => {
+  it('lists each cause once, with every game it affects, in first-seen order', () => {
+    const issue = (gameId: string, code: string) => ({
+      code,
+      field: 'table',
+      gameId,
+      message: code,
+    })
+    const groups = groupIssues([
+      issue('g1', 'no_table'),
+      issue('g2', 'no_judge'),
+      issue('g3', 'no_table'),
+    ])
+    expect(groups.map((g) => [g.message, g.issues.map((i) => i.gameId)])).toEqual([
+      ['no_table', ['g1', 'g3']],
+      ['no_judge', ['g2']],
+    ])
   })
 })

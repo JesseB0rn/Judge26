@@ -95,7 +95,8 @@
     "warnings": "aucun avertissement | un avertissement | {count} avertissements",
     "narrow": "La modification est possible sur tablette et sur les écrans plus grands.",
     "help": "Faites glisser les blocs pour les déplacer, leur bord inférieur pour les redimensionner. Double-cliquez sur un espace vide pour ajouter un bloc, ou faites-le glisser (sur plusieurs colonnes pour un bloc qui les couvre). Cliquez sur les horaires d’une journée pour les modifier. Au clavier : les flèches déplacent (Maj : 15 min, gauche/droite : jour), Alt+flèches redimensionnent, Entrée ouvre.",
-    "shiftOutside": "Rien n’a été déplacé : « {item} » sortirait de sa journée."
+    "shiftOutside": "Rien n’a été déplacé : « {item} » sortirait de sa journée.",
+    "helpTitle": "Utiliser le planificateur"
   },
   "dayTimes": {
     "edit": "Modifier les horaires de {day}",

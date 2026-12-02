@@ -7,11 +7,19 @@ import { routes } from '@/router'
 import { resolveAccess } from '@/router/guards'
 import { useSessionStore } from '@/shared/auth/session'
 import type { fetchAppInfo } from '@/modules/system/api'
+import type { getReviewCount } from '@/modules/judging/api'
 import { makeRole, makeUser } from '@/test/utils'
 
 vi.mock('@/modules/system/api', () => ({
   fetchAppInfo: vi.fn<typeof fetchAppInfo>(() =>
     Promise.resolve({ name: 'judge26', environment: 'test' }),
+  ),
+}))
+
+// D2-04: the Review badge's count; other judging calls are not made from the shell.
+vi.mock('@/modules/judging/api', () => ({
+  getReviewCount: vi.fn<typeof getReviewCount>(() =>
+    Promise.resolve({ waiting: 2, events: [{ id: 'e1', name: 'Final', waiting: 2 }] }),
   ),
 }))
 
@@ -65,6 +73,16 @@ describe('App routing', () => {
     expect(wrapper.find('[data-testid=admin-menu]').exists()).toBe(true)
     expect(header).toContain('Ada Admin')
     expect(wrapper.text()).toContain('Welcome, Ada Admin')
+  })
+
+  it('D2-04: Review shows the number of sheets waiting', async () => {
+    const { wrapper } = await mountAt('/', (s) => {
+      s.user = makeUser({ name: 'Ada Admin' })
+      s.roles = [makeRole('admin')]
+    })
+    const badge = wrapper.get('header [data-badge=review]')
+    expect(badge.text()).toContain('2')
+    expect(badge.text()).toContain('2 waiting')
   })
 
   it('hides admin navigation for coaches', async () => {

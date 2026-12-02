@@ -16,11 +16,11 @@ const props = defineProps<{ state: ScoreState; size?: 'sm' | 'lg' }>()
 
 const STYLES: Record<ScoreState, string> = {
   open: 'border-border bg-background text-muted-foreground',
-  draft: 'border-amber-300 bg-amber-50 text-amber-900',
-  returned: 'border-red-300 bg-red-50 text-red-800',
-  submitted: 'border-sky-300 bg-sky-50 text-sky-900',
-  final: 'border-emerald-300 bg-emerald-50 text-emerald-900',
-  recorded: 'border-emerald-200 bg-emerald-50/60 text-emerald-900',
+  draft: 'border-warning-edge bg-warning-surface text-warning-ink',
+  returned: 'border-danger-edge bg-danger-surface text-danger',
+  submitted: 'border-info-edge bg-info-surface text-info-ink',
+  final: 'border-success-edge bg-success-surface text-success-ink',
+  recorded: 'border-success-edge bg-success-surface/60 text-success-ink',
 }
 const ICONS = {
   open: CircleDashedIcon,

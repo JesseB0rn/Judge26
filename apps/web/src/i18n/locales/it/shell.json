@@ -1,9 +1,11 @@
 {
   "language": "Lingua",
   "mainNavigation": "Navigazione principale",
+  "skipToContent": "Vai al contenuto",
   "signIn": "Accedi",
   "signOut": "Esci",
   "register": "Registrati",
+  "account": "Account: {name}",
   "nav": {
     "judging": "Arbitraggio",
     "review": "Verifica",
@@ -17,6 +19,13 @@
     "monitoring": "Stato del sistema",
     "mailbox": "Casella (dev)",
     "templates": "Modelli di evento"
+  },
+  "tabs": {
+    "judging": "Arbitraggio",
+    "review": "Verifica",
+    "events": "Eventi",
+    "live": "Live",
+    "admin": "Admin"
   },
   "viewAs": {
     "open": "Vedi come",
@@ -34,5 +43,10 @@
     "until": "fino al {date}",
     "exit": "Torna all’amministrazione",
     "hotkey": "Alt+Maiusc+V"
-  }
+  },
+  "adminHome": {
+    "title": "Amministrazione",
+    "description": "Modelli di evento, categorie, utenti, e-mail e stato del sistema."
+  },
+  "reviewWaiting": "{count} in attesa | {count} in attesa"
 }

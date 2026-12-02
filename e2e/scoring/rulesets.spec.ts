@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { createEvent, createUser } from '../support/backend'
-import { login, section } from '../support/pages'
+import { login, section, confirmDialog } from '../support/pages'
 
 // Saving a ruleset reloads the rulesets list, whose M2 access rule slows down with the amount of
 // events, roles and teams in the shared test database (~1.5 s per list by the end of a full run;
@@ -62,8 +62,8 @@ test.describe('M2 scoring rulesets', () => {
     await expect(page.getByRole('button', { name: 'Publish' })).toBeDisabled()
     await editor.fill(original)
 
-    page.on('dialog', (dialog) => dialog.accept())
     await page.getByRole('button', { name: 'Publish' }).click()
+    await confirmDialog(page, 'Publish')
     await afterSave(page.getByTestId('ruleset-status')).toHaveText('Published')
     await expect(editor).toHaveAttribute('readonly', '')
 
@@ -78,6 +78,7 @@ test.describe('M2 scoring rulesets', () => {
     )
     await page.getByRole('button', { name: 'Save draft' }).click()
     await page.getByRole('button', { name: 'Publish' }).click()
+    await confirmDialog(page, 'Publish')
     // Version 1 is relabelled "published" only once the list has reloaded after publishing.
     await afterSave(page.getByTestId('ruleset-status')).toHaveText('Published')
     await expect(page.getByRole('combobox', { name: 'Version' })).toHaveValue(/.+/)

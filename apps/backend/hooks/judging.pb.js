@@ -27,6 +27,15 @@ routerAdd(
   $apis.requireAuth('users', '_superusers'),
 )
 
+// GET /api/judging/review-count -> { waiting, events: [{ id, name, waiting }] }: score sheets
+// waiting for review in the user's review events (the navigation's Review badge, D2-04)
+routerAdd(
+  'GET',
+  '/api/judging/review-count',
+  (e) => e.json(200, require(`${__hooks}/lib/judging.js`).reviewCount(e.app, e.auth)),
+  $apis.requireAuth('users', '_superusers'),
+)
+
 // GET /api/events/{id}/judging -> all games of the event with their score status (reviewers)
 routerAdd(
   'GET',

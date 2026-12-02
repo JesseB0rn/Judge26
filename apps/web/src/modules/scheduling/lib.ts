@@ -13,6 +13,23 @@ export function issueMessage(issue: { code: string; message: string }): string {
   return te(key) ? t(key) : issue.message
 }
 
+/**
+ * Conflicts grouped by cause, in the order they first occur (D4-04, ANI-33): one line per
+ * problem with the games it affects, instead of the same sentence repeated for every game.
+ */
+export function groupIssues<T extends { code: string; message: string }>(
+  issues: T[],
+): { message: string; issues: T[] }[] {
+  const groups = new Map<string, { message: string; issues: T[] }>()
+  for (const issue of issues) {
+    const message = issueMessage(issue)
+    const group = groups.get(message) ?? { message, issues: [] }
+    group.issues.push(issue)
+    groups.set(message, group)
+  }
+  return [...groups.values()]
+}
+
 /** Assigned games first, ordered by round, table and per-table sequence. */
 export function sortForSchedule(games: GameRecord[]): GameRecord[] {
   return [...games].sort((a, b) => {

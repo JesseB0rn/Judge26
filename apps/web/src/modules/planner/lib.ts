@@ -1,3 +1,4 @@
+import { dayName as formatDayName } from '@/shared/format'
 import { t, te, translatedLabels } from '@/i18n'
 import {
   PHASE_ORDER,
@@ -96,7 +97,7 @@ export const PHASE_SHORT = translatedLabels(PHASES, (p) => t(`planner.phaseShort
 
 export function dayName(day: PlannerDay | undefined): string {
   if (!day) return t('judging.noDay')
-  return day.label || day.date
+  return formatDayName(day)
 }
 
 export function sortedDays(days: PlannerDay[]): PlannerDay[] {
