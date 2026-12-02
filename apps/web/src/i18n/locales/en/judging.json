@@ -151,8 +151,6 @@
     "saveCorrection": "Save correction",
     "points": "{points} points",
     "correct": "Correct score",
-    "backToReview": "Back to review queue",
-    "backToGames": "Back to my games",
     "returnTitle": "Return to the judge",
     "returnDescription": "The judge sees the reason and can fix and resubmit the sheet.",
     "returnConfirm": "Return sheet",
@@ -165,7 +163,8 @@
     "mulliganBy": "Re-run granted by {name}",
     "mulliganMeanwhile": "A re-run was granted meanwhile. The changes stored on this device belonged to the discarded run and were not applied.",
     "zeroPointsTime": "0 points: this run counts as {time} (ruleset rule). The measured time stays on the sheet.",
-    "submittedTeam": "Score of {team} submitted."
+    "submittedTeam": "Score of {team} submitted.",
+    "opensByItself": "opens by itself"
   },
   "program": {
     "label": "Program",

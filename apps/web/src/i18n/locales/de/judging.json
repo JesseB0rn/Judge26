@@ -151,8 +151,6 @@
     "saveCorrection": "Korrektur speichern",
     "points": "{points} Punkte",
     "correct": "Punkte korrigieren",
-    "backToReview": "Zurück zur Prüfliste",
-    "backToGames": "Zurück zu meinen Läufen",
     "returnTitle": "An den Schiedsrichter zurückweisen",
     "returnDescription": "Der Schiedsrichter sieht die Begründung und kann den Bogen korrigieren und erneut einreichen.",
     "returnConfirm": "Bogen zurückweisen",
@@ -165,7 +163,8 @@
     "mulliganBy": "Wiederholung gewährt von {name}",
     "mulliganMeanwhile": "Inzwischen wurde eine Wiederholung gewährt. Die auf diesem Gerät gespeicherten Änderungen gehörten zum verworfenen Lauf und wurden nicht übernommen.",
     "zeroPointsTime": "0 Punkte: Dieser Lauf zählt mit {time} (Regel des Regelwerks). Die gemessene Zeit bleibt auf dem Bogen.",
-    "submittedTeam": "Bewertung von {team} eingereicht."
+    "submittedTeam": "Bewertung von {team} eingereicht.",
+    "opensByItself": "öffnet sich von selbst"
   },
   "program": {
     "label": "Programm",

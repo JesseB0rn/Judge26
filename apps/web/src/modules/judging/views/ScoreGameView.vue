@@ -115,6 +115,14 @@ onMounted(() => {
   void s.load()
 })
 
+/** What the action bar says when there is nothing to do on the sheet (D2-06). */
+const sheetStatus = computed(() => {
+  if (s.status.value === 'finalized') return t('judging.sheet.final')
+  if (s.status.value === 'submitted') return t('judging.sheet.waiting')
+  if (s.locked.value) return `${gateLabel(s.gate.value)} · ${t('judging.sheet.opensByItself')}`
+  return ''
+})
+
 // A locked sheet unlocks without a reload when the round is released or the check confirmed
 // (M10-T15, M10-T18). An open sheet is not reloaded, so nothing being entered is replaced.
 useLiveUpdates(
@@ -651,16 +659,13 @@ function setManualPoints(raw: string | number) {
               </Button>
             </template>
 
+            <!-- D2-06: nothing to do here; the bar says why instead of offering a second back. -->
             <template v-else>
-              <span class="flex-1" />
-              <Button size="touch" as-child>
-                <RouterLink :to="back.to"
-                  ><ArrowLeftIcon />
-                  {{
-                    back.review ? t('judging.sheet.backToReview') : t('judging.sheet.backToGames')
-                  }}</RouterLink
-                >
-              </Button>
+              <span
+                class="flex min-h-12 flex-1 items-center text-sm text-muted-foreground"
+                data-testid="sheet-status"
+                >{{ sheetStatus }}</span
+              >
             </template>
           </div>
         </div>

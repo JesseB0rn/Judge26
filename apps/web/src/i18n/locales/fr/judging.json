@@ -151,8 +151,6 @@
     "saveCorrection": "Enregistrer la correction",
     "points": "{points} points",
     "correct": "Corriger le score",
-    "backToReview": "Retour à la file de contrôle",
-    "backToGames": "Retour à mes manches",
     "returnTitle": "Renvoyer au juge",
     "returnDescription": "Le juge voit le motif et peut corriger puis soumettre à nouveau la feuille.",
     "returnConfirm": "Renvoyer la feuille",
@@ -165,7 +163,8 @@
     "mulliganBy": "Nouvel essai accordé par {name}",
     "mulliganMeanwhile": "Un nouvel essai a été accordé entre-temps. Les modifications enregistrées sur cet appareil concernaient le passage annulé et n’ont pas été appliquées.",
     "zeroPointsTime": "0 point : cette manche compte pour {time} (règle du règlement). Le temps mesuré reste sur la feuille.",
-    "submittedTeam": "Score de {team} envoyé."
+    "submittedTeam": "Score de {team} envoyé.",
+    "opensByItself": "s’ouvre automatiquement"
   },
   "program": {
     "label": "Programme",
