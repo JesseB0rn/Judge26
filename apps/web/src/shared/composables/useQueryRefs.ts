@@ -24,7 +24,7 @@ export function useQueryRefs<T extends Record<string, string>>(defaults: T) {
         if (current[key] === defaults[key]) delete query[key]
         else query[key] = current[key]!
       }
-      void router.replace({ query })
+      void router.replace({ query, hash: route.hash })
     },
   )
 

@@ -35,3 +35,17 @@ test('D1-T06: every page has its own title', async ({ page }) => {
   await section(page, 'Teams').click()
   await expect(page).toHaveTitle(`Teams · ${event.name} · Judge26`)
 })
+
+test('D4-03: the overview reads; its days link to Setup, where they are edited', async ({
+  page,
+}) => {
+  const { event } = await createEvent()
+  const manager = await createUser({ roles: [{ role: 'event_manager', event: event.id }] })
+  await login(page, manager.email, manager.password)
+  await page.goto(`/events/${event.id}?tab=overview`)
+  await expect(page.getByTestId('overview-setup')).toContainText('steps done')
+  await expect(page.getByRole('button', { name: 'Add day' })).toHaveCount(0)
+  await page.getByTestId('edit-days').click()
+  await expect(page).toHaveURL(/tab=setup#days$/)
+  await expect(page.getByRole('button', { name: 'Add day' })).toBeVisible()
+})

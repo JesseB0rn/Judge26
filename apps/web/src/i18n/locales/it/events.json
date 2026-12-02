@@ -88,5 +88,10 @@
     "emptyHint": "Configurare giorni, categorie e turni passo dopo passo.",
     "template": "Da un modello",
     "templateHint": "Riprendere giorni, categorie, regolamenti, turni e tavoli dalla biblioteca."
+  },
+  "overview": {
+    "status": "Stato",
+    "waiting": "Nessun foglio di punteggio in attesa di verifica | Un foglio di punteggio in attesa di verifica | {count} fogli di punteggio in attesa di verifica",
+    "editDays": "Modifica i giorni in Configurazione"
   }
 }

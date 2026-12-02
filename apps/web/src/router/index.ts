@@ -34,6 +34,14 @@ export const routes = [
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
+  // D4-03: a link to an anchor (e.g. Setup's #days) scrolls to it once the section rendered;
+  // other navigations keep today's behaviour.
+  scrollBehavior: async (to) => {
+    if (!to.hash) return false
+    for (let i = 0; i < 40 && !document.querySelector(to.hash); i++)
+      await new Promise((r) => setTimeout(r, 50))
+    return document.querySelector(to.hash) ? { el: to.hash, top: 16 } : false
+  },
 })
 
 router.beforeEach(async (to) => {

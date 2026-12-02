@@ -88,5 +88,10 @@
     "emptyHint": "Tage, Kategorien und Runden Schritt für Schritt einrichten.",
     "template": "Aus einer Vorlage",
     "templateHint": "Tage, Kategorien, Bewertungsregeln, Runden und Tische aus der Bibliothek übernehmen."
+  },
+  "overview": {
+    "status": "Stand",
+    "waiting": "Keine Bewertungsbogen warten auf die Prüfung | Ein Bewertungsbogen wartet auf die Prüfung | {count} Bewertungsbogen warten auf die Prüfung",
+    "editDays": "Tage unter Einrichtung bearbeiten"
   }
 }

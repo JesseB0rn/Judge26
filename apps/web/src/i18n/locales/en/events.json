@@ -88,5 +88,10 @@
     "emptyHint": "Set up days, categories and rounds step by step.",
     "template": "From a template",
     "templateHint": "Copy days, categories, rulesets, rounds and tables from the library."
+  },
+  "overview": {
+    "status": "Status",
+    "waiting": "No score sheets waiting for review | One score sheet waiting for review | {count} score sheets waiting for review",
+    "editDays": "Edit days in Setup"
   }
 }

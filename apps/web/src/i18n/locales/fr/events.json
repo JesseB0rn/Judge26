@@ -88,5 +88,10 @@
     "emptyHint": "Configurer jours, catégories et tours pas à pas.",
     "template": "À partir d’un modèle",
     "templateHint": "Reprendre jours, catégories, règles, tours et tables de la bibliothèque."
+  },
+  "overview": {
+    "status": "État",
+    "waiting": "Aucune feuille de score n’attend le contrôle | Une feuille de score attend le contrôle | {count} feuilles de score attendent le contrôle",
+    "editDays": "Modifier les jours dans Configuration"
   }
 }
