@@ -66,7 +66,8 @@
   },
   "nav": {
     "label": "Event",
-    "print": "Print"
+    "print": "Print",
+    "section": "Section"
   },
   "list": {
     "description": "Competitions you can access.",

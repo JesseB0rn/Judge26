@@ -1,8 +1,16 @@
 <script setup lang="ts">
 import { t } from '@/i18n'
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
-import { ArrowUpRightIcon } from '@lucide/vue'
+import { ArrowUpRightIcon, ChevronsUpDownIcon } from '@lucide/vue'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { useSessionStore } from '@/shared/auth/session'
 import type { EventRecord } from '@/shared/types/records'
 import { eventAccess, eventSections, type EventSection } from '../nav'
@@ -64,21 +72,92 @@ async function revealCurrent() {
   const el = row.value?.querySelector<HTMLElement>('[aria-current="page"]')
   el?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
 }
-onMounted(revealCurrent)
 watch(() => props.section, revealCurrent)
+
+// D2-05 (ANI-13): when the row scrolls, its edges fade so the hidden places are not a secret.
+const fade = ref({ start: false, end: false })
+function measure() {
+  const el = row.value
+  if (!el) return
+  fade.value = {
+    start: el.scrollLeft > 1,
+    end: el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
+  }
+}
+let observer: ResizeObserver | undefined
+onMounted(() => {
+  void revealCurrent().then(measure)
+  if (typeof ResizeObserver !== 'undefined' && row.value) {
+    observer = new ResizeObserver(measure)
+    observer.observe(row.value)
+  }
+})
+onBeforeUnmount(() => observer?.disconnect())
+const mask = computed(() => {
+  const { start, end } = fade.value
+  if (!start && !end) return undefined
+  const from = start ? 'transparent, black 2rem' : 'black, black'
+  const to = end ? 'black calc(100% - 3rem), transparent' : 'black'
+  return `linear-gradient(to right, ${from}, ${to})`
+})
+const currentLabel = computed(() => label(props.section))
 
 const linkClass =
   'inline-flex h-10 pointer-coarse:h-11 shrink-0 items-center gap-1 border-b-2 border-transparent px-2.5 text-sm whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-const currentClass = '!border-foreground font-medium !text-foreground'
+// D2-03: the current place is Field Blue, as in the main navigation.
+const currentClass = '!border-primary font-medium !text-primary'
 </script>
 
 <template>
   <nav
     :aria-label="t('events.nav.label')"
     data-testid="event-nav"
-    class="mb-6 border-b print:hidden"
+    class="mb-6 print:hidden sm:border-b"
   >
-    <div ref="row" class="-mb-px flex items-center overflow-x-auto">
+    <!-- Phones (D2-05): one button names the current section and opens the list of all. -->
+    <DropdownMenu>
+      <DropdownMenuTrigger as-child>
+        <Button
+          variant="outline"
+          class="mb-3 w-full justify-between sm:hidden"
+          data-testid="event-section-picker"
+        >
+          <span class="truncate"
+            ><span class="text-muted-foreground">{{ t('events.nav.section') }}:</span>
+            {{ currentLabel }}</span
+          >
+          <ChevronsUpDownIcon class="text-muted-foreground" aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" class="w-[var(--reka-dropdown-menu-trigger-width)]">
+        <template v-for="(group, gi) in groups" :key="gi">
+          <DropdownMenuSeparator v-if="gi" />
+          <DropdownMenuItem v-for="key in group" :key="key" as-child>
+            <RouterLink
+              :to="target(key)"
+              :aria-current="key === section ? 'page' : undefined"
+              :class="key === section && 'font-medium text-primary'"
+              >{{ label(key) }}</RouterLink
+            >
+          </DropdownMenuItem>
+        </template>
+        <template v-if="outbound.length">
+          <DropdownMenuSeparator />
+          <DropdownMenuItem v-for="link in outbound" :key="link.key" as-child>
+            <RouterLink :to="link.to"
+              >{{ link.label }}
+              <ArrowUpRightIcon class="ml-auto text-muted-foreground" aria-hidden="true"
+            /></RouterLink>
+          </DropdownMenuItem>
+        </template>
+      </DropdownMenuContent>
+    </DropdownMenu>
+    <div
+      ref="row"
+      class="-mb-px hidden items-center overflow-x-auto sm:flex"
+      :style="mask && { maskImage: mask, WebkitMaskImage: mask }"
+      @scroll.passive="measure"
+    >
       <template v-for="(group, gi) in groups" :key="gi">
         <span v-if="gi" class="mx-1.5 h-4 w-px shrink-0 bg-border" aria-hidden="true" />
         <RouterLink
