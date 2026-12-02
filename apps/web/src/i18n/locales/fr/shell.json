@@ -5,6 +5,7 @@
   "signIn": "Se connecter",
   "signOut": "Se déconnecter",
   "register": "S’inscrire",
+  "account": "Compte : {name}",
   "nav": {
     "judging": "Arbitrage",
     "review": "Contrôle",
@@ -18,6 +19,13 @@
     "monitoring": "État du système",
     "mailbox": "Boîte aux lettres (dev)",
     "templates": "Modèles d’événement"
+  },
+  "tabs": {
+    "judging": "Arbitrage",
+    "review": "Contrôle",
+    "events": "Événements",
+    "live": "Direct",
+    "admin": "Admin"
   },
   "viewAs": {
     "open": "Voir en tant que",
@@ -35,5 +43,9 @@
     "until": "jusqu’au {date}",
     "exit": "Retour à l’administration",
     "hotkey": "Alt+Maj+V"
+  },
+  "adminHome": {
+    "title": "Administration",
+    "description": "Modèles d’événement, catégories, utilisateurs, e-mails et état du système."
   }
 }

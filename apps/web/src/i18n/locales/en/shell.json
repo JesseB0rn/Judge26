@@ -5,6 +5,7 @@
   "signIn": "Sign in",
   "signOut": "Sign out",
   "register": "Register",
+  "account": "Account: {name}",
   "nav": {
     "judging": "Judging",
     "review": "Review",
@@ -18,6 +19,13 @@
     "monitoring": "System health",
     "mailbox": "Mailbox (dev)",
     "templates": "Event templates"
+  },
+  "tabs": {
+    "judging": "Judging",
+    "review": "Review",
+    "events": "Events",
+    "live": "Live",
+    "admin": "Admin"
   },
   "viewAs": {
     "open": "View as",
@@ -35,5 +43,9 @@
     "until": "until {date}",
     "exit": "Back to admin",
     "hotkey": "Alt+Shift+V"
+  },
+  "adminHome": {
+    "title": "Administration",
+    "description": "Event templates, categories, users, emails and system health."
   }
 }

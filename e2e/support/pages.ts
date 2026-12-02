@@ -9,8 +9,21 @@ export async function login(page: Page, email: string, password: string) {
   await expect(page.getByRole('heading', { name: /Welcome/ })).toBeVisible()
 }
 
+/**
+ * Signs out: with the header button on wide screens, from the account menu below 1024 px
+ * (D2-02), or with a page's own Sign out button.
+ */
+export async function signOut(page: Page) {
+  const button = page.getByRole('button', { name: 'Sign out' }).first()
+  if (await button.isVisible()) await button.click()
+  else {
+    await page.getByTestId('account-menu').click()
+    await page.getByRole('menuitem', { name: 'Sign out' }).click()
+  }
+}
+
 export async function logout(page: Page) {
-  await page.getByRole('button', { name: 'Sign out' }).click()
+  await signOut(page)
   await expect(page).toHaveURL(/\/login/)
 }
 

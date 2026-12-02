@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { devMailboxEnabled } from '@/modules/communication/devMailbox'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { ChevronDownIcon, EyeIcon, LogOutIcon } from '@lucide/vue'
@@ -18,7 +17,10 @@ import { isViewAsHotkey } from '@/shared/auth/viewAs'
 import LanguageSwitcher from './LanguageSwitcher.vue'
 import ViewAsBanner from './ViewAsBanner.vue'
 import ViewAsDialog from './ViewAsDialog.vue'
+import AccountMenu from './AccountMenu.vue'
+import AppTabBar from './AppTabBar.vue'
 import { useRouteFocus } from '@/shared/composables/useRouteFocus'
+import { adminPages, currentPlace, places } from '@/shared/navigation'
 
 const session = useSessionStore()
 const router = useRouter()
@@ -55,56 +57,31 @@ async function logout() {
 /**
  * Main navigation, ordered by what is urgent on competition day: the work queues of the
  * signed-in role first, then browsing, then the admin setup pages, set apart so they are not
- * hit by accident.
+ * hit by accident. The same places as the phone tab bar (shared/navigation.ts).
  */
-const work = computed(() => {
-  if (!session.isAuthenticated || !session.isVerified) return []
-  return [
-    session.isJudge && { to: '/judging', label: t('shell.nav.judging') },
-    session.canReview && { to: '/review', label: t('shell.nav.review') },
-  ].filter((l): l is { to: string; label: string } => !!l)
-})
-const browse = computed(() => {
-  const signedIn = session.isAuthenticated && session.isVerified
-  return [
-    ...(signedIn ? [{ to: '/events', label: t('shell.nav.events') }] : []),
-    { to: '/live', label: t('shell.nav.live') },
-  ]
-})
-const admin = computed(() =>
-  session.isAuthenticated && session.isVerified && session.isAdmin
-    ? [
-        { to: '/admin/templates', label: t('shell.nav.templates') },
-        { to: '/admin/categories', label: t('shell.nav.categories') },
-        { to: '/admin/users', label: t('shell.nav.users') },
-        { to: '/admin/emails', label: t('shell.nav.emails') },
-        { to: '/admin/audit', label: t('shell.nav.audit') },
-        { to: '/admin/monitoring', label: t('shell.nav.monitoring') },
-        ...(devMailboxEnabled ? [{ to: '/dev/mailbox', label: t('shell.nav.mailbox') }] : []),
-      ]
-    : [],
+const signedIn = computed(() => session.isAuthenticated && session.isVerified)
+const nav = computed(() =>
+  places({
+    signedIn: signedIn.value,
+    isJudge: session.isJudge,
+    canReview: session.canReview,
+    isAdmin: session.isAdmin,
+  }),
 )
+const work = computed(() => nav.value.filter((p) => p.group === 'work'))
+const browse = computed(() => nav.value.filter((p) => p.group === 'browse'))
+const admin = computed(() => (nav.value.some((p) => p.group === 'admin') ? adminPages() : []))
+const current = computed(() => currentPlace(route))
 
-// M11-19: the pages of an event are not children of /events in the router, but they are in
-// the user's mind; Events stays current on all of them.
-const EVENT_PAGES = new Set([
-  'event',
-  'event-planner',
-  'event-print',
-  'category-ranking',
-  'category-ranking-report',
-  'category-scoring',
-  'team',
-  'team-new',
-])
-const inEvent = computed(() => EVENT_PAGES.has(String(route.name)))
-// M11-20: the admin pages share one menu; its button is current on any of them.
-const inAdmin = computed(() => admin.value.some((l) => route.path.startsWith(l.to)))
+// D2-01: phones get a tab bar when signed in; a focused task (score sheet, robot check) has its
+// own bottom bar and hides it, as a pushed detail view hides the tab bar on iOS.
+const phoneTabs = computed(() => signedIn.value && nav.value.length > 1)
+const tabBar = computed(() => phoneTabs.value && !route.meta.hideTabBar)
 
 const linkClass =
   'inline-flex shrink-0 items-center rounded-md px-2.5 py-1.5 pointer-coarse:min-h-11 text-sm whitespace-nowrap text-muted-foreground hover:bg-muted hover:text-foreground'
-const workClass = 'font-semibold text-foreground'
-const activeClass = '!bg-foreground !text-background font-medium'
+// D2-03 (ANI-11): the current place is Field Blue, the same in every navigation.
+const currentClass = 'bg-primary/10 font-medium !text-primary hover:bg-primary/15'
 </script>
 
 <template>
@@ -117,37 +94,39 @@ const activeClass = '!bg-foreground !text-background font-medium'
     >
     <ViewAsBanner ref="banner" />
     <header class="border-b print:hidden">
-      <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 px-4 sm:flex-nowrap">
+      <div class="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center gap-x-4 px-4">
         <RouterLink to="/" class="flex h-14 items-center font-semibold">{{
           config.appName
         }}</RouterLink>
-        <!-- On phones the navigation gets its own scrollable row instead of overflowing. -->
+        <!-- Phones, signed in: the places are in the tab bar instead (or a focused task's back). -->
         <nav
-          class="order-last -mx-4 flex w-[calc(100%+2rem)] min-w-0 items-center gap-1 overflow-x-auto border-t px-4 py-2 sm:order-none sm:mx-0 sm:w-auto sm:border-t-0 sm:px-0"
+          class="min-w-0 items-center gap-1 overflow-x-auto"
+          :class="phoneTabs ? 'hidden sm:flex' : 'flex'"
           :aria-label="t('shell.mainNavigation')"
+          data-testid="main-nav"
         >
           <RouterLink
-            v-for="link in work"
-            :key="link.to"
-            :to="link.to"
-            :class="[linkClass, workClass]"
-            :active-class="activeClass"
-            >{{ link.label }}</RouterLink
+            v-for="place in work"
+            :key="place.to"
+            :to="place.to"
+            :class="[linkClass, current === place.key && currentClass]"
+            :aria-current="current === place.key ? 'page' : undefined"
+            >{{ place.label }}</RouterLink
           >
           <span v-if="work.length" class="mx-1 h-5 w-px shrink-0 bg-border" aria-hidden="true" />
           <RouterLink
-            v-for="link in browse"
-            :key="link.to"
-            :to="link.to"
-            :class="[linkClass, link.to === '/events' && inEvent && activeClass]"
-            :active-class="activeClass"
-            >{{ link.label }}</RouterLink
+            v-for="place in browse"
+            :key="place.to"
+            :to="place.to"
+            :class="[linkClass, current === place.key && currentClass]"
+            :aria-current="current === place.key ? 'page' : undefined"
+            >{{ place.label }}</RouterLink
           >
           <template v-if="admin.length">
             <span class="mx-1 h-5 w-px shrink-0 bg-border" aria-hidden="true" />
             <DropdownMenu>
               <DropdownMenuTrigger
-                :class="[linkClass, 'inline-flex items-center gap-1', inAdmin && activeClass]"
+                :class="[linkClass, 'gap-1', current === 'admin' && currentClass]"
                 data-testid="admin-menu"
                 >{{ t('shell.nav.admin') }} <ChevronDownIcon class="size-3.5" aria-hidden="true"
               /></DropdownMenuTrigger>
@@ -160,7 +139,6 @@ const activeClass = '!bg-foreground !text-background font-medium'
           </template>
         </nav>
         <div class="ml-auto flex h-14 items-center gap-2">
-          <LanguageSwitcher />
           <span
             v-if="config.environment !== 'production'"
             class="rounded bg-warning-surface px-2 py-0.5 text-xs font-medium text-warning-ink"
@@ -168,28 +146,36 @@ const activeClass = '!bg-foreground !text-background font-medium'
             {{ config.environment }}
           </span>
           <template v-if="session.isAuthenticated">
-            <Button
-              v-if="session.canViewAs"
-              variant="ghost"
-              size="sm"
-              data-testid="view-as-open"
-              :title="t('shell.viewAs.hotkey')"
-              @click="viewAsOpen = true"
-              ><EyeIcon />
-              <span class="hidden md:inline">{{ t('shell.viewAs.open') }}</span></Button
-            >
-            <span class="hidden text-sm text-muted-foreground lg:inline" data-testid="current-user">
-              {{ session.user?.name || session.user?.email }}
-            </span>
-            <Button variant="ghost" size="sm" @click="logout"
-              ><LogOutIcon /> {{ t('shell.signOut') }}</Button
-            >
+            <!-- D2-02: wide screens show these as buttons, narrower ones in the account menu. -->
+            <div class="hidden items-center gap-2 lg:flex">
+              <LanguageSwitcher />
+              <Button
+                v-if="session.canViewAs"
+                variant="ghost"
+                size="sm"
+                data-testid="view-as-open"
+                :title="t('shell.viewAs.hotkey')"
+                @click="viewAsOpen = true"
+                ><EyeIcon /> {{ t('shell.viewAs.open') }}</Button
+              >
+              <span class="text-sm text-muted-foreground" data-testid="current-user">
+                {{ session.user?.name || session.user?.email }}
+              </span>
+              <Button variant="ghost" size="sm" @click="logout"
+                ><LogOutIcon /> {{ t('shell.signOut') }}</Button
+              >
+            </div>
+            <div class="lg:hidden">
+              <AccountMenu @view-as="viewAsOpen = true" @sign-out="logout" />
+            </div>
           </template>
           <template v-else>
+            <LanguageSwitcher />
             <Button as-child variant="ghost" size="sm"
               ><RouterLink to="/login">{{ t('shell.signIn') }}</RouterLink></Button
             >
-            <Button as-child size="sm"
+            <!-- Phones: registering starts from the sign-in page ("Create one"). -->
+            <Button as-child size="sm" class="hidden sm:inline-flex"
               ><RouterLink to="/register">{{ t('shell.register') }}</RouterLink></Button
             >
           </template>
@@ -201,10 +187,16 @@ const activeClass = '!bg-foreground !text-background font-medium'
       ref="main"
       tabindex="-1"
       class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none print:max-w-none print:p-0"
+      :class="tabBar && 'pb-[calc(6rem+env(safe-area-inset-bottom))] sm:pb-8'"
     >
       <slot />
     </main>
     <ViewAsDialog v-if="session.canViewAs" v-model:open="viewAsOpen" :event-id="currentEvent" />
-    <Toaster rich-colors />
+    <AppTabBar v-if="tabBar" :places="nav" :current="current" />
+    <!-- Toasts stay above the tab bar on phones. -->
+    <Toaster
+      rich-colors
+      :mobile-offset="tabBar ? { bottom: 'calc(4.5rem + env(safe-area-inset-bottom))' } : undefined"
+    />
   </div>
 </template>

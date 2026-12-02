@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { linkFromMail, PASSWORD, unique } from '../support/backend'
-import { login, logout } from '../support/pages'
+import { login, logout, signOut } from '../support/pages'
 
 test.describe('M1 account lifecycle', () => {
   test('M1-01/02/03: register, verify email, sign out and sign in', async ({ page }) => {
@@ -39,7 +39,7 @@ test.describe('M1 account lifecycle', () => {
       await page.getByRole('button', { name: 'Create account' }).click()
       if (attempt === 1) {
         await expect(page.getByRole('heading', { name: 'Verify your email' })).toBeVisible()
-        await page.getByRole('button', { name: 'Sign out' }).click()
+        await signOut(page)
       }
     }
     await expect(page.getByText(/must be unique|already/i)).toBeVisible()
@@ -62,7 +62,7 @@ test.describe('M1 account lifecycle', () => {
     await page.getByLabel('Password').fill(PASSWORD)
     await page.getByRole('button', { name: 'Create account' }).click()
     await expect(page.getByRole('heading', { name: 'Verify your email' })).toBeVisible()
-    await page.getByRole('button', { name: 'Sign out' }).click()
+    await signOut(page)
 
     await page.getByRole('link', { name: 'Forgot your password?' }).click()
     await expect(page.getByRole('heading', { name: 'Reset password' })).toBeVisible()
