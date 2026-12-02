@@ -784,7 +784,7 @@ function dayShade(day: PlannerDay) {
             <span
               v-for="m in hours"
               :key="m"
-              class="absolute right-1 -translate-y-1/2 text-[11px] tabular-nums text-muted-foreground first:translate-y-0"
+              class="absolute right-1 -translate-y-1/2 text-xs tabular-nums text-muted-foreground first:translate-y-0"
               :style="{ top: y(m) }"
               >{{ formatTime(m) }}</span
             >
@@ -823,7 +823,7 @@ function dayShade(day: PlannerDay) {
               <span
                 v-for="m in hours"
                 :key="m"
-                class="absolute right-1 -mt-[0.5em] text-[9px] leading-none tabular-nums first:mt-0 last:-mt-[1em]"
+                class="absolute right-1 -mt-[0.5em] text-[11px] leading-none tabular-nums first:mt-0 last:-mt-[1em]"
                 :style="{ top: y(m) }"
                 >{{ formatTime(m) }}</span
               >
@@ -949,20 +949,23 @@ function dayShade(day: PlannerDay) {
                   @mouseenter="hoveredRound = view(item.ref)?.round"
                   @mouseleave="hoveredRound = undefined"
                 >
-                  <span class="font-semibold"
-                    >{{ view(item.ref)?.title
-                    }}<EyeOffIcon
-                      v-if="view(item.ref)?.internal && data.internal"
-                      class="ml-1 inline size-[1em] align-[-0.125em] opacity-70"
-                      aria-hidden="true" /><AlertTriangleIcon
-                      v-if="issues[refKey(item.ref)]"
-                      class="ml-1 inline size-[1.1em] align-[-0.15em] text-destructive"
-                      aria-hidden="true"
-                  /></span>
-                  <span class="opacity-80 tabular-nums">{{ view(item.ref)?.time }}</span>
-                  <span v-if="view(item.ref)?.subtitle" class="opacity-80">{{
-                    view(item.ref)?.subtitle
-                  }}</span>
+                  <!-- The text in its own box, so a line clamp stops at a whole line (D1-02). -->
+                  <span class="planner-text flex min-h-0 flex-col">
+                    <span class="font-semibold"
+                      >{{ view(item.ref)?.title
+                      }}<EyeOffIcon
+                        v-if="view(item.ref)?.internal && data.internal"
+                        class="ml-1 inline size-[1em] align-[-0.125em] opacity-70"
+                        aria-hidden="true" /><AlertTriangleIcon
+                        v-if="issues[refKey(item.ref)]"
+                        class="ml-1 inline size-[1.1em] align-[-0.15em] text-destructive"
+                        aria-hidden="true"
+                    /></span>
+                    <span class="opacity-80 tabular-nums">{{ view(item.ref)?.time }}</span>
+                    <span v-if="view(item.ref)?.subtitle" class="opacity-80">{{
+                      view(item.ref)?.subtitle
+                    }}</span>
+                  </span>
                   <span
                     v-if="editable"
                     class="absolute inset-x-0 bottom-0 h-2 cursor-ns-resize"
@@ -1029,14 +1032,14 @@ function dayShade(day: PlannerDay) {
   );
 }
 
-/* Words break only where even the smallest font does not fit them (see fitText). */
-[data-fit][data-overflow] {
-  overflow-wrap: anywhere;
-}
-/* Cells too small for their text even then grow downwards instead of hiding it. */
-.planner-item[data-overflow] {
-  height: auto !important;
-  z-index: 5;
+@media print {
+  [data-fit][data-overflow] {
+    overflow-wrap: anywhere;
+  }
+  .planner-item[data-overflow] {
+    height: auto !important;
+    z-index: 5;
+  }
 }
 /* Cells too small for stacked lines: title, time and place flow as one paragraph. */
 .planner-item[data-compact] {
@@ -1044,10 +1047,29 @@ function dayShade(day: PlannerDay) {
   padding-block: 0;
   line-height: 1.1;
 }
-.planner-item[data-compact] > span {
+.planner-item[data-compact] > .planner-text {
+  display: block;
+}
+.planner-item[data-compact] > .planner-text > span {
   display: inline;
 }
-.planner-item[data-compact] > span + span::before {
+.planner-item[data-compact] > .planner-text > span + span::before {
   content: ' · ';
+}
+/*
+ * Text that does not fit even at the smallest font (11 px, see fitText): as many lines as the
+ * cell holds, the last ending in an ellipsis; title, tooltip and inspector hold the full text
+ * (D1-02). In print nothing is hidden (above).
+ */
+@media screen {
+  [data-fit][data-overflow]:not(.planner-item),
+  .planner-item[data-overflow] > .planner-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--fit-lines, 1);
+    line-clamp: var(--fit-lines, 1);
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
 }
 </style>

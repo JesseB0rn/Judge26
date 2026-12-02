@@ -612,7 +612,7 @@ onBeforeUnmount(() => {
       class="mb-3 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm print:hidden"
       data-testid="planner-issues"
     >
-      <summary class="flex cursor-pointer items-center gap-2 font-medium">
+      <summary class="flex cursor-pointer items-center gap-2 font-medium pointer-coarse:min-h-11">
         <AlertTriangleIcon class="size-4 text-destructive" />
         {{ t('planner.view.warnings', issueList.length) }}
       </summary>
@@ -620,7 +620,7 @@ onBeforeUnmount(() => {
         <li v-for="entry in issueList" :key="entry.key" class="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            class="font-medium underline-offset-2 hover:underline"
+            class="font-medium underline-offset-2 hover:underline pointer-coarse:min-h-11"
             @click="openItem(entry.issue.items[0]!)"
           >
             {{ entry.names.join(' / ') }}
