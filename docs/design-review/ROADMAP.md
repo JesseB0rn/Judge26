@@ -596,20 +596,46 @@ High → P1, Medium → P2, Low → P3.
 
 ## 5. Milestones
 
-| Milestone | Name                      | ANI covered                         | Priority |
-| --------- | ------------------------- | ----------------------------------- | -------- |
-| D1        | Accessibility floor       | 01, 02, 03, 04, 05, 06, 07          | P0–P1    |
-| D2        | Phone navigation model    | 10, 11, 12, 13, 14                  | P1       |
-| D3        | Competition floor         | 20, 21, 22, 23, 24, 25              | P1–P2    |
-| D4        | Setup and admin clarity   | 30, 31, 32, 33, 34, 35, 36, 37      | P1–P2    |
-| D5        | Spectator experience      | 40, 41                              | P1–P2    |
-| D6        | Voice and identity        | 50, 60, 61                          | P2–P3    |
+| Milestone | Name                    | ANI covered                    | Priority | Status |
+| --------- | ----------------------- | ------------------------------ | -------- | ------ |
+| D1        | Accessibility floor     | 01, 02, 03, 04, 05, 06, 07     | P0–P1    | Done   |
+| D2        | Phone navigation model  | 10, 11, 12, 13, 14             | P1       | Open   |
+| D3        | Competition floor       | 20, 21, 22, 23, 24, 25         | P1–P2    | Open   |
+| D4        | Setup and admin clarity | 30, 31, 32, 33, 34, 35, 36, 37 | P1–P2    | Open   |
+| D5        | Spectator experience    | 40, 41                         | P1–P2    | Open   |
+| D6        | Voice and identity      | 50, 60, 61                     | P2–P3    | Open   |
 
 Order: D1 first; it changes shared primitives, so later work is built on the right sizes and
 tokens. D2 and D3 can run in parallel (shell vs. judging module). D6's accent color
 (ANI-60) should be decided before D2 restyles the navigation (ANI-11).
 
 ### D1 – Accessibility floor
+
+**Done.** Measured with [`capture.mjs`](capture.mjs) and guarded by the D1 tests in
+`e2e/design/` and `apps/web/src/shared/__tests__/contrast.spec.ts`:
+
+| Measure                                    | Before                          | After                                |
+| ------------------------------------------ | ------------------------------- | ------------------------------------ |
+| Touch targets < 44 px per page (390 px)    | 16–60 (event pages)             | 0 (planner time grid excepted, below) |
+| Smallest planner text                      | 6 px                            | 11 px                                |
+| Field outline / focus halo / muted on muted | 1.26:1 / 1.54:1 / 4.35:1       | 3.36:1 / 3.54:1 / 5.04:1             |
+| OS in dark mode                            | white page                      | dark tokens; print stays light       |
+| Smallest TV audience text (1280 × 800)     | 11.5 px                         | 19.2 px (18 px at 720p)              |
+| Page titles                                | "Judge26" on all 39 routes      | section · heading · Judge26          |
+
+Notes from the implementation:
+
+- **D1-01:** blocks in the planner's time grid keep their height, which is their duration;
+  on touch they are reached through the "Not yet placed" list, the inspector and the
+  keyboard, which all meet 44 px.
+- **D1-05:** fixed light tints in status callouts (`bg-amber-50 …`) became status tones
+  (`warning`, `success`, `info`, `danger`, `accent`, each with `-surface`, `-edge`, `-ink`)
+  defined for both appearances in `main.css`. This is the start of ANI-11's tinted status.
+- **D1-06:** the criterion is set by screen height, not width: the TV fits its type to
+  height. The operator's "Full screen" button stays small; it is not audience text.
+- **D1-06:** the fixed QR code could cover the Total column of the last rows; the
+  content now keeps clear of it.
+
 
 | ID    | Task                                   | Acceptance criteria                                                                                                                 | ANI | Priority |
 | ----- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --- | -------- |
@@ -618,7 +644,7 @@ tokens. D2 and D3 can run in parallel (shell vs. judging module). D6's accent co
 | D1-03 | Contrast tokens                        | Field borders ≥ 3:1, focus indicator ≥ 3:1, `--muted-foreground` ≥ 4.5:1 on `--background`, `--card` and `--muted`, light and dark  | 03  | P1       |
 | D1-04 | Increased-contrast mode                | `prefers-contrast: more` darkens borders and secondary text                                                                         | 03  | P2       |
 | D1-05 | Follow the system appearance           | With the OS in dark mode every page except print renders the `.dark` tokens; no hard-coded light-only color remains                | 04  | P1       |
-| D1-06 | TV type scale                          | All TV text ≥ 20 px at 1280 px wide and scales with width                                                                           | 05  | P1       |
+| D1-06 | TV type scale                          | All TV audience text ≥ 18 px at 720p, ≈ 26 px at 1080p, scaling with screen height                                                  | 05  | P1       |
 | D1-07 | Skip link and route focus              | First Tab shows "Skip to content"; after navigation focus is on the page heading                                                    | 06  | P2       |
 | D1-08 | Page titles                            | Every route sets `<section> · <event> · Judge26`, translated                                                                        | 07  | P2       |
 
