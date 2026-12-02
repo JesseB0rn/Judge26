@@ -24,6 +24,7 @@
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
+  --color-input-border: var(--input-border);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
@@ -62,13 +63,17 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  /* D1-03 (ANI-03): 5.49:1 on background, 5.04:1 on muted (was 4.74 and 4.35). */
+  --muted-foreground: oklch(0.52 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  /* Outline of text fields and selects: 3.36:1 on background (WCAG 1.4.11; was 1.26). */
+  --input-border: oklch(0.64 0 0);
+  /* Focus: solid 7.44:1, the ring-ring/70 halo 3.54:1 on background (was 2.58 and 1.54). */
+  --ring: oklch(0.45 0 0);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -102,7 +107,10 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  /* 3.14:1 on background, 3.23:1 on card. */
+  --input-border: oklch(1 0 0 / 35%);
+  /* The ring-ring/70 halo: 4.20:1 on background. */
+  --ring: oklch(0.708 0 0);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
@@ -118,9 +126,26 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/*
+ * D1-04 (ANI-03): Increase Contrast (HIG color.md: colors work in increased contrast contexts).
+ * Borders, field outlines and secondary text get darker (lighter in dark appearance).
+ */
+@media (prefers-contrast: more) {
+  :root {
+    --muted-foreground: oklch(0.4 0 0);
+    --border: oklch(0.6 0 0);
+    --input-border: oklch(0.45 0 0);
+  }
+  .dark {
+    --muted-foreground: oklch(0.85 0 0);
+    --border: oklch(1 0 0 / 40%);
+    --input-border: oklch(1 0 0 / 60%);
+  }
+}
+
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring/70;
   }
   body {
     @apply bg-background text-foreground;

@@ -120,7 +120,7 @@ function onKey(event: KeyboardEvent) {
       :aria-valuenow="Math.round(shown * 100)"
       :aria-valuetext="confirmed ? t('judging.confirm.confirmed') : `${Math.round(shown * 100)} %`"
       :aria-disabled="disabled || confirmed || undefined"
-      class="absolute top-1 flex size-13 touch-none items-center justify-center rounded-full shadow-md outline-none focus-visible:ring-4 focus-visible:ring-ring/60"
+      class="absolute top-1 flex size-13 touch-none items-center justify-center rounded-full shadow-md outline-none focus-visible:ring-4 focus-visible:ring-ring/70"
       :class="[
         confirmed ? 'bg-emerald-600 text-white' : 'cursor-grab bg-primary text-primary-foreground',
         dragging ? '' : 'transition-[left] duration-200',

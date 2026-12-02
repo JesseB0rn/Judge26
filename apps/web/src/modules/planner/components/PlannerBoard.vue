@@ -923,7 +923,7 @@ function dayShade(day: PlannerDay) {
                   role="button"
                   tabindex="0"
                   data-fit
-                  class="planner-item absolute flex flex-col overflow-hidden rounded-md border px-1.5 py-0.5 text-left text-xs leading-tight shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 print:rounded-sm print:px-1 print:shadow-none"
+                  class="planner-item absolute flex flex-col overflow-hidden rounded-md border px-1.5 py-0.5 text-left text-xs leading-tight shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/70 print:rounded-sm print:px-1 print:shadow-none"
                   :class="[
                     view(item.ref)?.classes,
                     editable ? 'touch-none cursor-grab' : 'cursor-pointer',
