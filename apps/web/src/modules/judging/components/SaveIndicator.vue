@@ -13,7 +13,7 @@ defineProps<{ state: SaveState; error?: string }>()
     class="inline-flex items-center gap-1.5 text-sm"
     :class="{
       'text-muted-foreground': state === 'saved' || state === 'saving',
-      'font-medium text-amber-700': state === 'offline',
+      'font-medium text-warning': state === 'offline',
       'font-medium text-destructive': state === 'error',
     }"
     role="status"

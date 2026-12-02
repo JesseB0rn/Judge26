@@ -301,7 +301,7 @@ function setManualPoints(raw: string | number) {
               <ScoreStateBadge :state="state" size="lg" />
               <span
                 v-if="s.correcting.value"
-                class="rounded-full border border-violet-300 bg-violet-50 px-3 py-1 text-sm font-medium text-violet-900"
+                class="rounded-full border border-accent-edge bg-accent-surface px-3 py-1 text-sm font-medium text-accent-ink"
                 >{{ t('judging.sheet.correcting') }}</span
               >
               <SaveIndicator
@@ -327,7 +327,7 @@ function setManualPoints(raw: string | number) {
           </div>
           <div
             class="flex min-w-24 flex-col items-end rounded-xl border-2 px-3 py-1.5"
-            :class="state === 'final' ? 'border-emerald-400' : 'border-foreground/80'"
+            :class="state === 'final' ? 'border-success-edge' : 'border-foreground/80'"
           >
             <span class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">{{
               t('judging.sheet.total')
@@ -352,11 +352,18 @@ function setManualPoints(raw: string | number) {
       />
 
       <!-- What is going on with this sheet. -->
-      <Alert v-if="s.notice.value" role="alert" class="border-amber-300 bg-amber-50 text-amber-950">
+      <Alert
+        v-if="s.notice.value"
+        role="alert"
+        class="border-warning-edge bg-warning-surface text-warning-ink"
+      >
         <CircleAlertIcon />
         <AlertDescription data-testid="sync-notice">{{ s.notice.value }}</AlertDescription>
       </Alert>
-      <Alert v-if="s.fromCache.value" class="border-amber-300 bg-amber-50 text-amber-950">
+      <Alert
+        v-if="s.fromCache.value"
+        class="border-warning-edge bg-warning-surface text-warning-ink"
+      >
         <CloudOffIcon />
         <AlertTitle>{{ t('judging.sheet.noConnection') }}</AlertTitle>
         <AlertDescription>{{ t('judging.sheet.offline') }}</AlertDescription>
@@ -374,7 +381,7 @@ function setManualPoints(raw: string | number) {
         }}</AlertTitle>
         <AlertDescription>{{ sheet.review_note }}</AlertDescription>
       </Alert>
-      <Alert v-if="state === 'submitted'" class="border-sky-300 bg-sky-50 text-sky-950">
+      <Alert v-if="state === 'submitted'" class="border-info-edge bg-info-surface text-info-ink">
         <AlertTitle>{{ t('judging.sheet.waiting') }}</AlertTitle>
         <AlertDescription>{{
           t('judging.sheet.submittedBy', {
@@ -384,7 +391,7 @@ function setManualPoints(raw: string | number) {
       </Alert>
       <Alert
         v-if="state === 'final' && !s.correcting.value"
-        class="border-emerald-300 bg-emerald-50 text-emerald-950"
+        class="border-success-edge bg-success-surface text-success-ink"
       >
         <CheckIcon />
         <AlertTitle>{{ t('judging.sheet.final') }}</AlertTitle>
@@ -414,7 +421,7 @@ function setManualPoints(raw: string | number) {
       <!-- M10-B: scoring waits for the release, the team's check or the parts check. -->
       <Alert
         v-if="s.locked.value && s.status.value !== 'submitted' && s.status.value !== 'finalized'"
-        class="border-amber-300 bg-amber-50 text-amber-950"
+        class="border-warning-edge bg-warning-surface text-warning-ink"
         data-testid="sheet-locked"
         :data-gate="s.gate.value"
       >
@@ -580,7 +587,7 @@ function setManualPoints(raw: string | number) {
               <button
                 v-if="!s.complete.value"
                 type="button"
-                class="flex min-h-12 flex-1 items-center gap-2 rounded-lg px-2 text-left text-amber-800 hover:bg-amber-50"
+                class="flex min-h-12 flex-1 items-center gap-2 rounded-lg px-2 text-left text-warning hover:bg-warning-surface"
                 data-testid="missing"
                 @click="scrollToMissing"
               >
@@ -591,7 +598,7 @@ function setManualPoints(raw: string | number) {
                   }}{{ missingLabels.length > 3 ? ', …' : '' }}
                 </span>
               </button>
-              <span v-else class="flex flex-1 items-center gap-2 text-sm text-emerald-700">
+              <span v-else class="flex flex-1 items-center gap-2 text-sm text-success">
                 <CheckIcon class="size-5" /> {{ t('judging.sheet.ready') }}
               </span>
               <Button size="touch" class="min-w-40" :disabled="s.busy.value" @click="requestSubmit">
@@ -619,7 +626,7 @@ function setManualPoints(raw: string | number) {
 
             <!-- Head judge: correct a final score. -->
             <template v-else-if="s.correcting.value">
-              <span class="flex-1 text-sm text-violet-900">
+              <span class="flex-1 text-sm text-accent-ink">
                 {{ t('judging.sheet.correctingHint') }}
               </span>
               <Button size="touch" variant="outline" @click="s.cancelCorrection">{{

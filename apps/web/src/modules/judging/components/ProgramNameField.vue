@@ -93,7 +93,7 @@ function cancel() {
       >
       <span
         v-if="saved && !saving && !editing && mode === 'check'"
-        class="ml-auto inline-flex items-center gap-1 text-sm text-emerald-700"
+        class="ml-auto inline-flex items-center gap-1 text-sm text-success"
         data-testid="program-saved"
         ><CheckIcon class="size-4" /> {{ t('judging.save.saved') }}</span
       >

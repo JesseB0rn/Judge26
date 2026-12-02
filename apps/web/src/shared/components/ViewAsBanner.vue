@@ -52,7 +52,7 @@ defineExpose({ exit })
       <Button
         size="sm"
         variant="outline"
-        class="ml-auto h-7 border-amber-400 bg-transparent"
+        class="ml-auto h-7 border-warning-edge bg-transparent"
         data-testid="view-as-exit"
         :title="t('shell.viewAs.hotkey')"
         @click="exit"

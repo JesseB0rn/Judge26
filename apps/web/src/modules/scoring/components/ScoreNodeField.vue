@@ -79,7 +79,7 @@ const pointsLabel = (p: number) => (p > 0 ? `+${p}` : String(p))
   <fieldset
     v-if="node.type === 'group'"
     class="flex flex-col gap-3 rounded-lg border p-3"
-    :class="{ 'opacity-50': inactive, 'border-amber-400 ring-2 ring-amber-200': isMissing }"
+    :class="{ 'opacity-50': inactive, 'border-warning-edge ring-2 ring-amber-200': isMissing }"
     :data-node="node.id"
     :data-missing="isMissing || undefined"
   >
@@ -130,7 +130,7 @@ const pointsLabel = (p: number) => (p > 0 ? `+${p}` : String(p))
   <div
     v-else
     class="flex flex-col gap-2 rounded-md bg-muted/40 p-3"
-    :class="{ 'opacity-50': inactive, 'bg-amber-50 ring-2 ring-amber-300': isMissing }"
+    :class="{ 'opacity-50': inactive, 'bg-warning-surface ring-2 ring-amber-300': isMissing }"
     :data-node="node.id"
     :data-missing="isMissing || undefined"
   >

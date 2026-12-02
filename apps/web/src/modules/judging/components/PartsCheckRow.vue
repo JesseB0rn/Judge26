@@ -35,13 +35,13 @@ const done = computed(() => !!props.entry.confirmed_at || !!props.entry.complete
 <template>
   <div
     class="flex min-h-16 flex-wrap items-center gap-3 rounded-xl border px-3 py-2"
-    :class="{ 'bg-sky-50/70': highlight }"
+    :class="{ 'bg-info-surface/70': highlight }"
     :data-parts-check="entry.id"
     :data-done="done"
   >
     <span
       class="flex size-11 shrink-0 items-center justify-center rounded-lg"
-      :class="done ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'"
+      :class="done ? 'bg-success-surface text-success-ink' : 'bg-warning-surface text-warning-ink'"
     >
       <CheckIcon v-if="done" class="size-5" aria-hidden="true" />
       <PackageCheckIcon v-else class="size-5" aria-hidden="true" />

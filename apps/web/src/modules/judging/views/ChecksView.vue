@@ -221,7 +221,7 @@ const shownFile = ref('')
             </div>
             <template v-if="block.completed_at">
               <span
-                class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-sm font-medium text-emerald-900"
+                class="inline-flex items-center gap-1 rounded-full bg-success-surface px-3 py-1 text-sm font-medium text-success-ink"
                 data-testid="parts-completed"
               >
                 <CheckIcon class="size-4" />
@@ -254,7 +254,9 @@ const shownFile = ref('')
               v-for="tb in block.tables"
               :key="tb.id"
               class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm"
-              :class="tb.confirmed_at ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : ''"
+              :class="
+                tb.confirmed_at ? 'border-success-edge bg-success-surface text-success-ink' : ''
+              "
               :data-table="tb.name"
               :data-confirmed="!!tb.confirmed_at"
             >
@@ -318,7 +320,7 @@ const shownFile = ref('')
 
           <p
             v-if="round.parts_check"
-            class="flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-950"
+            class="flex items-center gap-2 rounded-lg bg-warning-surface px-3 py-2 text-sm text-warning-ink"
           >
             <LockIcon class="size-4" />
             {{ t('checks.robot.partsOpen', { title: round.parts_check.title }) }}
@@ -348,7 +350,7 @@ const shownFile = ref('')
                   <td class="py-2">
                     <span
                       v-if="tb.ready"
-                      class="inline-flex items-center gap-1 text-emerald-800"
+                      class="inline-flex items-center gap-1 text-success"
                       data-testid="table-ready"
                       ><CheckIcon class="size-4" /> {{ t('checks.ready') }}
                       {{ formatTimeOfDay(tb.ready.at) }}</span
@@ -365,7 +367,7 @@ const shownFile = ref('')
             >
               <template v-if="round.released_at">
                 <span
-                  class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-sm font-medium text-emerald-900"
+                  class="inline-flex items-center gap-1 rounded-full bg-success-surface px-3 py-1 text-sm font-medium text-success-ink"
                   data-testid="round-released"
                 >
                   <UnlockIcon class="size-4" />

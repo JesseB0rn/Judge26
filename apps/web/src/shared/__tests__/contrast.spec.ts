@@ -11,10 +11,10 @@ const css = readFileSync(resolve('src/assets/main.css'), 'utf8')
 
 type Rgb = [number, number, number]
 
-/** The custom properties of the first `selector { … }` block of main.css. */
-function tokens(selector: string): Record<string, string> {
-  const start = css.indexOf(`\n${selector} {`)
-  if (start < 0) throw new Error(`no ${selector} block`)
+/** The custom properties of the first block of main.css that starts with `opening`. */
+function tokens(opening: string): Record<string, string> {
+  const start = css.indexOf(`\n${opening}`)
+  if (start < 0) throw new Error(`no block ${opening}`)
   const body = css.slice(start, css.indexOf('\n}', start))
   return Object.fromEntries(
     [...body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1]!, m[2]!.trim()]),
@@ -47,8 +47,8 @@ function ratio(a: Rgb, b: Rgb): number {
 }
 
 const appearances = {
-  light: tokens(':root'),
-  dark: { ...tokens(':root'), ...tokens('.dark') },
+  light: tokens(':root {'),
+  dark: { ...tokens(':root {'), ...tokens('@media screen and (prefers-color-scheme: dark) {') },
 }
 
 describe.each(Object.entries(appearances))('%s appearance', (_, t) => {

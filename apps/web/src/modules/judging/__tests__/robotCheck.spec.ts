@@ -291,7 +291,7 @@ describe('JudgeDashboardView robot checks', () => {
     const next = wrapper.get('[data-testid=up-next]')
     expect(next.text()).toContain('Robot check · Round 2')
     expect(next.attributes('href')).toContain('judging-check')
-    expect(wrapper.get('[data-check="r2:tA"]').classes()).toContain('bg-sky-50/70')
+    expect(wrapper.get('[data-check="r2:tA"]').classes()).toContain('bg-info-surface/70')
   })
 
   it('moves on to the round’s first game once the check is finished', async () => {

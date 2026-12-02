@@ -27,8 +27,8 @@ const label = computed(() => {
       cn(
         'inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium',
         offline
-          ? 'border-amber-400 bg-amber-50 text-amber-900'
-          : 'border-emerald-300 bg-emerald-50 text-emerald-900',
+          ? 'border-warning-edge bg-warning-surface text-warning-ink'
+          : 'border-success-edge bg-success-surface text-success-ink',
       )
     "
     role="status"

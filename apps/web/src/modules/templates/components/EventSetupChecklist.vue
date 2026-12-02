@@ -151,7 +151,7 @@ defineExpose({ reload: load })
         >
           <CircleCheckIcon
             v-if="step.done"
-            class="size-5 shrink-0 text-green-600"
+            class="size-5 shrink-0 text-success"
             aria-hidden="true"
           />
           <CircleIcon v-else class="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -178,7 +178,7 @@ defineExpose({ reload: load })
               >
                 <CircleCheckIcon
                   v-if="line.done"
-                  class="size-4 shrink-0 text-green-600"
+                  class="size-4 shrink-0 text-success"
                   aria-hidden="true"
                 />
                 <CircleIcon

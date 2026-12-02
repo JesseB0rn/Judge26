@@ -300,7 +300,7 @@ onBeforeUnmount(() => {
     </RouterLink>
 
     <ErrorAlert :error="error" />
-    <Alert v-if="offline" class="border-amber-300 bg-amber-50 text-amber-950">
+    <Alert v-if="offline" class="border-warning-edge bg-warning-surface text-warning-ink">
       <CloudOffIcon />
       <AlertDescription>{{ t('judging.check.offline') }}</AlertDescription>
     </Alert>
@@ -336,7 +336,7 @@ onBeforeUnmount(() => {
 
       <Alert
         v-if="done"
-        class="border-emerald-300 bg-emerald-50 text-emerald-950"
+        class="border-success-edge bg-success-surface text-success-ink"
         data-testid="check-done"
       >
         <CheckIcon />
@@ -365,7 +365,7 @@ onBeforeUnmount(() => {
       <!-- M10-16: the day's parts check comes first. -->
       <Alert
         v-if="state?.parts_check"
-        class="border-amber-300 bg-amber-50 text-amber-950"
+        class="border-warning-edge bg-warning-surface text-warning-ink"
         data-testid="check-parts-open"
       >
         <LockIcon />
@@ -405,7 +405,7 @@ onBeforeUnmount(() => {
           >
             <CheckIcon
               v-if="isChecked(team.id)"
-              class="size-4 text-emerald-600"
+              class="size-4 text-success"
               :aria-label="t('checks.robot.checked')"
             />
             <span class="font-bold tabular-nums">{{ team.sequence }}</span>
@@ -457,7 +457,7 @@ onBeforeUnmount(() => {
           <Button
             size="touch"
             :variant="isChecked(current.id) ? 'outline' : 'default'"
-            :class="isChecked(current.id) ? 'border-emerald-500 text-emerald-800' : ''"
+            :class="isChecked(current.id) ? 'border-success text-success' : ''"
             :disabled="
               locked ||
               readOnly ||

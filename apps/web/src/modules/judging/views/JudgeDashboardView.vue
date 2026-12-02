@@ -211,13 +211,13 @@ const context = (row: Assignment) =>
 
   <div class="flex flex-col gap-4">
     <ErrorAlert :error="error" />
-    <Alert v-if="offline" class="border-amber-300 bg-amber-50 text-amber-950">
+    <Alert v-if="offline" class="border-warning-edge bg-warning-surface text-warning-ink">
       <CloudOffIcon />
       <AlertDescription>{{ t('judging.dashboard.offline') }}</AlertDescription>
     </Alert>
     <Alert
       v-if="pending"
-      class="border-amber-300 bg-amber-50 text-amber-950"
+      class="border-warning-edge bg-warning-surface text-warning-ink"
       data-testid="pending-sync"
     >
       <CloudOffIcon />
@@ -305,7 +305,7 @@ const context = (row: Assignment) =>
         <span class="block text-muted-foreground">{{ context(nextGame) }}</span>
         <span
           v-if="gateOf(nextGame) && scoreState(nextGame) === 'open'"
-          class="mt-1 flex items-center gap-1 text-sm font-medium text-amber-800"
+          class="mt-1 flex items-center gap-1 text-sm font-medium text-warning"
           data-testid="up-next-locked"
           ><LockIcon class="size-4" /> {{ gateLabel(gateOf(nextGame)) }}</span
         >
@@ -319,7 +319,7 @@ const context = (row: Assignment) =>
     </RouterLink>
     <p
       v-else-if="!loading && scoped.length"
-      class="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-900"
+      class="rounded-xl border border-success-edge bg-success-surface p-4 text-success-ink"
       data-testid="all-done"
     >
       {{ t('judging.dashboard.allDone') }}

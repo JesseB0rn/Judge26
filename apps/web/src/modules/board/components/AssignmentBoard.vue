@@ -573,7 +573,7 @@ function nextOf(groupIndex: number, tableIndex: number) {
               >
                 <AlertTriangleIcon
                   v-if="conflicts.has(judgeId)"
-                  class="size-3.5 shrink-0 text-amber-600"
+                  class="size-3.5 shrink-0 text-warning"
                   :aria-label="t('board.judgeConflict')"
                   data-testid="judge-conflict"
                 />

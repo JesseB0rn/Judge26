@@ -292,7 +292,7 @@ defineExpose({ reload: loadAll })
               class="flex w-full flex-wrap items-baseline gap-x-2 rounded-md border px-2 py-1.5 text-left text-sm pointer-coarse:min-h-11 pointer-coarse:items-center"
               :class="[
                 editable && 'hover:bg-accent',
-                cell.rulesState !== 'published' && 'border-dashed border-amber-600',
+                cell.rulesState !== 'published' && 'border-dashed border-warning',
               ]"
               :aria-label="cellLabel(row.category, cell)"
               data-testid="round-cell"
@@ -531,8 +531,7 @@ defineExpose({ reload: loadAll })
                   class="flex h-full w-full flex-col items-start rounded-md border px-2 py-1.5 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   :class="[
                     editable && 'hover:bg-accent',
-                    row.cells[c - 1]!.rulesState !== 'published' &&
-                      'border-dashed border-amber-600',
+                    row.cells[c - 1]!.rulesState !== 'published' && 'border-dashed border-warning',
                   ]"
                   :aria-label="cellLabel(row.category, row.cells[c - 1]!)"
                   :data-pos="pos(r, actions.length + c - 1)"
