@@ -149,19 +149,20 @@ in milliseconds.
 
 ## API
 
-| Method | Path                             | Who                    | Body / result                                                                                                                                       |
-| ------ | -------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GET    | `/api/judging/assignments`       | any verified user      | Games on the user's tables (non-archived events), with `round.check`¹; `?table=` the games of one table, for head judges of its event (M10-07)      |
-| GET    | `/api/judging/tables`            | head judges, admins    | Active tables of the user's events with category, judges and progress (`{ done, total }`) (M10-07)                                                  |
-| GET    | `/api/events/{id}/judging`       | reviewers              | All games of the event with their score status                                                                                                      |
-| GET    | `/api/games/{id}/sheet`          | table judge, reviewers | Context, ruleset, sheet, history, permissions                                                                                                       |
-| PUT    | `/api/games/{id}/sheet`          | table judge, reviewers | `{ outcome, values, time_ms, points?, client_saved_at, mulligans? }` → draft                                                                        |
-| POST   | `/api/games/{id}/sheet/submit`   | table judge, reviewers | Same body plus `team_confirmation` (`confirmed` \| `refused`) and `refusal_reason` → `submitted` (M10-06)                                           |
-| POST   | `/api/games/{id}/sheet/approve`  | reviewers              | → `finalized`, game updated                                                                                                                         |
-| POST   | `/api/games/{id}/sheet/reject`   | reviewers              | `{ reason }` → `rejected`                                                                                                                           |
-| PUT    | `/api/games/{id}/program`        | table judge, reviewers | `{ program_name }` (≤ 200 characters) → stored on the team's games of the round; after submission reviewers only (`409 program_locked`) (M9-B)      |
-| POST   | `/api/games/{id}/sheet/mulligan` | reviewers              | `{ reason }` on any sheet → empty `draft`, game result cleared (M9-A)                                                                               |
-| POST   | `/api/games/{id}/sheet/correct`  | reviewers              | `{ reason, outcome, values, time_ms, points?, expected_corrections? }` on a finalized score; an outdated `expected_corrections` gets `409` (M7-T10) |
+| Method | Path                             | Who                    | Body / result                                                                                                                                                 |
+| ------ | -------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/api/judging/assignments`       | any verified user      | Games on the user's tables (non-archived events), with `round.check`¹; `?table=` the games of one table, for head judges of its event (M10-07)                |
+| GET    | `/api/judging/tables`            | head judges, admins    | Active tables of the user's events with category, judges and progress (`{ done, total }`) (M10-07)                                                            |
+| GET    | `/api/judging/review-count`      | verified users         | `{ waiting, events: [{ id, name, waiting }] }`: submitted sheets in the user's non-archived review events (head judge, event manager; all for admins) (D2-04) |
+| GET    | `/api/events/{id}/judging`       | reviewers              | All games of the event with their score status                                                                                                                |
+| GET    | `/api/games/{id}/sheet`          | table judge, reviewers | Context, ruleset, sheet, history, permissions                                                                                                                 |
+| PUT    | `/api/games/{id}/sheet`          | table judge, reviewers | `{ outcome, values, time_ms, points?, client_saved_at, mulligans? }` → draft                                                                                  |
+| POST   | `/api/games/{id}/sheet/submit`   | table judge, reviewers | Same body plus `team_confirmation` (`confirmed` \| `refused`) and `refusal_reason` → `submitted` (M10-06)                                                     |
+| POST   | `/api/games/{id}/sheet/approve`  | reviewers              | → `finalized`, game updated                                                                                                                                   |
+| POST   | `/api/games/{id}/sheet/reject`   | reviewers              | `{ reason }` → `rejected`                                                                                                                                     |
+| PUT    | `/api/games/{id}/program`        | table judge, reviewers | `{ program_name }` (≤ 200 characters) → stored on the team's games of the round; after submission reviewers only (`409 program_locked`) (M9-B)                |
+| POST   | `/api/games/{id}/sheet/mulligan` | reviewers              | `{ reason }` on any sheet → empty `draft`, game result cleared (M9-A)                                                                                         |
+| POST   | `/api/games/{id}/sheet/correct`  | reviewers              | `{ reason, outcome, values, time_ms, points?, expected_corrections? }` on a finalized score; an outdated `expected_corrections` gets `409` (M7-T10)           |
 
 ¹ Each row has `check`: `null` if the round has no robot check, otherwise
 `{ day: { id, date, label } | null, starts_at, duration_minutes }` (`day` null and `starts_at`
