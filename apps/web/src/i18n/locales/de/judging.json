@@ -111,6 +111,8 @@
     "todo": "Offen",
     "progress": "{done} von {total} bewertet",
     "empty": "Sie sind noch keinem Tisch zugeteilt.",
+    "emptyNext": "Die Oberschiedsrichterin oder der Oberschiedsrichter teilt Sie einem Tisch zu. Ihre Läufe erscheinen hier, sobald das geschieht, ohne neu zu laden.",
+    "schedule": "Zeitplan von {event}",
     "toReview": "Zur Prüfliste",
     "yourTable": "Sie sind an",
     "steppingIn": "Sie werten an",
@@ -201,5 +203,11 @@
     "noJudges": "Niemand zugeteilt",
     "open": "An einem Tisch werten",
     "switch": "Tisch wechseln"
+  },
+  "notYours": {
+    "title": "Das ist nicht an Ihrem Tisch",
+    "game": "Nur die Schiedsrichter dieses Tisches und die Oberschiedsrichterin oder der Oberschiedsrichter können diesen Lauf öffnen. Ihre eigenen Läufe finden Sie in Ihrer Liste.",
+    "check": "Nur die Schiedsrichter dieses Tisches und die Oberschiedsrichterin oder der Oberschiedsrichter können diese Roboterkontrolle öffnen. Ihre eigenen Kontrollen finden Sie in Ihrer Liste.",
+    "open": "Meine Läufe öffnen"
   }
 }

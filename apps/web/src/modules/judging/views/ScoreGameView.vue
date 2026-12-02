@@ -23,6 +23,7 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import ScoreSheet from '@/modules/scoring/components/ScoreSheet.vue'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
+import NotYourTable from '../components/NotYourTable.vue'
 import { backTarget } from '@/shared/composables/useQueryRefs'
 import { formatDay } from '@/shared/format'
 import { useLiveUpdates } from '@/modules/live/useLiveUpdates'
@@ -277,7 +278,12 @@ function setManualPoints(raw: string | number) {
       {{ back.review ? t('judging.reviewQueue') : t('judging.myGames') }}
     </RouterLink>
 
-    <ErrorAlert :error="s.loadError.value" />
+    <NotYourTable
+      v-if="s.loadError.value?.kind === 'forbidden'"
+      kind="game"
+      :to="back.review ? back.to : { name: 'judging' }"
+    />
+    <ErrorAlert v-else :error="s.loadError.value" />
     <Skeleton v-if="s.loading.value && !p" class="h-28 w-full" />
 
     <template v-if="p">

@@ -111,6 +111,8 @@
     "todo": "Da fare",
     "progress": "{done} di {total} valutate",
     "empty": "Non è ancora assegnato/a a nessun tavolo.",
+    "emptyNext": "Il giudice capo la assegna a un tavolo. Le sue manche compaiono qui appena succede, senza ricaricare.",
+    "schedule": "Programma di {event}",
     "toReview": "Vai alla coda di verifica",
     "yourTable": "Lei è al",
     "steppingIn": "Sta giudicando al",
@@ -201,5 +203,11 @@
     "noJudges": "Nessun giudice assegnato",
     "open": "Giudicare a un tavolo",
     "switch": "Cambia tavolo"
+  },
+  "notYours": {
+    "title": "Non è al suo tavolo",
+    "game": "Solo i giudici del suo tavolo e il giudice capo possono aprire questa manche. Le sue manche sono nel suo elenco.",
+    "check": "Solo i giudici di questo tavolo e il giudice capo possono aprire questo controllo del robot. I suoi controlli sono nel suo elenco.",
+    "open": "Apri le mie manche"
   }
 }

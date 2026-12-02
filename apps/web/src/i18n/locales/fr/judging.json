@@ -111,6 +111,8 @@
     "todo": "À faire",
     "progress": "{done} sur {total} évaluées",
     "empty": "Vous n’êtes encore attribué·e à aucune table.",
+    "emptyNext": "Le ou la juge principal·e vous attribue une table. Vos manches apparaissent ici dès que c’est fait, sans recharger.",
+    "schedule": "Horaire de {event}",
     "toReview": "Aller à la file de contrôle",
     "yourTable": "Vous êtes à",
     "steppingIn": "Vous arbitrez à",
@@ -201,5 +203,11 @@
     "noJudges": "Aucun juge attribué",
     "open": "Arbitrer à une table",
     "switch": "Changer de table"
+  },
+  "notYours": {
+    "title": "Ce n’est pas à votre table",
+    "game": "Seuls les juges de sa table et le ou la juge principal·e peuvent ouvrir cette manche. Vos manches sont dans votre liste.",
+    "check": "Seuls les juges de cette table et le ou la juge principal·e peuvent ouvrir ce contrôle du robot. Vos contrôles sont dans votre liste.",
+    "open": "Ouvrir mes manches"
   }
 }

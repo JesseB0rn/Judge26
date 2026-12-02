@@ -111,6 +111,8 @@
     "todo": "To do",
     "progress": "{done} of {total} scored",
     "empty": "You are not assigned to a table yet.",
+    "emptyNext": "The head judge places you at a table. Your games appear here as soon as that happens, without refreshing.",
+    "schedule": "Schedule of {event}",
     "toReview": "Go to the review queue",
     "yourTable": "You are at",
     "steppingIn": "You are judging at",
@@ -201,5 +203,11 @@
     "noJudges": "No judge assigned",
     "open": "Judge at a table",
     "switch": "Switch table"
+  },
+  "notYours": {
+    "title": "This is not on your table",
+    "game": "Only the judges at its table and the head judge can open this game. Your own games are in your list.",
+    "check": "Only the judges at this table and the head judge can open its robot check. Your own checks are in your list.",
+    "open": "Open my games"
   }
 }

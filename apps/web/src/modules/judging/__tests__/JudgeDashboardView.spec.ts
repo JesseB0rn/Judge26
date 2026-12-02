@@ -93,7 +93,12 @@ describe('JudgeDashboardView', () => {
     mocked.listAssignments.mockResolvedValue([])
     const { wrapper } = await mountView(JudgeDashboardView, { session: judge })
     // M10-01: a judge without a table is told so.
-    expect(wrapper.get('[data-testid=no-assignments]').text()).toContain('not assigned to a table')
+    const empty = wrapper.get('[data-testid=no-assignments]')
+    expect(empty.text()).toContain('not assigned to a table')
+    // D3-01: and what happens next, with the event's schedule one tap away.
+    expect(empty.text()).toContain('appear here as soon as that happens')
+    const schedule = wrapper.get('[data-testid=judge-events] a')
+    expect(schedule.attributes('href')).toMatch(/event-planner.*event1/)
   })
 
   it('M5-T13: offline it shows the list saved on the device and pending drafts', async () => {

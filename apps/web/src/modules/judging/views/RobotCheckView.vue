@@ -20,6 +20,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
+import NotYourTable from '../components/NotYourTable.vue'
 import { toAppError, type AppError } from '@/shared/api/errors'
 import { useSessionStore } from '@/shared/auth/session'
 import { useFileToken } from '@/shared/composables/useFileToken'
@@ -299,7 +300,8 @@ onBeforeUnmount(() => {
       <ArrowLeftIcon class="size-4" /> {{ t('judging.myGames') }}
     </RouterLink>
 
-    <ErrorAlert :error="error" />
+    <NotYourTable v-if="error?.kind === 'forbidden'" kind="check" :to="{ name: 'judging' }" />
+    <ErrorAlert v-else :error="error" />
     <Alert v-if="offline" class="border-warning-edge bg-warning-surface text-warning-ink">
       <CloudOffIcon />
       <AlertDescription>{{ t('judging.check.offline') }}</AlertDescription>

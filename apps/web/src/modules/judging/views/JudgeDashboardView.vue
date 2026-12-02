@@ -4,6 +4,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import {
   ArrowLeftRightIcon,
+  CalendarClockIcon,
   ClipboardListIcon,
   CloudOffIcon,
   ListChecksIcon,
@@ -172,9 +173,20 @@ onMounted(() => {
 onBeforeUnmount(() => window.removeEventListener('online', load))
 // Switching tables (head judges) loads that table.
 watch(seat, () => void load())
+/** Events the user judges at, from their roles: known before any game is placed (D3-01). */
+const judgeEvents = computed(() => {
+  const seen = new Map<string, string>()
+  for (const r of session.roles)
+    if ((r.role === 'judge' || r.role === 'head_judge') && r.event && !seen.has(r.event))
+      seen.set(r.event, r.expand?.event?.name ?? '')
+  return [...seen].map(([id, name]) => ({ id, name }))
+})
+
 // A release, a completed parts check or another device's check shows without a reload (M10-T15).
+// Without games yet, the judge's first event is watched, so the first table assignment shows
+// up by itself too (D3-01).
 useLiveUpdates(
-  () => rows.value[0]?.event.id,
+  () => rows.value[0]?.event.id ?? judgeEvents.value[0]?.id,
   () => (offline.value ? undefined : load()),
 )
 
@@ -377,7 +389,27 @@ const context = (row: Assignment) =>
       class="rounded-xl border border-dashed p-8 text-center text-muted-foreground"
       data-testid="no-assignments"
     >
-      {{ seat ? t('judging.dashboard.emptyTable') : t('judging.dashboard.empty') }}
+      <span class="block font-medium text-foreground">{{
+        seat ? t('judging.dashboard.emptyTable') : t('judging.dashboard.empty')
+      }}</span>
+      <!-- D3-01: what happens next, instead of a dead end. -->
+      <span v-if="!seat && judgeEvents.length" class="mt-2 block">{{
+        t('judging.dashboard.emptyNext')
+      }}</span>
+      <span
+        v-if="!seat && judgeEvents.length"
+        class="mt-3 flex flex-wrap justify-center gap-2"
+        data-testid="judge-events"
+      >
+        <Button v-for="ev in judgeEvents" :key="ev.id" as-child variant="outline" size="touch">
+          <RouterLink :to="{ name: 'event-planner', params: { id: ev.id } }"
+            ><CalendarClockIcon />
+            {{
+              t('judging.dashboard.schedule', { event: ev.name || t('shell.nav.events') })
+            }}</RouterLink
+          >
+        </Button>
+      </span>
       <RouterLink
         v-if="session.canReview"
         :to="{ name: 'review' }"
