@@ -14,7 +14,10 @@
     "endOf": "Ende am {day}",
     "empty": "Noch keine Wettbewerbstage.",
     "labelPlaceholder": "z. B. Tag 1",
-    "add": "Tag hinzufügen"
+    "add": "Tag hinzufügen",
+    "confirmDelete": "{day} löschen?",
+    "confirmDeleteDetail": "Seine Zeitplanblöcke werden gelöscht, und die Runden darauf verlieren ihren Platz im Planer. Das lässt sich nicht rückgängig machen.",
+    "delete": "Tag löschen"
   },
   "form": {
     "editTitle": "Anlass bearbeiten",

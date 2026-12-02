@@ -7,7 +7,7 @@ import {
   createRound,
   createUser,
 } from '../support/backend'
-import { login } from '../support/pages'
+import { login, confirmDialog } from '../support/pages'
 
 // M8-E: assignment board (M8-T15 – M8-T19). Managers work on desktops and tablets; drags use
 // pointer events, so they work with touch too.
@@ -101,9 +101,9 @@ test.describe('M8-E assignment board', () => {
     )
     await expect(page.getByTestId('teams-B')).toContainText('Bravo')
 
-    page.once('dialog', (dialog) => dialog.accept())
     const zeta = page.locator('[data-testid=category-divider][data-divider="RM-Z"]')
     await drag(page, zeta, page.locator('[data-column=B]'), 0.25)
+    await confirmDialog(page, 'Move to category')
     // B now belongs to Zeta (after the divider) and Bravo is back in the tray.
     await expect(page.getByTestId('team-tray')).toContainText('Bravo')
     const order = await page
@@ -145,9 +145,9 @@ test.describe('M8-E assignment board', () => {
 
     await page.getByRole('button', { name: 'Add a table to RoboMission Junior' }).click()
     await expect(page.locator('[data-column="Table 4"]')).toBeVisible()
-    page.once('dialog', (dialog) => dialog.accept())
     await page.getByRole('button', { name: 'Actions for table Table 4' }).click()
     await page.getByRole('menuitem', { name: 'Delete' }).click()
+    await confirmDialog(page, 'Delete Table 4')
     await expect(page.locator('[data-column="Table 4"]')).toHaveCount(0)
 
     // A table with teams cannot be deleted.

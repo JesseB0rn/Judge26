@@ -14,7 +14,10 @@
     "endOf": "End of {day}",
     "empty": "No competition days yet.",
     "labelPlaceholder": "e.g. Day 1",
-    "add": "Add day"
+    "add": "Add day",
+    "confirmDelete": "Delete {day}?",
+    "confirmDeleteDetail": "Its schedule blocks are deleted, and the rounds on it lose their place in the planner. This cannot be undone.",
+    "delete": "Delete day"
   },
   "form": {
     "editTitle": "Edit event",

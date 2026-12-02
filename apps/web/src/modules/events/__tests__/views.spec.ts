@@ -265,6 +265,11 @@ describe('event views', () => {
     expect(wrapper.get('[data-testid=competition-days]').text()).toContain('Day 1')
 
     mocked.deleteDay.mockResolvedValue(true)
+    // D4-01: deleting a day is confirmed, with what it takes along; Cancel keeps it.
+    const ask = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+    await click(wrapper.get('button[aria-label="Remove 2026-06-13"]').element as HTMLElement)
+    expect(ask).toHaveBeenLastCalledWith(expect.stringContaining('schedule blocks are deleted'))
+    expect(mocked.deleteDay).not.toHaveBeenCalled()
     await click(wrapper.get('button[aria-label="Remove 2026-06-13"]').element as HTMLElement)
     expect(mocked.deleteDay).toHaveBeenCalledWith('d1')
   })

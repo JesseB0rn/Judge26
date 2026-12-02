@@ -14,7 +14,10 @@
     "endOf": "Fine il {day}",
     "empty": "Ancora nessun giorno di gara.",
     "labelPlaceholder": "p. es. Giorno 1",
-    "add": "Aggiungi giorno"
+    "add": "Aggiungi giorno",
+    "confirmDelete": "Eliminare {day}?",
+    "confirmDeleteDetail": "I suoi blocchi del programma vengono eliminati e i turni di quel giorno perdono il loro posto nel pianificatore. L’operazione è irreversibile.",
+    "delete": "Elimina giorno"
   },
   "form": {
     "editTitle": "Modifica evento",

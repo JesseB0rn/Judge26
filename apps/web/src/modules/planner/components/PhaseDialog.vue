@@ -21,6 +21,7 @@ import { formatDay } from '@/shared/format'
 import { addCheck, isConflict, removeCheck, updatePhase } from '../api'
 import { DEFAULT_CHECK_MINUTES, dayName, PHASE_LABELS, timeRange } from '../lib'
 import type { PlannerCategory, PlannerDay, PlannerPhase, PlannerRound } from '../types'
+import { confirmAction } from '@/shared/confirm'
 
 /**
  * A phase of a round (M4-14-02): place it, change its duration, unplace it, add or remove the
@@ -74,7 +75,14 @@ const unplace = useSubmit(
 const toggleCheck = useSubmit(async () => {
   if (!props.round) return
   if (check.value) {
-    if (!confirm(t('planner.phaseDialog.confirmRemoveCheck'))) return
+    if (
+      !(await confirmAction({
+        title: t('planner.phaseDialog.confirmRemoveCheck'),
+        confirmLabel: t('planner.phaseDialog.removeCheck'),
+        destructive: true,
+      }))
+    )
+      return
     await removeCheck(check.value.id)
   } else {
     await addCheck(props.round.id, DEFAULT_CHECK_MINUTES)

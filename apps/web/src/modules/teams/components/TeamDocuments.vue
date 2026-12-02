@@ -29,6 +29,7 @@ import {
   listTeamDocuments,
   uploadTeamDocument,
 } from '../documents'
+import { confirmAction } from '@/shared/confirm'
 
 /**
  * Documents of a team (M1-13): managers upload and delete them; event staff
@@ -67,7 +68,14 @@ const upload = useSubmit(
 
 const remove = useSubmit(
   async (doc: TeamDocumentRecord) => {
-    if (!confirm(t('common.confirmDeleteItem', { item: doc.title }))) return
+    if (
+      !(await confirmAction({
+        title: t('common.confirmDeleteItem', { item: doc.title }),
+        confirmLabel: t('common.deleteItem', { item: doc.title }),
+        destructive: true,
+      }))
+    )
+      return
     await deleteTeamDocument(doc.id)
     await load()
   },

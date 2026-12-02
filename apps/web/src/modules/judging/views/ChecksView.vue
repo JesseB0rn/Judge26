@@ -36,6 +36,7 @@ import { timeRange } from '../lib'
 import type { CheckMode, EventCheckProgress, PartsCheckProgress, RoundProgress } from '../types'
 import ReasonDialog from '../components/ReasonDialog.vue'
 import RoundFilePanel from '../components/RoundFilePanel.vue'
+import { confirmAction } from '@/shared/confirm'
 
 /**
  * Checks of an event for head judges (M10-13): each parts check with the tables that confirmed
@@ -118,7 +119,14 @@ const openTables = (block: PartsCheckProgress) =>
 
 async function complete(block: PartsCheckProgress) {
   const open = openTables(block)
-  if (open.length && !confirm(t('checks.parts.confirmOpen', { tables: open.join(', ') }))) return
+  if (
+    open.length &&
+    !(await confirmAction({
+      title: t('checks.parts.confirmOpen', { tables: open.join(', ') }),
+      confirmLabel: t('checks.parts.complete'),
+    }))
+  )
+    return
   await act(`parts:${block.id}`, () => completePartsCheck(block.id, open.length > 0))
 }
 
@@ -163,7 +171,14 @@ async function upload(round: RoundProgress, event: Event) {
 }
 
 async function removeFile(round: RoundProgress) {
-  if (!confirm(t('checks.file.confirmRemove'))) return
+  if (
+    !(await confirmAction({
+      title: t('checks.file.confirmRemove'),
+      confirmLabel: t('checks.file.remove'),
+      destructive: true,
+    }))
+  )
+    return
   await act(`file:${round.id}`, () => removeRoundFile(round.id))
 }
 

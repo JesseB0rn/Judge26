@@ -11,6 +11,7 @@ import { useLoader, useSubmit } from '@/shared/composables/useSubmit'
 import { formatDay } from '@/shared/format'
 import type { CompetitionDayRecord } from '@/shared/types/records'
 import { createDay, deleteDay, listDays, updateDayWindow } from '../api'
+import { confirmAction } from '@/shared/confirm'
 
 const DEFAULT_START = '08:00'
 const DEFAULT_END = '18:00'
@@ -32,8 +33,18 @@ const add = useSubmit(async () => {
   label.value = ''
   await load()
 })
-const remove = useSubmit(async (id: string) => {
-  await deleteDay(id)
+// D4-01 (ANI-30): deleting a day also deletes its schedule blocks and unplaces its rounds,
+// and cannot be undone, so it is confirmed.
+const remove = useSubmit(async (day: CompetitionDayRecord) => {
+  const name = day.label ? `${formatDay(day.date)} (${day.label})` : formatDay(day.date)
+  const confirmed = await confirmAction({
+    title: t('events.days.confirmDelete', { day: name }),
+    description: t('events.days.confirmDeleteDetail'),
+    confirmLabel: t('events.days.delete'),
+    destructive: true,
+  })
+  if (!confirmed) return
+  await deleteDay(day.id)
   await load()
 })
 // Hours of a day (M4-14-01): the planner's time axis covers them.
@@ -99,7 +110,7 @@ onMounted(load)
                 variant="ghost"
                 size="icon-sm"
                 :aria-label="t('common.removeItem', { item: day.date })"
-                @click="remove.run(day.id)"
+                @click="remove.run(day)"
               >
                 <Trash2Icon />
               </Button>

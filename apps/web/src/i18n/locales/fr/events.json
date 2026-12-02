@@ -14,7 +14,10 @@
     "endOf": "Fin le {day}",
     "empty": "Aucun jour de compétition pour l’instant.",
     "labelPlaceholder": "p. ex. Jour 1",
-    "add": "Ajouter un jour"
+    "add": "Ajouter un jour",
+    "confirmDelete": "Supprimer {day} ?",
+    "confirmDeleteDetail": "Ses blocs d’horaire sont supprimés et les tours de ce jour perdent leur place dans le planificateur. Cette action est irréversible.",
+    "delete": "Supprimer le jour"
   },
   "form": {
     "editTitle": "Modifier l’événement",

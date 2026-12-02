@@ -21,6 +21,7 @@ import { deleteEventTemplate, listEventTemplates, uploadEventTemplate } from '..
 import { downloadTemplate, templateSummary } from '../lib'
 import EditTemplateDialog from '../components/EditTemplateDialog.vue'
 import NewEventDialog from '@/modules/events/components/NewEventDialog.vue'
+import { confirmAction } from '@/shared/confirm'
 
 /** Template library (M8-24): upload, download, rename, delete, and start new events. */
 const router = useRouter()
@@ -48,7 +49,14 @@ async function onFile(e: Event) {
 
 const remove = useSubmit(
   async (template: EventTemplateRecord) => {
-    if (!confirm(t('templates.library.confirmDelete', { name: template.name }))) return
+    if (
+      !(await confirmAction({
+        title: t('templates.library.confirmDelete', { name: template.name }),
+        confirmLabel: t('common.deleteItem', { item: template.name }),
+        destructive: true,
+      }))
+    )
+      return
     await deleteEventTemplate(template.id)
     await load()
   },

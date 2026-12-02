@@ -9,6 +9,15 @@ export async function login(page: Page, email: string, password: string) {
   await expect(page.getByRole('heading', { name: /Welcome/ })).toBeVisible()
 }
 
+/** Confirms the app's confirmation dialog (D4-01), the action button named for the action. */
+export async function confirmDialog(page: Page, name?: string | RegExp) {
+  const dialog = page.getByTestId('confirm-dialog')
+  await expect(dialog).toBeVisible()
+  if (name) await expect(dialog.getByTestId('confirm-action')).toHaveText(name)
+  await dialog.getByTestId('confirm-action').click()
+  await expect(dialog).toBeHidden()
+}
+
 /**
  * Signs out: with the header button on wide screens, from the account menu below 1024 px
  * (D2-02), or with a page's own Sign out button.

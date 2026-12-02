@@ -51,6 +51,7 @@ import type { Assignment, TableCheckState } from '../types'
 import ProgramNameField from '../components/ProgramNameField.vue'
 import RoundFilePanel from '../components/RoundFilePanel.vue'
 import MarqueeText from '@/shared/components/MarqueeText.vue'
+import { confirmAction } from '@/shared/confirm'
 
 /**
  * Guided robot check (M5-15): steps through the teams of one round at the judge's table in
@@ -135,7 +136,14 @@ async function toggleCheck(teamId: string) {
 /** The table's check is complete: ready for the run (M10-11), and back to the dashboard. */
 async function finish() {
   if (!block.value || !tableId.value) return
-  if (unchecked.value && !confirm(t('checks.robot.confirmReady', unchecked.value))) return
+  if (
+    unchecked.value &&
+    !(await confirmAction({
+      title: t('checks.robot.confirmReady', unchecked.value),
+      confirmLabel: t('checks.robot.ready'),
+    }))
+  )
+    return
   busy.value = true
   actionError.value = null
   try {

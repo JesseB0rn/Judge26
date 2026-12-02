@@ -9,7 +9,7 @@ import {
   createRound,
   createUser,
 } from '../support/backend'
-import { login } from '../support/pages'
+import { login, confirmDialog } from '../support/pages'
 
 // M10-E: board fixes from the trial run (M10-T39 – M10-T44).
 test.describe('M10-E assignment board', () => {
@@ -171,8 +171,8 @@ test.describe('M10-E assignment board', () => {
     await expect(page.locator('[data-column]')).toHaveText([/^A/, /^B/, /^C/])
 
     await page.getByTestId('board-labels').selectOption('table_number')
-    page.once('dialog', (dialog) => dialog.accept())
     await page.getByTestId('board-relabel').click()
+    await confirmDialog(page, 'Relabel all')
     await expect(page.locator('[data-column="Table 1"]')).toBeVisible()
     await expect(page.locator('[data-column="Table 3"]')).toBeVisible()
   })

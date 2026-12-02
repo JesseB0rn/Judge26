@@ -21,6 +21,7 @@ import {
   updateRound,
   type ScoringPhaseVersion,
 } from '../api'
+import { confirmAction } from '@/shared/confirm'
 
 /**
  * The form of one round (M3-01), shared by the Rounds tab of the category page and the round
@@ -165,7 +166,14 @@ const save = useSubmit(async () => {
 const remove = useSubmit(async () => {
   const round = current.value
   if (!round) return
-  if (!confirm(t('rankings.rounds.confirmDelete', { round: round.name }))) return
+  if (
+    !(await confirmAction({
+      title: t('rankings.rounds.confirmDelete', { round: round.name }),
+      confirmLabel: t('common.deleteItem', { item: round.name }),
+      destructive: true,
+    }))
+  )
+    return
   await deleteRound(round.id)
   emit('deleted')
 })

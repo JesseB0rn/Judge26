@@ -28,6 +28,7 @@ import {
   type LabelScheme,
 } from '../api'
 import { categoryRounds, expectedForMove, expectedForMoves, roundCount, type Scope } from '../lib'
+import { confirmAction } from '@/shared/confirm'
 
 /**
  * Assignment board of an event (M8-E), in the event's Schedule tab: managers create tables and
@@ -118,11 +119,17 @@ function onSetScheme(value: string) {
   void write(() => setLabels(props.eventId, { scheme }))
 }
 
-function onRelabel() {
+async function onRelabel() {
   const current = board.value!
   if (!current.tables.length) return
   const example = labelExample(current.table_labels)
-  if (!confirm(t('board.confirmRelabel', { count: current.tables.length, example }))) return
+  if (
+    !(await confirmAction({
+      title: t('board.confirmRelabel', { count: current.tables.length, example }),
+      confirmLabel: t('board.labels.relabel'),
+    }))
+  )
+    return
   void write(() =>
     setLabels(props.eventId, {
       scheme: current.table_labels,
@@ -141,7 +148,7 @@ function onMoveJudge(judge: string, from: string, to: string) {
 }
 
 /** Moves tables into a category, after confirming when teams of the old one are on them. */
-function onMoveTables(tables: BoardTable[], category: string) {
+async function onMoveTables(tables: BoardTable[], category: string) {
   const current = board.value!
   const roundCategory = new Map(current.rounds.map((r) => [r.id, r.category]))
   const ids = new Set(tables.map((x) => x.id))
@@ -151,7 +158,11 @@ function onMoveTables(tables: BoardTable[], category: string) {
   const name = current.categories.find((c) => c.id === category)?.name ?? ''
   if (
     affected &&
-    !confirm(t('board.confirmCategory', { count: affected, tables: tables.length, category: name }))
+    !(await confirmAction({
+      title: t('board.confirmCategory', { count: affected, tables: tables.length, category: name }),
+      confirmLabel: t('board.moveToCategory'),
+      destructive: true,
+    }))
   ) {
     return
   }
@@ -185,8 +196,15 @@ function onToggleTable(table: BoardTable) {
   })
 }
 
-function onDeleteTable(table: BoardTable) {
-  if (!confirm(t('board.confirmDelete', { table: table.name }))) return
+async function onDeleteTable(table: BoardTable) {
+  if (
+    !(await confirmAction({
+      title: t('board.confirmDelete', { table: table.name }),
+      confirmLabel: t('common.deleteItem', { item: table.name }),
+      destructive: true,
+    }))
+  )
+    return
   void write(async () => {
     await deleteTable(table)
     return loadBoard(props.eventId)
