@@ -21,7 +21,16 @@ import RobotCheckView from '../views/RobotCheckView.vue'
 import { makeAssignment } from './fixtures'
 
 vi.mock('../api')
-vi.mock('@/modules/live/useLiveUpdates', () => ({ useLiveUpdates: vi.fn<() => void>() }))
+vi.mock('@/modules/live/useLiveUpdates', async () => {
+  const { ref } = await import('vue')
+  return {
+    useLiveUpdates: vi.fn<() => unknown>(() => ({
+      status: ref('live'),
+      lastChecked: ref(undefined),
+      check: vi.fn<() => void>(),
+    })),
+  }
+})
 vi.mock('@/modules/teams/documents', async (original) => ({
   ...(await original<typeof documents>()),
   listTeamDocuments: vi.fn<typeof documents.listTeamDocuments>(),

@@ -11,13 +11,13 @@ import {
   LockIcon,
   MapPinIcon,
   PlayIcon,
-  RefreshCwIcon,
   ScanSearchIcon,
 } from '@lucide/vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
+import LiveRefresh from '@/shared/components/LiveRefresh.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import { toAppError, type AppError } from '@/shared/api/errors'
 import { useSessionStore } from '@/shared/auth/session'
@@ -185,7 +185,7 @@ const judgeEvents = computed(() => {
 // A release, a completed parts check or another device's check shows without a reload (M10-T15).
 // Without games yet, the judge's first event is watched, so the first table assignment shows
 // up by itself too (D3-01).
-useLiveUpdates(
+const live = useLiveUpdates(
   () => rows.value[0]?.event.id ?? judgeEvents.value[0]?.id,
   () => (offline.value ? undefined : load()),
 )
@@ -204,20 +204,18 @@ const context = (row: Assignment) =>
 <template>
   <PageHeader :title="t('shell.nav.judging')" :description="t('judging.dashboard.description')">
     <template #actions>
+      <!-- D3-06: the table comes first; switching it is on its card. -->
       <Button v-if="session.canReview" as-child variant="outline" size="touch">
         <RouterLink :to="{ name: 'judging-checks' }" data-testid="checks-link">
           <ListChecksIcon /> {{ t('checks.title') }}
         </RouterLink>
       </Button>
-      <Button v-if="session.canStepIn" as-child variant="outline" size="touch">
-        <RouterLink :to="{ name: 'judging-tables' }" data-testid="step-in">
-          <ArrowLeftRightIcon />
-          {{ seat ? t('judging.tables.switch') : t('judging.tables.open') }}
-        </RouterLink>
-      </Button>
-      <Button variant="outline" size="touch" :disabled="loading" @click="load">
-        <RefreshCwIcon :class="{ 'animate-spin': loading }" /> {{ t('common.refresh') }}
-      </Button>
+      <LiveRefresh
+        :status="live.status.value"
+        :updated-at="live.lastChecked.value"
+        :loading="loading"
+        @refresh="load"
+      />
     </template>
   </PageHeader>
 
@@ -257,7 +255,28 @@ const context = (row: Assignment) =>
         <span class="text-2xl font-bold">{{ entry.name }}</span>
         <span class="text-sm">{{ entry.categories.join(', ') }}</span>
       </span>
+      <RouterLink
+        v-if="session.canStepIn"
+        :to="{ name: 'judging-tables' }"
+        class="ml-auto inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium underline-offset-4 hover:underline"
+        data-testid="step-in"
+      >
+        <ArrowLeftRightIcon class="size-4" aria-hidden="true" />
+        {{ t('judging.tables.switch') }}
+      </RouterLink>
     </section>
+    <!-- Head judges without a seat choose one here. -->
+    <Button
+      v-else-if="session.canStepIn && !loading"
+      as-child
+      variant="outline"
+      size="touch"
+      class="self-start"
+    >
+      <RouterLink :to="{ name: 'judging-tables' }" data-testid="step-in">
+        <ArrowLeftRightIcon /> {{ t('judging.tables.open') }}
+      </RouterLink>
+    </Button>
 
     <!-- The one thing a judge needs right now. -->
     <div

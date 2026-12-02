@@ -2,10 +2,11 @@
 import { t } from '@/i18n'
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { ChevronRightIcon, MapPinIcon, RefreshCwIcon, UserIcon } from '@lucide/vue'
-import { Button } from '@/components/ui/button'
+import { ChevronRightIcon, MapPinIcon, UserIcon } from '@lucide/vue'
 import { Skeleton } from '@/components/ui/skeleton'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
+import LiveRefresh from '@/shared/components/LiveRefresh.vue'
+import { useLiveUpdates } from '@/modules/live/useLiveUpdates'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import { toAppError, type AppError } from '@/shared/api/errors'
 import { listHeadJudgeTables } from '../api'
@@ -33,6 +34,9 @@ async function load() {
   }
 }
 onMounted(load)
+// D3-02: judges taking seats and games being scored show without a reload. The first event's
+// changes are watched; a head judge of several events can still reload by hand.
+const live = useLiveUpdates(() => tables.value[0]?.event.id, load)
 
 const events = computed(() => {
   const map = new Map<string, { id: string; name: string; tables: HeadJudgeTable[] }>()
@@ -50,9 +54,12 @@ const percent = (table: HeadJudgeTable) =>
 <template>
   <PageHeader :title="t('judging.tables.title')" :description="t('judging.tables.description')">
     <template #actions>
-      <Button variant="outline" size="touch" :disabled="loading" @click="load">
-        <RefreshCwIcon :class="{ 'animate-spin': loading }" /> {{ t('common.refresh') }}
-      </Button>
+      <LiveRefresh
+        :status="live.status.value"
+        :updated-at="live.lastChecked.value"
+        :loading="loading"
+        @refresh="load"
+      />
     </template>
   </PageHeader>
 

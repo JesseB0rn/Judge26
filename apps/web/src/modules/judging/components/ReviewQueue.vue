@@ -2,10 +2,10 @@
 import { t } from '@/i18n'
 import { computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { RefreshCwIcon } from '@lucide/vue'
-import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
+import LiveRefresh from '@/shared/components/LiveRefresh.vue'
+import { useLiveUpdates } from '@/modules/live/useLiveUpdates'
 import { useLoader } from '@/shared/composables/useSubmit'
 import { useQueryRefs } from '@/shared/composables/useQueryRefs'
 import { listEventScores } from '../api'
@@ -56,6 +56,8 @@ const filtered = computed(() =>
 )
 
 onMounted(load)
+// D3-02: submitted sheets arrive without a reload.
+const live = useLiveUpdates(() => eventId.value || undefined, load)
 watch(eventId, () => {
   table.value = ''
   void load()
@@ -73,9 +75,12 @@ watch(eventId, () => {
         required
       />
       <span v-else class="font-medium">{{ events[0]?.name }}</span>
-      <Button variant="outline" size="touch" :disabled="loading" @click="load">
-        <RefreshCwIcon :class="{ 'animate-spin': loading }" /> {{ t('common.refresh') }}
-      </Button>
+      <LiveRefresh
+        :status="live.status.value"
+        :updated-at="live.lastChecked.value"
+        :loading="loading"
+        @refresh="load"
+      />
     </div>
     <ErrorAlert :error="error" />
     <FilterChips v-model="state" :label="t('common.status')" :options="stateOptions" />

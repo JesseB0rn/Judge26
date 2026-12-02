@@ -5,7 +5,6 @@ import {
   CheckIcon,
   CircleDashedIcon,
   LockIcon,
-  RefreshCwIcon,
   ShuffleIcon,
   Trash2Icon,
   UnlockIcon,
@@ -15,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Skeleton } from '@/components/ui/skeleton'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
+import LiveRefresh from '@/shared/components/LiveRefresh.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import { toAppError, type AppError } from '@/shared/api/errors'
 import { useSessionStore } from '@/shared/auth/session'
@@ -88,7 +88,7 @@ watch(eventId, () => {
   void load()
 })
 // Checks at the tables update this page without a reload (M10-T19).
-useLiveUpdates(() => eventId.value || undefined, load)
+const live = useLiveUpdates(() => eventId.value || undefined, load)
 
 const readOnly = computed(() => data.value?.event.status === 'archived')
 
@@ -173,9 +173,12 @@ const shownFile = ref('')
 <template>
   <PageHeader :title="t('checks.title')" :description="t('checks.description')">
     <template #actions>
-      <Button variant="outline" size="touch" :disabled="loading" @click="load">
-        <RefreshCwIcon :class="{ 'animate-spin': loading }" /> {{ t('common.refresh') }}
-      </Button>
+      <LiveRefresh
+        :status="live.status.value"
+        :updated-at="live.lastChecked.value"
+        :loading="loading"
+        @refresh="load"
+      />
     </template>
   </PageHeader>
 
