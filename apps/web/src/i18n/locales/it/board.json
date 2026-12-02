@@ -1,6 +1,5 @@
 {
   "description": "Crei i tavoli e assegni giudici e squadre. Trascini le schede o usi il loro menu.",
-  "reload": "Ricarica",
   "scope": "Vale per",
   "allRounds": "Tutti i turni",
   "roundOnly": "Solo turno {n}",

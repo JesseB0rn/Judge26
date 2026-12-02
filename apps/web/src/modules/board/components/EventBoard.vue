@@ -286,7 +286,7 @@ defineExpose({ reload })
         {{ t('board.labels.relabel') }}
       </Button>
       <Button variant="outline" size="sm" class="ml-auto" :disabled="busy" @click="reload()">
-        <RefreshCwIcon /> {{ t('board.reload') }}
+        <RefreshCwIcon /> {{ t('common.refresh') }}
       </Button>
     </div>
     <p class="text-sm text-muted-foreground">{{ t('board.description') }}</p>

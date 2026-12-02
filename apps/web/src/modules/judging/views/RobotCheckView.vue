@@ -34,7 +34,7 @@ import { useFileToken } from '@/shared/composables/useFileToken'
 import { backTarget, useQueryRefs } from '@/shared/composables/useQueryRefs'
 import type { TeamDocumentRecord } from '@/shared/types/records'
 import { documentKind, documentUrl, listTeamDocuments } from '@/modules/teams/documents'
-import { formatTimeOfDay } from '@/shared/format'
+import { formatTimeOfDay, dayName } from '@/shared/format'
 import { useLiveUpdates } from '@/modules/live/useLiveUpdates'
 import { getTableCheck, listAssignments, setTableReady, setTeamCheck } from '../api'
 import {
@@ -212,7 +212,7 @@ const countFor = (id: string) => documents.value.filter((d) => d.team === id).le
 const when = computed(() => {
   const check = block.value?.check
   if (!check) return ''
-  const day = check.day ? check.day.label || check.day.date : ''
+  const day = check.day ? dayName(check.day) : ''
   return [day, timeRange(check.starts_at, check.duration_minutes)].filter(Boolean).join(' · ')
 })
 

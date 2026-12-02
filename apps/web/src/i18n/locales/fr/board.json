@@ -1,6 +1,5 @@
 {
   "description": "Créez les tables et attribuez juges et équipes. Faites glisser les cartes ou utilisez leur menu.",
-  "reload": "Recharger",
   "scope": "S’applique à",
   "allRounds": "Toutes les manches",
   "roundOnly": "Manche {n} seulement",

@@ -101,7 +101,7 @@ describe('dashboard filters (M5-02)', () => {
   })
 
   it('offers days by date and tables in natural order', () => {
-    expect(dayOptions(rows).map((o) => o.label)).toEqual(['Saturday', '2026-06-14', 'No day'])
+    expect(dayOptions(rows).map((o) => o.label)).toEqual(['Saturday', 'Sun, 14 Jun 2026', 'No day'])
     expect(tableOptions(rows).map((o) => o.label)).toEqual(['Table 2', 'Table 10'])
   })
 

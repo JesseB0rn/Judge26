@@ -22,6 +22,14 @@ export function formatDay(value: string): string {
 }
 
 /**
+ * A day as people know it (D6-01, ANI-50): its label ("Day 1"), else its date in the current
+ * language ("Sat, 14 Nov 2026"), never the raw "2026-11-14".
+ */
+export function dayName(day: { label?: string; date: string }): string {
+  return day.label || formatDay(day.date.slice(0, 10))
+}
+
+/**
  * A range of calendar dates (YYYY-MM-DD) as short as the language allows, e.g.
  * "13–14 Jun 2026" or "30 Jun – 1 Jul 2026" (D4-08). One date when both are the same.
  */

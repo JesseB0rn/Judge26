@@ -1,6 +1,5 @@
 {
   "description": "Create tables and assign judges and teams. Drag cards, or use their menus.",
-  "reload": "Reload",
   "scope": "Applies to",
   "allRounds": "All rounds",
   "roundOnly": "Round {n} only",
