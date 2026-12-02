@@ -79,7 +79,32 @@ function cancel() {
 </script>
 
 <template>
+  <!--
+    D3-03: on the score sheet, no program to verify is one line, so the first criterion fits
+    on a phone screen. A recorded program stays large: the judge checks it before the start.
+  -->
+  <div
+    v-if="mode === 'sheet' && !name && !showInput"
+    class="flex min-h-11 items-center gap-2 rounded-lg border border-dashed px-3 text-sm text-muted-foreground"
+    data-testid="program-name"
+  >
+    <CodeXmlIcon class="size-4 shrink-0" aria-hidden="true" />
+    <span class="font-medium text-foreground">{{ t('judging.program.label') }}:</span>
+    <span class="min-w-0 flex-1 truncate" data-testid="program-none">{{
+      t('judging.program.none')
+    }}</span>
+    <Button
+      v-if="editable"
+      variant="ghost"
+      size="icon"
+      :aria-label="t('judging.program.edit')"
+      data-testid="program-edit"
+      @click="edit"
+      ><PencilIcon
+    /></Button>
+  </div>
   <section
+    v-else
     class="flex flex-col gap-2 rounded-xl border-2 p-3"
     :class="name ? 'border-sky-400 bg-sky-50/60 dark:bg-sky-950/30' : 'border-dashed'"
     data-testid="program-name"

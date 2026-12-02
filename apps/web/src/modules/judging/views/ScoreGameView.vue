@@ -606,12 +606,13 @@ function setManualPoints(raw: string | number) {
               <button
                 v-if="!s.complete.value"
                 type="button"
-                class="flex min-h-12 flex-1 items-center gap-2 rounded-lg px-2 text-left text-warning hover:bg-warning-surface"
+                class="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left text-warning hover:bg-warning-surface"
                 data-testid="missing"
                 @click="scrollToMissing"
               >
                 <CircleAlertIcon class="size-5 shrink-0" />
-                <span class="text-sm">
+                <!-- D3-03: one line; the list scrolls to the first missing criterion. -->
+                <span class="min-w-0 truncate text-sm">
                   <strong>{{ t('judging.sheet.missing', { count: missingLabels.length }) }}</strong>
                   {{ missingLabels.slice(0, 3).join(', ')
                   }}{{ missingLabels.length > 3 ? ', …' : '' }}

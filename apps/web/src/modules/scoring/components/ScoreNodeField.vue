@@ -134,12 +134,19 @@ const pointsLabel = (p: number) => (p > 0 ? `+${p}` : String(p))
     :data-node="node.id"
     :data-missing="isMissing || undefined"
   >
-    <div class="flex flex-wrap items-center gap-3">
+    <!--
+      D3-04 (ANI-23): the points are always in one trailing column, level with the label and
+      with the group total above; the control goes below the label on phones, between label
+      and points on wider screens.
+    -->
+    <div
+      class="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 sm:grid-cols-[minmax(10rem,1fr)_auto_auto]"
+    >
       <component
         :is="node.type === 'number' ? 'label' : 'span'"
         :id="`${fieldId}-label`"
         :for="node.type === 'number' ? fieldId : undefined"
-        class="min-w-40 flex-1 font-medium"
+        class="col-start-1 row-start-1 font-medium"
         :class="touch ? 'text-base' : 'text-sm'"
       >
         {{ node.label }}
@@ -156,7 +163,7 @@ const pointsLabel = (p: number) => (p > 0 ? `+${p}` : String(p))
         v-if="node.type === 'boolean'"
         role="group"
         :aria-labelledby="`${fieldId}-label`"
-        class="flex gap-1"
+        class="col-span-2 row-start-2 flex gap-1 sm:col-span-1 sm:col-start-2 sm:row-start-1"
       >
         <Button
           type="button"
@@ -182,7 +189,10 @@ const pointsLabel = (p: number) => (p > 0 ? `+${p}` : String(p))
         </Button>
       </div>
 
-      <div v-else-if="node.type === 'number'" class="flex items-center gap-1">
+      <div
+        v-else-if="node.type === 'number'"
+        class="col-span-2 row-start-2 flex items-center gap-1 sm:col-span-1 sm:col-start-2 sm:row-start-1"
+      >
         <Button
           type="button"
           :size="iconSize"
@@ -202,6 +212,7 @@ const pointsLabel = (p: number) => (p > 0 ? `+${p}` : String(p))
           :min="node.min"
           :max="node.max"
           :step="node.integer ? 1 : 'any'"
+          placeholder="0"
           :disabled="locked"
           :model-value="typeof value === 'number' ? value : ''"
           @update:model-value="setNumber"
@@ -225,7 +236,7 @@ const pointsLabel = (p: number) => (p > 0 ? `+${p}` : String(p))
         v-else
         role="radiogroup"
         :aria-labelledby="`${fieldId}-label`"
-        class="flex flex-wrap gap-1"
+        class="col-span-2 row-start-2 flex flex-wrap gap-1 sm:col-span-1 sm:col-start-2 sm:row-start-1"
       >
         <Button
           v-for="option in node.options"
@@ -243,7 +254,7 @@ const pointsLabel = (p: number) => (p > 0 ? `+${p}` : String(p))
       </div>
 
       <span
-        class="w-12 text-right tabular-nums"
+        class="col-start-2 row-start-1 w-12 text-right tabular-nums sm:col-start-3"
         :class="{ 'text-lg font-semibold': touch }"
         data-testid="node-points"
         >{{ explanation?.points ?? 0 }}</span
