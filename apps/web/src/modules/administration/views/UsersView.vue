@@ -78,10 +78,19 @@ onMounted(load)
         <SortableTableHead :direction="directionOf('name')" @toggle="toggle('name')">
           {{ t('common.name') }}
         </SortableTableHead>
-        <SortableTableHead :direction="directionOf('email')" @toggle="toggle('email')">
+        <!-- D4-07 (ANI-36): phones show email and roles under the name. -->
+        <SortableTableHead
+          class="hidden sm:table-cell"
+          :direction="directionOf('email')"
+          @toggle="toggle('email')"
+        >
           {{ t('auth.email') }}
         </SortableTableHead>
-        <SortableTableHead :direction="directionOf('roles')" @toggle="toggle('roles')">
+        <SortableTableHead
+          class="hidden sm:table-cell"
+          :direction="directionOf('roles')"
+          @toggle="toggle('roles')"
+        >
           {{ t('administration.users.roles') }}
         </SortableTableHead>
         <TableHead class="w-0"
@@ -91,14 +100,24 @@ onMounted(load)
     </TableHeader>
     <TableBody>
       <TableRow v-for="user in sorted" :key="user.id">
-        <TableCell>{{ user.name || '–' }}</TableCell>
-        <TableCell>
+        <TableCell class="whitespace-normal">
+          {{ user.name || '–' }}
+          <span class="block text-xs break-all text-muted-foreground sm:hidden">{{
+            user.email
+          }}</span>
+          <span class="mt-1 flex flex-wrap gap-1 sm:hidden">
+            <Badge v-for="r in rolesByUser.get(user.id)" :key="r.id" variant="secondary">
+              {{ ROLE_LABELS[r.role] }}
+            </Badge>
+          </span>
+        </TableCell>
+        <TableCell class="hidden sm:table-cell">
           {{ user.email }}
           <Badge v-if="!user.verified" variant="outline">{{
             t('administration.users.unverified')
           }}</Badge>
         </TableCell>
-        <TableCell class="flex flex-wrap gap-1">
+        <TableCell class="hidden flex-wrap gap-1 sm:flex">
           <Badge v-for="r in rolesByUser.get(user.id)" :key="r.id" variant="secondary">
             {{ ROLE_LABELS[r.role] }}
           </Badge>

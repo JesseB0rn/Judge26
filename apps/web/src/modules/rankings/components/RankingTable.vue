@@ -53,9 +53,14 @@ const decided = (d: number | 'name' | null) =>
       <TableRow>
         <TableHead class="w-16">{{ t('live.tv.rank') }}</TableHead>
         <TableHead>{{ t('teams.team') }}</TableHead>
-        <TableHead v-for="key in ranking.keys" :key="key.label" class="text-right">{{
-          key.label
-        }}</TableHead>
+        <!-- D4-07: on phones only the first key (what teams are ranked by) keeps a column. -->
+        <TableHead
+          v-for="(key, i) in ranking.keys"
+          :key="key.label"
+          class="text-right"
+          :class="i > 0 && 'hidden sm:table-cell'"
+          >{{ key.label }}</TableHead
+        >
         <TableHead class="hidden md:table-cell">{{ t('rankings.table.decided') }}</TableHead>
         <TableHead class="w-0"
           ><span class="sr-only">{{ t('events.detail.details') }}</span></TableHead
@@ -78,8 +83,28 @@ const decided = (d: number | 'name' | null) =>
             >
               ({{ t('live.provisional') }})</span
             >
+            <!-- D4-07 (ANI-36): the other keys under the name on phones, not cut off. -->
+            <span
+              v-if="ranking.keys.length > 1"
+              class="block text-xs text-muted-foreground tabular-nums sm:hidden"
+              data-testid="secondary-keys"
+              >{{
+                entry.values
+                  .slice(1)
+                  .map(
+                    (value, i) =>
+                      `${ranking.keys[i + 1]!.label} ${formatValue(value, ranking.keys[i + 1]!.field, decimals, secondsOnly)}`,
+                  )
+                  .join(' · ')
+              }}</span
+            >
           </TableCell>
-          <TableCell v-for="(value, i) in entry.values" :key="i" class="text-right tabular-nums">
+          <TableCell
+            v-for="(value, i) in entry.values"
+            :key="i"
+            class="text-right tabular-nums"
+            :class="i > 0 && 'hidden sm:table-cell'"
+          >
             {{ formatValue(value, ranking.keys[i]!.field, decimals, secondsOnly) }}
           </TableCell>
           <TableCell class="hidden text-muted-foreground md:table-cell">{{
