@@ -620,7 +620,7 @@ After: [judge queue](screenshots/after/judge-queue--phone.png) ·
 | --------- | ----------------------- | ------------------------------ | -------- | ------ |
 | D1        | Accessibility floor     | 01, 02, 03, 04, 05, 06, 07     | P0–P1    | Done   |
 | D2        | Phone navigation model  | 10, 11, 12, 13, 14             | P1       | Done   |
-| D3        | Competition floor       | 20, 21, 22, 23, 24, 25         | P1–P2    | Open   |
+| D3        | Competition floor       | 20, 21, 22, 23, 24, 25         | P1–P2    | Done   |
 | D4        | Setup and admin clarity | 30, 31, 32, 33, 34, 35, 36, 37 | P1–P2    | Open   |
 | D5        | Spectator experience    | 40, 41                         | P1–P2    | Open   |
 | D6        | Voice and identity      | 50, 60, 61                     | P2–P3    | Open   |
@@ -719,6 +719,39 @@ Notes from the implementation:
 
 ### D3 – Competition floor
 
+**Done.** Tests in `e2e/design/competition-floor.spec.ts`; D3-T02 is the existing M10-T15.
+[Not assigned](screenshots/after/judge-not-assigned--phone.png) ·
+[not your table](screenshots/after/judge-not-your-table--phone.png) ·
+[judging queue](screenshots/after/judge-queue--phone.png) ·
+[released score sheet](screenshots/after/judge-score-released--phone.png) ·
+[robot check team picker](screenshots/after/robot-check-team-picker--phone.png)
+
+| Measure (390 × 844, released sheet)  | Before                         | After                         |
+| ------------------------------------ | ------------------------------ | ----------------------------- |
+| Top of the criteria                  | 620 pt                         | 502 pt                        |
+| First criterion's buttons            | under the action bar (739 pt)  | fully visible, with its text  |
+| Points of a criterion                | wherever the control ended     | one right-aligned column      |
+| Robot check footer at 390 px         | covered content; chips clipped | clear; team list in the footer |
+
+Notes from the implementation:
+
+- **D3-01:** the head judge's name is not shown: judges cannot read the event's staff, and
+  showing it needs a new endpoint. A game of another table does not name that table either:
+  the server deliberately does not disclose it.
+- **D3-02:** the judging queue and the checks page already reloaded on changes (M10); the
+  queue now also does so before the judge has any game. Judge at a table and Review were
+  the ones that needed it. Each keeps a small refresh button for recovery.
+- **D3-03:** a recorded program stays large on the sheet (M9-B: judges verify it before the
+  start); only "no program" became one line.
+- **D3-05:** tablets keep the team chips; phones use the footer's team list.
+- **Test suite health:** the full e2e run has intermittent failures under parallel load on
+  `main` as well (1 of 2 full runs on `70f9aa3`, in `events/admin.spec.ts`). On this
+  branch, `scoring/rulesets.spec.ts` (Save draft, then Publish at once) failed in 2 of 3
+  full runs but passes 20 of 20 alone, and `rankings/ranking.spec.ts` failed once and
+  passed 46 times since. Worth a separate look: the ruleset test does not wait for the
+  draft to save before publishing.
+
+
 | ID    | Task                                    | Acceptance criteria                                                                                                        | ANI | Priority |
 | ----- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | --- | -------- |
 | D3-01 | Helpful empty and error states           | Not-assigned state names event(s), head judge and next round; wrong-game state links to the right table, neutral styling  | 20  | P1       |
@@ -734,8 +767,9 @@ Notes from the implementation:
 | ------ | ------------------------------------------------------------ | ----------------------------------------------------------- |
 | D3-T01 | Judge without seat opens /judging; manager assigns them      | Queue appears without reload                                |
 | D3-T02 | Head judge releases a round while a judge has the sheet open | Sheet unlocks within 2 s                                    |
-| D3-T03 | Visual regression of score sheet at 390 × 844                | "Flag raised" row within the viewport                       |
-| D3-T04 | Scroll robot check to bottom                                 | Last element's bottom ≤ sticky bar top                      |
+| D3-T03 | Score sheet at 390 × 844                                     | "Flag raised" buttons above the action bar                  |
+| D3-T04 | Score sheet criteria                                         | All points share one right edge                             |
+| D3-T05 | Scroll robot check to bottom                                 | Last element's bottom ≤ sticky bar top                      |
 
 ### D4 – Setup and admin clarity
 
