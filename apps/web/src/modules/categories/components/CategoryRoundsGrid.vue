@@ -400,20 +400,25 @@ defineExpose({ reload: loadAll })
                 <span class="font-mono">{{ row.category.code }}</span>
                 {{ row.category.name }}
               </p>
+              <!-- D4-06 (ANI-35): labelled, as on phones, not three bare numbers. -->
               <p class="text-xs whitespace-nowrap text-muted-foreground">
-                <span :title="t('categories.teamSize')"
-                  ><span class="sr-only">{{ t('categories.teamSize') }} </span
-                  >{{ range(row.category.min_team_size, row.category.max_team_size) }}</span
+                <span
+                  >{{ t('categories.teamSize') }}
+                  <span class="text-foreground">{{
+                    range(row.category.min_team_size, row.category.max_team_size)
+                  }}</span></span
                 >
                 ·
-                <span :title="t('categories.age')"
-                  ><span class="sr-only">{{ t('categories.age') }} </span
-                  >{{ range(row.category.min_age, row.category.max_age) }}</span
+                <span
+                  >{{ t('categories.age') }}
+                  <span class="text-foreground">{{
+                    range(row.category.min_age, row.category.max_age)
+                  }}</span></span
                 >
                 ·
-                <span :title="t('categories.maxTeams')"
-                  ><span class="sr-only">{{ t('categories.maxTeams') }} </span
-                  >{{ row.category.max_teams || '∞' }}</span
+                <span
+                  >{{ t('categories.maxTeams') }}
+                  <span class="text-foreground">{{ row.category.max_teams || '∞' }}</span></span
                 >
               </p>
               <div class="mt-1 flex flex-wrap items-center gap-1">
