@@ -74,7 +74,9 @@
   },
   "list": {
     "description": "Les compétitions auxquelles vous avez accès.",
-    "empty": "Aucun événement disponible."
+    "empty": "Aucun événement disponible.",
+    "current": "En cours",
+    "dates": "Dates"
   },
   "publish": {
     "title": "Publier avant la fin de la configuration ?",

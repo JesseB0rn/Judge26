@@ -74,7 +74,9 @@
   },
   "list": {
     "description": "Competitions you can access.",
-    "empty": "No events available."
+    "empty": "No events available.",
+    "current": "Current",
+    "dates": "Dates"
   },
   "publish": {
     "title": "Publish before the setup is done?",

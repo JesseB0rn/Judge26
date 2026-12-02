@@ -74,7 +74,9 @@
   },
   "list": {
     "description": "Wettbewerbe, auf die Sie Zugriff haben.",
-    "empty": "Keine Anlässe verfügbar."
+    "empty": "Keine Anlässe verfügbar.",
+    "current": "Aktuell",
+    "dates": "Daten"
   },
   "publish": {
     "title": "Veröffentlichen, bevor die Einrichtung fertig ist?",

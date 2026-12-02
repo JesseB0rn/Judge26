@@ -21,6 +21,26 @@ export function formatDay(value: string): string {
   })
 }
 
+/**
+ * A range of calendar dates (YYYY-MM-DD) as short as the language allows, e.g.
+ * "13–14 Jun 2026" or "30 Jun – 1 Jul 2026" (D4-08). One date when both are the same.
+ */
+export function formatDayRange(first: string, last: string): string {
+  const toDate = (value: string) => {
+    const [y, m, d] = value.split('-').map(Number)
+    return new Date(Date.UTC(y!, (m ?? 1) - 1, d ?? 1))
+  }
+  const format = new Intl.DateTimeFormat(localeTag(), {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+  return first === last
+    ? format.format(toDate(first))
+    : format.formatRange(toDate(first), toDate(last))
+}
+
 /** Formats a time of day ("14:05") in the current language. */
 export function formatTime(date: Date, seconds = false): string {
   return date.toLocaleTimeString(localeTag(), {

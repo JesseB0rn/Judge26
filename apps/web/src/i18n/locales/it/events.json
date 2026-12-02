@@ -74,7 +74,9 @@
   },
   "list": {
     "description": "Le competizioni a cui ha accesso.",
-    "empty": "Nessun evento disponibile."
+    "empty": "Nessun evento disponibile.",
+    "current": "In corso",
+    "dates": "Date"
   },
   "publish": {
     "title": "Pubblicare prima che la configurazione sia terminata?",
