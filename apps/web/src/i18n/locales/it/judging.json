@@ -44,7 +44,8 @@
     "steps": "Passi del controllo del robot",
     "previous": "Precedente",
     "next": "Squadra successiva",
-    "finish": "Concludi il controllo del robot"
+    "finish": "Concludi il controllo del robot",
+    "chooseTeam": "Scegli una squadra"
   },
   "review": {
     "waiting": "In attesa di verifica",
@@ -170,7 +171,7 @@
   },
   "program": {
     "label": "Programma",
-    "placeholder": "Nome del programma sul robot",
+    "placeholder": "Nome del programma",
     "none": "Nessun programma registrato al controllo del robot.",
     "edit": "Modifica programma",
     "verify": "Prima della partenza, verificare che questo programma sia selezionato sul robot.",

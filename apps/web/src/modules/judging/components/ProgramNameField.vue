@@ -128,7 +128,7 @@ function cancel() {
       <Input
         :id="`program-${gameId}`"
         v-model="draft"
-        class="h-12 min-w-0 flex-1 font-mono text-lg"
+        class="h-12 min-w-0 flex-1 font-mono text-lg placeholder:font-sans placeholder:text-base"
         maxlength="200"
         autocomplete="off"
         autocapitalize="off"

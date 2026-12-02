@@ -419,10 +419,20 @@ describe('RobotCheckView (M5-15)', () => {
     expect(wrapper.get('[data-testid=team-check]').attributes('disabled')).toBeDefined()
   })
 
-  it('opens the team from the URL and links to its score sheet', async () => {
+  it('opens the team from the URL and links to its score sheet once scoring is open', async () => {
     const { wrapper } = await mountCheck('?table=tA&team=b')
     const current = wrapper.get('[data-testid=check-current]')
     expect(current.text()).toContain('Bravo')
+    // D3-05: before the release the sheet is locked, so there is no Score link to it.
+    expect(current.find('a[href*=g2]').exists()).toBe(false)
+  })
+
+  it('D3-05: a released round links each team to its score sheet', async () => {
+    const released = tableState()
+    released.round.released_at = '2026-06-13 09:50:00.000Z'
+    mocked.getTableCheck.mockResolvedValue(released)
+    const { wrapper } = await mountCheck('?table=tA&team=b')
+    const current = wrapper.get('[data-testid=check-current]')
     expect(current.get('a[href*=g2]').text()).toContain('Score')
   })
 

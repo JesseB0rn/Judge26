@@ -44,7 +44,8 @@
     "steps": "Schritte der Roboterkontrolle",
     "previous": "Zurück",
     "next": "Nächstes Team",
-    "finish": "Roboterkontrolle abschliessen"
+    "finish": "Roboterkontrolle abschliessen",
+    "chooseTeam": "Team wählen"
   },
   "review": {
     "waiting": "Wartet auf Prüfung",
@@ -170,7 +171,7 @@
   },
   "program": {
     "label": "Programm",
-    "placeholder": "Name des Programms auf dem Roboter",
+    "placeholder": "Programmname",
     "none": "Bei der Roboterkontrolle wurde kein Programm erfasst.",
     "edit": "Programm ändern",
     "verify": "Vor dem Start prüfen, dass dieses Programm auf dem Roboter gewählt ist.",

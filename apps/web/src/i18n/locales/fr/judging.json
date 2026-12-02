@@ -44,7 +44,8 @@
     "steps": "Étapes du contrôle du robot",
     "previous": "Précédente",
     "next": "Équipe suivante",
-    "finish": "Terminer le contrôle du robot"
+    "finish": "Terminer le contrôle du robot",
+    "chooseTeam": "Choisir une équipe"
   },
   "review": {
     "waiting": "En attente de contrôle",
@@ -170,7 +171,7 @@
   },
   "program": {
     "label": "Programme",
-    "placeholder": "Nom du programme sur le robot",
+    "placeholder": "Nom du programme",
     "none": "Aucun programme saisi lors du contrôle du robot.",
     "edit": "Modifier le programme",
     "verify": "Vérifier que ce programme est sélectionné sur le robot avant le départ.",

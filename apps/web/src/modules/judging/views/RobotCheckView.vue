@@ -15,11 +15,18 @@ import {
   LockIcon,
   PlayIcon,
   Undo2Icon,
+  ChevronsUpDownIcon,
 } from '@lucide/vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import NotYourTable from '../components/NotYourTable.vue'
 import { toAppError, type AppError } from '@/shared/api/errors'
 import { useSessionStore } from '@/shared/auth/session'
@@ -178,6 +185,19 @@ const index = computed(() => {
   return found === -1 ? 0 : found
 })
 const current = computed(() => teams.value[index.value])
+/**
+ * Whether the current team's score sheet is open (D3-05): without a check, once a synchronous
+ * round is released, or once this team is checked in an asynchronous one. Before that the
+ * Score link would only lead to a locked sheet, so it is not offered.
+ */
+const canScore = computed(() => {
+  const round = state.value?.round
+  const team = current.value
+  if (!round || !team) return false
+  if (round.check_mode === 'off') return true
+  if (round.check_mode === 'synchronous') return !!round.released_at
+  return isChecked(team.id)
+})
 const currentDocs = computed(() => documents.value.filter((d) => d.team === current.value?.id))
 const countFor = (id: string) => documents.value.filter((d) => d.team === id).length
 
@@ -291,7 +311,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-4xl flex-col gap-4 pb-28" data-testid="robot-check">
+  <div
+    class="mx-auto flex max-w-4xl flex-col gap-4 pb-[calc(7rem+env(safe-area-inset-bottom))]"
+    data-testid="robot-check"
+  >
     <RouterLink
       :to="back"
       class="-mt-4 inline-flex min-h-11 items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground"
@@ -390,8 +413,9 @@ onBeforeUnmount(() => {
       <RoundFilePanel v-if="state?.file" :round-id="roundId" :file="state.file" />
 
       <!-- All teams of the check; the current one is highlighted. -->
+      <!-- Phones: the team list is in the footer (D3-05); a clipped chip row hid the last team. -->
       <ol
-        class="flex gap-2 overflow-x-auto pb-1"
+        class="hidden gap-2 overflow-x-auto pb-1 sm:flex"
         :aria-label="t('events.tabs.teams')"
         data-testid="check-teams"
       >
@@ -414,7 +438,7 @@ onBeforeUnmount(() => {
             <span
               v-if="countFor(team.id)"
               class="rounded bg-muted px-1.5 text-xs text-muted-foreground"
-              :class="{ 'bg-background/20 text-background': i === index }"
+              :class="{ 'bg-primary/15 text-primary': i === index }"
               >{{ countFor(team.id) }}</span
             >
           </button>
@@ -440,7 +464,7 @@ onBeforeUnmount(() => {
               t('judging.check.teamOf', { n: index + 1, total: teams.length })
             }}</span>
           </span>
-          <Button as-child variant="outline" size="touch">
+          <Button v-if="canScore" as-child variant="outline" size="touch">
             <RouterLink
               :to="{
                 name: 'judging-game',
@@ -556,7 +580,7 @@ onBeforeUnmount(() => {
 
       <!-- Step navigation stays in reach on tablets. -->
       <nav
-        class="fixed inset-x-0 bottom-0 z-10 border-t bg-background/95 p-3 backdrop-blur"
+        class="fixed inset-x-0 bottom-0 z-10 border-t bg-background/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur"
         :aria-label="t('judging.check.steps')"
       >
         <div class="mx-auto flex max-w-4xl items-center gap-3">
@@ -564,14 +588,45 @@ onBeforeUnmount(() => {
             variant="outline"
             size="touch"
             :disabled="index === 0"
+            :aria-label="t('judging.check.previous')"
             data-testid="check-prev"
             @click="go(index - 1)"
           >
-            <ChevronLeftIcon /> {{ t('judging.check.previous') }}
+            <!-- Phones: the arrow alone, so the footer fits 390 px with the team picker. -->
+            <ChevronLeftIcon />
+            <span class="hidden sm:inline">{{ t('judging.check.previous') }}</span>
           </Button>
-          <span class="flex-1 text-center text-sm text-muted-foreground tabular-nums"
-            >{{ index + 1 }} / {{ teams.length }}</span
-          >
+          <!-- D3-05: the position is also the way to any team, in thumb reach. -->
+          <span class="flex flex-1 justify-center">
+            <DropdownMenu>
+              <DropdownMenuTrigger as-child>
+                <Button
+                  variant="ghost"
+                  size="touch"
+                  class="tabular-nums"
+                  :aria-label="t('judging.check.chooseTeam')"
+                  data-testid="check-position"
+                  >{{ index + 1 }} / {{ teams.length }} <ChevronsUpDownIcon
+                /></Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="center" side="top" class="min-w-56">
+                <DropdownMenuItem
+                  v-for="(team, i) in teams"
+                  :key="team.id"
+                  :class="i === index && 'font-medium text-primary'"
+                  @select="go(i)"
+                >
+                  <span class="w-6 tabular-nums">{{ team.sequence }}</span>
+                  <span class="min-w-0 flex-1 truncate">{{ team.name }}</span>
+                  <CheckIcon
+                    v-if="isChecked(team.id)"
+                    class="text-success"
+                    :aria-label="t('checks.robot.checked')"
+                  />
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </span>
           <Button
             v-if="index < teams.length - 1"
             size="touch"

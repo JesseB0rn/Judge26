@@ -44,7 +44,8 @@
     "steps": "Robot check steps",
     "previous": "Previous",
     "next": "Next team",
-    "finish": "Finish robot check"
+    "finish": "Finish robot check",
+    "chooseTeam": "Choose a team"
   },
   "review": {
     "waiting": "Waiting for review",
@@ -170,7 +171,7 @@
   },
   "program": {
     "label": "Program",
-    "placeholder": "Name of the program on the robot",
+    "placeholder": "Program name",
     "none": "No program recorded at the robot check.",
     "edit": "Change program",
     "verify": "Check that this program is selected on the robot before starting.",
