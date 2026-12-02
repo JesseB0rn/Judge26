@@ -164,6 +164,12 @@ export async function createTable(eventId: string, name: string, judgeId: string
 }
 
 /** Creates a game placed on a table at the given sequence (M4). */
+/** Seats judges at a table, as the assignment board does (M8-E). */
+export async function setTableJudges(tableId: string, judgeIds: string[]) {
+  const pb = await superuser()
+  return pb.collection('tables').update(tableId, { judges: judgeIds })
+}
+
 export async function createPlacedGame(
   roundId: string,
   teamId: string,
