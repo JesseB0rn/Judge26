@@ -14,6 +14,8 @@ import { login } from '../support/pages'
 // M10-E: board fixes from the trial run (M10-T39 – M10-T44).
 test.describe('M10-E assignment board', () => {
   async function drag(page: Page, source: Locator, target: Locator) {
+    // On tablets, with 44 px touch controls (D1-01), the table can start below the fold.
+    await target.scrollIntoViewIfNeeded()
     const from = (await source.boundingBox())!
     const to = (await target.boundingBox())!
     await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)

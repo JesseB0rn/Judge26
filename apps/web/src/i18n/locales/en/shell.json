@@ -1,6 +1,7 @@
 {
   "language": "Language",
   "mainNavigation": "Main",
+  "skipToContent": "Skip to content",
   "signIn": "Sign in",
   "signOut": "Sign out",
   "register": "Register",

@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { RouterView, useRoute } from 'vue-router'
 import AppShell from '@/shared/components/AppShell.vue'
+import { useDocumentTitle } from '@/shared/composables/useDocumentTitle'
+import { config } from '@/shared/config/env'
 
 const route = useRoute()
+// D1-08: the title names the page, e.g. "Planner · WRO Demo Final 2026 · Judge26".
+useDocumentTitle(config.appName)
 </script>
 
 <template>

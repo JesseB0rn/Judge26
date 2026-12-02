@@ -18,6 +18,7 @@ import { isViewAsHotkey } from '@/shared/auth/viewAs'
 import LanguageSwitcher from './LanguageSwitcher.vue'
 import ViewAsBanner from './ViewAsBanner.vue'
 import ViewAsDialog from './ViewAsDialog.vue'
+import { useRouteFocus } from '@/shared/composables/useRouteFocus'
 
 const session = useSessionStore()
 const router = useRouter()
@@ -26,6 +27,9 @@ const route = useRoute()
 // Admin "view as" (M8-13, M8-15): the header button or Alt+Shift+V opens the switch; while
 // switched, the same keys return to admin.
 const viewAsOpen = ref(false)
+// D1-07: after navigating, focus goes to the new page's heading.
+const main = ref<HTMLElement>()
+useRouteFocus(() => main.value)
 const banner = ref<InstanceType<typeof ViewAsBanner>>()
 const currentEvent = computed(() =>
   route.name === 'event' && typeof route.params.id === 'string' ? route.params.id : undefined,
@@ -105,6 +109,12 @@ const activeClass = '!bg-foreground !text-background font-medium'
 
 <template>
   <div class="flex min-h-svh flex-col">
+    <!-- D1-07: the first Tab offers a way past the navigation. -->
+    <a
+      href="#main"
+      class="sr-only z-50 rounded-md bg-background text-sm font-medium shadow-md ring-2 ring-ring focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:inline-flex focus:min-h-11 focus:items-center focus:px-4"
+      >{{ t('shell.skipToContent') }}</a
+    >
     <ViewAsBanner ref="banner" />
     <header class="border-b print:hidden">
       <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 px-4 sm:flex-nowrap">
@@ -186,7 +196,12 @@ const activeClass = '!bg-foreground !text-background font-medium'
         </div>
       </div>
     </header>
-    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 print:max-w-none print:p-0">
+    <main
+      id="main"
+      ref="main"
+      tabindex="-1"
+      class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none print:max-w-none print:p-0"
+    >
       <slot />
     </main>
     <ViewAsDialog v-if="session.canViewAs" v-model:open="viewAsOpen" :event-id="currentEvent" />
