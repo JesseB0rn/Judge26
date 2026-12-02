@@ -160,7 +160,7 @@ onMounted(load)
             ref="input"
             type="file"
             :accept="DOCUMENT_ACCEPT"
-            class="text-sm file:mr-3 file:rounded-md file:border file:bg-background file:px-3 file:py-1.5 file:text-sm file:font-medium"
+            class="text-sm file:mr-3 file:rounded-md file:border file:bg-background file:px-3 file:py-1.5 file:text-sm file:font-medium pointer-coarse:min-h-11 pointer-coarse:file:min-h-11"
             required
             @change="onFile"
           />

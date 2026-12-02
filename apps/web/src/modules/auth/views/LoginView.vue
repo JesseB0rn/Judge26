@@ -44,7 +44,10 @@ const { run, pending, error } = useSubmit(async () => {
         </FormField>
       </FieldGroup>
       <Button type="submit" :disabled="pending">{{ t('auth.login.submit') }}</Button>
-      <RouterLink to="/auth/forgot-password" class="text-sm text-muted-foreground underline">
+      <RouterLink
+        to="/auth/forgot-password"
+        class="inline-flex text-sm text-muted-foreground underline pointer-coarse:min-h-11 pointer-coarse:items-center"
+      >
         {{ t('auth.login.forgotPassword') }}
       </RouterLink>
     </form>

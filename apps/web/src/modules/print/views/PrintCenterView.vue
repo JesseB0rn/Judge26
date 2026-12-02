@@ -236,10 +236,18 @@ function print() {
             {{ t('print.selection', { selected: selectedCount, total: records.length }) }}
           </summary>
           <div class="mt-2 flex gap-3 text-sm">
-            <button type="button" class="underline" @click="excluded = []">
+            <button
+              type="button"
+              class="inline-flex items-center underline pointer-coarse:min-h-11"
+              @click="excluded = []"
+            >
               {{ t('print.selectAll') }}
             </button>
-            <button type="button" class="underline" @click="excluded = records.map((r) => r.id)">
+            <button
+              type="button"
+              class="inline-flex items-center underline pointer-coarse:min-h-11"
+              @click="excluded = records.map((r) => r.id)"
+            >
               {{ t('print.selectNone') }}
             </button>
           </div>

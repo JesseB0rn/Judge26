@@ -110,7 +110,10 @@ function probe(vpName) {
   const minT = vpName === 'phone' || vpName === 'tablet' ? 44 : 28
   const small = []
   for (const el of interactive) {
-    const r = el.getBoundingClientRect()
+    // A checkbox or radio is tapped through its label (D1-01).
+    const label = el.matches('input[type=checkbox],input[type=radio]') && el.closest('label')
+    const r = (label || el).getBoundingClientRect()
+    if (r.width <= 1 && r.height <= 1) continue // visually hidden (sr-only), reached via its label
     if (el.tagName === 'A' && getComputedStyle(el).display === 'inline') continue // inline text links
     if (r.height < minT || r.width < minT)
       small.push(`${desc(el)} ${Math.round(r.width)}×${Math.round(r.height)}`)
@@ -134,7 +137,7 @@ function probe(vpName) {
     h1: [...document.querySelectorAll('h1')].map((h) => h.textContent.trim()),
     interactiveCount: interactive.length,
     smallTargets: small.length,
-    smallTargetSamples: [...new Set(small)].slice(0, 12),
+    smallTargetSamples: [...new Set(small)].slice(0, 60),
     unnamed: unnamed.slice(0, 8),
     unnamedCount: unnamed.length,
     fontSizes: fonts,
@@ -172,6 +175,9 @@ for (const [id, role, url, vps] of pages) {
       storageState: await stateFor(role),
       deviceScaleFactor: vp === 'phone' ? 2 : 1,
       colorScheme: 'light',
+      // Phones and tablets are touch screens: `pointer: coarse` applies, as on the device.
+      hasTouch: vp !== 'desktop',
+      isMobile: vp === 'phone',
     })
     const p = await ctx.newPage()
     const errors = []
@@ -183,8 +189,9 @@ for (const [id, role, url, vps] of pages) {
     }
     await p.waitForTimeout(600)
     const file = `${id}--${vp}.png`
-    await p.screenshot({ path: path.join(OUT, file), fullPage: vp !== 'desktop' || true })
+    // Probe before the full-page screenshot: it resizes the viewport and restarts transitions.
     const data = await p.evaluate(probe, vp)
+    await p.screenshot({ path: path.join(OUT, file), fullPage: true })
     results.push({ id, role, url, vp, file, finalUrl: p.url().replace(BASE, ''), errors, ...data })
     console.log(
       id,

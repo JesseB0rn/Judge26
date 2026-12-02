@@ -711,7 +711,7 @@ function nextOf(groupIndex: number, tableIndex: number) {
           <button
             v-if="editable && group.category"
             type="button"
-            class="flex w-10 shrink-0 items-center justify-center rounded-lg border border-dashed text-muted-foreground hover:bg-muted disabled:opacity-50"
+            class="flex w-10 pointer-coarse:w-11 shrink-0 items-center justify-center rounded-lg border border-dashed text-muted-foreground hover:bg-muted disabled:opacity-50"
             :disabled="busy"
             :aria-label="t('board.addTableTo', { category: group.category.name })"
             :title="t('board.addTableTo', { category: group.category.name })"

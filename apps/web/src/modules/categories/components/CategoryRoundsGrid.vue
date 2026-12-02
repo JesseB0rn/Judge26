@@ -289,7 +289,7 @@ defineExpose({ reload: loadAll })
             <component
               :is="editable ? 'button' : 'div'"
               :type="editable ? 'button' : undefined"
-              class="flex w-full flex-wrap items-baseline gap-x-2 rounded-md border px-2 py-1.5 text-left text-sm"
+              class="flex w-full flex-wrap items-baseline gap-x-2 rounded-md border px-2 py-1.5 text-left text-sm pointer-coarse:min-h-11 pointer-coarse:items-center"
               :class="[
                 editable && 'hover:bg-accent',
                 cell.rulesState !== 'published' && 'border-dashed border-amber-600',

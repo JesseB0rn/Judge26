@@ -98,7 +98,7 @@ const inEvent = computed(() => EVENT_PAGES.has(String(route.name)))
 const inAdmin = computed(() => admin.value.some((l) => route.path.startsWith(l.to)))
 
 const linkClass =
-  'shrink-0 rounded-md px-2.5 py-1.5 text-sm whitespace-nowrap text-muted-foreground hover:bg-muted hover:text-foreground'
+  'inline-flex shrink-0 items-center rounded-md px-2.5 py-1.5 pointer-coarse:min-h-11 text-sm whitespace-nowrap text-muted-foreground hover:bg-muted hover:text-foreground'
 const workClass = 'font-semibold text-foreground'
 const activeClass = '!bg-foreground !text-background font-medium'
 </script>

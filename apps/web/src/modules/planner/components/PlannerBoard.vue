@@ -744,7 +744,7 @@ function dayShade(day: PlannerDay) {
           <div
             role="button"
             tabindex="0"
-            class="flex touch-none cursor-grab items-center gap-1 rounded border px-2 py-1 text-xs"
+            class="flex touch-none cursor-grab items-center gap-1 rounded border px-2 py-1 pointer-coarse:min-h-11 text-xs"
             :class="PHASE_CLASSES[phase.phase]"
             :data-tray="phase.id"
             :title="`${rounds.get(phase.round)?.name} · ${PHASE_LABELS[phase.phase]} · ${t('planner.minutesShort', { count: phase.duration_minutes })}`"
@@ -841,7 +841,7 @@ function dayShade(day: PlannerDay) {
                   <button
                     v-if="editable"
                     type="button"
-                    class="ml-auto flex shrink-0 items-center gap-1 rounded px-1 text-xs tabular-nums text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    class="ml-auto flex shrink-0 items-center gap-1 rounded px-1 pointer-coarse:min-h-11 pointer-coarse:px-2 text-xs tabular-nums text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     :title="t('planner.dayTimes.edit', { day: dayName(day) })"
                     :aria-label="t('planner.dayTimes.edit', { day: dayName(day) })"
                     data-testid="planner-day-times"

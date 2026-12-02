@@ -126,3 +126,17 @@
     @apply bg-background text-foreground;
   }
 }
+
+/*
+ * D1-01 (ANI-01): on touch screens a checkbox or radio and its label form one 44 px target
+ * (HIG accessibility.md › Mobility: 44 × 44 pt default). Unlayered so it wins over size-4.
+ */
+@media (pointer: coarse) {
+  input:is([type='checkbox'], [type='radio']) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  label:has(> input:is([type='checkbox'], [type='radio'])) {
+    min-height: 2.75rem;
+  }
+}

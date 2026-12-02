@@ -19,7 +19,7 @@ defineEmits<{ toggle: [] }>()
   >
     <button
       type="button"
-      class="-mx-2 inline-flex h-8 items-center gap-1 rounded-md px-2 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      class="-mx-2 inline-flex h-8 pointer-coarse:h-11 items-center gap-1 rounded-md px-2 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       @click="$emit('toggle')"
     >
       <slot />

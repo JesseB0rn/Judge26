@@ -68,7 +68,7 @@ onMounted(revealCurrent)
 watch(() => props.section, revealCurrent)
 
 const linkClass =
-  'inline-flex h-10 shrink-0 items-center gap-1 border-b-2 border-transparent px-2.5 text-sm whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+  'inline-flex h-10 pointer-coarse:h-11 shrink-0 items-center gap-1 border-b-2 border-transparent px-2.5 text-sm whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 const currentClass = '!border-foreground font-medium !text-foreground'
 </script>
 
