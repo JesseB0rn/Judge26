@@ -621,7 +621,7 @@ After: [judge queue](screenshots/after/judge-queue--phone.png) ·
 | D1        | Accessibility floor     | 01, 02, 03, 04, 05, 06, 07     | P0–P1    | Done   |
 | D2        | Phone navigation model  | 10, 11, 12, 13, 14             | P1       | Done   |
 | D3        | Competition floor       | 20, 21, 22, 23, 24, 25         | P1–P2    | Done   |
-| D4        | Setup and admin clarity | 30, 31, 32, 33, 34, 35, 36, 37 | P1–P2    | Open   |
+| D4        | Setup and admin clarity | 30, 31, 32, 33, 34, 35, 36, 37 | P1–P2    | Done   |
 | D5        | Spectator experience    | 40, 41                         | P1–P2    | Open   |
 | D6        | Voice and identity      | 50, 60, 61                     | P2–P3    | Open   |
 
@@ -774,6 +774,32 @@ Notes from the implementation:
 | D3-T05 | Scroll robot check to bottom                                 | Last element's bottom ≤ sticky bar top                      |
 
 ### D4 – Setup and admin clarity
+
+**Done.** [Delete a day](screenshots/after/confirm-delete-day--phone.png) ·
+[overview](screenshots/after/event-overview--desktop.png) ·
+[assignments](screenshots/after/assignments--desktop.png) ·
+[planner](screenshots/after/planner--desktop.png) ·
+[categories](screenshots/after/categories--desktop.png) ·
+[live ranking on a phone](screenshots/after/live-ranking--phone.png)
+
+Notes from the implementation:
+
+- **D4-01:** all 21 browser `confirm()` calls go through `confirmAction()` and one
+  `ConfirmHost` alertdialog. **No Undo was built:** the confirmed actions either cannot be
+  undone on the server (deletes, releases) or rewrite many records (relabel, moving
+  tables); each now has a specific question and verb instead. Views tested on their own
+  fall back to `window.confirm`. The dialog sits above other dialogs (`z-60`): the e2e
+  tests showed it could not be clicked inside the planner's own dialogs.
+- **D4-02:** the native time field stays (device pickers, accessibility); it shows 12- or
+  24-hour time as the device does. The fix is the width, so '08:00 AM' fits.
+- **D4-03:** the Overview does not show the next round; that needs the rounds' start
+  times across categories in one request.
+- **D4-04:** category dividers show the code ('RM-J'), not the full name: a divider wide
+  enough for names pushed the tables out of reach on a 768 px tablet.
+- **D4-07:** rankings keep their first key as a column on phones; the other keys follow
+  the team name. Users show email and roles under the name.
+- **Test suite:** the full e2e run after D4 passed 148 of 148.
+
 
 | ID    | Task                               | Acceptance criteria                                                                                                     | ANI | Priority |
 | ----- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | --- | -------- |
