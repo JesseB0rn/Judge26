@@ -585,6 +585,26 @@ High → P1, Medium → P2, Low → P3.
   the **table card + total** of the judge flow. Echo it in the TV view and the print
   center so the event looks like one system from table to wall.
 
+**Decided and in place (D2-03):** two colors, each with one meaning.
+
+| Token       | Name              | Light                 | Dark                   | Meaning                                                    | Contrast                                         |
+| ----------- | ----------------- | --------------------- | ---------------------- | ---------------------------------------------------------- | ------------------------------------------------ |
+| `primary`   | Field Blue        | `oklch(0.49 0.2 266)` #2a51cf | `oklch(0.72 0.14 266)` #7ba1fc | You can act here, you are here: primary actions, the current tab and section, selected chips | White on it 6.6:1; as text 6.6:1 (dark 7.9:1) |
+| `highlight` | Scoreboard Yellow | `oklch(0.87 0.16 95)` #f5d240 | same                   | What is happening now: the score total, the table you judge at | Its ink `oklch(0.28 0.06 95)` on it 9.9:1      |
+
+Why these: the blue is the competition table and the interface's tint, as iOS uses a tint
+color for what is interactive. The yellow is the scoreboard. They sit almost opposite on
+the color wheel (266° and 95°), so the "now" moments stand out against everything you can
+press. Rules: yellow is always a fill with its ink, never text or a lone border on white
+(1.48:1); blue never marks a status (positive statuses use the tinted `success` tone).
+Trade-off: the yellow is near the amber `warning` tone; warnings stay pale callouts with an
+edge and an icon, the highlight is a solid fill. Both are checked in
+`apps/web/src/shared/__tests__/contrast.spec.ts`.
+
+After: [judge queue](screenshots/after/judge-queue--phone.png) ·
+[dark](screenshots/after/judge-queue-dark--phone.png) ·
+[score sheet](screenshots/after/judge-score--phone.png)
+
 #### ANI-61 · Low · Dashboards repeat the navigation instead of showing state
 
 - **What:** The admin dashboard is four cards (Review, Events, Category library, Users)
@@ -599,7 +619,7 @@ High → P1, Medium → P2, Low → P3.
 | Milestone | Name                    | ANI covered                    | Priority | Status |
 | --------- | ----------------------- | ------------------------------ | -------- | ------ |
 | D1        | Accessibility floor     | 01, 02, 03, 04, 05, 06, 07     | P0–P1    | Done   |
-| D2        | Phone navigation model  | 10, 11, 12, 13, 14             | P1       | Open   |
+| D2        | Phone navigation model  | 10, 11, 12, 13, 14             | P1       | Done   |
 | D3        | Competition floor       | 20, 21, 22, 23, 24, 25         | P1–P2    | Open   |
 | D4        | Setup and admin clarity | 30, 31, 32, 33, 34, 35, 36, 37 | P1–P2    | Open   |
 | D5        | Spectator experience    | 40, 41                         | P1–P2    | Open   |
@@ -660,6 +680,24 @@ Notes from the implementation:
 | D1-T06 | Navigate to planner                                         | `document.title` contains "Planner" and the event name            |
 
 ### D2 – Phone navigation model
+
+**Done.** [Event on a phone](screenshots/after/event-tab-bar--phone.png) ·
+[section picker](screenshots/after/event-section-picker--phone.png) ·
+[tablet header](screenshots/after/event-header--tablet.png). The first content of an event
+section starts at ≈ 90 pt instead of ≈ 370 pt on a phone.
+
+Notes from the implementation:
+
+- **D2-01:** the score sheet and the robot check hide the tab bar (they have their own
+  bottom bar and back), as a pushed detail view does on iOS. The Admin tab opens a new
+  `/admin` page; the desktop keeps its Admin menu.
+- **D2-04:** the count badge for work queues is not built: it would load every event's
+  scores on every page. The queues lost their heavier font instead. Follow-up once there
+  is a cheap count endpoint.
+- **D2-06:** the score sheet already unlocks by itself when the round is released (M10);
+  ANI-21 applies to the judging queue, checks and review pages, not the sheet.
+- **D2-T03** (one primary per view) is a review rule, not an automated test yet.
+
 
 | ID    | Task                                  | Acceptance criteria                                                                                                                         | ANI | Priority |
 | ----- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --- | -------- |
