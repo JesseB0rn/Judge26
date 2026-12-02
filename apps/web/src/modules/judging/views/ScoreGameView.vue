@@ -327,9 +327,14 @@ function setManualPoints(raw: string | number) {
           </div>
           <div
             class="flex min-w-24 flex-col items-end rounded-xl border-2 px-3 py-1.5"
-            :class="state === 'final' ? 'border-success-edge' : 'border-foreground/80'"
+            :class="
+              state === 'final'
+                ? 'border-success-edge bg-success-surface text-success-ink'
+                : 'border-highlight bg-highlight text-highlight-foreground'
+            "
           >
-            <span class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">{{
+            <!-- The scoreboard: Scoreboard Yellow marks what is happening now (ANI-60). -->
+            <span class="text-xs font-semibold tracking-wider uppercase">{{
               t('judging.sheet.total')
             }}</span>
             <span

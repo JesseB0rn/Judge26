@@ -58,8 +58,8 @@ const { sorted, toggle, directionOf } = useSort(staff, {
 const form = reactive({ name: '', email: '', role: 'judge' as Role })
 const importOpen = ref(false)
 
-const STATUS_VARIANT: Record<StaffStatus, 'default' | 'secondary' | 'outline' | 'destructive'> = {
-  active: 'default',
+const STATUS_VARIANT: Record<StaffStatus, 'success' | 'secondary' | 'outline' | 'destructive'> = {
+  active: 'success',
   invited: 'secondary',
   expired: 'destructive',
   revoked: 'outline',

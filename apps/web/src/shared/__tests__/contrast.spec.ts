@@ -21,14 +21,22 @@ function tokens(opening: string): Record<string, string> {
   )
 }
 
-/** sRGB (0–1) and alpha of an achromatic `oklch(L 0 0 / a%)` value, the only kind compared. */
+/** sRGB (0–1, clipped to the gamut) and alpha of an `oklch(L C H / a%)` value. */
 function parse(value: string): { rgb: Rgb; alpha: number } {
-  const m = /^oklch\(([\d.]+) 0 0(?: \/ ([\d.]+)%)?\)$/.exec(value)
-  if (!m) throw new Error(`not an achromatic oklch value: ${value}`)
-  // With chroma 0, OKLab's linear lightness is L³.
-  const linear = Number(m[1]) ** 3
-  const channel = linear <= 0.0031308 ? 12.92 * linear : 1.055 * linear ** (1 / 2.4) - 0.055
-  return { rgb: [channel, channel, channel], alpha: m[2] ? Number(m[2]) / 100 : 1 }
+  const m = /^oklch\(([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+)%)?\)$/.exec(value)
+  if (!m) throw new Error(`not an oklch value: ${value}`)
+  const [L, C, H] = [Number(m[1]), Number(m[2]), (Number(m[3]) * Math.PI) / 180]
+  const [a, b] = [C * Math.cos(H), C * Math.sin(H)]
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+  const mm = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3
+  const linear = [
+    4.0767416621 * l - 3.3077115913 * mm + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * mm - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * mm + 1.707614701 * s,
+  ].map((c) => Math.min(1, Math.max(0, c)))
+  const encode = (c: number) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055)
+  return { rgb: linear.map(encode) as Rgb, alpha: m[4] ? Number(m[4]) / 100 : 1 }
 }
 
 /** A color with alpha over an opaque one, as the browser composites in sRGB. */
@@ -65,6 +73,17 @@ describe.each(Object.entries(appearances))('%s appearance', (_, t) => {
 
   it.each(['background', 'card'])('field outlines on %s are at least 3:1', (surface) => {
     expect(contrast('input-border', surface)).toBeGreaterThanOrEqual(3)
+  })
+
+  it.each(['background', 'card'])('Field Blue (primary) as text on %s is at least 4.5:1', (s) => {
+    expect(contrast('primary', s)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it.each([
+    ['primary-foreground', 'primary'],
+    ['highlight-foreground', 'highlight'],
+  ])('%s on %s is at least 4.5:1', (text, fill) => {
+    expect(contrast(text, fill)).toBeGreaterThanOrEqual(4.5)
   })
 
   it.each(['background', 'muted'])('the focus halo (ring/70) on %s is at least 3:1', (surface) => {

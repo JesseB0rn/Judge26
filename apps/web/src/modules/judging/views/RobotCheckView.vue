@@ -397,9 +397,7 @@ onBeforeUnmount(() => {
           <button
             type="button"
             class="flex min-h-11 items-center gap-2 rounded-lg border px-3 text-sm"
-            :class="
-              i === index ? 'border-foreground bg-foreground text-background' : 'hover:bg-muted/60'
-            "
+            :class="i === index ? 'border-primary bg-primary/10 text-primary' : 'hover:bg-muted/60'"
             :aria-current="i === index ? 'step' : undefined"
             @click="go(i)"
           >

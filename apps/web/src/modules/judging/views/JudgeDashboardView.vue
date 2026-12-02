@@ -229,11 +229,11 @@ const context = (row: Assignment) =>
     <!-- M10-01: the table the judge is at, so nobody gets lost. -->
     <section
       v-if="atTables.length"
-      class="flex flex-wrap items-center gap-3 rounded-2xl bg-foreground px-4 py-3 text-background"
+      class="flex flex-wrap items-center gap-3 rounded-2xl bg-highlight px-4 py-3 text-highlight-foreground"
       data-testid="my-table"
     >
       <MapPinIcon class="size-6 shrink-0" aria-hidden="true" />
-      <span class="text-sm font-medium opacity-80">{{
+      <span class="text-sm font-medium">{{
         seat ? t('judging.dashboard.steppingIn') : t('judging.dashboard.yourTable')
       }}</span>
       <span
@@ -243,7 +243,7 @@ const context = (row: Assignment) =>
         data-testid="my-table-name"
       >
         <span class="text-2xl font-bold">{{ entry.name }}</span>
-        <span class="text-sm opacity-80">{{ entry.categories.join(', ') }}</span>
+        <span class="text-sm">{{ entry.categories.join(', ') }}</span>
       </span>
     </section>
 

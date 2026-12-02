@@ -348,7 +348,7 @@ onMounted(() => load())
         </NativeSelect>
         <Badge
           v-if="selected"
-          :variant="selected.status === 'published' ? 'default' : 'outline'"
+          :variant="selected.status === 'published' ? 'success' : 'outline'"
           data-testid="ruleset-status"
         >
           {{

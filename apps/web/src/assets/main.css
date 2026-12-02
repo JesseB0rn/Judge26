@@ -58,6 +58,8 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
   --color-primary: var(--primary);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
@@ -84,8 +86,17 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
+  /*
+   * Colors with a meaning (D2, ANI-11 / ANI-60 in docs/design-review/ROADMAP.md):
+   * - primary, "Field Blue": you can act here, you are here. Primary actions, the current tab
+   *   and section. White on it 6.6:1, as text on white 6.6:1.
+   * - highlight, "Scoreboard Yellow": what is happening now. The score total, the table you
+   *   judge at, up next. A fill with its foreground (9.9:1), never text or a lone border.
+   */
+  --primary: oklch(0.49 0.2 266);
+  --primary-foreground: oklch(1 0 0);
+  --highlight: oklch(0.87 0.16 95);
+  --highlight-foreground: oklch(0.28 0.06 95);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
@@ -173,8 +184,9 @@
     --card-foreground: oklch(0.985 0 0);
     --popover: oklch(0.205 0 0);
     --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
+    /* 7.9:1 on background, 7.1:1 on card; dark text on it 7.9:1. */
+    --primary: oklch(0.72 0.14 266);
+    --primary-foreground: oklch(0.145 0 0);
     --secondary: oklch(0.269 0 0);
     --secondary-foreground: oklch(0.985 0 0);
     --muted: oklch(0.269 0 0);
