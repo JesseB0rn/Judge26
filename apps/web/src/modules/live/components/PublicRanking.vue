@@ -14,6 +14,8 @@ const props = defineProps<{
   ranking: PublicRanking
   /** Run times as seconds only instead of minutes:seconds. */
   secondsOnly?: boolean
+  /** E4-02: the team the reader came for. */
+  mine?: string
 }>()
 const source = defineModel<RankingSource | ''>('source', { default: '' })
 
@@ -88,6 +90,7 @@ const sourceModel = computed({
         :config="shown.ranking.config"
         :seconds-only="secondsOnly"
         :changes-key="`${ranking.category.id}:${shown.source}`"
+        :mine="mine"
       />
     </template>
   </div>

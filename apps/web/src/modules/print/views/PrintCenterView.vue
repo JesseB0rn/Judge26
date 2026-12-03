@@ -9,7 +9,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import EventFrame from '@/modules/events/components/EventFrame.vue'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
 import QrCode from '@/shared/components/QrCode.vue'
-import { isPublicEvent, liveRankingUrl } from '@/modules/live/lib'
+import { isPublicEvent, liveRankingUrl, liveTeamUrl } from '@/modules/live/lib'
+import ParkingLabel from '../components/ParkingLabel.vue'
 import { AppError, toAppError } from '@/shared/api/errors'
 import { useQueryRefs } from '@/shared/composables/useQueryRefs'
 import { confirmAction } from '@/shared/confirm'
@@ -52,7 +53,7 @@ const props = defineProps<{ id: string }>()
 const data = ref<PrintData | null>(null)
 const loading = ref(true)
 const error = ref<AppError | null>(null)
-const { kind, category, day, round, variant, layout, key } = useQueryRefs({
+const { kind, category, day, round, variant, layout, key, style } = useQueryRefs({
   kind: 'parking',
   category: '',
   day: '',
@@ -60,16 +61,26 @@ const { kind, category, day, round, variant, layout, key } = useQueryRefs({
   variant: 'both',
   layout: 'pages',
   key: '',
+  style: 'sheet',
 })
+/** E4-02: a parking label as a flat sheet, or a table card folded in half to stand. */
+const STYLES = ['sheet', 'tent'] as const
+const shownStyle = computed(() => (style.value === 'tent' ? 'tent' : 'sheet'))
+const liveHref = computed(
+  () => router.resolve({ name: 'live-event', params: { id: props.id } }).href,
+)
+/** The QR code on a label: the team's row in the live ranking, while the event is public. */
+const teamQr = (team: PrintTeam) =>
+  data.value && isPublicEvent(data.value.event.status)
+    ? liveTeamUrl(liveHref.value, team.category, team.id)
+    : ''
 const ALL_KINDS: PrintoutKind[] = ['parking', 'workplace', 'tables', 'custom', 'qr']
 /** The QR poster only while the event is public (M10-35). */
 const KINDS = computed(() =>
   ALL_KINDS.filter((k) => k !== 'qr' || (data.value && isPublicEvent(data.value.event.status))),
 )
 const router = useRouter()
-const rankingUrl = computed(() =>
-  liveRankingUrl(router.resolve({ name: 'live-event', params: { id: props.id } }).href),
-)
+const rankingUrl = computed(() => liveRankingUrl(liveHref.value))
 const VARIANTS: TableVariant[] = ['teams', 'judges', 'both']
 const LAYOUTS: TableLayout[] = ['pages', 'single']
 /** Table assignments on one page per category instead of one per table. */
@@ -144,9 +155,6 @@ const categoryLabel = (id: string) => {
   const c = data.value ? categoryOf(data.value, id) : undefined
   return c ? `${c.name} (${c.code})` : ''
 }
-/** Larger names for shorter names, so a label is readable from 2 m (M10-32). */
-const nameSize = (name: string) =>
-  name.length <= 18 ? 'text-[72pt]' : name.length <= 36 ? 'text-[54pt]' : 'text-[40pt]'
 
 function print() {
   window.print()
@@ -248,6 +256,14 @@ async function removeTemplate() {
               <NativeSelectOption value="">{{ t('print.all') }}</NativeSelectOption>
               <NativeSelectOption v-for="d in data.days" :key="d.id" :value="d.id">{{
                 dayLabel(data, d.id)
+              }}</NativeSelectOption>
+            </NativeSelect>
+          </label>
+          <label v-if="shownKind === 'parking'" class="flex flex-col gap-1 text-sm font-medium">
+            {{ t('print.layout') }}
+            <NativeSelect v-model="style" data-testid="print-style">
+              <NativeSelectOption v-for="s in STYLES" :key="s" :value="s">{{
+                t(`print.parking.styles.${s}`)
               }}</NativeSelectOption>
             </NativeSelect>
           </label>
@@ -423,19 +439,43 @@ async function removeTemplate() {
         <section
           v-for="team in shownTeams"
           :key="team.id"
-          class="print-page flex flex-col justify-center gap-8 text-center"
+          class="print-page print-bleed"
+          :class="shownStyle === 'tent' && 'grid grid-rows-2'"
           data-page="parking"
+          :data-style="shownStyle"
           :data-record="team.id"
         >
-          <p class="text-[20pt] tracking-wide text-gray-600 uppercase">
-            {{ t('print.parking.heading') }}
-          </p>
-          <h2 class="font-bold leading-tight break-words hyphens-auto" :class="nameSize(team.name)">
-            {{ team.name }}
-          </h2>
-          <p class="text-[32pt] font-semibold">{{ categoryLabel(team.category) }}</p>
-          <p v-if="team.organization" class="text-[26pt]">{{ team.organization }}</p>
-          <p class="mt-auto text-[11pt] text-gray-600">{{ data.event.name }}</p>
+          <!--
+            A table card: the top half upside down, so the folded card reads from both sides;
+            the two bands meet at the fold.
+          -->
+          <template v-if="shownStyle === 'tent'">
+            <div class="relative rotate-180 overflow-hidden">
+              <ParkingLabel
+                :team="team"
+                :category="categoryOf(data, team.category)"
+                :event="data.event.name"
+                :qr="teamQr(team)"
+                compact
+              />
+            </div>
+            <div class="relative overflow-hidden border-t border-dashed border-gray-400">
+              <ParkingLabel
+                :team="team"
+                :category="categoryOf(data, team.category)"
+                :event="data.event.name"
+                :qr="teamQr(team)"
+                compact
+              />
+            </div>
+          </template>
+          <ParkingLabel
+            v-else
+            :team="team"
+            :category="categoryOf(data, team.category)"
+            :event="data.event.name"
+            :qr="teamQr(team)"
+          />
         </section>
       </template>
 
@@ -684,6 +724,11 @@ async function removeTemplate() {
   background: white;
   color: black;
   box-shadow: 0 1px 6px rgb(0 0 0 / 0.2);
+}
+
+.print-bleed {
+  /* E4-02: the category band runs to the edge; the label sets its own margins. */
+  padding: 0;
 }
 
 .print-frame {

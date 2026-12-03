@@ -32,7 +32,12 @@
   "teams": "Équipes dans l’ordre de passage",
   "noJudges": "Aucun juge attribué.",
   "parking": {
-    "heading": "Parking des robots"
+    "heading": "Parking des robots",
+    "scan": "Scanner pour les scores en direct",
+    "styles": {
+      "sheet": "Feuille simple",
+      "tent": "Chevalet (plier en deux)"
+    }
   },
   "workplace": {
     "heading": "Poste de travail",

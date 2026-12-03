@@ -29,7 +29,20 @@ const props = defineProps<{
    * out for fixed rankings such as snapshots.
    */
   changesKey?: string
+  /**
+   * E4-02 (ANI-80): the team a reader came for (the QR code on its parking label): its row is
+   * marked and scrolled into view once.
+   */
+  mine?: string
 }>()
+let revealed = false
+/** Scrolls the reader's team into view the first time its row renders. */
+function reveal(el: unknown) {
+  const row = (el as { $el?: Element } | null)?.$el ?? (el as Element | null)
+  if (revealed || !(row instanceof Element)) return
+  revealed = true
+  requestAnimationFrame(() => row.scrollIntoView?.({ block: 'center', behavior: 'smooth' }))
+}
 const { change } = useRankChanges(
   () => props.changesKey,
   () => props.ranking.entries,
@@ -88,7 +101,16 @@ const decided = (d: number | 'name' | null, rank: number | null) =>
       class="[&_tr:last-child]:border-0"
     >
       <template v-for="entry in ranking.entries" :key="entry.team">
-        <TableRow :data-team="entry.name" :class="change(entry.team)?.scored && 'j-flash'">
+        <TableRow
+          :ref="(el) => entry.team === mine && reveal(el)"
+          :data-team="entry.name"
+          :data-mine="entry.team === mine || undefined"
+          :aria-current="entry.team === mine ? 'true' : undefined"
+          :class="[
+            change(entry.team)?.scored && 'j-flash',
+            entry.team === mine && 'bg-primary/8 shadow-[inset_3px_0_0_var(--primary)]',
+          ]"
+        >
           <TableCell class="font-semibold tabular-nums" data-testid="rank">
             {{ entry.rank ?? '–'
             }}<span v-if="entry.shared" :title="t('rankings.table.shared')">=</span

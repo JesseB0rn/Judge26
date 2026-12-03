@@ -349,6 +349,19 @@ export function liveRankingUrl(href: string, origin = window.location.origin) {
   return url.href
 }
 
+/** A team's row in its category's live ranking: the parking-label QR code (E4-02, ANI-80). */
+export function liveTeamUrl(
+  href: string,
+  category: string,
+  team: string,
+  origin = window.location.origin,
+) {
+  const url = new URL(liveRankingUrl(href, origin))
+  url.searchParams.set('category', category)
+  url.searchParams.set('team', team)
+  return url.href
+}
+
 /** The QR code is only shown while the event is public (M10-35). */
 export function isPublicEvent(status: string) {
   return status === 'published' || status === 'archived'

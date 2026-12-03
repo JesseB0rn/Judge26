@@ -32,7 +32,12 @@
   "teams": "Squadre nell’ordine di gioco",
   "noJudges": "Nessun giudice assegnato.",
   "parking": {
-    "heading": "Parcheggio dei robot"
+    "heading": "Parcheggio dei robot",
+    "scan": "Scansiona per i punteggi in diretta",
+    "styles": {
+      "sheet": "Foglio singolo",
+      "tent": "Segnaposto da tavolo (piegare a metà)"
+    }
   },
   "workplace": {
     "heading": "Postazione",

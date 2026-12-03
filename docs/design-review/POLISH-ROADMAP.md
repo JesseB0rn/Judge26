@@ -279,6 +279,16 @@ exist and that the reduced-motion block overrides them.
   felt (two different vibration patterns) and the screen stays on while a run is timed (Screen
   Wake Lock, taken again when the page comes back). Both do nothing where the browser lacks
   them. [Icons](screenshots/polish/after/app-icon.png).
+- **E4-02:** a parking label is event collateral. A black category band runs to the page
+  edge (the code readable across the hall), the team name sits in the middle, and the footer
+  holds the event, the app mark and, while the event is public, a QR code to the team's row in
+  its category's live ranking. That row is marked (a Field Blue edge, `aria-current`) and
+  scrolled into view. New layout "Table card": the label twice on one A4, the top half upside
+  down, so the page folds into a card that stands and reads from both sides. Found on the way:
+  a live link that named its category never loaded the ranking until the next live revision.
+  It now loads at once. [Sheet](screenshots/polish/after/print-label--sheet.png) ·
+  [table card](screenshots/polish/after/print-label--table-card.png) ·
+  [the QR code's target](screenshots/polish/after/live-team--phone.png).
 
 ## 7. Open questions
 

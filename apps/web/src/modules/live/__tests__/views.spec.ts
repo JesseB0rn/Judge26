@@ -77,6 +77,22 @@ describe('LiveEventView', () => {
     expect(wrapper.findAll('[data-testid=rank]').map((r) => r.text())).toEqual(['1', '2'])
   })
 
+  it('E4-02: a parking-label link opens its category at once, with the team marked', async () => {
+    const { wrapper, router } = await mountView(LiveEventView, {
+      props: { id: 'event1' },
+      session: guest,
+      path: '/?tab=rankings&category=rmj&team=bravo',
+    })
+    expect(mocked.getPublicRanking).toHaveBeenCalledWith('rmj')
+    const mine = wrapper.get('[data-mine]')
+    expect(mine.attributes('data-team')).toBe('Bravo')
+    expect(mine.attributes('aria-current')).toBe('true')
+    expect(router.currentRoute.value.query.team).toBe('bravo')
+    // Another category is another reader's view: the mark goes.
+    await click(buttonByText('RoboMission Elementary'))
+    expect(router.currentRoute.value.query.team).toBeUndefined()
+  })
+
   it('M6-T05: switching the category shows only that category', async () => {
     const { wrapper, router } = await mountView(LiveEventView, {
       props: { id: 'event1' },

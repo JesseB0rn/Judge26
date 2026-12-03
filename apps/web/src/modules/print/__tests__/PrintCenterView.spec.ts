@@ -162,9 +162,22 @@ describe('PrintCenterView (M10-31)', () => {
     expect(pages(wrapper)).toEqual(['a', 'b'])
     const label = wrapper.get('[data-record=a][data-page]')
     expect(label.text()).toContain('Alpha')
-    expect(label.text()).toContain('RoboMission Junior (RMJ)')
+    // E4-02 (ANI-80): the category band names the code and the category.
+    expect(label.get('[data-testid=category-band]').text()).toMatch(/RMJ\s*RoboMission Junior/)
     expect(label.text()).toContain('School A')
     expect(wrapper.get('[data-testid=print-button]').text()).toContain('Print 2 pages')
+  })
+
+  it('E4-02: a label links to its team in the live ranking while the event is public; it also folds', async () => {
+    const { wrapper } = await mountPrint('?kind=parking&category=rmj')
+    const qr = wrapper.get('[data-record=a][data-page] [data-testid=label-qr]')
+    const url = new URL(qr.attributes('data-qr-value')!)
+    expect(url.searchParams.get('category')).toBe('rmj')
+    expect(url.searchParams.get('team')).toBe('a')
+    const tent = await mountPrint('?kind=parking&category=rmj&style=tent')
+    const card = tent.wrapper.get('[data-record=a][data-page]')
+    expect(card.attributes('data-style')).toBe('tent')
+    expect(card.findAll('[data-testid=parking-label]')).toHaveLength(2)
   })
 
   it('printing a selection gives one page per selected record', async () => {
