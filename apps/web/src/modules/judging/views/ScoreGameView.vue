@@ -320,11 +320,9 @@ function setManualPoints(raw: string | number) {
               <span class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">{{
                 t('judging.time')
               }}</span>
-              <span
-                class="display-number text-3xl font-bold"
-                data-testid="header-time"
-                >{{ formatTime(s.input.value.time_ms, decimals, secondsOnly) }}</span
-              >
+              <span class="display-number text-3xl font-bold" data-testid="header-time">{{
+                formatTime(s.input.value.time_ms, decimals, secondsOnly)
+              }}</span>
             </div>
             <div
               class="flex min-w-24 flex-col items-end rounded-xl border-2 px-3 py-1.5"

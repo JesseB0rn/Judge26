@@ -14,7 +14,8 @@ test('D1-T04: dark on screen when the system is dark, light when printing', asyn
   expect(light).toBe('oklch(1 0 0)')
 
   await page.emulateMedia({ colorScheme: 'dark' })
-  expect(await background(page)).toBe('oklch(0.145 0 0)')
+  // E1-04 (ANI-76): blue-black, tinted toward Field Blue.
+  expect(await background(page)).toBe('oklch(0.16 0.014 266)')
 
   await page.emulateMedia({ colorScheme: 'dark', media: 'print' })
   expect(await background(page)).toBe(light)

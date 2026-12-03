@@ -23,7 +23,9 @@ test.describe('D5 spectator', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
 
   test('D5-T01 / D5-T02: one picker, the ranking first and its rule stated', async ({ page }) => {
-    const { event, category } = await createEvent()
+    // A fixed one-line name: the generated one (E2E Event-<time>-<pid>-<n>) wraps to a second
+    // line on a phone once its counter has two digits, which moved the row by 25 pt.
+    const { event, category } = await createEvent({ name: 'Spectator Final' })
     // Four categories, as at a real event: the chips used to wrap over three rows.
     for (const code of ['RM-E', 'RM-S', 'FI-J'])
       await createCategory(event.id, code, `Category ${code} with a long name`)

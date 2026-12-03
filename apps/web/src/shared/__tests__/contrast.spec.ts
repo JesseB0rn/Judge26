@@ -96,6 +96,13 @@ describe.each(Object.entries(appearances))('%s appearance', (_, t) => {
   })
 })
 
+it('E1-04: dark surfaces step up in lightness: page < raised < overlay', () => {
+  // A card that matches the page is invisible in the dark (ANI-76).
+  const L = (name: string) => Number(/^oklch\(([\d.]+)/.exec(appearances.dark[name]!)![1])
+  expect(L('background')).toBeLessThan(L('card'))
+  expect(L('card')).toBeLessThan(L('popover'))
+})
+
 it.each([':root {', '@theme inline {', '@media screen and (prefers-color-scheme: dark) {'])(
   'E1-T01: no token is declared twice in the block %s',
   (opening) => {

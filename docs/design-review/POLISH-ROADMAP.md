@@ -105,7 +105,7 @@ in `main.css`.
 
 | Milestone | Name            | ANI covered            | Effort | Gate                                                    | Status      |
 | --------- | --------------- | ---------------------- | ------ | ------------------------------------------------------- | ----------- |
-| E1        | Foundation      | 70, 71, 75, 76, 84     | M      | Token and contrast tests green; light and dark reviewed | In progress |
+| E1        | Foundation      | 70, 71, 75, 76, 84     | M      | Token and contrast tests green; light and dark reviewed | Done        |
 | E2        | Live feels live | 72, 73, 82, 85         | L      | A rehearsal with 2+ tables and the TV running           | Not started |
 | E3        | Operator craft  | 74, 77, 78, 79, 83     | M      | A new manager sets up a test event without help         | Not started |
 | E4        | Beyond paper    | 80, 81 + opportunities | L      | —                                                       | Not started |
@@ -115,7 +115,10 @@ and E3 can run in parallel after gate 1. Effort sizes are relative estimates.
 
 ### E1 – Foundation
 
-**In progress.** E1-01 and E1-05 done; E1-02 in part.
+**Done**, E1-02 and E1-03 in part. [Menu](screenshots/polish/after/menu-focus--desktop.png) ·
+[dark, desktop](screenshots/polish/after/teams-dark--desktop.png) ·
+[dark, live on a phone](screenshots/polish/after/live-dark--phone.png) ·
+[dark, tables](screenshots/polish/after/tables-dark--phone.png)
 
 - **E1-01:** the violet tone is `--note`, `--note-surface`, `-edge`, `-ink` (used for the
   program, the draw and pending checks). `--accent` is shadcn's neutral hover and focus fill
@@ -126,7 +129,19 @@ and E3 can run in parallel after gate 1. Effort sizes are relative estimates.
   not remount). TV ranking rows glide to their new place. Not done: other reorderable lists
   (the public and admin `RankingTable` renders an expandable row per entry, which needs its
   own treatment: E2-03). Dialogs already animate through `tw-animate-css`.
+- **E1-03:** times, totals, category codes, round keys and program names are set in Inter
+  through `numeral`, `display-number` and `code-label`. Mono stays for code editors,
+  rule-builder glyphs and fingerprints; a test holds that list. Not done: the slashed zero and
+  Inter's disambiguation set (`zero`, `ss02`). The bundled `@fontsource-variable/inter`
+  subset has neither feature (checked in the browser), so the utilities do not claim them.
+- **E1-04:** dark surfaces are blue-black, tinted toward Field Blue, in three steps
+  (page 0.16, card 0.205, overlay 0.245 L); Field Blue is more saturated (0.7 0.165 266, 7.05:1
+  on the page). A test keeps the steps in order; the contrast tests cover the new values.
 - **E1-05:** menus are at least 12 rem wide; "Save as template" no longer wraps.
+- **Gate 1:** token, contrast, typography and motion tests green; light and dark reviewed
+  in screenshots. Unit 593, E2E 150 passed.
+- **Found on the way:** the D5 spectator E2E failed when the generated event name reached a
+  two-digit counter and wrapped on a phone; the test now uses a fixed name.
 
 | ID    | Task                     | Acceptance criteria                                                                                                                      | ANI | Priority |
 | ----- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | --- | -------- |
@@ -172,4 +187,7 @@ exist and that the reduced-motion block overrides them.
 
 - Is there a test event or rehearsal date that gate 2 can target?
 - Web notifications for "follow a team": many spectators are children; this needs a consent decision.
-- Do the D-series follow-ups (rounds form reset, flaky specs) go ahead of E1?
+- Do the D-series follow-ups (rounds form reset, flaky specs) go ahead of E2? `ranking.spec.ts`
+  failed once more in this work, as that follow-up predicts.
+- Bundle the full Inter build (all OpenType features: slashed zero, disambiguation) instead
+  of the fontsource subset? It adds a dependency and a larger font file.
