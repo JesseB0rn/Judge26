@@ -48,7 +48,8 @@
     "nothingSaved": "Es wurde nichts gespeichert.",
     "saved": "Zeitplan gespeichert: {count} Zuteilungen aktualisiert.",
     "infeasible": "Einige Teams konnten keinem aktiven Tisch mit Schiedsrichter zugeteilt werden.",
-    "affects": "{games} | {games} | {count} Läufe: {games}"
+    "affects": "{games} | {games} | {count} Läufe: {games}",
+    "showOnBoard": "Auf dem Board zeigen"
   },
   "sequence": {
     "title": "Lauf planen",

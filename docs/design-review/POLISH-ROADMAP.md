@@ -211,7 +211,7 @@ exist and that the reduced-motion block overrides them.
 
 ### E3 – Operator craft
 
-**In progress.** E3-01 to E3-03 done.
+**In progress.** E3-01 to E3-04 done.
 
 - **E3-01:** the home page is led by state. For each event on today that the user runs
   (event managers and head judges), a day panel shows today's rounds in playing order with
@@ -240,6 +240,13 @@ exist and that the reduced-motion block overrides them.
   [now line](screenshots/polish/after/planner-now--desktop.png) ·
   [dark](screenshots/polish/after/planner-now--desktop-dark.png). Not done: the Lunch block
   across the Visitors column is a data choice (it covers every column) and stays.
+- **E3-04:** board lanes are as wide as what they hold. A category without tables is one
+  line ("RM-E · No tables yet · Add table") instead of a grey slab and a "+" column; the
+  divider fits its label, so "Unsorted" no longer breaks. Schedule conflicts show on the cards
+  they concern: a team without a table on its card, a table without a judge (or inactive, or
+  of another category) on the table, each with a ⚠ and its reasons. In the conflict list,
+  "Show on the board" scrolls to the first affected card and pulses its outline.
+  [Assignments](screenshots/polish/after/assignments--desktop.png).
 
 | ID    | Task                     | Acceptance criteria                                                                              | ANI | Priority |
 | ----- | ------------------------ | ------------------------------------------------------------------------------------------------ | --- | -------- |

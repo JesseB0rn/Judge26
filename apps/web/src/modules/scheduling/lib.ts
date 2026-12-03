@@ -51,3 +51,45 @@ export function gameLabel(game: GameRecord): string {
   const round = game.expand?.round?.name
   return round ? `${team} (${round})` : team
 }
+
+/** Schedule conflicts by the board card they concern (E3-04, ANI-79): team id or table id → reasons. */
+export interface CardIssues {
+  teams: Record<string, string[]>
+  tables: Record<string, string[]>
+}
+
+/** Codes about a team that has no table; every other code with a table concerns that table. */
+const TEAM_CODES = new Set(['missing_table', 'table_required'])
+
+/** Where each conflict shows on the board: on the team's card or on the table's. */
+export function issuesByCard(
+  issues: readonly { code: string; message: string; gameId: string }[],
+  games: readonly Pick<GameRecord, 'id' | 'team' | 'table'>[],
+): CardIssues {
+  const byId = new Map(games.map((g) => [g.id, g]))
+  const out: CardIssues = { teams: {}, tables: {} }
+  const add = (map: Record<string, string[]>, id: string, message: string) => {
+    const list = (map[id] ??= [])
+    if (!list.includes(message)) list.push(message)
+  }
+  for (const issue of issues) {
+    const game = byId.get(issue.gameId)
+    if (!game) continue
+    const message = issueMessage(issue)
+    if (TEAM_CODES.has(issue.code) || !game.table) add(out.teams, game.team, message)
+    else add(out.tables, game.table, message)
+  }
+  return out
+}
+
+/** The board card an issue concerns, as a CSS selector (E3-04). */
+export function cardSelector(
+  issue: { code: string; gameId: string },
+  games: readonly Pick<GameRecord, 'id' | 'team' | 'table'>[],
+): string | undefined {
+  const game = games.find((g) => g.id === issue.gameId)
+  if (!game) return undefined
+  return TEAM_CODES.has(issue.code) || !game.table
+    ? `[data-team-id="${game.team}"]`
+    : `section[data-table="${game.table}"]`
+}

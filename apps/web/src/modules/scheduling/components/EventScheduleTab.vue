@@ -9,6 +9,8 @@ import { useLoader } from '@/shared/composables/useSubmit'
 import type { EventRecord } from '@/shared/types/records'
 import { listEventCategories, listScheduleGames, listScheduleIssues, listTables } from '../api'
 import { gamesTable } from '../export'
+import { cardSelector, issuesByCard } from '../lib'
+import type { ScheduleIssue } from '../api'
 import GenerateSchedulePanel from './GenerateSchedulePanel.vue'
 import ScheduleGamesPanel from './ScheduleGamesPanel.vue'
 
@@ -57,6 +59,19 @@ function reload() {
   return reloadPromise
 }
 
+/** E3-04: conflicts on the cards they concern, and from the list to the card. */
+const cardIssues = computed(() => issuesByCard(issues.data.value ?? [], games.data.value ?? []))
+function locate(issue: ScheduleIssue) {
+  const selector = cardSelector(issue, games.data.value ?? [])
+  const el = selector ? document.querySelector<HTMLElement>(selector) : null
+  if (!el) return
+  el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' })
+  el.classList.remove('j-attention')
+  void el.offsetWidth
+  el.classList.add('j-attention')
+  setTimeout(() => el.classList.remove('j-attention'), 2400)
+}
+
 /** Generation places games: the board shows them too. */
 function onGenerated() {
   void reload()
@@ -75,6 +90,7 @@ watch(() => props.event.id, reload)
       ref="board"
       :event-id="event.id"
       :editable="editable"
+      :issues="cardIssues"
       @changed="reload"
     />
     <div class="flex flex-wrap items-center justify-end gap-2">
@@ -104,6 +120,7 @@ watch(() => props.event.id, reload)
       :labels="labels"
       :editable="canManage"
       @changed="onGenerated"
+      @locate="locate"
     />
     <ScheduleGamesPanel
       :games="games.data.value ?? []"

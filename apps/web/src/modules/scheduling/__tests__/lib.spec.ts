@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { makeGame, makeTable } from '@/test/utils'
-import { gameLabel, groupIssues, isPlaced, reasonLabel, sortForSchedule } from '../lib'
+import {
+  cardSelector,
+  gameLabel,
+  groupIssues,
+  isPlaced,
+  issuesByCard,
+  reasonLabel,
+  sortForSchedule,
+} from '../lib'
 
 describe('scheduling lib', () => {
   it('labels known unplaced reasons and passes unknown ones through', () => {
@@ -62,5 +70,31 @@ describe('groupIssues (D4-04)', () => {
       ['no_table', ['g1', 'g3']],
       ['no_judge', ['g2']],
     ])
+  })
+})
+
+describe('conflicts on board cards (E3-04)', () => {
+  const games = [
+    { id: 'g1', team: 'alpha', table: '' },
+    { id: 'g2', team: 'alpha', table: '' },
+    { id: 'g3', team: 'bravo', table: 'tA' },
+  ]
+  const issues = [
+    { code: 'missing_table', message: 'm', gameId: 'g1' },
+    { code: 'missing_table', message: 'm', gameId: 'g2' },
+    { code: 'missing_table_judge', message: 'j', gameId: 'g3' },
+  ]
+
+  it('puts a team without a table on its card, other conflicts on the table, each reason once', () => {
+    expect(issuesByCard(issues, games)).toEqual({
+      teams: { alpha: ['Assign this team to a table.'] },
+      tables: { tA: ['Assign a judge to the table before scheduling games there.'] },
+    })
+  })
+
+  it('names the card to scroll to', () => {
+    expect(cardSelector(issues[0]!, games)).toBe('[data-team-id="alpha"]')
+    expect(cardSelector(issues[2]!, games)).toBe('section[data-table="tA"]')
+    expect(cardSelector({ code: 'x', gameId: 'nope' }, games)).toBeUndefined()
   })
 })

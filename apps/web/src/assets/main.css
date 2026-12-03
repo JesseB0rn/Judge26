@@ -389,6 +389,27 @@
   animation: j-rise 900ms var(--ease-spring) var(--delay, 0s) both;
 }
 
+/*
+ * E3-04 (ANI-79): "here it is". A card found from a list pulses its outline twice; Reduce
+ * Motion keeps a steady outline for the same time.
+ */
+@keyframes j-attention {
+  0%,
+  50%,
+  100% {
+    outline-color: transparent;
+  }
+  25%,
+  75% {
+    outline-color: var(--ring);
+  }
+}
+.j-attention {
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  animation: j-attention 2.4s var(--ease-standard);
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-base: var(--motion-fast);
@@ -402,6 +423,10 @@
   }
   .j-podium-step {
     animation-name: j-fade-in;
+  }
+  .j-attention {
+    animation: none;
+    outline-color: var(--ring);
   }
 }
 @keyframes j-fade-in {

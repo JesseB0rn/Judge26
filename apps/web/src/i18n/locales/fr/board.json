@@ -57,5 +57,7 @@
     "number": "1, 2, …",
     "table_letter": "Table A, Table B, …",
     "letter": "A, B, …"
-  }
+  },
+  "conflict": "Conflit : {reasons}",
+  "noTables": "Pas encore de tables"
 }

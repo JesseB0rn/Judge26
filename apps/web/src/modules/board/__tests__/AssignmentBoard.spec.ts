@@ -166,6 +166,46 @@ describe('AssignmentBoard (M8-E)', () => {
     wrapper.unmount()
   })
 
+  it('E3-04: conflicts show on the cards they concern, with their reasons', () => {
+    const wrapper = mount(AssignmentBoard, {
+      props: {
+        board,
+        scope: 'all',
+        editable: true,
+        issues: { teams: { t2: ['Assign this team to a table.'] }, tables: { c: ['No judge.'] } },
+      },
+      attachTo: document.body,
+    })
+    const two = wrapper.get('[data-testid=team-tray] [data-team-id=t2]')
+    expect(two.get('[data-testid=card-conflict]').attributes('title')).toBe(
+      'Assign this team to a table.',
+    )
+    expect(wrapper.get('section[data-table=c] [data-testid=card-conflict]').text()).toContain(
+      'No judge.',
+    )
+    expect(wrapper.findAll('[data-testid=card-conflict]')).toHaveLength(2)
+    wrapper.unmount()
+  })
+
+  it('E3-04: an empty category is one line with a way to add its first table', async () => {
+    const empty: Board = {
+      ...board,
+      categories: [
+        ...board.categories,
+        { id: 'rms', name: 'Senior', code: 'RMS', judges_per_table: 1 },
+      ],
+    }
+    const wrapper = mount(AssignmentBoard, {
+      props: { board: empty, scope: 'all', editable: true },
+      attachTo: document.body,
+    })
+    const lane = wrapper.get('[data-divider=RMS]')
+    expect(lane.text()).toContain('No tables yet')
+    await lane.get('[data-testid=add-first-table]').trigger('click')
+    expect(wrapper.emitted('addTable')).toEqual([['rms']])
+    wrapper.unmount()
+  })
+
   it('is read-only without editing rights', () => {
     const wrapper = mount(AssignmentBoard, {
       props: { board, scope: 'all', editable: false },

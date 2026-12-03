@@ -48,7 +48,8 @@
     "nothingSaved": "Non è stato salvato nulla.",
     "saved": "Programma salvato: {count} assegnazioni di manche aggiornate.",
     "infeasible": "Alcune squadre non hanno potuto essere assegnate a un tavolo attivo con un giudice.",
-    "affects": "{games} | {games} | {count} manche: {games}"
+    "affects": "{games} | {games} | {count} manche: {games}",
+    "showOnBoard": "Mostra sulla lavagna"
   },
   "sequence": {
     "title": "Pianifica la manche",

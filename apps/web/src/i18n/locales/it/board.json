@@ -57,5 +57,7 @@
     "number": "1, 2, …",
     "table_letter": "Tavolo A, Tavolo B, …",
     "letter": "A, B, …"
-  }
+  },
+  "conflict": "Conflitto: {reasons}",
+  "noTables": "Ancora nessun tavolo"
 }
