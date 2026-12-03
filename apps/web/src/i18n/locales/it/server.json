@@ -190,5 +190,8 @@
   "read_only": "Questo campo è impostato dallo sblocco o dalla conclusione.",
   "print_not_allowed": "Solo i responsabili dell’evento e i giudici capo possono usare il centro di stampa.",
   "event_create_draft": "Un nuovo evento viene sempre creato come bozza.",
-  "invalid_time": "Indichi gli orari nel formato HH:MM."
+  "invalid_time": "Indichi gli orari nel formato HH:MM.",
+  "print_template_not_allowed": "Solo i responsabili dell’evento e gli admin possono modificare il modello di stampa.",
+  "print_template_invalid": "Il modello di stampa deve essere testo.",
+  "print_template_too_large": "Il modello di stampa è troppo grande."
 }

@@ -6,6 +6,7 @@
     "parking": "Etichette di parcheggio dei robot",
     "workplace": "Schede della postazione",
     "tables": "Assegnazioni dei tavoli",
+    "custom": "Modello personalizzato",
     "qr": "Manifesto con codice QR"
   },
   "category": "Categoria",
@@ -49,5 +50,32 @@
     "single": "Una pagina per categoria"
   },
   "tableAssignment": "Assegnazione dei tavoli",
-  "noCategories": "Nessuna categoria ha partite ai tavoli in questo turno."
+  "noCategories": "Nessuna categoria ha partite ai tavoli in questo turno.",
+  "template": {
+    "own": "Viene usato il modello proprio dell’evento.",
+    "usingDefault": "Nessun modello caricato: viene mostrato il modello predefinito. Scaricalo, adatta HTML e CSS e caricalo.",
+    "upload": "Carica modello",
+    "download": "Scarica modello",
+    "downloadDefault": "Scarica modello predefinito",
+    "remove": "Rimuovi modello",
+    "removeConfirm": "Rimuovere il modello di stampa?",
+    "removeDescription": "Il centro di stampa torna al modello predefinito.",
+    "saved": "Modello di stampa salvato.",
+    "empty": "Il file è vuoto.",
+    "tooLarge": "Il modello è troppo grande (al massimo 200 000 caratteri).",
+    "placeholders": "Segnaposto",
+    "help": "Scrivi un segnaposto nell’HTML, ad es. {'{{'}team.name{'}}'}; ogni pagina lo sostituisce con il valore della squadra. Una pagina A4 per squadra; gli script non vengono eseguiti, immagini e font devono essere indirizzi data: o https:. Il modello è salvato nell’evento e incluso nelle esportazioni dei modelli di evento.",
+    "values": {
+      "event_name": "Evento",
+      "event_season": "Stagione",
+      "event_venue": "Luogo",
+      "team_name": "Nome della squadra",
+      "team_organization": "Organizzazione",
+      "team_country": "Paese",
+      "category_name": "Categoria",
+      "category_code": "Codice categoria",
+      "team_tables": "Tavoli di gioco della squadra",
+      "team_judges": "Giudici a quei tavoli"
+    }
+  }
 }

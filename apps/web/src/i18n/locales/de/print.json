@@ -6,6 +6,7 @@
     "parking": "Roboter-Parkplatzschilder",
     "workplace": "Arbeitsplatzblätter",
     "tables": "Tischzuteilungen",
+    "custom": "Eigene Vorlage",
     "qr": "QR-Code-Plakat"
   },
   "category": "Kategorie",
@@ -49,5 +50,32 @@
     "single": "Eine Seite pro Kategorie"
   },
   "tableAssignment": "Tischzuteilung",
-  "noCategories": "Keine Kategorie hat Spiele an Tischen in dieser Runde."
+  "noCategories": "Keine Kategorie hat Spiele an Tischen in dieser Runde.",
+  "template": {
+    "own": "Die eigene Vorlage des Events wird verwendet.",
+    "usingDefault": "Keine Vorlage hochgeladen: Die Standardvorlage wird angezeigt. Lade sie herunter, passe HTML und CSS an und lade sie hoch.",
+    "upload": "Vorlage hochladen",
+    "download": "Vorlage herunterladen",
+    "downloadDefault": "Standardvorlage herunterladen",
+    "remove": "Vorlage entfernen",
+    "removeConfirm": "Druckvorlage entfernen?",
+    "removeDescription": "Das Druckcenter verwendet wieder die Standardvorlage.",
+    "saved": "Druckvorlage gespeichert.",
+    "empty": "Die Datei ist leer.",
+    "tooLarge": "Die Vorlage ist zu gross (höchstens 200 000 Zeichen).",
+    "placeholders": "Platzhalter",
+    "help": "Schreibe einen Platzhalter ins HTML, z. B. {'{{'}team.name{'}}'}; jede Seite setzt den Wert des Teams ein. Eine A4-Seite pro Team; Skripte laufen nicht, Bilder und Schriften müssen data:- oder https:-Adressen sein. Die Vorlage wird im Event gespeichert und mit Event-Vorlagen exportiert.",
+    "values": {
+      "event_name": "Event",
+      "event_season": "Saison",
+      "event_venue": "Austragungsort",
+      "team_name": "Teamname",
+      "team_organization": "Organisation",
+      "team_country": "Land",
+      "category_name": "Kategorie",
+      "category_code": "Kategoriecode",
+      "team_tables": "Spieltische des Teams",
+      "team_judges": "Schiedsrichter an diesen Tischen"
+    }
+  }
 }

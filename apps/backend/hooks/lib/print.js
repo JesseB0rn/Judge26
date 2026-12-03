@@ -89,6 +89,9 @@ function printData(app, auth, eventId) {
       venue: event.getString('venue'),
       status: event.getString('status'),
     },
+    /** The event's custom print template (HTML/CSS), or "" for none. */
+    template: event.getString('print_template'),
+    can_edit_template: require(`${__hooks}/lib/access.js`).canManageEvent(app, auth, eventId),
     days: list('competition_days', 'event = {:e}', 'date').map((d) => ({
       id: d.id,
       date: d.getString('date'),
@@ -128,4 +131,56 @@ function printData(app, auth, eventId) {
   }
 }
 
-module.exports = { printData, canPrint }
+/** Longest print template accepted, in characters (also the field's limit). */
+const MAX_TEMPLATE = 200000
+
+/**
+ * PUT /api/events/{id}/print-template { content }: stores the event's custom print template;
+ * empty content removes it. Event managers and admins only.
+ */
+function setTemplate(e, eventId, content) {
+  const app = e.app
+  const access = require(`${__hooks}/lib/access.js`)
+  const event = findById(app, 'events', eventId)
+  if (!event) {
+    throw new NotFoundError('The event was not found.', {
+      _error: new ValidationError('event_not_found', 'The event was not found.'),
+    })
+  }
+  if (!access.isVerifiedUser(e.auth) || !access.canManageEvent(app, e.auth, eventId)) {
+    throw new ForbiddenError('Only event managers and admins can change the print template.', {
+      _error: new ValidationError(
+        'print_template_not_allowed',
+        'Only event managers and admins can change the print template.',
+      ),
+    })
+  }
+  if (content === undefined || content === null) content = ''
+  if (typeof content !== 'string') {
+    throw new BadRequestError('The print template must be text.', {
+      _error: new ValidationError('print_template_invalid', 'The print template must be text.'),
+    })
+  }
+  if (content.length > MAX_TEMPLATE) {
+    throw new BadRequestError('The print template is too large.', {
+      _error: new ValidationError('print_template_too_large', 'The print template is too large.'),
+    })
+  }
+  event.set('print_template', content)
+  app.save(event)
+  const audit = require(`${__hooks}/lib/audit.js`)
+  audit.log(app, {
+    auth: e.auth,
+    action: content ? 'print_template.save' : 'print_template.remove',
+    collection: 'events',
+    record: eventId,
+    event: eventId,
+    summary: content
+      ? `Saved the print template of “${event.getString('name')}” (${content.length} characters)`
+      : `Removed the print template of “${event.getString('name')}”`,
+    ip: audit.requestIp(e),
+  })
+  return { template: content }
+}
+
+module.exports = { printData, canPrint, setTemplate, MAX_TEMPLATE }

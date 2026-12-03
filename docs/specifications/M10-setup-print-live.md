@@ -50,6 +50,29 @@ Code: `apps/backend/hooks/lib/print.js` and `hooks/print.pb.js`; web `modules/pr
 A game has no time of its own; the workplace sheet shows the start of the round's scoring run, as
 the judge dashboard does (M4-14-30).
 
+## Custom print template
+
+The _Custom template_ printout fills an HTML/CSS page per team (filters and selection as for the
+team printouts). Code: `modules/print/template.ts`, `default-template.html`; backend
+`hooks/lib/print.js` (`setTemplate`).
+
+- **Storage**: the event's hidden `print_template` field (at most 200 000 characters). It is
+  returned as `template` by `GET /api/events/{id}/print` (with `can_edit_template`) and written
+  by `PUT /api/events/{id}/print-template { content }`; empty content removes it. Event managers
+  and admins only (`print_template_not_allowed`); each change is in the audit log.
+- **Event templates**: the export carries it as `event.print_template` (optional, so older files
+  still load) and a new event from the template gets it (M8-21 – M8-23).
+- **Default**: without an own template the pages use the default template; everyone in the print
+  center can download it (and the event's own template) as `<event>-print-template.html`.
+- **Placeholders**: `{{event.name}}`, `{{event.season}}`, `{{event.venue}}`, `{{team.name}}`,
+  `{{team.organization}}`, `{{team.country}}`, `{{category.name}}`, `{{category.code}}`,
+  `{{team.tables}}` (the team's game tables), `{{team.judges}}` (the judges at those tables).
+  Spaces inside the braces are allowed; values are inserted HTML-escaped; unknown placeholders stay
+  as written.
+- **Safety**: each page is a sandboxed frame (`sandbox=""`, so no scripts) whose document starts
+  with a content security policy (styles, images and fonts only from `data:` or `https:`);
+  scripts, frames, `<base>` and `<meta http-equiv>` are removed before display.
+
 ## QR code to the live ranking (M10-35)
 
 - The code points to the public live ranking, `<origin>/live/{event}?tab=rankings`. It is

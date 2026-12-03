@@ -39,6 +39,7 @@ const REDACTED = [
   'inputs',
   'result',
   'body',
+  'print_template',
 ]
 const MAX_TEXT = 300
 

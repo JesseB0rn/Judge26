@@ -6,6 +6,8 @@ import { expectDenied, Fixtures } from './support/fixtures'
 
 interface PrintData {
   event: { id: string; name: string }
+  template: string
+  can_edit_template: boolean
   days: { id: string; date: string }[]
   categories: { id: string; code: string }[]
   rounds: {
@@ -125,5 +127,38 @@ describe('M10-F print center data', () => {
     await expectDenied(get(ctx.judge.pb, ctx.event.id))
     await expectDenied(get(other.headJudge.pb, ctx.event.id))
     await expectDenied(get((await fx.user()).pb, ctx.event.id))
+  })
+
+  const putTemplate = (pb: Fixtures['su'], eventId: string, content: unknown) =>
+    pb.send<{ template: string }>(`/api/events/${eventId}/print-template`, {
+      method: 'PUT',
+      body: { content },
+    })
+
+  it('print template: managers store and remove it, head judges print with it', async () => {
+    const ctx = await setup()
+    const html = '<style>h1{color:red}</style><h1>{{team.name}}</h1>'
+    expect((await get(ctx.headJudge.pb, ctx.event.id)).template).toBe('')
+    expect((await get(ctx.headJudge.pb, ctx.event.id)).can_edit_template).toBe(false)
+    expect((await get(ctx.manager.pb, ctx.event.id)).can_edit_template).toBe(true)
+
+    expect(await putTemplate(ctx.manager.pb, ctx.event.id, html)).toEqual({ template: html })
+    expect((await get(ctx.headJudge.pb, ctx.event.id)).template).toBe(html)
+    // Hidden from the record API, so event lists stay small.
+    const record = await ctx.manager.pb.collection('events').getOne(ctx.event.id)
+    expect(record.print_template).toBeUndefined()
+    const audit = await fx.su
+      .collection('audit_log')
+      .getFullList({ filter: `event = "${ctx.event.id}" && action = "print_template.save"` })
+    expect(audit).toHaveLength(1)
+
+    await expectDenied(putTemplate(ctx.headJudge.pb, ctx.event.id, '<p>x</p>'))
+    await expectDenied(putTemplate(ctx.judge.pb, ctx.event.id, '<p>x</p>'))
+    await expectDenied(putTemplate(ctx.manager.pb, ctx.event.id, 'x'.repeat(200001)))
+    await expectDenied(putTemplate(ctx.manager.pb, ctx.event.id, 42))
+    expect((await get(ctx.manager.pb, ctx.event.id)).template).toBe(html)
+
+    expect(await putTemplate(ctx.manager.pb, ctx.event.id, '')).toEqual({ template: '' })
+    expect((await get(ctx.manager.pb, ctx.event.id)).template).toBe('')
   })
 })
