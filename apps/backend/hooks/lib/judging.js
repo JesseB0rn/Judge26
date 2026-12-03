@@ -985,7 +985,11 @@ function eventGames(app, auth, eventId) {
  */
 function reviewCount(app, auth) {
   const a = access()
-  if (!a.isVerifiedUser(auth)) return { waiting: 0, events: [] }
+  // Like every endpoint that needs an account (M7-T09): unverified users are refused.
+  if (!a.isVerifiedUser(auth))
+    throw new ForbiddenError('Verify your account first.', {
+      _error: new ValidationError('not_verified', 'Verify your account first.'),
+    })
   let events
   if (a.isAdmin(app, auth)) {
     events = app.findRecordsByFilter('events', 'status != "archived"', 'name', 0, 0)
