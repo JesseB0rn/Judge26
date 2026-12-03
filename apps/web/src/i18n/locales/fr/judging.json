@@ -178,7 +178,7 @@
     "checkHint": "Saisir le programme que l’équipe va lancer. Il est affiché sur la feuille de score pour être vérifié avant le départ."
   },
   "confirm": {
-    "slide": "{team} : glisser pour confirmer",
+    "slide": "Glisser pour confirmer : {team}",
     "confirmed": "Confirmé par l’équipe",
     "refuses": "L’équipe refuse de confirmer",
     "refusalReason": "Pourquoi l’équipe refuse-t-elle ?",

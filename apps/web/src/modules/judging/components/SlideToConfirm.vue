@@ -104,9 +104,15 @@ function onKey(event: KeyboardEvent) {
       :style="{ width: `${shown * 100}%` }"
       aria-hidden="true"
     />
+    <!-- Clear of the handle on its side only (left, then right once confirmed), and up to two lines:
+         a long team name stays readable on a phone instead of being cut off on both sides. -->
     <span
-      class="pointer-events-none relative w-full px-20 text-center text-sm font-medium"
-      :class="confirmed ? 'text-emerald-900 dark:text-emerald-100' : 'text-muted-foreground'"
+      class="pointer-events-none relative line-clamp-2 w-full text-center text-sm leading-tight font-medium break-words"
+      :class="
+        confirmed
+          ? 'pr-[4.25rem] pl-4 text-emerald-900 dark:text-emerald-100'
+          : 'pr-4 pl-[4.25rem] text-muted-foreground'
+      "
     >
       {{ confirmed ? t('judging.confirm.confirmed') : label }}
     </span>

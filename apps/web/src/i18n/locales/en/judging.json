@@ -178,7 +178,7 @@
     "checkHint": "Enter the program the team will run. It is shown on the score sheet so it can be verified before the start."
   },
   "confirm": {
-    "slide": "{team}: slide to confirm",
+    "slide": "Slide to confirm: {team}",
     "confirmed": "Confirmed by the team",
     "refuses": "The team refuses to confirm",
     "refusalReason": "Why does the team refuse?",

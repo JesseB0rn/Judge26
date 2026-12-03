@@ -178,7 +178,7 @@
     "checkHint": "Programm erfassen, das das Team laufen lässt. Es erscheint auf dem Bewertungsblatt, damit es vor dem Start geprüft werden kann."
   },
   "confirm": {
-    "slide": "{team}: zum Bestätigen schieben",
+    "slide": "Zum Bestätigen schieben: {team}",
     "confirmed": "Vom Team bestätigt",
     "refuses": "Das Team verweigert die Bestätigung",
     "refusalReason": "Warum verweigert das Team?",
