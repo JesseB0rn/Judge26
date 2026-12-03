@@ -106,7 +106,7 @@ in `main.css`.
 | Milestone | Name            | ANI covered            | Effort | Gate                                                    | Status      |
 | --------- | --------------- | ---------------------- | ------ | ------------------------------------------------------- | ----------- |
 | E1        | Foundation      | 70, 71, 75, 76, 84     | M      | Token and contrast tests green; light and dark reviewed | Done        |
-| E2        | Live feels live | 72, 73, 82, 85         | L      | A rehearsal with 2+ tables and the TV running           | Not started |
+| E2        | Live feels live | 72, 73, 82, 85         | L      | A rehearsal with 2+ tables and the TV running           | In progress |
 | E3        | Operator craft  | 74, 77, 78, 79, 83     | M      | A new manager sets up a test event without help         | Not started |
 | E4        | Beyond paper    | 80, 81 + opportunities | L      | —                                                       | Not started |
 
@@ -156,6 +156,20 @@ text on `--accent` ≥ 4.5:1 in both appearances. E1-T02, a unit test that the m
 exist and that the reduced-motion block overrides them.
 
 ### E2 – Live feels live
+
+**In progress.** E2-01 and E2-02 done. [TV 1080p](screenshots/polish/after/tv--1080p.png) ·
+[TV 720p](screenshots/polish/after/tv--720p.png) ·
+[live indicator](screenshots/polish/after/live-indicator--phone.png)
+
+- **E2-01:** while live (or polling), the indicator is a dot and "Live"; the last check time
+  is in the tooltip and for screen readers (it ticked every 20 s with the poll, not with a
+  change). Offline keeps the warning pill with the age of the data, and only then is Refresh
+  offered. On the TV the clock no longer sits next to a different "updated" time.
+- **E2-02:** a ranking page with fewer rows than fit grows its type, up to 1.5 × the base
+  (`tvRankingFontPx`, same row model as `tvRowsPerPage`; a test proves the page never
+  outgrows the screen). One line per team: the school is cut before the team name, headers do
+  not wrap. "provisional" on every row became a quiet `*`, explained once in the footer.
+  Not done: flashing a new best (E2-03, with the rank motion).
 
 | ID    | Task                   | Acceptance criteria                                                                           | ANI    | Priority |
 | ----- | ---------------------- | --------------------------------------------------------------------------------------------- | ------ | -------- |

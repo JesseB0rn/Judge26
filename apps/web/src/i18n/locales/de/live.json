@@ -65,7 +65,8 @@
     "doneForToday": "Für heute fertig",
     "games": "{done} / {total} Läufe",
     "noGames": "Keine Läufe an diesem Tag.",
-    "fullscreen": "Vollbild"
+    "fullscreen": "Vollbild",
+    "provisionalLegend": "* provisorisch: Rundenresultate fehlen"
   },
   "tabs": {
     "rankings": "Ranglisten",

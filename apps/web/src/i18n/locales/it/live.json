@@ -65,7 +65,8 @@
     "doneForToday": "Finito per oggi",
     "games": "{done} / {total} manche",
     "noGames": "Nessuna manche in questo giorno.",
-    "fullscreen": "Schermo intero"
+    "fullscreen": "Schermo intero",
+    "provisionalLegend": "* provvisorio: mancano risultati di turno"
   },
   "tabs": {
     "rankings": "Classifiche",

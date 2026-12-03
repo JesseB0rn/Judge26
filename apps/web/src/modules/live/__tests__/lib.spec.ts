@@ -15,6 +15,7 @@ import {
   tableQueues,
   tvBaseFontPx,
   tvRowsPerPage,
+  tvRankingFontPx,
   tvSlides,
 } from '../lib'
 import { makePublicEvent, makePublicRanking, official, SAT, SUN } from './fixtures'
@@ -188,5 +189,25 @@ describe('TV sizing (D1-06)', () => {
     expect(tvRowsPerPage(1080)).toBe(9)
     expect(tvRowsPerPage(2160)).toBe(15)
     expect(tvRowsPerPage(300)).toBe(3)
+  })
+
+  // E2-02 (POLISH-ROADMAP.md, ANI-72): a short page fills the screen.
+  it('grows the type of a short ranking page, up to 1.5 × the base', () => {
+    for (const height of [720, 800, 1080, 2160]) {
+      const base = tvBaseFontPx(height)
+      expect(tvRankingFontPx(height, 3)).toBeCloseTo(base * 1.5)
+      expect(tvRankingFontPx(height, tvRowsPerPage(height))).toBeLessThan(base * 1.2)
+      expect(tvRankingFontPx(height, 40)).toBe(base)
+    }
+  })
+
+  it('never grows a page past the screen height (same row model as tvRowsPerPage)', () => {
+    for (const height of [720, 800, 1080, 2160])
+      for (let rows = 1; rows <= tvRowsPerPage(height); rows++) {
+        const font = tvRankingFontPx(height, rows)
+        expect(height * 0.1 + 150 + font * 1.2 + rows * (font * 2.2 + 6)).toBeLessThanOrEqual(
+          height + 1e-6,
+        )
+      }
   })
 })

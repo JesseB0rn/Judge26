@@ -65,7 +65,8 @@
     "doneForToday": "Done for today",
     "games": "{done} / {total} games",
     "noGames": "No games on this day.",
-    "fullscreen": "Full screen"
+    "fullscreen": "Full screen",
+    "provisionalLegend": "* provisional: round results missing"
   },
   "tabs": {
     "rankings": "Rankings",

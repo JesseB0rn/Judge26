@@ -65,7 +65,8 @@
     "doneForToday": "Terminé pour aujourd’hui",
     "games": "{done} / {total} manches",
     "noGames": "Aucune manche ce jour-là.",
-    "fullscreen": "Plein écran"
+    "fullscreen": "Plein écran",
+    "provisionalLegend": "* provisoire : résultats de tour manquants"
   },
   "tabs": {
     "rankings": "Classements",

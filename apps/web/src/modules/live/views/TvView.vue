@@ -22,6 +22,8 @@ import {
   parseTvView,
   tableQueues,
   tvBaseFontPx,
+  tvRankingFontPx,
+  pageOf,
   tvRowsPerPage,
   tvSlides,
 } from '../lib'
@@ -202,6 +204,20 @@ const slideRanking = computed(() => {
     provisional: isProvisional(data, picked.source),
   }
 })
+// E2-02 (ANI-72): a short ranking page grows to fill the screen.
+const rankingBase = computed(() => {
+  const s = slide.value
+  if (s?.kind !== 'ranking' || !slideRanking.value) return base.value
+  const rows = pageOf(slideRanking.value.picked.ranking.result.entries, s.page, rowsPerPage.value)
+  return tvRankingFontPx(height.value, rows.length)
+})
+const pageProvisional = computed(() => {
+  const s = slide.value
+  if (s?.kind !== 'ranking' || !slideRanking.value) return false
+  return pageOf(slideRanking.value.picked.ranking.result.entries, s.page, rowsPerPage.value).some(
+    (e) => e.provisional,
+  )
+})
 const queues = computed(() =>
   event.data.value ? tableQueues(event.data.value, { day: day.value }, 2) : [],
 )
@@ -283,7 +299,11 @@ const title = computed(() => {
         {{ t('live.tv.nothingPublished') }}
       </p>
 
-      <template v-else-if="slide?.kind === 'ranking' && slideRanking">
+      <div
+        v-else-if="slide?.kind === 'ranking' && slideRanking"
+        :style="{ '--tv-base': `${rankingBase}px` }"
+        data-testid="tv-ranking"
+      >
         <TvRanking
           :ranking="slideRanking.picked.ranking"
           :teams="slideRanking.data.teams"
@@ -291,7 +311,7 @@ const title = computed(() => {
           :per-page="rowsPerPage"
           :seconds-only="!!event.data.value?.event.time_seconds_only"
         />
-      </template>
+      </div>
 
       <div
         v-else-if="slide?.kind === 'timetable' && planner"
@@ -388,6 +408,13 @@ const title = computed(() => {
         :stale="event.stale.value || rankings.stale.value"
         :updated-at="event.updatedAt.value"
       />
+      <!-- E2-02 (ANI-72): what the * beside a team means, once, instead of a word on every row. -->
+      <span
+        v-if="pageProvisional"
+        class="text-[clamp(1.125rem,2.2vh,1.5rem)] text-slate-400"
+        data-testid="tv-provisional-legend"
+        >{{ t('live.tv.provisionalLegend') }}</span
+      >
       <div class="flex flex-1 justify-center gap-1.5" aria-hidden="true">
         <span
           v-for="(_, i) in slides"
