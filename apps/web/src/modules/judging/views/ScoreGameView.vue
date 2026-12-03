@@ -31,6 +31,7 @@ import { useLiveUpdates } from '@/modules/live/useLiveUpdates'
 import { cachePage, installAutoSync } from '../drafts'
 import { formatTime, gateExplanation, gateLabel, scoreState } from '../lib'
 import { useScoreSheet } from '../useScoreSheet'
+import { useWakeLock } from '@/shared/device'
 import OutcomePicker from '../components/OutcomePicker.vue'
 import ProgramNameField from '../components/ProgramNameField.vue'
 import ReasonDialog from '../components/ReasonDialog.vue'
@@ -51,6 +52,8 @@ import type { TeamSignOff } from '../types'
  */
 const props = defineProps<{ id: string }>()
 const s = useScoreSheet(props.id)
+// E4-01 (ANI-81): the screen stays on while a run is timed.
+useWakeLock(() => s.watchPhase.value === 'running')
 const p = computed(() => s.payload.value)
 /** Decimals of the event's run times (M10-19). */
 const decimals = computed(() => p.value?.event.time_decimals ?? 0)

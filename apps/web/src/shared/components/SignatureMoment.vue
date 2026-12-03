@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { haptic } from '@/shared/device'
 import { onBeforeUnmount, ref } from 'vue'
 
 /**
@@ -22,7 +23,7 @@ let handedOver = false
 let timer: ReturnType<typeof setTimeout> | undefined = setTimeout(() => finish(false), props.holdMs)
 
 // A tick, where the device has one (most phones; not iOS Safari). Silent otherwise.
-navigator.vibrate?.(18)
+haptic()
 
 function finish(byAction: boolean) {
   if (finished) return

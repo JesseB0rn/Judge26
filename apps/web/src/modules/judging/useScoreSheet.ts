@@ -18,6 +18,7 @@ import {
   type LocalDraft,
 } from './drafts'
 import * as sw from './lib'
+import { haptic } from '@/shared/device'
 import type { Outcome, ScoringGate, SheetInput, SheetPayload, TeamSignOff } from './types'
 
 /** Where the judge's latest change is. */
@@ -334,6 +335,7 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
 
   function startWatch() {
     stopwatch.value = sw.start(stopwatch.value, now())
+    haptic('start')
     persistStopwatch()
   }
   function pauseWatch() {
@@ -344,6 +346,7 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
   function stopWatch() {
     const { timeMs, state } = sw.stop(stopwatch.value, now())
     stopwatch.value = state
+    haptic('stop')
     setTime(timeMs)
     persistStopwatch()
   }

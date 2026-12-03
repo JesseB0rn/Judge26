@@ -270,6 +270,16 @@ exist and that the reduced-motion block overrides them.
 | E4-03 | Share cards           | OG image per event and category                                           | 81  | P3       |
 | E4-04 | Digital-only features | Floor map, schedule drift, follow a team (consent decision first)         | —   | P3       |
 
+**In progress.**
+
+- **E4-01:** the app has its own icon (a white J with a Scoreboard Yellow dot on Field Blue,
+  drawn as one SVG; PNGs at 180, 192 and 512 plus a maskable 512, and a new favicon.ico), a
+  manifest (standalone) and a `theme-color` for each appearance, so the browser bar matches
+  the page. Chromium reports no installability errors. On the stopwatch, Start and Stop are
+  felt (two different vibration patterns) and the screen stays on while a run is timed (Screen
+  Wake Lock, taken again when the page comes back). Both do nothing where the browser lacks
+  them. [Icons](screenshots/polish/after/app-icon.png).
+
 ## 7. Open questions
 
 - Is there a test event or rehearsal date that gate 2 can target?
