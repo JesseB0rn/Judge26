@@ -50,7 +50,11 @@
   "review": {
     "waiting": "Wartet auf Prüfung",
     "nothingWaiting": "Nichts wartet auf Prüfung.",
-    "noEvents": "Sie prüfen für keinen Anlass Punkte."
+    "noEvents": "Sie prüfen für keinen Anlass Punkte.",
+    "comingNext": "Kein Lauf wird bewertet. | Ein Lauf wird noch bewertet; sein Bogen erscheint hier, sobald die Jury ihn abschickt. | {count} Läufe werden noch bewertet; ihre Bogen erscheinen hier, sobald die Jury sie abschickt.",
+    "allFinal": "Alle Läufe dieses Anlasses sind definitiv.",
+    "noGames": "Dieser Anlass hat noch keine Läufe.",
+    "showProgress": "Laufende Bewertungen zeigen"
   },
   "save": {
     "saving": "Wird gespeichert …",

@@ -50,7 +50,11 @@
   "review": {
     "waiting": "Waiting for review",
     "nothingWaiting": "Nothing waiting for review.",
-    "noEvents": "You do not review scores for any event."
+    "noEvents": "You do not review scores for any event.",
+    "comingNext": "No game is being scored. | One game is still being scored; its sheet arrives here when the judge submits. | {count} games are still being scored; their sheets arrive here when the judges submit.",
+    "allFinal": "Every game of this event is final.",
+    "noGames": "This event has no games yet.",
+    "showProgress": "Show the games in progress"
   },
   "save": {
     "saving": "Saving…",

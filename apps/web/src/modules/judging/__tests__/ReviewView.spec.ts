@@ -25,6 +25,8 @@ beforeEach(() => {
     makeAssignment({ id: 's1', team: { id: 'd', name: 'Delta' }, sheet: submitted }),
     makeAssignment({ id: 's2', team: { id: 'e', name: 'Echo' } }),
   ])
+  mocked.getReviewCount.mockResolvedValue({ waiting: 0, events: [] })
+  events.listAllDayDates.mockResolvedValue([])
 })
 afterEach(() => document.body.replaceChildren())
 
@@ -69,5 +71,35 @@ describe('ReviewView', () => {
       session: { roles: [makeRole('judge', 'e')] },
     })
     expect(wrapper.find('[data-testid=no-review-events]').exists()).toBe(true)
+  })
+
+  it('E3-02: opens on the event with sheets waiting, and shows the count on its chip', async () => {
+    mocked.getReviewCount.mockResolvedValue({
+      waiting: 2,
+      events: [{ id: 'event2', name: 'Regional', waiting: 2 }],
+    })
+    const { wrapper } = await mountView(ReviewView, {
+      session: { roles: [makeRole('head_judge', 'event1'), makeRole('head_judge', 'event2')] },
+    })
+    await flushPromises()
+    expect(mocked.listEventScores).toHaveBeenCalledWith('event2')
+    expect(mocked.listEventScores).not.toHaveBeenCalledWith('event1')
+    expect(wrapper.get('[data-testid=review-queue]').text()).toMatch(/\(2\)/)
+  })
+
+  it('E3-02: an empty queue says what comes next and leads to the games in progress', async () => {
+    mocked.listEventScores.mockResolvedValue([
+      makeAssignment({ id: 's2', team: { id: 'e', name: 'Echo' } }),
+      makeAssignment({ id: 's3', team: { id: 'f', name: 'Foxtrot' } }),
+    ])
+    const { wrapper } = await mountView(ReviewView, {
+      session: { roles: [makeRole('head_judge', 'event1')] },
+    })
+    await flushPromises()
+    const empty = wrapper.get('[data-testid=review-empty]')
+    expect(empty.text()).toContain('2 games are still being scored')
+    await empty.get('[data-testid=review-show-progress]').trigger('click')
+    await flushPromises()
+    expect(games(wrapper)).toEqual(['s2', 's3'])
   })
 })

@@ -50,7 +50,11 @@
   "review": {
     "waiting": "In attesa di verifica",
     "nothingWaiting": "Niente in attesa di verifica.",
-    "noEvents": "Non verifica i punteggi di alcun evento."
+    "noEvents": "Non verifica i punteggi di alcun evento.",
+    "comingNext": "Nessuna partita è in valutazione. | Una partita è ancora in valutazione; il suo foglio arriva qui quando il giudice lo invia. | {count} partite sono ancora in valutazione; i loro fogli arrivano qui quando i giudici li inviano.",
+    "allFinal": "Tutte le partite di questo evento sono definitive.",
+    "noGames": "Questo evento non ha ancora partite.",
+    "showProgress": "Mostra le valutazioni in corso"
   },
   "save": {
     "saving": "Salvataggio…",

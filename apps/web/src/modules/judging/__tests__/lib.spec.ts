@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  preferredReviewEvent,
   releasedRounds,
   IDLE,
   dayOptions,
@@ -130,5 +131,15 @@ describe('releasedRounds (E2-04)', () => {
   it('names nothing on the first load, or for a round that never waited', () => {
     expect(releasedRounds([], [row(r1)])).toEqual([])
     expect(releasedRounds([row(r1, 'parts_check')], [row(r1)])).toEqual([])
+  })
+})
+
+describe('preferredReviewEvent (E3-02)', () => {
+  const events = [{ id: 'a' }, { id: 'b' }, { id: 'c' }]
+  it('prefers sheets waiting, then today, then the first event', () => {
+    expect(preferredReviewEvent(events, { c: 1 }, new Set(['b']))).toBe('c')
+    expect(preferredReviewEvent(events, { a: 0 }, new Set(['b']))).toBe('b')
+    expect(preferredReviewEvent(events, {}, new Set())).toBe('a')
+    expect(preferredReviewEvent([], {}, new Set())).toBe('')
   })
 })

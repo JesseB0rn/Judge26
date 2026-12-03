@@ -2,6 +2,7 @@
 import { t } from '@/i18n'
 import { computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
 import LiveRefresh from '@/shared/components/LiveRefresh.vue'
@@ -23,7 +24,13 @@ import FilterChips from '@/shared/components/FilterChips.vue'
  * Score board of an event for head judges and event managers (M5-11): sheets waiting for
  * review first; every game of the event with its score status on request.
  */
-const props = defineProps<{ events: { id: string; name: string }[] }>()
+const props = defineProps<{
+  events: { id: string; name: string }[]
+  /** E3-02: the event to open on when the URL names none. */
+  initial?: string
+  /** Sheets waiting per event, shown on the event chips. */
+  waiting?: Record<string, number>
+}>()
 
 const route = useRoute()
 // Filters live in the URL, so returning from a score sheet shows the same queue.
@@ -31,8 +38,13 @@ const {
   event: eventId,
   state,
   table,
-} = useQueryRefs({ event: props.events[0]?.id ?? '', state: 'submitted', table: '' })
-if (!props.events.some((e) => e.id === eventId.value)) eventId.value = props.events[0]?.id ?? ''
+} = useQueryRefs({
+  event: props.initial || props.events[0]?.id || '',
+  state: 'submitted',
+  table: '',
+})
+if (!props.events.some((e) => e.id === eventId.value))
+  eventId.value = props.initial || props.events[0]?.id || ''
 const { data, loading, error, load } = useLoader(() => listEventScores(eventId.value))
 
 const STATES: ScoreState[] = ['submitted', 'returned', 'draft', 'open', 'final']
@@ -48,6 +60,16 @@ const counts = computed(() => {
 })
 const stateOptions = computed(() =>
   STATES.map((s) => ({ value: s, label: `${stateLabel(s)} (${counts.value[s] ?? 0})` })),
+)
+/** Games still being scored: their sheets come here next (E3-02). */
+const inProgress = computed(
+  () => (counts.value.open ?? 0) + (counts.value.draft ?? 0) + (counts.value.returned ?? 0),
+)
+const eventOptions = computed(() =>
+  props.events.map((e) => {
+    const n = props.waiting?.[e.id] ?? 0
+    return { value: e.id, label: n ? `${e.name} (${n})` : e.name }
+  }),
 )
 const filtered = computed(() =>
   filterAssignments(rows.value, { day: '', table: table.value }).filter(
@@ -71,7 +93,7 @@ watch(eventId, () => {
         v-if="events.length > 1"
         v-model="eventId"
         :label="t('events.event')"
-        :options="events.map((e) => ({ value: e.id, label: e.name }))"
+        :options="eventOptions"
         required
       />
       <span v-else class="font-medium">{{ events[0]?.name }}</span>
@@ -92,12 +114,35 @@ watch(eventId, () => {
     />
     <Skeleton v-if="loading && !data" class="h-24 w-full" />
     <AssignmentList :rows="filtered" show-table :from="route.fullPath" />
-    <p
+    <!-- E3-02 (ANI-77): an empty queue says what comes next. -->
+    <div
       v-if="data && !filtered.length"
-      class="rounded-xl border border-dashed p-6 text-center text-muted-foreground"
+      class="flex flex-col items-center gap-3 rounded-xl bg-muted/50 p-6 text-center"
       data-testid="review-empty"
     >
-      {{ state === 'submitted' ? t('judging.review.nothingWaiting') : t('judging.noMatch') }}
-    </p>
+      <template v-if="state === 'submitted'">
+        <p class="font-medium">{{ t('judging.review.nothingWaiting') }}</p>
+        <p class="text-sm text-muted-foreground">
+          {{
+            inProgress
+              ? t('judging.review.comingNext', inProgress)
+              : rows.length
+                ? t('judging.review.allFinal')
+                : t('judging.review.noGames')
+          }}
+        </p>
+        <Button
+          v-if="inProgress"
+          variant="outline"
+          size="touch"
+          data-testid="review-show-progress"
+          @click="
+            state = (counts.draft ?? 0) ? 'draft' : (counts.returned ?? 0) ? 'returned' : 'open'
+          "
+          >{{ t('judging.review.showProgress') }}</Button
+        >
+      </template>
+      <p v-else class="text-muted-foreground">{{ t('judging.noMatch') }}</p>
+    </div>
   </div>
 </template>

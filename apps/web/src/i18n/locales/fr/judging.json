@@ -50,7 +50,11 @@
   "review": {
     "waiting": "En attente de contrôle",
     "nothingWaiting": "Rien n’attend de contrôle.",
-    "noEvents": "Vous ne contrôlez les scores d’aucun événement."
+    "noEvents": "Vous ne contrôlez les scores d’aucun événement.",
+    "comingNext": "Aucun match n’est en cours de notation. | Un match est encore en cours de notation ; sa feuille arrive ici quand l’arbitre la soumet. | {count} matchs sont encore en cours de notation ; leurs feuilles arrivent ici quand les arbitres les soumettent.",
+    "allFinal": "Tous les matchs de cet événement sont définitifs.",
+    "noGames": "Cet événement n’a pas encore de matchs.",
+    "showProgress": "Afficher les notations en cours"
   },
   "save": {
     "saving": "Enregistrement…",

@@ -211,7 +211,7 @@ exist and that the reduced-motion block overrides them.
 
 ### E3 – Operator craft
 
-**In progress.** E3-01 done.
+**In progress.** E3-01 and E3-02 done.
 
 - **E3-01:** the home page is led by state. For each event on today that the user runs
   (event managers and head judges), a day panel shows today's rounds in playing order with
@@ -224,6 +224,12 @@ exist and that the reduced-motion block overrides them.
   [Desktop](screenshots/polish/after/home-today--desktop.png) ·
   [dark](screenshots/polish/after/home-today--desktop-dark.png) ·
   [phone](screenshots/polish/after/home-today--phone.png).
+- **E3-02:** the review queue opens on the event with sheets waiting, else the one on today,
+  else the first; event chips show their waiting count. "Waiting for review" stays the
+  default filter even when empty, because "nothing waiting" is the news. The empty queue
+  says what comes next ("3 games are still being scored; their sheets arrive here when the
+  judges submit"), or that every game is final, and leads to the games in progress.
+  [Review](screenshots/polish/after/review--desktop.png).
 
 | ID    | Task                     | Acceptance criteria                                                                              | ANI | Priority |
 | ----- | ------------------------ | ------------------------------------------------------------------------------------------------ | --- | -------- |

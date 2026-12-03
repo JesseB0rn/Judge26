@@ -424,3 +424,20 @@ export function releasedRounds(
       released.set(r.round.id, { id: r.round.id, name: r.round.name, category: r.category.code })
   return [...released.values()]
 }
+
+/**
+ * The event the review queue opens on when the URL names none (E3-02, ANI-77): the first with
+ * sheets waiting, else one taking place today, else the first.
+ */
+export function preferredReviewEvent(
+  events: readonly { id: string }[],
+  waiting: Readonly<Record<string, number>>,
+  today: ReadonlySet<string>,
+): string {
+  return (
+    events.find((e) => (waiting[e.id] ?? 0) > 0)?.id ??
+    events.find((e) => today.has(e.id))?.id ??
+    events[0]?.id ??
+    ''
+  )
+}
