@@ -1,0 +1,175 @@
+# Production polish roadmap
+
+**Document type:** Improvement roadmap from a craft review\
+**Reviewed:** `main` at `9788660`, 2026-12-03\
+**Follows:** [Design & UX improvement roadmap](ROADMAP.md) (D1 – D6, done 2026-12-02)\
+**Goals:** carefully crafted interactions, creative use of what a digital system can do, and
+an "expensive" feel
+
+The first review fixed the floor: accessibility, navigation and the competition-floor flows.
+This one covers the layer above it. ANI numbers continue that series at **ANI-70**. Milestones
+are **E1 – E4** ("experience") and use the same format: every task has an ID, acceptance
+criteria and a test.
+
+A shareable copy of this roadmap, with a drawn phase diagram, lives as a Claude doc:
+<https://claude.ai/artifact/TFowr4wZ7cQ4ZvAy8trzjU>. This file is the source of truth for
+status.
+
+## 1. How the review was done
+
+| Item      | Detail                                                                                                                                                                              |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build     | `pnpm dev` + `pnpm seed` (demo event "WRO Demo Final 2026")                                                                                                                         |
+| Captures  | 69 screenshots from [`capture.mjs`](capture.mjs) (desktop 1280, tablet 768, phone 390 @2x), plus scripted walks: head judge table pick, event menu in light and dark                |
+| Code read | `assets/main.css` (tokens), judging (`ScoreGameView`, `useScoreSheet`, `drafts.ts`, `StopwatchPanel`, `SlideToConfirm`), live (`TvView`, `TvRanking`), `index.html`, `package.json` |
+| Counts    | 0 `<Transition>` / `TransitionGroup` in 220 Vue files; 10 `transition-colors`; 18 files use `font-mono`; 22 files use `Skeleton`; no web app manifest or service worker             |
+| Probes    | All 69 captures: 0 small targets, 0 text under 12 px, 0 unnamed controls, 0 horizontal overflow                                                                                     |
+
+**Not covered:** the score sheet with a released round (the seeded head judge could not open
+one in a fresh session). Score-sheet notes rely on the code and the D3 after-screenshots.
+
+Evidence for this review is in [`screenshots/polish/`](screenshots/polish/).
+
+## 2. Summary
+
+Judge26 is correct and accessible but does not yet feel crafted.
+
+- **Interactions are instant cuts.** No component animates. Ranks change, sheets submit and
+  pages switch without motion, so nothing feels physical or confirmed.
+- **The digital system is used like paper.** Rankings, schedules and sheets show the current
+  state only. The app has the data to show _what changed, what is next and what it means_.
+- **The look is still the component kit.** Field Blue and Scoreboard Yellow are in place, but
+  surfaces, dark mode, empty states, printouts and the TV are stock. A token collision paints
+  focused menu items violet.
+
+## 3. Findings
+
+| ID     | Severity | Area                  | What we saw                                                                                                                                                                                                                                                       | Direction                                                                                                                                       |
+| ------ | -------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| ANI-70 | High     | Theme tokens          | `--accent` is declared twice in `main.css`: the violet status tone overwrites shadcn's hover accent. A focused menu or select item is a violet-700 fill with near-black text ([menu](screenshots/polish/menu-focus--desktop.png)). In dark mode the tone is grey. | Rename the tone to `--note-*`; a neutral `--accent` for hover and focus. A contrast test for focused items and a test against duplicate tokens. |
+| ANI-71 | High     | Motion                | 0 `<Transition>` in 220 Vue files. Pages, dialogs, list changes, rank changes and the submitted sheet all cut. 1 `prefers-reduced-motion` rule.                                                                                                                   | A motion system: 3 durations, 2 easings, route and list transitions, FLIP for reordering. Reduced motion becomes a short cross-fade.            |
+| ANI-72 | High     | TV display            | 3 rows fill 40 % of the screen. "provisional" repeats in yellow text on each row (yellow is a fill only). Clock 13:36 next to "updated 13:36:49". Pale Live pill on navy. Rank changes cut ([TV](screenshots/polish/tv--desktop.png)).                            | Rows scale to the height. One "provisional" banner. Animate rank moves, flash a new best. A dark-native live dot.                               |
+| ANI-73 | High     | Live state            | "Live · updated hh:mm:ss" plus a manual refresh on 6+ screens. The judge empty state says "without refreshing" under a refresh button ([judge](screenshots/polish/judge-not-assigned--phone.png)).                                                                | One quiet live dot. "Reconnecting…" only when the stream drops. Refresh only when stale or offline.                                             |
+| ANI-74 | Medium   | Planner               | Labels break mid-word ("Registr / ation"). Robot-check blocks use Scoreboard Yellow. Lunch runs into the Visitors column ([planner](screenshots/polish/planner--desktop.png)).                                                                                    | Hyphenation and a minimum width for labels. Phase colours from a tinted neutral set. Yellow only for "now": a time line across the grid.        |
+| ANI-75 | Medium   | Typography            | `font-mono` in 18 files: category codes (RM-J), stopwatch "0:00". A second, unstyled typeface.                                                                                                                                                                    | Inter with `tabular-nums` and `zero`. A display style for big numbers (total, time, rank).                                                      |
+| ANI-76 | Medium   | Dark mode             | Stock neutral black and grey; pastel primary button; no elevation ([dark](screenshots/polish/teams-dark--desktop.png)).                                                                                                                                           | Blue-black tinted surfaces in 3 elevation steps; Field Blue kept saturated.                                                                     |
+| ANI-77 | Medium   | Empty and idle states | One sentence in a dashed box. Review opens on "New Gen" with "Waiting (0)" ([review](screenshots/polish/review--desktop.png)).                                                                                                                                    | Default to today's event and a filter with items. Empty states say what comes next and when.                                                    |
+| ANI-78 | Medium   | Dashboard             | A black-bordered Review card, three link cards that repeat the nav, a "Your roles" chip; one line under "Now" ([dashboard](screenshots/polish/dashboard--desktop.png)).                                                                                           | A state-led home: today's timeline, sheets waiting, the next gate.                                                                              |
+| ANI-79 | Medium   | Assignments board     | Empty categories as narrow grey slabs; "Unsort / ed". Conflicts are a text list below the fold, not tied to the cards ([assignments](screenshots/polish/assignments--desktop.png)).                                                                               | Lanes sized to content. A conflict badge on the card; a click scrolls to and highlights it.                                                     |
+| ANI-80 | Medium   | Print                 | A parking label is 3 lines on a 70 %-empty A4 page: no QR, no event mark, no table-card style; D6-03 still open ([print](screenshots/polish/print--desktop.png)).                                                                                                 | Printouts as event collateral: team QR to its live page, table-card style, category band, cut marks.                                            |
+| ANI-81 | Medium   | App identity          | Default favicon; no manifest, `theme-color` or Open Graph image. Shared live links preview blank; judges cannot add the app to the home screen.                                                                                                                   | Icon set and manifest; `theme-color` per appearance; a generated OG image per event and category.                                               |
+| ANI-82 | Low      | Score sheet craft     | "Missions" heading sits on the card border; stopwatch in monospace; submit confirmed by a toast only.                                                                                                                                                             | Headings inside the card; time in the display style; a full-screen "Submitted" moment, then the next team.                                      |
+| ANI-83 | Low      | Event navigation      | 13 tabs; at 1280 px "Live results" fades off the edge.                                                                                                                                                                                                            | Group into Setup / Run / Publish; live links as one action.                                                                                     |
+| ANI-84 | Low      | Menus                 | "Save as template" wraps in a 120 px menu; icons on some menus only.                                                                                                                                                                                              | A menu minimum width of 12 rem; icons on all items or none.                                                                                     |
+| ANI-85 | Low      | Rankings (admin)      | "Decided" is blank for rank 1; no change since the last snapshot.                                                                                                                                                                                                 | "Leader" for rank 1; a ▲▼ column against the last published snapshot.                                                                           |
+
+## 4. Opportunities: what only a digital system can do
+
+**At the table (judge)**
+
+- **Rules on tap.** A long-press on a criterion opens its rule text and a photo of the mission model.
+- **Plausibility nudges.** "Mission 4 = 3 but Mission 3 = 0: they usually go together." Draft evaluation already runs live.
+- **Stopwatch with feel.** Haptics on start and stop (`navigator.vibrate`), a wake lock while running (`navigator.wakeLock`), a large Stop area.
+- **Next team, already loaded.** After submitting, the next team's name and a 3-second countdown; its sheet prefetched.
+
+**In the hall (head judge, manager)**
+
+- **Live floor map.** Tables as a grid with their state (checking, scoring, idle, late) and delay against the plan.
+- **Schedule drift.** A "now" line in the planner and a shadow of where each round will end at the current pace.
+- **Change log as a timeline.** Corrections and returns per team from `score_audit`.
+
+**For spectators and teams**
+
+- **What changed.** Rank movements (▲ 2), the newest score highlighted for 10 s, "Bot Builders took the lead at 10:42".
+- **Team page as a story.** Best, time and rank over rounds as a small chart, reached by QR from the parking label.
+- **Follow a team.** A star pins the team to the top; with consent, a web notification when its score posts.
+- **Shareable result cards.** An OG image and share card per team.
+
+## 5. Expensive feel: the visual and motion system
+
+"Expensive" comes from restraint and consistency, not decoration. Every value becomes a token
+in `main.css`.
+
+| Layer    | Today                                           | Target                                                                                                         |
+| -------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Surfaces | White page, white cards, 1 px border everywhere | 3 elevation steps (page, raised, overlay): a faint tint plus a soft 2-layer shadow; borders only where needed  |
+| Colour   | Greys with chroma 0, plus Blue and Yellow       | Greys tinted toward Field Blue; blue-black dark mode; status tones in 2 steps                                  |
+| Type     | Inter plus a mono face                          | Inter only; a display style for numbers (tight tracking, `tabular-nums`, `zero`); caps labels at +4 % tracking |
+| Numbers  | Static digits                                   | A short roll on total, rank and score changes (≤ 320 ms)                                                       |
+| Motion   | Cuts                                            | Enter: fade + 4 px rise, 200 ms. Exit: 120 ms. Lists: FLIP. Reduced motion: 120 ms cross-fade                  |
+| Feedback | Toasts                                          | Inline state change at the point of action; a toast only for what is off-screen                                |
+| Loading  | Mixed spinners and skeletons                    | Content-shaped skeletons; nothing for loads under 150 ms                                                       |
+| Moments  | None                                            | Three: sheet submitted, round released, podium on the TV                                                       |
+
+## 6. Milestones
+
+| Milestone | Name            | ANI covered            | Effort | Gate                                                    | Status      |
+| --------- | --------------- | ---------------------- | ------ | ------------------------------------------------------- | ----------- |
+| E1        | Foundation      | 70, 71, 75, 76, 84     | M      | Token and contrast tests green; light and dark reviewed | In progress |
+| E2        | Live feels live | 72, 73, 82, 85         | L      | A rehearsal with 2+ tables and the TV running           | Not started |
+| E3        | Operator craft  | 74, 77, 78, 79, 83     | M      | A new manager sets up a test event without help         | Not started |
+| E4        | Beyond paper    | 80, 81 + opportunities | L      | —                                                       | Not started |
+
+E1 first: it changes shared tokens and primitives, so later work is built on them once. E2
+and E3 can run in parallel after gate 1. Effort sizes are relative estimates.
+
+### E1 – Foundation
+
+**In progress.** E1-01 and E1-05 done; E1-02 in part.
+
+- **E1-01:** the violet tone is `--note`, `--note-surface`, `-edge`, `-ink` (used for the
+  program, the draw and pending checks). `--accent` is shadcn's neutral hover and focus fill
+  again, in both appearances. [Menu before](screenshots/polish/menu-focus--desktop.png).
+- **E1-02:** `--motion-fast/base/slow` (120 / 200 / 320 ms), `ease-standard` and `ease-spring`,
+  and the `j-page` / `j-list` transitions in `main.css`. Pages cross-fade (opacity only, so
+  fixed action bars stay in place; keyed by route record, so query and parameter changes do
+  not remount). TV ranking rows glide to their new place. Not done: other reorderable lists
+  (the public and admin `RankingTable` renders an expandable row per entry, which needs its
+  own treatment: E2-03). Dialogs already animate through `tw-animate-css`.
+- **E1-05:** menus are at least 12 rem wide; "Save as template" no longer wraps.
+
+| ID    | Task                     | Acceptance criteria                                                                                                                      | ANI | Priority |
+| ----- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | --- | -------- |
+| E1-01 | Separate accent and tone | `--accent` is declared once per appearance; the violet tone is `--note-*`; focused menu items have ≥ 4.5:1 text on a neutral fill        | 70  | P1       |
+| E1-02 | Motion tokens            | Durations and easings as tokens; route changes, dialogs and reorderable lists animate; `prefers-reduced-motion` shortens to a cross-fade | 71  | P1       |
+| E1-03 | One typeface             | No `font-mono` for codes or times; numbers use `tabular-nums` and `zero` through a display utility                                       | 75  | P2       |
+| E1-04 | Dark theme               | Tinted surfaces in 3 steps; card and page differ; contrast tests cover the new values                                                    | 76  | P2       |
+| E1-05 | Menu width               | Menus have a 12 rem minimum width                                                                                                        | 84  | P3       |
+
+**Tests:** E1-T01, `contrast.spec.ts`: no token is declared twice in one block; focused-item
+text on `--accent` ≥ 4.5:1 in both appearances. E1-T02, a unit test that the motion tokens
+exist and that the reduced-motion block overrides them.
+
+### E2 – Live feels live
+
+| ID    | Task                   | Acceptance criteria                                                                           | ANI    | Priority |
+| ----- | ---------------------- | --------------------------------------------------------------------------------------------- | ------ | -------- |
+| E2-01 | One live indicator     | No manual refresh while the stream is connected; "Reconnecting…" when it drops                | 73     | P1       |
+| E2-02 | TV fills the screen    | Rows grow to fill the height; a single provisional banner; clock and update time agree        | 72     | P1       |
+| E2-03 | Rank motion and deltas | Reordered rows animate (FLIP); ▲▼ against the previous state on TV, public and admin rankings | 72, 85 | P2       |
+| E2-04 | Signature moments      | Sheet submitted, round released, podium reveal                                                | 82     | P2       |
+
+### E3 – Operator craft
+
+| ID    | Task                     | Acceptance criteria                                                                              | ANI | Priority |
+| ----- | ------------------------ | ------------------------------------------------------------------------------------------------ | --- | -------- |
+| E3-01 | State-led dashboard      | Today's timeline, sheets waiting and next gate first; no link cards that repeat the nav          | 78  | P2       |
+| E3-02 | Smart defaults           | Review opens on today's event and the first filter with items; empty states name what comes next | 77  | P2       |
+| E3-03 | Planner polish           | No mid-word breaks; check phases not in Scoreboard Yellow; a "now" line                          | 74  | P2       |
+| E3-04 | Assignments board        | Lanes sized to content; conflicts shown on their cards                                           | 79  | P2       |
+| E3-05 | Grouped event navigation | Setup / Run / Publish groups; nothing cut at 1280 px                                             | 83  | P3       |
+
+### E4 – Beyond paper
+
+| ID    | Task                  | Acceptance criteria                                                       | ANI | Priority |
+| ----- | --------------------- | ------------------------------------------------------------------------- | --- | -------- |
+| E4-01 | Installable app       | Manifest, icon set, `theme-color`; wake lock and haptics on the stopwatch | 81  | P2       |
+| E4-02 | Print as collateral   | Team QR on parking labels; table-card style; category band                | 80  | P2       |
+| E4-03 | Share cards           | OG image per event and category                                           | 81  | P3       |
+| E4-04 | Digital-only features | Floor map, schedule drift, follow a team (consent decision first)         | —   | P3       |
+
+## 7. Open questions
+
+- Is there a test event or rehearsal date that gate 2 can target?
+- Web notifications for "follow a team": many spectators are children; this needs a consent decision.
+- Do the D-series follow-ups (rounds form reset, flaky specs) go ahead of E1?
