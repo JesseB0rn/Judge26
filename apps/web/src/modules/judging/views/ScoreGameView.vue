@@ -40,6 +40,7 @@ import ScoreHistory from '../components/ScoreHistory.vue'
 import ScoreStateBadge from '../components/ScoreStateBadge.vue'
 import StopwatchPanel from '../components/StopwatchPanel.vue'
 import SubmitDialog from '../components/SubmitDialog.vue'
+import SubmittedMoment from '../components/SubmittedMoment.vue'
 import StepSheet from '../components/StepSheet.vue'
 import type { TeamSignOff } from '../types'
 
@@ -201,10 +202,16 @@ async function confirmSubmit(signOff: TeamSignOff | undefined) {
   if (await s.submit(signOff)) {
     submitOpen.value = false
     showMissing.value = false
-    toast.success(t('judging.sheet.submittedTeam', { team: p.value?.team.name ?? '' }))
-    // The next open item is marked on the dashboard (M10-02).
-    if (afterSubmit.value) await router.push(afterSubmit.value)
+    // E2-04 (ANI-82): the "Submitted" moment, then on to the list (SubmittedMoment, momentDone).
+    moment.value = { team: p.value?.team.name ?? '', total: s.total.value ?? null }
   } else submitOpen.value = false
+}
+
+const moment = ref<{ team: string; total: number | null }>()
+async function momentDone() {
+  moment.value = undefined
+  // The next open item is marked on the dashboard (M10-02).
+  if (afterSubmit.value) await router.push(afterSubmit.value)
 }
 
 // After a review decision the head judge's next task is the next sheet in the queue, so the
@@ -749,5 +756,6 @@ function setManualPoints(raw: string | number) {
         @confirm="mulligan"
       />
     </template>
+    <SubmittedMoment v-if="moment" :team="moment.team" :total="moment.total" @done="momentDone" />
   </div>
 </template>

@@ -267,7 +267,7 @@
  * - display-number: the big figures (total, run time): numeral, tighter tracking, no leading.
  * - code-label: category codes, round keys, program names, opened up a little.
  * The bundled Inter subset has no slashed zero (`zero`) or disambiguation set (`ss02`); using
- * them needs the full Inter build (an open decision in the roadmap).
+ * them needs the full Inter build (decided against, 2026-12-03).
  */
 @utility numeral {
   font-variant-numeric: tabular-nums;
@@ -348,6 +348,29 @@
   animation: j-flash 10s var(--ease-standard);
 }
 
+/*
+ * E2-04 (ANI-82): a signature moment (SubmittedMoment). The yellow fills in, the card lands
+ * with one small overshoot; Reduce Motion keeps only the fade.
+ */
+.j-moment-enter-active {
+  transition: opacity var(--motion-base) var(--ease-standard);
+}
+.j-moment-enter-active .j-moment-card {
+  transition: transform var(--motion-slow) var(--ease-spring);
+}
+.j-moment-enter-from {
+  opacity: 0;
+}
+.j-moment-enter-from .j-moment-card {
+  transform: scale(0.92);
+}
+.j-moment-leave-active {
+  transition: opacity var(--motion-base) var(--ease-standard);
+}
+.j-moment-leave-to {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-base: var(--motion-fast);
@@ -355,5 +378,8 @@
   }
   .j-list-move {
     transition: none;
+  }
+  .j-moment-enter-from .j-moment-card {
+    transform: none;
   }
 }

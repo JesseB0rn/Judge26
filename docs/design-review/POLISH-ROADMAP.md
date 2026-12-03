@@ -157,7 +157,7 @@ exist and that the reduced-motion block overrides them.
 
 ### E2 – Live feels live
 
-**In progress.** E2-01, E2-02 and E2-03 done. [TV 1080p](screenshots/polish/after/tv--1080p.png) ·
+**In progress.** E2-01, E2-02 and E2-03 done; E2-04 started. [TV 1080p](screenshots/polish/after/tv--1080p.png) ·
 [TV 720p](screenshots/polish/after/tv--720p.png) ·
 [live indicator](screenshots/polish/after/live-indicator--phone.png)
 
@@ -179,6 +179,13 @@ exist and that the reduced-motion block overrides them.
   [phone](screenshots/polish/after/live-rank-change--phone.png). Not done: deltas against the
   last published snapshot in the admin view; the marks compare with what this screen last
   showed.
+- **E2-04 (in part): sheet submitted.** After the team confirms, the screen fills with
+  Scoreboard Yellow: a check, the total in display size, the team and "Submitted"; the card
+  lands with one small spring, and a phone with haptics gives a short tick. After 1.6 s, or at
+  once on a tap, Enter or Escape, the sheet hands over to the dashboard as before (the next
+  game is marked there). The old toast is gone. Reduce Motion keeps only the fade.
+  [Tablet](screenshots/polish/after/judge-submitted-moment--tablet.png). Not done yet: round
+  released, podium reveal.
 
 | ID    | Task                   | Acceptance criteria                                                                           | ANI    | Priority |
 | ----- | ---------------------- | --------------------------------------------------------------------------------------------- | ------ | -------- |

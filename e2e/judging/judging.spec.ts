@@ -169,6 +169,10 @@ test.describe('M5 judge interface and scoring workflow', () => {
     await expect(dialog.getByTestId('slide-to-confirm')).toHaveAttribute('data-confirmed', 'true')
     await submitButton.click()
 
+    // E2-04: the "Submitted" moment, with the total, before the dashboard.
+    const moment = page.getByTestId('submitted-moment')
+    await expect(moment.getByTestId('moment-total')).toHaveText('35')
+
     // M10-T02: back on the dashboard by itself, with the next team up.
     await expect(page).toHaveURL(/\/judging(\?|$)/)
     await expect(page.getByTestId('up-next')).toContainText(ctx.bravo)

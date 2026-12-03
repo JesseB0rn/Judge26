@@ -32,6 +32,20 @@ const choice = (w: Wrapper, id: string, text: string) =>
 const pressed = (w: Wrapper, id: string, text: string) =>
   choice(w, id, text).attributes('aria-pressed') === 'true'
 
+/**
+ * E2-04: after submitting, the "Submitted" moment shows the total and the team; a tap hands
+ * over to the next screen.
+ */
+async function momentShows(team: string, total: string) {
+  const moment = document.querySelector<HTMLElement>('[data-testid=submitted-moment]')!
+  expect(moment.querySelector('[data-testid=moment-team]')!.textContent!.trim()).toBe(team)
+  expect(moment.querySelector('[data-testid=moment-total]')!.textContent!.trim()).toBe(total)
+  moment.click()
+  await vi.advanceTimersByTimeAsync(450)
+  await flushPromises()
+  expect(document.querySelector('[data-testid=submitted-moment]')).toBeNull()
+}
+
 /** The team slides to confirm in the submit dialog (M10-06), here with the keyboard. */
 async function teamConfirms() {
   const thumb = document.querySelector('[role=dialog] [data-testid=slide-thumb]')!
@@ -267,6 +281,9 @@ describe('ScoreGameView', () => {
     )
     expect(wrapper.get('[data-testid=score-state]').text()).toBe('Submitted')
     expect(wrapper.text()).toContain('waiting for the head judge')
+    // E2-04: the "Submitted" moment first, with the total the judge just entered.
+    expect(router.currentRoute.value.fullPath).not.toBe('/judging')
+    await momentShows('Robo Rangers', '40')
     // M10-T02: a table judge goes back to the dashboard, where the next item is marked.
     expect(router.currentRoute.value.fullPath).toBe('/judging')
     expect(readDraft('game1')).toBeNull()
@@ -615,6 +632,9 @@ describe('ScoreGameView', () => {
       await click(
         buttonByText('Submit score', document.querySelector('[role=dialog]') as HTMLElement),
       )
+      document.querySelector<HTMLElement>('[data-testid=submitted-moment]')!.click()
+      await vi.advanceTimersByTimeAsync(450)
+      await flushPromises()
       expect(router.currentRoute.value.fullPath).toBe('/judging?day=sat')
     })
 
