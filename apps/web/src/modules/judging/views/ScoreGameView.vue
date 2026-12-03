@@ -321,7 +321,7 @@ function setManualPoints(raw: string | number) {
                 t('judging.time')
               }}</span>
               <span
-                class="font-mono text-3xl leading-none font-bold tabular-nums"
+                class="display-number text-3xl font-bold"
                 data-testid="header-time"
                 >{{ formatTime(s.input.value.time_ms, decimals, secondsOnly) }}</span
               >
@@ -339,7 +339,7 @@ function setManualPoints(raw: string | number) {
                 t('judging.sheet.total')
               }}</span>
               <span
-                class="text-5xl leading-none font-bold tabular-nums"
+                class="display-number text-5xl font-bold"
                 data-testid="live-total"
                 aria-live="polite"
                 >{{ s.total.value ?? '–' }}</span

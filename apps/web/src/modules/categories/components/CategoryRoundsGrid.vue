@@ -276,7 +276,7 @@ defineExpose({ reload: loadAll })
         :data-category="row.category.code"
       >
         <p class="font-medium">
-          <span class="font-mono">{{ row.category.code }}</span> {{ row.category.name }}
+          <span class="code-label">{{ row.category.code }}</span> {{ row.category.name }}
         </p>
         <p class="text-xs text-muted-foreground">
           {{ t('categories.teamSize') }}
@@ -298,7 +298,7 @@ defineExpose({ reload: loadAll })
               data-testid="round-cell"
               @click="openRound(row, cell.round)"
             >
-              <span class="font-mono">{{ cell.round.key }}</span>
+              <span class="code-label">{{ cell.round.key }}</span>
               <span>{{ cell.round.name }}</span>
               <span class="text-muted-foreground">
                 {{ dayName(cell.day, 'short') }} {{ cell.startsAt || '–' }}
@@ -397,7 +397,7 @@ defineExpose({ reload: loadAll })
               class="sticky left-0 z-10 border-r bg-background px-3 py-2 text-left align-top font-normal"
             >
               <p class="font-medium whitespace-nowrap">
-                <span class="font-mono">{{ row.category.code }}</span>
+                <span class="code-label">{{ row.category.code }}</span>
                 {{ row.category.name }}
               </p>
               <!-- D4-06 (ANI-35): labelled, as on phones, not three bare numbers. -->
@@ -546,7 +546,7 @@ defineExpose({ reload: loadAll })
                   @click="openRound(row, row.cells[c - 1]!.round)"
                 >
                   <span class="font-medium">
-                    <span class="font-mono">{{ row.cells[c - 1]!.round.key }}</span>
+                    <span class="code-label">{{ row.cells[c - 1]!.round.key }}</span>
                     {{ row.cells[c - 1]!.round.name }}
                   </span>
                   <span

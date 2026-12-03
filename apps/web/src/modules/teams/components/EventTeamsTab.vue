@@ -165,7 +165,7 @@ onMounted(() => Promise.all([load(), categories.load(), documents.load()]))
               {{ team.name }}
             </RouterLink>
           </TableCell>
-          <TableCell class="font-mono">{{ team.expand?.category?.code }}</TableCell>
+          <TableCell class="code-label">{{ team.expand?.category?.code }}</TableCell>
           <TableCell class="hidden md:table-cell">{{ team.organization || '–' }}</TableCell>
           <TableCell class="hidden lg:table-cell">{{
             team.coach_name || team.coach_email || '–'

@@ -74,7 +74,7 @@ function save() {
         {{ label }}
       </div>
       <div
-        class="font-mono text-4xl font-semibold tabular-nums"
+        class="display-number text-4xl font-semibold"
         :class="{ 'text-info': phase === 'running' }"
         data-testid="stopwatch-display"
         aria-live="off"
@@ -99,7 +99,7 @@ function save() {
           id="manual-time"
           ref="inputEl"
           v-model="text"
-          class="h-12 w-36 font-mono text-lg"
+          class="h-12 w-36 numeral text-lg"
           inputmode="decimal"
           placeholder="1:35.37"
           autocomplete="off"

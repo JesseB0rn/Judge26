@@ -253,6 +253,28 @@
   }
 }
 
+/*
+ * E1-03 (ANI-75 in docs/design-review/POLISH-ROADMAP.md): one typeface. Times, totals and
+ * codes are set in Inter, not a monospace fallback; mono is only for text people edit as code
+ * (JSON, expressions, templates) and for fingerprints.
+ * - numeral: figures of equal width, so times and scores align in columns and do not jitter.
+ * - display-number: the big figures (total, run time): numeral, tighter tracking, no leading.
+ * - code-label: category codes, round keys, program names, opened up a little.
+ * The bundled Inter subset has no slashed zero (`zero`) or disambiguation set (`ss02`); using
+ * them needs the full Inter build (an open decision in the roadmap).
+ */
+@utility numeral {
+  font-variant-numeric: tabular-nums;
+}
+@utility display-number {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+@utility code-label {
+  letter-spacing: 0.02em;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/70;

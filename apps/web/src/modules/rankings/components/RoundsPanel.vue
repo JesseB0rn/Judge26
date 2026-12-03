@@ -113,7 +113,7 @@ const remove = useSubmit(async (round: RoundRecord) => {
         <TableBody>
           <TableRow v-for="(round, i) in rounds" :key="round.id">
             <TableCell>{{ i + 1 }}</TableCell>
-            <TableCell class="font-mono">{{ round.key }}</TableCell>
+            <TableCell class="code-label">{{ round.key }}</TableCell>
             <TableCell>{{ round.name }}</TableCell>
             <TableCell v-if="gameRules?.length" class="text-sm" data-testid="round-game">{{
               gameLabel(round)

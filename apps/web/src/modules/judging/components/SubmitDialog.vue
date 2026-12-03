@@ -91,7 +91,7 @@ const OUTCOME_LABELS = translatedLabels<Outcome>(['completed', 'disqualified', '
         <dd class="font-medium">{{ OUTCOME_LABELS[outcome] }}</dd>
         <template v-if="outcome === 'completed'">
           <dt class="text-sm text-muted-foreground">{{ t('judging.time') }}</dt>
-          <dd class="font-mono text-lg tabular-nums">
+          <dd class="numeral text-lg">
             <template v-if="countedMs !== null && countedMs !== undefined">
               {{ formatTime(countedMs, decimals ?? 2, secondsOnly) }}
               <span class="block text-xs font-normal text-muted-foreground">{{
@@ -110,7 +110,7 @@ const OUTCOME_LABELS = translatedLabels<Outcome>(['completed', 'disqualified', '
             }}</template>
           </dd>
           <dt class="text-sm text-muted-foreground">{{ t('scheduling.export.points') }}</dt>
-          <dd class="text-4xl font-bold tabular-nums">{{ total ?? '–' }}</dd>
+          <dd class="display-number text-4xl font-bold">{{ total ?? '–' }}</dd>
         </template>
       </dl>
       <section v-if="needsTeam" class="flex flex-col gap-2" data-testid="team-sign-off">

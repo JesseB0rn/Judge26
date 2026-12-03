@@ -107,7 +107,7 @@ function time(row: Assignment) {
                     class="flex items-baseline gap-2 tabular-nums sm:block sm:text-right"
                   >
                     <span class="block text-lg font-semibold">{{ result(row) }}</span>
-                    <span v-if="time(row)" class="block font-mono text-xs text-muted-foreground">{{
+                    <span v-if="time(row)" class="block numeral text-xs text-muted-foreground">{{
                       time(row)
                     }}</span>
                   </span>
