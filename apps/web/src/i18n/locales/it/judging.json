@@ -105,6 +105,8 @@
     "offline": "Nessuna connessione. Viene mostrato l’elenco salvato su questo dispositivo.",
     "pending": "Nessun foglio di punteggio in attesa di invio. | Un foglio di punteggio salvato su questo dispositivo è in attesa di invio. | {count} fogli di punteggio salvati su questo dispositivo sono in attesa di invio.",
     "upNext": "Prossimo",
+    "released": "Turno sbloccato",
+    "releasedGo": "La valutazione è aperta. Tocca per iniziare.",
     "check": "Controlla",
     "score": "Valuta",
     "allDone": "Tutte le manche qui sono valutate.",

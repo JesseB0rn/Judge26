@@ -105,6 +105,8 @@
     "offline": "No connection. Showing the list saved on this device.",
     "pending": "No score sheets are waiting to be sent. | One score sheet saved on this device is waiting to be sent. | {count} score sheets saved on this device are waiting to be sent.",
     "upNext": "Up next",
+    "released": "Round released",
+    "releasedGo": "Scoring is open. Tap to start.",
     "check": "Check",
     "score": "Score",
     "allDone": "All games here are scored.",

@@ -184,8 +184,16 @@ exist and that the reduced-motion block overrides them.
   lands with one small spring, and a phone with haptics gives a short tick. After 1.6 s, or at
   once on a tap, Enter or Escape, the sheet hands over to the dashboard as before (the next
   game is marked there). The old toast is gone. Reduce Motion keeps only the fade.
-  [Tablet](screenshots/polish/after/judge-submitted-moment--tablet.png). Not done yet: round
-  released, podium reveal.
+  [Tablet](screenshots/polish/after/judge-submitted-moment--tablet.png).
+- **E2-04: round released.** When the head judge releases a synchronous round, every
+  dashboard where it was waiting shows the moment at once: the round, its category and
+  the team up next ("Scoring is open. Tap to start."). A tap opens that team's sheet;
+  Escape or 5 s leaves the dashboard as it is. Detected by comparing two loads of the same
+  table, so the first load and a switch of tables announce nothing. Both moments share one
+  shell, `shared/components/SignatureMoment.vue`.
+  [Tablet](screenshots/polish/after/judge-round-released--tablet.png). Not done yet: podium
+  reveal. Not done: a judge already on the locked sheet sees it unlock as before, without
+  the moment.
 
 | ID    | Task                   | Acceptance criteria                                                                           | ANI    | Priority |
 | ----- | ---------------------- | --------------------------------------------------------------------------------------------- | ------ | -------- |

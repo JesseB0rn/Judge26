@@ -105,6 +105,8 @@
     "offline": "Pas de connexion. La liste enregistrée sur cet appareil est affichée.",
     "pending": "Aucune feuille de score n’attend d’être envoyée. | Une feuille de score enregistrée sur cet appareil attend d’être envoyée. | {count} feuilles de score enregistrées sur cet appareil attendent d’être envoyées.",
     "upNext": "À suivre",
+    "released": "Tour libéré",
+    "releasedGo": "La notation est ouverte. Touchez pour commencer.",
     "check": "Contrôler",
     "score": "Évaluer",
     "allDone": "Toutes les manches ici sont évaluées.",

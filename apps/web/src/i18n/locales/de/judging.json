@@ -105,6 +105,8 @@
     "offline": "Keine Verbindung. Angezeigt wird die auf diesem Gerät gespeicherte Liste.",
     "pending": "Keine Bewertungsbogen warten auf den Versand. | Ein auf diesem Gerät gespeicherter Bewertungsbogen wartet auf den Versand. | {count} auf diesem Gerät gespeicherte Bewertungsbogen warten auf den Versand.",
     "upNext": "Als Nächstes",
+    "released": "Runde freigegeben",
+    "releasedGo": "Die Bewertung ist offen. Tippen zum Starten.",
     "check": "Kontrollieren",
     "score": "Bewerten",
     "allDone": "Alle Läufe hier sind bewertet.",

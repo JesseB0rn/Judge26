@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { t } from '@/i18n'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
   ArrowLeftRightIcon,
   CalendarClockIcon,
@@ -11,6 +11,7 @@ import {
   LockIcon,
   MapPinIcon,
   PlayIcon,
+  UnlockIcon,
   ScanSearchIcon,
 } from '@lucide/vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -47,15 +48,18 @@ import {
   isToDo,
   myTables,
   nextUp,
+  releasedRounds,
   robotChecks,
   scoreState,
   tableOptions,
+  type ReleasedRound,
   type RobotCheckBlock,
 } from '../lib'
 import type { Assignment, TablePartsCheck } from '../types'
 import AssignmentList from '../components/AssignmentList.vue'
 import PartsCheckRow from '../components/PartsCheckRow.vue'
 import FilterChips from '@/shared/components/FilterChips.vue'
+import SignatureMoment from '@/shared/components/SignatureMoment.vue'
 import ScoreStateBadge from '../components/ScoreStateBadge.vue'
 
 /**
@@ -66,6 +70,7 @@ import ScoreStateBadge from '../components/ScoreStateBadge.vue'
  */
 const session = useSessionStore()
 const route = useRoute()
+const router = useRouter()
 
 const rows = ref<Assignment[]>([])
 const loading = ref(true)
@@ -137,6 +142,34 @@ async function confirmParts(entry: TablePartsCheck, confirmed: boolean) {
   }
 }
 
+/**
+ * E2-04: a round released while the dashboard is open is announced at every table at once, with
+ * the team up next; a tap opens that team's sheet. Compared with the last load of the same
+ * device copy, so neither the first load nor a switch of tables announces anything.
+ */
+const released = ref<{ round: ReleasedRound; game?: Assignment }>()
+let loadedKey = ''
+
+function announce(before: Assignment[], after: Assignment[]) {
+  const round = releasedRounds(before, after).at(-1)
+  if (!round) return
+  const game =
+    (nextGame.value?.round.id === round.id ? nextGame.value : undefined) ??
+    after.find((r) => r.round.id === round.id && isToDo(r))
+  released.value = { round, game }
+}
+
+async function releasedDone(acted: boolean) {
+  const game = released.value?.game
+  released.value = undefined
+  if (acted && game)
+    await router.push({
+      name: 'judging-game',
+      params: { id: game.id },
+      query: { from: route.fullPath },
+    })
+}
+
 async function load() {
   loading.value = true
   error.value = null
@@ -148,7 +181,10 @@ async function load() {
       listAssignments(seat.value || undefined),
       listPartsChecks(seat.value || undefined).catch(() => [] as TablePartsCheck[]),
     ])
+    const before = loadedKey === cacheKey() ? rows.value : []
     rows.value = loaded
+    loadedKey = cacheKey()
+    announce(before, loaded)
     partsChecks.value = parts
     cacheAssignments(cacheKey(), rows.value)
     offline.value = false
@@ -452,4 +488,34 @@ const context = (row: Assignment) =>
       {{ t('judging.noMatch') }}
     </p>
   </div>
+  <SignatureMoment
+    v-if="released"
+    :key="released.round.id"
+    :hold-ms="5000"
+    testid="released-moment"
+    @done="releasedDone"
+  >
+    <span
+      class="flex size-16 items-center justify-center rounded-full bg-highlight-foreground text-highlight"
+      aria-hidden="true"
+    >
+      <UnlockIcon class="size-8" :stroke-width="2.5" />
+    </span>
+    <p class="text-sm font-semibold tracking-wider uppercase">
+      {{ t('judging.dashboard.released') }}
+    </p>
+    <p class="text-5xl font-bold break-words sm:text-7xl" data-testid="released-round">
+      {{ released.round.name }}
+    </p>
+    <p class="text-lg font-medium">{{ released.round.category }}</p>
+    <template v-if="released.game">
+      <p class="mt-4 text-sm font-semibold tracking-wider uppercase">
+        {{ t('judging.dashboard.upNext') }}
+      </p>
+      <p class="max-w-full text-3xl font-semibold break-words" data-testid="released-team">
+        {{ released.game.team.name }}
+      </p>
+      <p class="text-lg">{{ t('judging.dashboard.releasedGo') }}</p>
+    </template>
+  </SignatureMoment>
 </template>
