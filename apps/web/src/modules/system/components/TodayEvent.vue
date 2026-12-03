@@ -12,6 +12,8 @@ import {
 import { getEventChecks, listEventScores } from '@/modules/judging/api'
 import type { Assignment, EventCheckProgress } from '@/modules/judging/types'
 import type { EventRecord } from '@/shared/types/records'
+import { useLiveUpdates } from '@/modules/live/useLiveUpdates'
+import LiveIndicator from '@/modules/live/components/LiveIndicator.vue'
 import { floorTables, nextGate, roundDrift, todayRounds } from '../today'
 
 /**
@@ -25,15 +27,19 @@ const games = ref<Assignment[]>([])
 const checks = ref<EventCheckProgress>()
 const loaded = ref(false)
 
-onMounted(async () => {
+async function load() {
   const [g, c] = await Promise.all([
-    listEventScores(props.event.id).catch(() => [] as Assignment[]),
+    listEventScores(props.event.id).catch(() => undefined),
     getEventChecks(props.event.id).catch(() => undefined),
   ])
-  games.value = g
-  checks.value = c
+  // A failed reload keeps what is on screen.
+  if (g) games.value = g
+  if (c) checks.value = c
   loaded.value = true
-})
+}
+onMounted(load)
+// The floor changes by the minute: a started sheet, a submitted one, a released round.
+const live = useLiveUpdates(() => props.event.id, load)
 
 const rounds = computed(() => todayRounds(games.value, props.date))
 const dayId = computed(
@@ -81,6 +87,7 @@ const pct = (done: number, total: number) => `${total ? Math.round((done / total
         t('system.dashboard.todayLabel')
       }}</span>
       <h2 class="min-w-0 flex-1 truncate text-lg font-semibold">{{ event.name }}</h2>
+      <LiveIndicator class="self-center" :status="live.status.value" />
       <ChevronRightIcon
         class="size-4 shrink-0 self-center text-muted-foreground"
         aria-hidden="true"

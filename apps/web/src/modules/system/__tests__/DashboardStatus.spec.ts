@@ -1,4 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises } from '@vue/test-utils'
+import { ref } from 'vue'
+import { useLiveUpdates } from '@/modules/live/useLiveUpdates'
 import * as eventsApi from '@/modules/events/api'
 import * as judgingApi from '@/modules/judging/api'
 import * as templatesApi from '@/modules/templates/api'
@@ -9,6 +12,9 @@ import { makeAssignment } from '@/modules/judging/__tests__/fixtures'
 vi.mock('@/modules/events/api')
 vi.mock('@/modules/judging/api')
 vi.mock('@/modules/templates/api')
+vi.mock('@/modules/live/useLiveUpdates', () => ({
+  useLiveUpdates: vi.fn<() => unknown>(() => ({ status: ref('live'), lastChecked: ref() })),
+}))
 
 // D6-04 (docs/design-review/ROADMAP.md, ANI-61) and E3-01 (POLISH-ROADMAP.md, ANI-78): the
 // home page says what needs the user now.
@@ -48,6 +54,43 @@ describe('DashboardStatus', () => {
     expect(text).toContain('Spring Cup: setup 1 of 2 steps')
     expect(text).toContain('Next: WRO Final on')
     expect(wrapper.findAll('[data-testid=dashboard-status] a')).toHaveLength(4)
+  })
+
+  it('E4-04: the floor map follows the event live', async () => {
+    vi.mocked(judgingApi.getReviewCount).mockResolvedValue({ waiting: 0, events: [] })
+    vi.mocked(eventsApi.listEvents).mockResolvedValue([makeEvent({ id: 'e1', name: 'WRO Final' })])
+    vi.mocked(eventsApi.listAllDayDates).mockResolvedValue([{ event: 'e1', date: today() }])
+    vi.mocked(judgingApi.getEventChecks).mockResolvedValue({
+      event: { id: 'e1', name: 'WRO Final', status: 'running' },
+      can_manage: true,
+      parts_checks: [],
+      rounds: [],
+    })
+    const day = { id: 'd1', date: today(), label: '' }
+    const game = (sheet: null | { status: 'draft' }) =>
+      makeAssignment({
+        id: 'g1',
+        day,
+        table: { id: 'tA', name: 'Table A' },
+        team: { id: 't1', name: 'Alpha' },
+        sheet: sheet && { ...sheet, outcome: 'completed', points: 0, time_ms: 0, updated: '' },
+      })
+    vi.mocked(judgingApi.listEventScores).mockResolvedValue([game(null)])
+    const { wrapper } = await mountView(DashboardStatus, {
+      session: { roles: [makeRole('admin')] },
+    })
+    const tile = () => wrapper.get('[data-testid=floor] [data-table="Table A"]')
+    expect(tile().attributes('data-state')).toBe('ready')
+
+    // A judge starts the sheet: the event's revision changes and the panel reloads.
+    vi.mocked(judgingApi.listEventScores).mockResolvedValue([game({ status: 'draft' })])
+    const calls = vi.mocked(useLiveUpdates).mock.calls
+    const [key, reload] = calls.at(-1)!
+    expect(key()).toBe('e1')
+    await reload()
+    await flushPromises()
+    expect(tile().attributes('data-state')).toBe('scoring')
+    expect(tile().text()).toContain('Alpha')
   })
 
   it('E3-01: an event on today gets its day panel: rounds, the round on now, the next gate', async () => {
