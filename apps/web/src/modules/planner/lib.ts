@@ -461,8 +461,8 @@ export const SWATCH_CLASSES: Record<BlockColor, string> = {
 
 export const PHASE_CLASSES: Record<PhaseKind, string> = {
   maintenance: 'bg-muted border-muted-foreground/40 text-foreground border-dashed',
-  check:
-    'bg-yellow-50 border-yellow-500 text-yellow-950 dark:bg-yellow-950 dark:border-yellow-600 dark:text-yellow-50',
+  // E3-03 (ANI-74): one hue from maintenance to scoring; Scoreboard Yellow is kept for "now".
+  check: 'bg-primary/12 border-primary/60 text-foreground',
   scoring: 'bg-primary text-primary-foreground border-primary',
 }
 

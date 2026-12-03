@@ -211,7 +211,7 @@ exist and that the reduced-motion block overrides them.
 
 ### E3 – Operator craft
 
-**In progress.** E3-01 and E3-02 done.
+**In progress.** E3-01 to E3-03 done.
 
 - **E3-01:** the home page is led by state. For each event on today that the user runs
   (event managers and head judges), a day panel shows today's rounds in playing order with
@@ -230,6 +230,16 @@ exist and that the reduced-motion block overrides them.
   says what comes next ("3 games are still being scored; their sheets arrive here when the
   judges submit"), or that every game is final, and leads to the games in progress.
   [Review](screenshots/polish/after/review--desktop.png).
+- **E3-03:** robot-check phases leave Scoreboard Yellow: maintenance (muted, dashed), check
+  (a primary tint) and scoring (solid primary) read as one progression. Yellow now marks only
+  "now": a line across today's grid with the time in a chip that stays beside the time axis
+  as the grid scrolls (it was red). Words are no longer cut at any letter: titles wrap at
+  words and hyphenate by the page's language. Browsers do not hyphenate capitalised words
+  ("Registration"), so a column whose items share it side by side grows until each lane is at
+  least 96 px. [Planner](screenshots/polish/after/planner--desktop.png) ·
+  [now line](screenshots/polish/after/planner-now--desktop.png) ·
+  [dark](screenshots/polish/after/planner-now--desktop-dark.png). Not done: the Lunch block
+  across the Visitors column is a data choice (it covers every column) and stays.
 
 | ID    | Task                     | Acceptance criteria                                                                              | ANI | Priority |
 | ----- | ------------------------ | ------------------------------------------------------------------------------------------------ | --- | -------- |

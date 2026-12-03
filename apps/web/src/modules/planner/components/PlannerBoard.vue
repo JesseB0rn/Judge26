@@ -170,8 +170,26 @@ function setWidth(id: string, width: number | undefined) {
 
 // --- Geometry: screen, or one day per printed page (M4-14-31) ----------------------
 
+/**
+ * E3-03 (ANI-74): the narrowest a lane may get on screen. Items side by side in one column share
+ * its width; below this a title like "Registration" would break mid-word (browsers do not
+ * hyphenate capitalised words), so the column grows instead.
+ */
+const LANE_MIN = 96
+/** The most lanes an item of each column shares, over all days. */
+const lanesOf = computed(() => {
+  const most: number[] = props.columns.map(() => 1)
+  for (const items of Object.values(layouts.value))
+    for (const item of items)
+      if (item.span === 1 && item.col < most.length)
+        most[item.col] = Math.max(most[item.col]!, item.lanes)
+  return most
+})
+
 const geometry = computed(() => {
-  const screen = props.columns.map((c) => widthOf(c.id))
+  const screen = props.columns.map((c, i) =>
+    Math.max(widthOf(c.id), (lanesOf.value[i] ?? 1) * LANE_MIN),
+  )
   const page = props.print
   if (!page) return { ppm: props.scale, cols: screen, gap: 2 }
   // Columns keep their proportions and fill the page width; the day fills the page height.
@@ -1020,15 +1038,18 @@ function dayShade(day: PlannerDay) {
                 </div>
 
                 <!-- Now -->
+                <!-- E3-03 (ANI-74): Scoreboard Yellow means "now", and only here. -->
                 <div
                   v-if="isToday(day) && nowMinutes >= axis.start && nowMinutes <= axis.end"
-                  class="pointer-events-none absolute inset-x-0 z-10 border-t-2 border-destructive print:hidden"
+                  class="pointer-events-none absolute inset-x-0 z-10 h-0.5 bg-highlight shadow-[0_0_0_1px] shadow-highlight-foreground/25 print:hidden"
                   :style="{ top: y(nowMinutes) }"
                   data-testid="planner-now"
                 >
                   <span
-                    class="absolute -top-2 left-0 size-3 -translate-x-1/2 rounded-full bg-destructive"
-                  />
+                    style="transform: translateY(calc(-50% + 1px))"
+                    class="numeral sticky left-[60px] block w-fit rounded-full bg-highlight px-1.5 text-[0.7rem] leading-4 font-semibold text-highlight-foreground shadow-sm"
+                    >{{ formatTime(nowMinutes) }}</span
+                  >
                 </div>
               </div>
             </div>
@@ -1064,12 +1085,21 @@ function dayShade(day: PlannerDay) {
 
 @media print {
   [data-fit][data-overflow] {
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .planner-item[data-overflow] {
     height: auto !important;
     z-index: 5;
   }
+}
+/*
+ * E3-03 (ANI-74): a word too long for its cell is hyphenated at a syllable (by the page's
+ * language), never cut at any letter ("Registr / ation").
+ */
+.planner-text,
+[data-fit] {
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 /* Cells too small for stacked lines: title, time and place flow as one paragraph. */
 .planner-item[data-compact] {
@@ -1099,7 +1129,6 @@ function dayShade(day: PlannerDay) {
     -webkit-line-clamp: var(--fit-lines, 1);
     line-clamp: var(--fit-lines, 1);
     overflow: hidden;
-    overflow-wrap: anywhere;
   }
 }
 </style>
