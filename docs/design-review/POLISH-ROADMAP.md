@@ -107,7 +107,7 @@ in `main.css`.
 | --------- | --------------- | ---------------------- | ------ | ------------------------------------------------------- | --------------------- |
 | E1        | Foundation      | 70, 71, 75, 76, 84     | M      | Token and contrast tests green; light and dark reviewed | Done                  |
 | E2        | Live feels live | 72, 73, 82, 85         | L      | A rehearsal with 2+ tables and the TV running           | Built; rehearsal open |
-| E3        | Operator craft  | 74, 77, 78, 79, 83     | M      | A new manager sets up a test event without help         | Not started           |
+| E3        | Operator craft  | 74, 77, 78, 79, 83     | M      | A new manager sets up a test event without help         | Built; gate open      |
 | E4        | Beyond paper    | 80, 81 + opportunities | L      | —                                                       | Not started           |
 
 E1 first: it changes shared tokens and primitives, so later work is built on them once. E2
