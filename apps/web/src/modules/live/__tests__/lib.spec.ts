@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
+  newlyOfficial,
+  podiumOf,
   currentDay,
   filterGames,
   isProvisional,
@@ -18,7 +20,14 @@ import {
   tvRankingFontPx,
   tvSlides,
 } from '../lib'
-import { makePublicEvent, makePublicRanking, official, SAT, SUN } from './fixtures'
+import {
+  makePublicEvent,
+  makePublicRanking,
+  makeRankingResult,
+  official,
+  SAT,
+  SUN,
+} from './fixtures'
 
 const ids = (games: { id: string }[]) => games.map((g) => g.id)
 
@@ -209,5 +218,27 @@ describe('TV sizing (D1-06)', () => {
           height + 1e-6,
         )
       }
+  })
+})
+
+describe('podium (E2-04)', () => {
+  it('takes places 1 to 3 and keeps every team of a shared place', () => {
+    const entries = makeRankingResult(['A', 'B', 'C', 'D']).entries
+    entries[2] = { ...entries[2]!, rank: 2, shared: true }
+    entries[3] = { ...entries[3]!, rank: 4 }
+    expect(podiumOf(entries).map((s) => [s.rank, s.entries.map((e) => e.name)])).toEqual([
+      [1, ['A']],
+      [2, ['B', 'C']],
+    ])
+  })
+
+  it('names a category when a new official ranking is published, not on the first load', () => {
+    const seen = new Map<string, string | null>()
+    expect(newlyOfficial(seen, { rmj: makePublicRanking() })).toEqual([])
+    const published = makePublicRanking({ official: official(['A']) })
+    expect(newlyOfficial(seen, { rmj: published })).toEqual(['rmj'])
+    expect(newlyOfficial(seen, { rmj: published })).toEqual([])
+    // A screen that opens after the publication shows the ranking, without the reveal.
+    expect(newlyOfficial(new Map(), { rmj: published })).toEqual([])
   })
 })

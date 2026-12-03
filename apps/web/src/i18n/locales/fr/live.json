@@ -66,7 +66,9 @@
     "games": "{done} / {total} manches",
     "noGames": "Aucune manche ce jour-là.",
     "fullscreen": "Plein écran",
-    "provisionalLegend": "* provisoire : résultats de tour manquants"
+    "provisionalLegend": "* provisoire : résultats de tour manquants",
+    "place": "Place {rank}",
+    "podium": "Podium"
   },
   "tabs": {
     "rankings": "Classements",

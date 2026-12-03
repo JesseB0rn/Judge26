@@ -22,6 +22,7 @@ import {
 import * as api from '../api'
 import LiveEventView from '../views/LiveEventView.vue'
 import TvView from '../views/TvView.vue'
+import { useLiveUpdates } from '../useLiveUpdates'
 import QRCode from 'qrcode'
 import PublicationPanel from '../components/PublicationPanel.vue'
 import { makePublicEvent, makePublicRanking, official } from './fixtures'
@@ -209,6 +210,54 @@ describe('TvView', () => {
     expect(wrapper.get('[data-testid=tv-title]').text()).toBe('RoboMission Junior')
     wrapper.unmount()
     vi.useRealTimers()
+  })
+
+  it('E2-04: a newly published official ranking reveals its podium, then the rotation resumes', async () => {
+    vi.useFakeTimers()
+    const { wrapper } = await mountView(TvView, {
+      props: { id: 'event1' },
+      session: guest,
+      path: '/?view=ranking',
+    })
+    await flushPromises()
+    // The first load is the baseline: no podium.
+    expect(wrapper.find('[data-testid=tv-podium]').exists()).toBe(false)
+
+    mocked.getPublicRanking.mockResolvedValue(
+      makePublicRanking({ official: official(['Bravo', 'Alpha', 'Charlie', 'Delta']) }),
+    )
+    const reload = vi.mocked(useLiveUpdates).mock.calls.at(-1)![1] as () => Promise<void>
+    await reload()
+    await flushPromises()
+    expect(wrapper.get('[data-testid=tv-title]').text()).toBe('RoboMission Junior · Podium')
+    expect(wrapper.get('[data-testid=tv-source]').text()).toBe('Official')
+    // Left to right 2, 1, 3; the fourth team is not on it.
+    const steps = wrapper.findAll('[data-testid=tv-podium-step]')
+    expect(steps.map((s) => s.attributes('data-rank'))).toEqual(['2', '1', '3'])
+    expect(steps.map((s) => s.get('[data-testid=tv-podium-team]').text())).toEqual([
+      'Alpha',
+      'Bravo',
+      'Charlie',
+    ])
+
+    await vi.advanceTimersByTimeAsync(30_000)
+    expect(wrapper.find('[data-testid=tv-podium]').exists()).toBe(false)
+    wrapper.unmount()
+    vi.useRealTimers()
+  })
+
+  it('E2-04: holds the podium of a category from the URL, for the award ceremony', async () => {
+    mocked.getPublicRanking.mockResolvedValue(
+      makePublicRanking({ official: official(['Alpha', 'Bravo']) }),
+    )
+    const { wrapper } = await mountView(TvView, {
+      props: { id: 'event1' },
+      session: guest,
+      path: '/?podium=rmj',
+    })
+    await flushPromises()
+    expect(wrapper.findAll('[data-testid=tv-podium-step]')).toHaveLength(2)
+    wrapper.unmount()
   })
 
   it('pins a view from the URL', async () => {

@@ -1,4 +1,5 @@
 import { t } from '@/i18n'
+import type { RankingEntry } from '@judge26/ranking-engine'
 import type {
   PublicCategory,
   PublicDay,
@@ -352,3 +353,36 @@ export function liveRankingUrl(href: string, origin = window.location.origin) {
 export function isPublicEvent(status: string) {
   return status === 'published' || status === 'archived'
 }
+
+/** One step of the podium (E2-04): a place and its teams (more than one when shared). */
+export interface PodiumStep {
+  rank: 1 | 2 | 3
+  entries: RankingEntry[]
+}
+
+/** The places 1 to 3 of a ranking, as far as they are taken; shared places keep every team. */
+export function podiumOf(entries: readonly RankingEntry[]): PodiumStep[] {
+  return ([1, 2, 3] as const)
+    .map((rank) => ({ rank, entries: entries.filter((e) => e.rank === rank) }))
+    .filter((s) => s.entries.length > 0)
+}
+
+/**
+ * Categories whose official ranking was published since `seen` (E2-04): a new official
+ * snapshot, not the first one this screen loaded. Updates `seen`.
+ */
+export function newlyOfficial(
+  seen: Map<string, string | null>,
+  rankings: Record<string, PublicRanking>,
+): string[] {
+  const fresh: string[] = []
+  for (const [category, r] of Object.entries(rankings)) {
+    const id = r.official?.id ?? null
+    if (seen.has(category) && id && seen.get(category) !== id) fresh.push(category)
+    seen.set(category, id)
+  }
+  return fresh
+}
+
+/** How long a podium that revealed itself stays before the rotation resumes. */
+export const PODIUM_HOLD_MS = 30_000

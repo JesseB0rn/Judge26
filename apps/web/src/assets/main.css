@@ -371,6 +371,24 @@
   opacity: 0;
 }
 
+/*
+ * E2-04: the podium on the TV rises step by step (third, second, first); each step sets its
+ * own --delay. Reduce Motion keeps the order, without the rise.
+ */
+@keyframes j-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6vh);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.j-podium-step {
+  animation: j-rise 900ms var(--ease-spring) var(--delay, 0s) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-base: var(--motion-fast);
@@ -381,5 +399,13 @@
   }
   .j-moment-enter-from .j-moment-card {
     transform: none;
+  }
+  .j-podium-step {
+    animation-name: j-fade-in;
+  }
+}
+@keyframes j-fade-in {
+  from {
+    opacity: 0;
   }
 }

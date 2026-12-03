@@ -106,7 +106,7 @@ in `main.css`.
 | Milestone | Name            | ANI covered            | Effort | Gate                                                    | Status      |
 | --------- | --------------- | ---------------------- | ------ | ------------------------------------------------------- | ----------- |
 | E1        | Foundation      | 70, 71, 75, 76, 84     | M      | Token and contrast tests green; light and dark reviewed | Done        |
-| E2        | Live feels live | 72, 73, 82, 85         | L      | A rehearsal with 2+ tables and the TV running           | In progress |
+| E2        | Live feels live | 72, 73, 82, 85         | L      | A rehearsal with 2+ tables and the TV running           | Done        |
 | E3        | Operator craft  | 74, 77, 78, 79, 83     | M      | A new manager sets up a test event without help         | Not started |
 | E4        | Beyond paper    | 80, 81 + opportunities | L      | —                                                       | Not started |
 
@@ -157,7 +157,7 @@ exist and that the reduced-motion block overrides them.
 
 ### E2 – Live feels live
 
-**In progress.** E2-01, E2-02 and E2-03 done; E2-04 started. [TV 1080p](screenshots/polish/after/tv--1080p.png) ·
+**Done.** E2-01 to E2-04. [TV 1080p](screenshots/polish/after/tv--1080p.png) ·
 [TV 720p](screenshots/polish/after/tv--720p.png) ·
 [live indicator](screenshots/polish/after/live-indicator--phone.png)
 
@@ -191,9 +191,16 @@ exist and that the reduced-motion block overrides them.
   Escape or 5 s leaves the dashboard as it is. Detected by comparing two loads of the same
   table, so the first load and a switch of tables announce nothing. Both moments share one
   shell, `shared/components/SignatureMoment.vue`.
-  [Tablet](screenshots/polish/after/judge-round-released--tablet.png). Not done yet: podium
-  reveal. Not done: a judge already on the locked sheet sees it unlock as before, without
+  [Tablet](screenshots/polish/after/judge-round-released--tablet.png). Not done: a judge already on the locked sheet sees it unlock as before, without
   the moment.
+- **E2-04: podium.** When a category's official ranking is published while the TV runs, the
+  TV shows its podium for 30 s, then the rotation resumes. A screen opened later shows the
+  ranking without the reveal. Steps rise third, second, first (0.6 s, 2.6 s, 4.8 s), the
+  way a ceremony reads them out; first stands in the middle in Scoreboard Yellow; shared
+  places keep every team. `?podium=<category>` holds it on screen for the award ceremony.
+  Reduce Motion keeps the order with fades only.
+  [1080p](screenshots/polish/after/tv-podium--1080p.png) ·
+  [during the reveal](screenshots/polish/after/tv-podium-reveal--1080p.png).
 
 | ID    | Task                   | Acceptance criteria                                                                           | ANI    | Priority |
 | ----- | ---------------------- | --------------------------------------------------------------------------------------------- | ------ | -------- |

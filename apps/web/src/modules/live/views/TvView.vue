@@ -26,12 +26,15 @@ import {
   pageOf,
   tvRowsPerPage,
   tvSlides,
+  newlyOfficial,
+  PODIUM_HOLD_MS,
 } from '../lib'
 import type { PublicRanking, RankingSource } from '../types'
 import { useLiveResource } from '../useLiveResource'
 import { useLiveUpdates } from '../useLiveUpdates'
 import LiveIndicator from '../components/LiveIndicator.vue'
 import TvRanking from '../components/TvRanking.vue'
+import TvPodium from '../components/TvPodium.vue'
 import QrCode from '@/shared/components/QrCode.vue'
 import PlannerBoard from '@/modules/planner/components/PlannerBoard.vue'
 import { axisRange, gridColumns, isPlaced, placedRanges } from '@/modules/planner/lib'
@@ -42,7 +45,8 @@ import { axisRange, gridColumns, isPlaced, placedRanges } from '@/modules/planne
  *
  * URL options: `view` (auto | ranking | tables | timetable | progress), `category` (comma-separated ids),
  * `day`, `source` (official | live), `rotate` (seconds), `qr=0` (hide the QR code of the live
- * ranking, M10-35).
+ * ranking, M10-35), `podium` (a category id: holds its official podium on screen, for the award
+ * ceremony; E2-04).
  */
 const props = defineProps<{ id: string }>()
 const route = useRoute()
@@ -213,7 +217,7 @@ const rankingBase = computed(() => {
 })
 const pageProvisional = computed(() => {
   const s = slide.value
-  if (s?.kind !== 'ranking' || !slideRanking.value) return false
+  if (podium.value || s?.kind !== 'ranking' || !slideRanking.value) return false
   return pageOf(slideRanking.value.picked.ranking.result.entries, s.page, rowsPerPage.value).some(
     (e) => e.provisional,
   )
@@ -238,7 +242,38 @@ const progressRows = computed(() => {
     })
     .filter((r) => r.progress.total > 0)
 })
+/**
+ * E2-04: the podium. It reveals itself when a category's official ranking is published while
+ * the TV runs, for PODIUM_HOLD_MS; `?podium=<category>` holds it for an award ceremony.
+ */
+const revealed = ref<string>()
+const officialSeen = new Map<string, string | null>()
+let podiumTimer: ReturnType<typeof setTimeout> | undefined
+watch(
+  () => rankings.data.value,
+  (data) => {
+    if (!data) return
+    const fresh = newlyOfficial(officialSeen, data)
+    if (!fresh.length) return
+    revealed.value = fresh.at(-1)
+    if (podiumTimer) clearTimeout(podiumTimer)
+    podiumTimer = setTimeout(() => (revealed.value = undefined), PODIUM_HOLD_MS)
+  },
+)
+onBeforeUnmount(() => podiumTimer && clearTimeout(podiumTimer))
+const podium = computed(() => {
+  const id = typeof route.query.podium === 'string' ? route.query.podium : revealed.value
+  const data = id ? rankings.data.value?.[id] : undefined
+  if (!data?.official) return null
+  return {
+    data,
+    ranking: data.official,
+    category: shownCategories.value.find((c) => c.id === id),
+  }
+})
+
 const title = computed(() => {
+  if (podium.value) return `${podium.value.category?.name ?? ''} · ${t('live.tv.podium')}`
   const s = slide.value
   if (!s) return ''
   if (s.kind === 'ranking') {
@@ -268,7 +303,13 @@ const title = computed(() => {
         </h1>
       </div>
       <span
-        v-if="slideRanking"
+        v-if="podium"
+        class="rounded-full bg-emerald-500/20 px-4 py-1 text-[clamp(1.125rem,2.2vh,1.75rem)] font-semibold text-emerald-300"
+        data-testid="tv-source"
+        >{{ t('live.ranking.official') }}</span
+      >
+      <span
+        v-else-if="slideRanking"
         class="rounded-full px-4 py-1 text-[clamp(1.125rem,2.2vh,1.75rem)] font-semibold"
         :class="
           slideRanking.picked.source === 'official'
@@ -298,6 +339,14 @@ const title = computed(() => {
       <p v-else-if="event.data.value && !slides.length" class="text-3xl text-slate-400">
         {{ t('live.tv.nothingPublished') }}
       </p>
+
+      <TvPodium
+        v-else-if="podium"
+        :key="podium.ranking.id"
+        :ranking="podium.ranking"
+        :teams="podium.data.teams"
+        :seconds-only="!!event.data.value?.event.time_seconds_only"
+      />
 
       <div
         v-else-if="slide?.kind === 'ranking' && slideRanking"
