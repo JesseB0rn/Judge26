@@ -178,7 +178,7 @@
     "checkHint": "Inserire il programma che la squadra eseguirà. Viene mostrato sul foglio di punteggio per verificarlo prima della partenza."
   },
   "confirm": {
-    "slide": "{team}: scorri per confermare",
+    "slide": "Scorri per confermare: {team}",
     "confirmed": "Confermato dalla squadra",
     "refuses": "La squadra rifiuta di confermare",
     "refusalReason": "Perché la squadra rifiuta?",

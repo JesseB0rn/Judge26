@@ -75,7 +75,10 @@ const OUTCOME_LABELS = translatedLabels<Outcome>(['completed', 'disqualified', '
   <Dialog v-model:open="open">
     <DialogContent class="sm:max-w-md">
       <DialogHeader>
-        <DialogTitle>{{ t('judging.submit.title', { team }) }}</DialogTitle>
+        <!-- pr-8: a long title wraps before the close button instead of under it. -->
+        <DialogTitle class="pr-8 leading-snug">{{
+          t('judging.submit.title', { team })
+        }}</DialogTitle>
         <DialogDescription>{{ t('judging.submit.description') }}</DialogDescription>
       </DialogHeader>
       <dl

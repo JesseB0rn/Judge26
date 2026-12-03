@@ -420,7 +420,15 @@ const context = (row: Assignment) =>
         class="mt-3 flex flex-wrap justify-center gap-2"
         data-testid="judge-events"
       >
-        <Button v-for="ev in judgeEvents" :key="ev.id" as-child variant="outline" size="touch">
+        <!-- A long event name wraps inside the button instead of running out of the card. -->
+        <Button
+          v-for="ev in judgeEvents"
+          :key="ev.id"
+          as-child
+          variant="outline"
+          size="touch"
+          class="h-auto min-h-12 max-w-full py-2 text-center whitespace-normal"
+        >
           <RouterLink :to="{ name: 'event-planner', params: { id: ev.id } }"
             ><CalendarClockIcon />
             {{

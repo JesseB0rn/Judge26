@@ -15,6 +15,7 @@ import {
   RotateCcwIcon,
   SendIcon,
   Undo2Icon,
+  XIcon,
 } from '@lucide/vue'
 import { usesZeroPointsTime, type ScoreValues } from '@judge26/scoring-engine'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -115,6 +116,9 @@ onMounted(() => {
   installAutoSync()
   void s.load()
 })
+
+/** Action-bar buttons after a hint: on phones they split the row; px-3 keeps German labels on one row at 360 px. */
+const barButton = 'flex-auto px-3 sm:flex-none sm:px-4'
 
 /** What the action bar says when there is nothing to do on the sheet (D2-06). */
 const sheetStatus = computed(() => {
@@ -604,7 +608,9 @@ function setManualPoints(raw: string | number) {
       >
         <div class="mx-auto flex max-w-3xl flex-col gap-2 px-4 py-3">
           <ErrorAlert :error="s.actionError.value" />
-          <div class="flex flex-wrap items-center gap-3">
+          <!-- Phones: a hint takes its own line and the buttons share the row below it, instead of
+               the hint being squeezed to a word per line or a button wrapping alone (D3-03). -->
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
             <!-- Judge: complete and submit. -->
             <template v-if="s.editable.value && !s.correcting.value">
               <button
@@ -615,8 +621,8 @@ function setManualPoints(raw: string | number) {
                 @click="scrollToMissing"
               >
                 <CircleAlertIcon class="size-5 shrink-0" />
-                <!-- D3-03: one line; the list scrolls to the first missing criterion. -->
-                <span class="min-w-0 truncate text-sm">
+                <!-- D3-03: at most two lines; the list scrolls to the first missing criterion. -->
+                <span class="line-clamp-2 min-w-0 text-sm">
                   <strong>{{ t('judging.sheet.missing', { count: missingLabels.length }) }}</strong>
                   {{ missingLabels.slice(0, 3).join(', ')
                   }}{{ missingLabels.length > 3 ? ', …' : '' }}
@@ -632,31 +638,50 @@ function setManualPoints(raw: string | number) {
 
             <!-- Head judge: review a submitted sheet. -->
             <template v-else-if="p.permissions.canReview">
-              <span class="flex-1 text-sm text-muted-foreground">{{
+              <span class="w-full text-sm text-muted-foreground sm:w-auto sm:flex-1">{{
                 t('judging.sheet.reviewHint')
               }}</span>
               <Button
                 size="touch"
                 variant="destructive"
+                :class="barButton"
                 :disabled="s.busy.value"
                 @click="rejectOpen = true"
               >
                 <Undo2Icon /> {{ t('judging.sheet.return') }}
               </Button>
-              <Button size="touch" class="min-w-36" :disabled="s.busy.value" @click="approve">
+              <Button
+                size="touch"
+                :class="[barButton, 'sm:min-w-36']"
+                :disabled="s.busy.value"
+                @click="approve"
+              >
                 <CheckIcon /> {{ t('teams.review.approve') }}
               </Button>
             </template>
 
             <!-- Head judge: correct a final score. -->
             <template v-else-if="s.correcting.value">
-              <span class="flex-1 text-sm text-accent-ink">
+              <span class="w-full text-sm text-accent-ink sm:w-auto sm:flex-1">
                 {{ t('judging.sheet.correctingHint') }}
               </span>
-              <Button size="touch" variant="outline" @click="s.cancelCorrection">{{
-                t('common.cancel')
-              }}</Button>
-              <Button size="touch" :disabled="s.busy.value" @click="requestCorrection">
+              <!-- Phones: the cross alone, so Save correction keeps one row in German and French. -->
+              <Button
+                size="touch"
+                variant="outline"
+                class="sm:px-4"
+                :aria-label="t('common.cancel')"
+                @click="s.cancelCorrection"
+              >
+                <XIcon class="sm:hidden" />
+                <span class="hidden sm:inline">{{ t('common.cancel') }}</span>
+              </Button>
+              <Button
+                size="touch"
+                :class="barButton"
+                :disabled="s.busy.value"
+                @click="requestCorrection"
+              >
                 <CheckIcon /> {{ t('judging.sheet.saveCorrection') }}
               </Button>
             </template>
