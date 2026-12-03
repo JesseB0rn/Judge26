@@ -84,5 +84,18 @@
     "label": "Code QR du classement en direct",
     "caption": "Classement en direct"
   },
-  "rankedBy": "Classement par {keys}"
+  "rankedBy": "Classement par {keys}",
+  "share": {
+    "title": "Images de partage",
+    "description": "L’image qu’affiche un lien vers les pages en direct dans les messageries et les réseaux sociaux : une pour l’événement, une par catégorie avec son podium officiel. L’image d’une catégorie se met à jour quand vous publiez son classement.",
+    "notPublic": "Les images de partage sont créées dès que l’événement est publié.",
+    "update": "Mettre à jour les images",
+    "updated": "Images de partage mises à jour.",
+    "eventCard": "Événement",
+    "none": "Pas encore d’image",
+    "alt": "Image de partage : {name}",
+    "live": "Résultats en direct",
+    "podium": "Podium officiel",
+    "follow": "Suivre le classement en direct"
+  }
 }

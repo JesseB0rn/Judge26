@@ -84,5 +84,18 @@
     "label": "QR code of the live ranking",
     "caption": "Live ranking"
   },
-  "rankedBy": "Ranked by {keys}"
+  "rankedBy": "Ranked by {keys}",
+  "share": {
+    "title": "Share cards",
+    "description": "The picture a link to the live pages shows in chat apps and social networks: one for the event, one per category with its official podium. A category’s card updates when you publish its ranking.",
+    "notPublic": "Share cards are made once the event is published.",
+    "update": "Update share cards",
+    "updated": "Share cards updated.",
+    "eventCard": "Event",
+    "none": "No card yet",
+    "alt": "Share card: {name}",
+    "live": "Live results",
+    "podium": "Official podium",
+    "follow": "Follow the ranking live"
+  }
 }

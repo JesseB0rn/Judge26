@@ -289,6 +289,19 @@ exist and that the reduced-motion block overrides them.
   It now loads at once. [Sheet](screenshots/polish/after/print-label--sheet.png) ·
   [table card](screenshots/polish/after/print-label--table-card.png) ·
   [the QR code's target](screenshots/polish/after/live-team--phone.png).
+- **E4-03:** share cards. A link to a live page now previews with a picture in chat apps and
+  social networks. The card for the event shows its name, venue and season. A category's card
+  shows its code and name and, once its ranking is official, the podium. The cards are drawn in
+  the browser on a canvas with the app's own font, 1200 × 630, and stored on the server (new
+  collection `share_cards`, written only through `POST /api/events/{id}/share-cards` by
+  managers and admins, readable while the event is public, read-only once archived). The
+  server answers `/live/{id}` with the app's page and that event's (or `?category=`'s) title,
+  description and card in its head; drafts stay plain. Cards are made under Public results
+  ("Update share cards"), and a category's card is redrawn when its ranking is published. A
+  generic card (`og-default.png`) covers events without one.
+  [Event card](screenshots/polish/after/share-card--event.png) ·
+  [podium card](screenshots/polish/after/share-card--podium.png) ·
+  [panel](screenshots/polish/after/share-cards--panel.png).
 
 ## 7. Open questions
 

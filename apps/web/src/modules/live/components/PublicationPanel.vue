@@ -24,6 +24,7 @@ import { useSubmit } from '@/shared/composables/useSubmit'
 import { formatDateTime } from '@/shared/format'
 import type { CategoryRecord, EventRecord, RankingSnapshotRecord } from '@/shared/types/records'
 import { listEventSnapshots, updatePublication } from '../api'
+import ShareCards from './ShareCards.vue'
 
 /**
  * Result publication per category (M6-10): managers decide whether the public sees the live
@@ -76,10 +77,13 @@ const publishNow = useSubmit(
     const snapshot = await createSnapshot(category.id, title)
     snapshots.value = [snapshot, ...snapshots.value]
     replace(await updatePublication(category.id, { published_snapshot: snapshot.id }))
+    // E4-03: the category's share card shows its new podium.
+    void shareCards.value?.update([category.id])
   },
   { success: () => t('live.publication.published') },
 )
 
+const shareCards = ref<InstanceType<typeof ShareCards>>()
 const pending = computed(() => save.pending.value || publishNow.pending.value)
 const error = computed(() => save.error.value ?? publishNow.error.value)
 </script>
@@ -181,5 +185,13 @@ const error = computed(() => save.error.value ?? publishNow.error.value)
         <TableEmpty v-if="!categories.length" :colspan="4">{{ t('categories.empty') }}</TableEmpty>
       </TableBody>
     </Table>
+    <ShareCards
+      v-if="!loading"
+      ref="shareCards"
+      class="mt-4 border-t pt-4"
+      :event="event"
+      :categories="categories"
+      :editable="editable"
+    />
   </div>
 </template>

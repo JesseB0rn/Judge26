@@ -84,5 +84,18 @@
     "label": "QR-Code der Live-Rangliste",
     "caption": "Live-Rangliste"
   },
-  "rankedBy": "Rangfolge nach {keys}"
+  "rankedBy": "Rangfolge nach {keys}",
+  "share": {
+    "title": "Vorschaubilder",
+    "description": "Das Bild, das ein Link auf die Live-Seiten in Chat-Apps und sozialen Netzwerken zeigt: eines für den Anlass, eines pro Kategorie mit ihrem offiziellen Podest. Das Bild einer Kategorie wird beim Veröffentlichen ihrer Rangliste aktualisiert.",
+    "notPublic": "Vorschaubilder entstehen, sobald der Anlass veröffentlicht ist.",
+    "update": "Vorschaubilder aktualisieren",
+    "updated": "Vorschaubilder aktualisiert.",
+    "eventCard": "Anlass",
+    "none": "Noch kein Bild",
+    "alt": "Vorschaubild: {name}",
+    "live": "Live-Resultate",
+    "podium": "Offizielles Podest",
+    "follow": "Die Rangliste live verfolgen"
+  }
 }
