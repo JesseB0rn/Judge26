@@ -24,6 +24,8 @@ export interface RoundRef {
   position: number
   /** Start of the scoring run (HH:MM) from the schedule planner, or "". */
   starts_at?: string
+  /** Planned length of the scoring run in minutes, or 0 (E4-04). */
+  scoring_minutes?: number
 }
 
 /** A round's robot check from the schedule planner (M5-15). */

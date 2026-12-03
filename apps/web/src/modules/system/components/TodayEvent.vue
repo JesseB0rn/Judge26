@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { t } from '@/i18n'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import {
   CheckIcon,
@@ -12,7 +12,7 @@ import {
 import { getEventChecks, listEventScores } from '@/modules/judging/api'
 import type { Assignment, EventCheckProgress } from '@/modules/judging/types'
 import type { EventRecord } from '@/shared/types/records'
-import { nextGate, todayRounds } from '../today'
+import { floorTables, nextGate, roundDrift, todayRounds } from '../today'
 
 /**
  * Today at an event (E3-01, ANI-78): the day's rounds in playing order with their progress,
@@ -52,6 +52,22 @@ const waiting = computed(() => rounds.value.reduce((n, r) => n + r.waiting, 0))
 const allDone = computed(
   () => rounds.value.length > 0 && rounds.value.every((r) => r.state === 'done'),
 )
+// E4-04: drift against the plan and the floor map, against a clock that ticks each minute.
+const clock = ref(new Date())
+const tick = setInterval(() => (clock.value = new Date()), 60_000)
+onBeforeUnmount(() => clearInterval(tick))
+const nowMinutes = computed(() => clock.value.getHours() * 60 + clock.value.getMinutes())
+const drift = (round: (typeof rounds.value)[number]) =>
+  round.state === 'now' ? roundDrift(round, nowMinutes.value) : undefined
+const hhmm = (m: number) =>
+  `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+const tables = computed(() => floorTables(games.value, props.date))
+const STATE_DOT = {
+  scoring: 'bg-primary animate-pulse',
+  returned: 'bg-warning',
+  ready: 'bg-muted-foreground/50',
+  done: 'bg-success',
+} as const
 const pct = (done: number, total: number) => `${total ? Math.round((done / total) * 100) : 0}%`
 </script>
 
@@ -116,11 +132,70 @@ const pct = (done: number, total: number) => `${total ? Math.round((done / total
         <span class="numeral text-xs">{{
           t('system.dashboard.roundProgress', { done: round.done, total: round.total })
         }}</span>
+        <!-- E4-04: at this pace, against the plan. -->
+        <span
+          v-if="drift(round)"
+          class="text-xs"
+          :class="drift(round)!.kind === 'behind' ? 'text-warning-ink' : 'text-muted-foreground'"
+          :data-drift="drift(round)!.kind"
+          data-testid="round-drift"
+        >
+          <template v-if="drift(round)!.kind === 'on-time'">{{
+            t('system.dashboard.onTime')
+          }}</template>
+          <template v-else>
+            <span class="block font-semibold">{{
+              t(`system.dashboard.${drift(round)!.kind as 'behind' | 'ahead'}`, {
+                minutes: (drift(round) as { minutes: number }).minutes,
+              })
+            }}</span>
+            <span class="numeral block">{{
+              t('system.dashboard.endsAt', { end: hhmm((drift(round) as { end: number }).end) })
+            }}</span>
+          </template>
+        </span>
       </li>
     </ol>
     <p v-else-if="loaded" class="px-4 pb-4 text-sm text-muted-foreground">
       {{ t('system.dashboard.noRounds') }}
     </p>
+
+    <!-- E4-04 (live floor map): every table at a glance, the ones falling behind marked. -->
+    <section v-if="tables.length && !allDone" class="border-t px-4 py-3" data-testid="floor">
+      <h3 class="mb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+        {{ t('system.dashboard.floor') }}
+      </h3>
+      <ul class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+        <li
+          v-for="table in tables"
+          :key="table.id"
+          class="flex flex-col gap-0.5 rounded-lg border px-3 py-2 text-sm"
+          :class="table.behind && 'border-warning-edge bg-warning-surface'"
+          :data-table="table.name"
+          :data-state="table.state"
+          :data-behind="table.behind || undefined"
+        >
+          <span class="flex items-center gap-2">
+            <span
+              class="size-2 shrink-0 rounded-full"
+              :class="STATE_DOT[table.state]"
+              aria-hidden="true"
+            />
+            <span class="min-w-0 flex-1 truncate font-semibold">{{ table.name }}</span>
+            <span class="numeral text-xs text-muted-foreground"
+              >{{ table.played }}/{{ table.total }}</span
+            >
+          </span>
+          <span class="truncate text-xs text-muted-foreground">
+            {{ t(`system.dashboard.table.${table.state}`)
+            }}<template v-if="table.team"> · {{ table.team }}</template>
+          </span>
+          <span v-if="table.behind" class="text-xs font-medium text-warning-ink">{{
+            t('system.dashboard.tableBehind')
+          }}</span>
+        </li>
+      </ul>
+    </section>
 
     <ul v-if="waiting || gate || allDone" class="divide-y border-t text-sm">
       <li v-if="gate">

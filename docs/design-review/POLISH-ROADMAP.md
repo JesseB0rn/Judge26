@@ -108,7 +108,7 @@ in `main.css`.
 | E1        | Foundation      | 70, 71, 75, 76, 84     | M      | Token and contrast tests green; light and dark reviewed | Done                  |
 | E2        | Live feels live | 72, 73, 82, 85         | L      | A rehearsal with 2+ tables and the TV running           | Built; rehearsal open |
 | E3        | Operator craft  | 74, 77, 78, 79, 83     | M      | A new manager sets up a test event without help         | Built; gate open      |
-| E4        | Beyond paper    | 80, 81 + opportunities | L      | —                                                       | Not started           |
+| E4        | Beyond paper    | 80, 81 + opportunities | L      | —                                                       | Built                 |
 
 E1 first: it changes shared tokens and primitives, so later work is built on them once. E2
 and E3 can run in parallel after gate 1. Effort sizes are relative estimates.
@@ -270,7 +270,7 @@ exist and that the reduced-motion block overrides them.
 | E4-03 | Share cards           | OG image per event and category                                           | 81  | P3       |
 | E4-04 | Digital-only features | Floor map, schedule drift, follow a team (consent decision first)         | —   | P3       |
 
-**In progress.**
+**Built.**
 
 - **E4-01:** the app has its own icon (a white J with a Scoreboard Yellow dot on Field Blue,
   drawn as one SVG; PNGs at 180, 192 and 512 plus a maskable 512, and a new favicon.ico), a
@@ -302,11 +302,23 @@ exist and that the reduced-motion block overrides them.
   [Event card](screenshots/polish/after/share-card--event.png) ·
   [podium card](screenshots/polish/after/share-card--podium.png) ·
   [panel](screenshots/polish/after/share-cards--panel.png).
+- **E4-04:** three things paper cannot do. **Schedule drift:** the round on now projects its end
+  at the pace so far against its planned scoring run ("~60 min behind · Ends ~18:26", within
+  5 minutes "On time"); rounds now carry their planned length (`scoring_minutes`). **Floor
+  map:** the day panel shows every table with its state (scoring, sheet returned, up next,
+  done), the team at it and its progress; a table two or more games behind the best table of
+  its round is marked. **Follow a team:** a star on the live ranking pins the team above it,
+  with its place. Decided 2026-12-03: pinning only, kept on the device (no account, nothing
+  sent); no notifications, so no consent question. Also fixed: share-card mocks missing from
+  the live view tests (unhandled rejections since E4-03).
+  [Home](screenshots/polish/after/home-floor--desktop.png) ·
+  [following](screenshots/polish/after/live-follow--phone.png).
 
 ## 7. Open questions
 
 - Is there a test event or rehearsal date that gate 2 can target?
-- Web notifications for "follow a team": many spectators are children; this needs a consent decision.
+- ~~Web notifications for "follow a team"?~~ Decided 2026-12-03: pinning on the device only,
+  no notifications.
 - Do the D-series follow-ups (rounds form reset, flaky specs) go ahead of E2? `ranking.spec.ts`
   failed once more in this work, as that follow-up predicts.
 - ~~Bundle the full Inter build for the slashed zero and disambiguation?~~ Decided

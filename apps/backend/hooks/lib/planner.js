@@ -552,6 +552,12 @@ function scoringStart(app, roundId) {
   return phase && phase.getString('day') ? phase.getString('starts_at') : ''
 }
 
+/** Planned length of the scoring run in minutes, or 0 while it is not placed (E4-04). */
+function scoringMinutes(app, roundId) {
+  const phase = findPhase(app, roundId, 'scoring')
+  return phase && phase.getString('day') ? phase.getInt('duration_minutes') : 0
+}
+
 /**
  * A round's robot check for the judge schedule (M5-15): null if the round has none, otherwise
  * its day (null while unplaced), start ("HH:MM" or "") and duration.
@@ -577,6 +583,7 @@ function robotCheck(app, roundId) {
 
 module.exports = {
   scoringStart,
+  scoringMinutes,
   robotCheck,
   DEFAULT_START,
   DEFAULT_END,

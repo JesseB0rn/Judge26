@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { makeAssignment } from '@/modules/judging/__tests__/fixtures'
 import type { EventCheckProgress, RoundProgress } from '@/modules/judging/types'
-import { nextGate, todayRounds } from '../today'
+import { floorTables, nextGate, roundDrift, todayRounds } from '../today'
 
 // E3-01 (docs/design-review/POLISH-ROADMAP.md, ANI-78): the state of a competition day.
 
@@ -119,5 +119,71 @@ describe('nextGate', () => {
         'sat',
       ),
     ).toBeUndefined()
+  })
+})
+
+describe('schedule drift (E4-04)', () => {
+  // A 60-minute round of 6 games from 10:00.
+  const round = { startsAt: '10:00', minutes: 60, total: 6 }
+  const at = (hh: number, mm = 0) => hh * 60 + mm
+
+  it('needs a plan, a start in the past and a pace', () => {
+    expect(roundDrift({ ...round, played: 0 }, at(9, 59))).toBeUndefined()
+    expect(roundDrift({ ...round, startsAt: '', played: 1 }, at(10, 30))).toBeUndefined()
+    expect(roundDrift({ ...round, played: 0 }, at(10, 20))).toBeUndefined()
+    expect(roundDrift({ ...round, played: 6 }, at(10, 30))).toBeUndefined()
+  })
+
+  it('projects the end at the pace so far', () => {
+    // 3 of 6 after 30 minutes: on time.
+    expect(roundDrift({ ...round, played: 3 }, at(10, 30))).toEqual({ kind: 'on-time' })
+    // 2 of 6 after 40 minutes: ends at 12:00, an hour late.
+    expect(roundDrift({ ...round, played: 2 }, at(10, 40))).toEqual({
+      kind: 'behind',
+      minutes: 60,
+      end: at(12),
+    })
+    // 4 of 6 after 20 minutes: ends at 10:30.
+    expect(roundDrift({ ...round, played: 4 }, at(10, 20))).toMatchObject({
+      kind: 'ahead',
+      minutes: 30,
+    })
+    // Overdue with nothing run: behind by at least the round's length.
+    expect(roundDrift({ ...round, played: 0 }, at(11, 10))).toMatchObject({ kind: 'behind' })
+  })
+})
+
+describe('floor map (E4-04)', () => {
+  const tA = { id: 'tA', name: 'Table A' }
+  const tB = { id: 'tB', name: 'Table B' }
+  const draft = { ...final, status: 'draft' as const }
+  const g = (id: string, table: typeof tA, sequence: number, sheet: unknown = null) =>
+    makeAssignment({
+      id,
+      round: r('1', '09:00'),
+      day: sat,
+      table,
+      sequence,
+      team: { id, name: `Team ${id}` },
+      sheet: sheet as never,
+    })
+
+  it('shows each table’s state, its team and whether it falls behind', () => {
+    const games = [
+      g('a1', tA, 1, final),
+      g('a2', tA, 2, final),
+      g('a3', tA, 3, draft),
+      g('a4', tA, 4),
+      g('b1', tB, 1),
+      g('b2', tB, 2),
+      g('b3', tB, 3),
+      g('b4', tB, 4),
+    ]
+    expect(
+      floorTables(games, '2026-06-13').map((t) => [t.name, t.state, t.team, t.played, t.behind]),
+    ).toEqual([
+      ['Table A', 'scoring', 'Team a3', 2, false],
+      ['Table B', 'ready', 'Team b1', 0, true],
+    ])
   })
 })

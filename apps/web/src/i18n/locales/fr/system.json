@@ -48,6 +48,18 @@
     "review": "Validez ou renvoyez les feuilles de score soumises par les juges.",
     "library": "Bibliothèque de catégories",
     "comingUp": "À venir",
-    "quietJudge": "Vos matchs apparaissent ici dès que vous êtes affecté à une table."
+    "quietJudge": "Vos matchs apparaissent ici dès que vous êtes affecté à une table.",
+    "onTime": "Dans les temps",
+    "behind": "~{minutes} min de retard",
+    "ahead": "~{minutes} min d’avance",
+    "floor": "Tables",
+    "tableBehind": "Prend du retard",
+    "table": {
+      "scoring": "Évaluation en cours",
+      "returned": "Feuille renvoyée",
+      "ready": "Au suivant",
+      "done": "Terminé"
+    },
+    "endsAt": "Fin ~{end}"
   }
 }

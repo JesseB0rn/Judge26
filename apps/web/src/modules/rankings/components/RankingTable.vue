@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { t } from '@/i18n'
 import { computed, ref } from 'vue'
-import { ChevronDownIcon, ChevronRightIcon } from '@lucide/vue'
+import { ChevronDownIcon, ChevronRightIcon, StarIcon } from '@lucide/vue'
 import { decimalsOfResolution, type Ranking, type RankingConfig } from '@judge26/ranking-engine'
 import { Button } from '@/components/ui/button'
 import {
@@ -34,7 +34,10 @@ const props = defineProps<{
    * marked and scrolled into view once.
    */
   mine?: string
+  /** E4-04: followed team ids; given, each row gets a star to follow or unfollow. */
+  followed?: readonly string[]
 }>()
+const emit = defineEmits<{ follow: [team: string] }>()
 let revealed = false
 /** Scrolls the reader's team into view the first time its row renders. */
 function reveal(el: unknown) {
@@ -117,6 +120,21 @@ const decided = (d: number | 'name' | null, rank: number | null) =>
             ><RankMove :change="change(entry.team)" />
           </TableCell>
           <TableCell>
+            <button
+              v-if="followed"
+              type="button"
+              class="-my-2 mr-1 -ml-2 inline-flex size-8 items-center justify-center rounded-full align-middle text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:size-10"
+              :aria-pressed="followed.includes(entry.team)"
+              :aria-label="t('live.follow.toggle', { team: entry.name })"
+              data-testid="follow"
+              @click="emit('follow', entry.team)"
+            >
+              <StarIcon
+                class="size-4"
+                :class="followed.includes(entry.team) && 'fill-highlight text-highlight-foreground'"
+                aria-hidden="true"
+              />
+            </button>
             {{ entry.name }}
             <span
               v-if="entry.provisional"

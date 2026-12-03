@@ -21,6 +21,7 @@ import {
 } from '@/test/utils'
 import * as api from '../api'
 import LiveEventView from '../views/LiveEventView.vue'
+import { resetFollowed } from '../follow'
 import TvView from '../views/TvView.vue'
 import { useLiveUpdates } from '../useLiveUpdates'
 import QRCode from 'qrcode'
@@ -28,6 +29,8 @@ import PublicationPanel from '../components/PublicationPanel.vue'
 import { makePublicEvent, makePublicRanking, official } from './fixtures'
 
 vi.mock('../api')
+// E4-03: share cards draw on a canvas, which jsdom lacks.
+vi.mock('../shareCard', () => ({ renderCard: vi.fn<() => Promise<Blob>>() }))
 vi.mock('@/modules/categories/api')
 vi.mock('@/modules/rankings/api')
 vi.mock('../useLiveUpdates', () => ({
@@ -43,6 +46,8 @@ beforeEach(() => {
   vi.resetAllMocks()
   localStorage.clear()
   mocked.getPublicEvent.mockResolvedValue(makePublicEvent())
+  mocked.listShareCards.mockResolvedValue([])
+  mocked.uploadShareCard.mockResolvedValue({ id: 'card', category: '', image: 'card.png' })
   mocked.getPublicRanking.mockImplementation(async (id) =>
     id === 'rmj'
       ? makePublicRanking()
@@ -91,6 +96,19 @@ describe('LiveEventView', () => {
     // Another category is another reader's view: the mark goes.
     await click(buttonByText('RoboMission Elementary'))
     expect(router.currentRoute.value.query.team).toBeUndefined()
+  })
+
+  it('E4-04: a star follows a team on this device and pins it above the ranking', async () => {
+    resetFollowed()
+    const { wrapper } = await mountView(LiveEventView, { props: { id: 'event1' }, session: guest })
+    expect(wrapper.find('[data-testid=following]').exists()).toBe(false)
+    const star = wrapper.get('[data-team=Bravo] [data-testid=follow]')
+    await star.trigger('click')
+    expect(star.attributes('aria-pressed')).toBe('true')
+    expect(wrapper.get('[data-testid=following]').text()).toContain('2Bravo')
+    expect(JSON.parse(localStorage.getItem('judge26.followed')!)).toEqual(['bravo'])
+    await star.trigger('click')
+    expect(wrapper.find('[data-testid=following]').exists()).toBe(false)
   })
 
   it('M6-T05: switching the category shows only that category', async () => {

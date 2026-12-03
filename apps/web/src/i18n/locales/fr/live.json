@@ -97,5 +97,9 @@
     "live": "Résultats en direct",
     "podium": "Podium officiel",
     "follow": "Suivre le classement en direct"
+  },
+  "follow": {
+    "title": "Suivies",
+    "toggle": "Suivre {team}"
   }
 }

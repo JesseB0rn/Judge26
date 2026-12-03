@@ -48,6 +48,18 @@
     "review": "Approve or return the score sheets judges submitted.",
     "library": "Category library",
     "comingUp": "Coming up",
-    "quietJudge": "Your games show here as soon as you are assigned to a table."
+    "quietJudge": "Your games show here as soon as you are assigned to a table.",
+    "onTime": "On time",
+    "behind": "~{minutes} min behind",
+    "ahead": "~{minutes} min ahead",
+    "floor": "Tables",
+    "tableBehind": "Falling behind",
+    "table": {
+      "scoring": "Scoring",
+      "returned": "Sheet returned",
+      "ready": "Up next",
+      "done": "Done"
+    },
+    "endsAt": "Ends ~{end}"
   }
 }

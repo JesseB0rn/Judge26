@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { StarIcon } from '@lucide/vue'
+import { useFollowed } from '../follow'
 import { t } from '@/i18n'
 import { computed } from 'vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -20,6 +22,16 @@ const props = defineProps<{
 const source = defineModel<RankingSource | ''>('source', { default: '' })
 
 const shown = computed(() => pickRanking(props.ranking, source.value || undefined))
+// E4-04: followed teams of this category, pinned above the ranking.
+const { followed, toggle } = useFollowed()
+const pinned = computed(() =>
+  (shown.value?.ranking.result.entries ?? []).filter((e) => followed.value.includes(e.team)),
+)
+function scrollTo(name: string) {
+  document
+    .querySelector(`[data-testid=ranking] [data-team="${CSS.escape(name)}"]`)
+    ?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+}
 const both = computed(() => !!props.ranking.official && !!props.ranking.live)
 const provisional = computed(
   () => !!shown.value && isProvisional(props.ranking, shown.value.source),
@@ -85,12 +97,37 @@ const sourceModel = computed({
         </AlertDescription>
       </Alert>
       <ProgressBar v-if="shown.source === 'live'" class="max-sm:order-last" :progress="progress" />
+      <!-- E4-04: the teams this device follows, with their place, above the ranking. -->
+      <section v-if="pinned.length" class="flex flex-col gap-2" data-testid="following">
+        <h3 class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+          {{ t('live.follow.title') }}
+        </h3>
+        <ul class="flex flex-wrap gap-2">
+          <li v-for="entry in pinned" :key="entry.team">
+            <button
+              type="button"
+              class="flex min-h-11 items-center gap-3 rounded-xl border bg-card px-3 py-2 text-left hover:bg-muted"
+              :data-team="entry.name"
+              @click="scrollTo(entry.name)"
+            >
+              <StarIcon
+                class="size-4 fill-highlight text-highlight-foreground"
+                aria-hidden="true"
+              />
+              <span class="numeral text-lg font-bold">{{ entry.rank ?? '–' }}</span>
+              <span class="font-medium">{{ entry.name }}</span>
+            </button>
+          </li>
+        </ul>
+      </section>
       <RankingTable
         :ranking="shown.ranking.result"
         :config="shown.ranking.config"
         :seconds-only="secondsOnly"
         :changes-key="`${ranking.category.id}:${shown.source}`"
         :mine="mine"
+        :followed="followed"
+        @follow="toggle"
       />
     </template>
   </div>

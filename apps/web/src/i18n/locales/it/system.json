@@ -48,6 +48,18 @@
     "review": "Approvi o rimandi i fogli di punteggio inviati dai giudici.",
     "library": "Biblioteca delle categorie",
     "comingUp": "In arrivo",
-    "quietJudge": "Le tue partite appaiono qui appena sei assegnato a un tavolo."
+    "quietJudge": "Le tue partite appaiono qui appena sei assegnato a un tavolo.",
+    "onTime": "In orario",
+    "behind": "~{minutes} min di ritardo",
+    "ahead": "~{minutes} min di anticipo",
+    "floor": "Tavoli",
+    "tableBehind": "In ritardo",
+    "table": {
+      "scoring": "Valutazione in corso",
+      "returned": "Foglio respinto",
+      "ready": "Prossimo",
+      "done": "Finito"
+    },
+    "endsAt": "Fine ~{end}"
   }
 }

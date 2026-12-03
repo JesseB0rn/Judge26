@@ -48,6 +48,18 @@
     "review": "Genehmigen Sie eingereichte Bewertungsbogen oder weisen Sie sie zurück.",
     "library": "Kategorienbibliothek",
     "comingUp": "Demnächst",
-    "quietJudge": "Deine Läufe erscheinen hier, sobald du einem Tisch zugeteilt bist."
+    "quietJudge": "Deine Läufe erscheinen hier, sobald du einem Tisch zugeteilt bist.",
+    "onTime": "Im Zeitplan",
+    "behind": "~{minutes} Min. im Verzug",
+    "ahead": "~{minutes} Min. voraus",
+    "floor": "Tische",
+    "tableBehind": "Im Rückstand",
+    "table": {
+      "scoring": "Bewertung läuft",
+      "returned": "Blatt zurückgewiesen",
+      "ready": "Als Nächstes",
+      "done": "Fertig"
+    },
+    "endsAt": "Ende ~{end}"
   }
 }
