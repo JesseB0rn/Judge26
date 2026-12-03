@@ -13,6 +13,7 @@ import {
 } from '@/test/utils'
 import * as api from '../api'
 import * as templatesApi from '@/modules/templates/api'
+import * as judgingApi from '@/modules/judging/api'
 import EventListView from '../views/EventListView.vue'
 import EventDetailView from '../views/EventDetailView.vue'
 import CompetitionDays from '../components/CompetitionDays.vue'
@@ -22,9 +23,11 @@ vi.mock('@/modules/categories/api')
 vi.mock('@/modules/teams/api')
 vi.mock('@/modules/administration/api')
 vi.mock('@/modules/templates/api')
+vi.mock('@/modules/judging/api')
 
 const mocked = vi.mocked(api)
 const templates = vi.mocked(templatesApi)
+const judging = vi.mocked(judgingApi)
 
 describe('event views', () => {
   beforeEach(() => {
@@ -36,6 +39,9 @@ describe('event views', () => {
     mocked.getEvent.mockResolvedValue(makeEvent())
     mocked.listDays.mockResolvedValue([])
     mocked.listAllDayDates.mockResolvedValue([])
+    // The Overview asks for these on mount.
+    templates.getSetupStatus.mockResolvedValue({ complete: false, steps: [] })
+    judging.getReviewCount.mockResolvedValue({ waiting: 0, events: [] })
   })
   afterEach(() => document.body.replaceChildren())
 
