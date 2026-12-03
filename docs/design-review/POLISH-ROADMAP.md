@@ -103,12 +103,12 @@ in `main.css`.
 
 ## 6. Milestones
 
-| Milestone | Name            | ANI covered            | Effort | Gate                                                    | Status      |
-| --------- | --------------- | ---------------------- | ------ | ------------------------------------------------------- | ----------- |
-| E1        | Foundation      | 70, 71, 75, 76, 84     | M      | Token and contrast tests green; light and dark reviewed | Done        |
-| E2        | Live feels live | 72, 73, 82, 85         | L      | A rehearsal with 2+ tables and the TV running           | Done        |
-| E3        | Operator craft  | 74, 77, 78, 79, 83     | M      | A new manager sets up a test event without help         | Not started |
-| E4        | Beyond paper    | 80, 81 + opportunities | L      | —                                                       | Not started |
+| Milestone | Name            | ANI covered            | Effort | Gate                                                    | Status                |
+| --------- | --------------- | ---------------------- | ------ | ------------------------------------------------------- | --------------------- |
+| E1        | Foundation      | 70, 71, 75, 76, 84     | M      | Token and contrast tests green; light and dark reviewed | Done                  |
+| E2        | Live feels live | 72, 73, 82, 85         | L      | A rehearsal with 2+ tables and the TV running           | Built; rehearsal open |
+| E3        | Operator craft  | 74, 77, 78, 79, 83     | M      | A new manager sets up a test event without help         | Not started           |
+| E4        | Beyond paper    | 80, 81 + opportunities | L      | —                                                       | Not started           |
 
 E1 first: it changes shared tokens and primitives, so later work is built on them once. E2
 and E3 can run in parallel after gate 1. Effort sizes are relative estimates.
@@ -157,7 +157,7 @@ exist and that the reduced-motion block overrides them.
 
 ### E2 – Live feels live
 
-**Done.** E2-01 to E2-04. [TV 1080p](screenshots/polish/after/tv--1080p.png) ·
+**Built.** E2-01 to E2-04; the gate (a rehearsal with two or more tables and the TV) is still open. [TV 1080p](screenshots/polish/after/tv--1080p.png) ·
 [TV 720p](screenshots/polish/after/tv--720p.png) ·
 [live indicator](screenshots/polish/after/live-indicator--phone.png)
 
