@@ -157,7 +157,7 @@ exist and that the reduced-motion block overrides them.
 
 ### E2 – Live feels live
 
-**In progress.** E2-01 and E2-02 done. [TV 1080p](screenshots/polish/after/tv--1080p.png) ·
+**In progress.** E2-01, E2-02 and E2-03 done. [TV 1080p](screenshots/polish/after/tv--1080p.png) ·
 [TV 720p](screenshots/polish/after/tv--720p.png) ·
 [live indicator](screenshots/polish/after/live-indicator--phone.png)
 
@@ -169,7 +169,16 @@ exist and that the reduced-motion block overrides them.
   (`tvRankingFontPx`, same row model as `tvRowsPerPage`; a test proves the page never
   outgrows the screen). One line per team: the school is cut before the team name, headers do
   not wrap. "provisional" on every row became a quiet `*`, explained once in the footer.
-  Not done: flashing a new best (E2-03, with the rank motion).
+- **E2-03:** `rankings/changes.ts` remembers each ranking per category and source for the
+  page, so the TV's slide rotation does not lose a change; the first load is the baseline.
+  For 10 s a moved team shows ▲ 2 / ▼ 1 beside its rank, and a team whose ranked value changed
+  glows in Scoreboard Yellow, fading out (an inset shadow on the cells). Rows glide to their
+  new place on the TV, the public page and the admin ranking (not on snapshots, nor while an
+  unsaved config is previewed). Rank 1 reads "Leader" in the Decided column (ANI-85).
+  [TV](screenshots/polish/after/tv-rank-change--720p.png) ·
+  [phone](screenshots/polish/after/live-rank-change--phone.png). Not done: deltas against the
+  last published snapshot in the admin view; the marks compare with what this screen last
+  showed.
 
 | ID    | Task                   | Acceptance criteria                                                                           | ANI    | Priority |
 | ----- | ---------------------- | --------------------------------------------------------------------------------------------- | ------ | -------- |
@@ -203,5 +212,5 @@ exist and that the reduced-motion block overrides them.
 - Web notifications for "follow a team": many spectators are children; this needs a consent decision.
 - Do the D-series follow-ups (rounds form reset, flaky specs) go ahead of E2? `ranking.spec.ts`
   failed once more in this work, as that follow-up predicts.
-- Bundle the full Inter build (all OpenType features: slashed zero, disambiguation) instead
-  of the fontsource subset? It adds a dependency and a larger font file.
+- ~~Bundle the full Inter build for the slashed zero and disambiguation?~~ Decided
+  2026-12-03: no; the fontsource subset stays.

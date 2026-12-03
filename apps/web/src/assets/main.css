@@ -330,6 +330,24 @@
   opacity: 0;
 }
 
+/*
+ * E2-03 (ANI-72): a row whose score just changed glows in Scoreboard Yellow ("happening now")
+ * and fades over 10 s, the time a change stays marked (CHANGE_HOLD_MS in rankings/changes.ts).
+ * An inset shadow on the cells: it paints over a row's background and keeps the rounded ends
+ * (an animated cell background left Chrome's row background unpainted when it ended).
+ */
+@keyframes j-flash {
+  from {
+    box-shadow: inset 0 0 0 100vmax color-mix(in oklab, var(--highlight) 38%, transparent);
+  }
+  to {
+    box-shadow: inset 0 0 0 100vmax transparent;
+  }
+}
+.j-flash > td {
+  animation: j-flash 10s var(--ease-standard);
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-base: var(--motion-fast);

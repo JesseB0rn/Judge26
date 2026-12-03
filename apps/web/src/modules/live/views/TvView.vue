@@ -310,6 +310,7 @@ const title = computed(() => {
           :page="slide.page"
           :per-page="rowsPerPage"
           :seconds-only="!!event.data.value?.event.time_seconds_only"
+          :changes-key="`${slide.category}:${slideRanking.picked.source}`"
         />
       </div>
 

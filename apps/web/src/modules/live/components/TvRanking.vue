@@ -3,6 +3,8 @@ import { t } from '@/i18n'
 import { computed } from 'vue'
 import { decimalsOfResolution } from '@judge26/ranking-engine'
 import { formatValue } from '@/modules/rankings/lib'
+import { useRankChanges } from '@/modules/rankings/changes'
+import RankMove from '@/modules/rankings/components/RankMove.vue'
 import { pageOf } from '../lib'
 import type { PublicTeam, PublishedRanking } from '../types'
 
@@ -14,7 +16,13 @@ const props = defineProps<{
   perPage: number
   /** Run times as seconds only instead of minutes:seconds. */
   secondsOnly?: boolean
+  /** E2-03: the category, under which changes of this ranking are tracked across slides. */
+  changesKey?: string
 }>()
+const { change } = useRankChanges(
+  () => props.changesKey,
+  () => props.ranking.result.entries,
+)
 
 const rows = computed(() => pageOf(props.ranking.result.entries, props.page, props.perPage))
 const keys = computed(() => props.ranking.result.keys)
@@ -55,11 +63,13 @@ const decimals = computed(() => decimalsOfResolution(props.ranking.config.timeRe
         v-for="entry in rows"
         :key="entry.team"
         class="bg-slate-800/70"
+        :class="change(entry.team)?.scored && 'j-flash'"
         :data-team="entry.name"
         data-testid="tv-ranking-row"
       >
         <td class="rounded-l-lg px-4 py-[0.35em] font-bold tabular-nums">
-          {{ entry.rank ?? '–' }}<span v-if="entry.shared" class="text-slate-400">=</span>
+          {{ entry.rank ?? '–' }}<span v-if="entry.shared" class="text-slate-400">=</span
+          ><RankMove tv :change="change(entry.team)" />
         </td>
         <!-- E2-02: one line per team; a long school name is cut, never wrapped (rows keep their height). -->
         <td class="w-full max-w-0 px-4 py-[0.35em]">

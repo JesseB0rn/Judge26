@@ -87,6 +87,7 @@ const sourceModel = computed({
         :ranking="shown.ranking.result"
         :config="shown.ranking.config"
         :seconds-only="secondsOnly"
+        :changes-key="`${ranking.category.id}:${shown.source}`"
       />
     </template>
   </div>

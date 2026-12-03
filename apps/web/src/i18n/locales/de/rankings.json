@@ -131,7 +131,11 @@
     "decided": "Entschieden",
     "shared": "Geteilter Rang",
     "missingResults": "Einige Rundenresultate fehlen",
-    "explain": "{team} erklären"
+    "explain": "{team} erklären",
+    "leader": "Spitze",
+    "movedUp": "{n} nach oben",
+    "movedDown": "{n} nach unten",
+    "scored": "neues Resultat"
   },
   "matrix": {
     "resultsOf": "Resultate von {team} in {round}",

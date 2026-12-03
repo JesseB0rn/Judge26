@@ -6,7 +6,6 @@ import { decimalsOfResolution, type Ranking, type RankingConfig } from '@judge26
 import { Button } from '@/components/ui/button'
 import {
   Table,
-  TableBody,
   TableCell,
   TableEmpty,
   TableHead,
@@ -15,6 +14,8 @@ import {
 } from '@/components/ui/table'
 import { formatValue } from '../lib'
 import ResultTree from './ResultTree.vue'
+import RankMove from './RankMove.vue'
+import { useRankChanges } from '../changes'
 
 /** Ranking with key values, tie-break information and per-team explanations. */
 const props = defineProps<{
@@ -22,7 +23,17 @@ const props = defineProps<{
   config: RankingConfig
   /** Run times as seconds only instead of minutes:seconds. */
   secondsOnly?: boolean
+  /**
+   * E2-03: for a ranking that updates live, a stable key (the category) under which its changes
+   * are tracked: rows glide to their new place, a move shows ▲/▼, a new score glows. Leave it
+   * out for fixed rankings such as snapshots.
+   */
+  changesKey?: string
 }>()
+const { change } = useRankChanges(
+  () => props.changesKey,
+  () => props.ranking.entries,
+)
 // Times as precise as the ranking used them (the event's precision, M10-19/M10-20).
 const decimals = computed(() => decimalsOfResolution(props.config.timeResolutionMs))
 const expanded = ref(new Set<string>())
@@ -39,9 +50,11 @@ const sources = () => [
     props.config.ranking.keys.map((k) => ('calc' in k.source ? k.source.calc : k.source.round)),
   ),
 ]
-const decided = (d: number | 'name' | null) =>
+const decided = (d: number | 'name' | null, rank: number | null) =>
   d === null
-    ? ''
+    ? rank === 1
+      ? t('rankings.table.leader')
+      : ''
     : d === 'name'
       ? t('rankings.table.byName')
       : t('rankings.table.by', { key: props.ranking.keys[d]?.label ?? '' })
@@ -67,12 +80,19 @@ const decided = (d: number | 'name' | null) =>
         >
       </TableRow>
     </TableHeader>
-    <TableBody>
+    <!-- E2-03: a TransitionGroup body, so rows that change place glide there (FLIP). -->
+    <TransitionGroup
+      tag="tbody"
+      name="j-list"
+      data-slot="table-body"
+      class="[&_tr:last-child]:border-0"
+    >
       <template v-for="entry in ranking.entries" :key="entry.team">
-        <TableRow :data-team="entry.name">
+        <TableRow :data-team="entry.name" :class="change(entry.team)?.scored && 'j-flash'">
           <TableCell class="font-semibold tabular-nums" data-testid="rank">
             {{ entry.rank ?? '–'
-            }}<span v-if="entry.shared" :title="t('rankings.table.shared')">=</span>
+            }}<span v-if="entry.shared" :title="t('rankings.table.shared')">=</span
+            ><RankMove :change="change(entry.team)" />
           </TableCell>
           <TableCell>
             {{ entry.name }}
@@ -108,7 +128,7 @@ const decided = (d: number | 'name' | null) =>
             {{ formatValue(value, ranking.keys[i]!.field, decimals, secondsOnly) }}
           </TableCell>
           <TableCell class="hidden text-muted-foreground md:table-cell">{{
-            decided(entry.decidedBy)
+            decided(entry.decidedBy, entry.rank)
           }}</TableCell>
           <TableCell>
             <Button
@@ -137,9 +157,9 @@ const decided = (d: number | 'name' | null) =>
           </TableCell>
         </TableRow>
       </template>
-      <TableEmpty v-if="!ranking.entries.length" :colspan="ranking.keys.length + 4">{{
+      <TableEmpty v-if="!ranking.entries.length" key="empty" :colspan="ranking.keys.length + 4">{{
         t('live.tv.noTeams')
       }}</TableEmpty>
-    </TableBody>
+    </TransitionGroup>
   </Table>
 </template>
