@@ -664,6 +664,23 @@ describe('ScoreGameView', () => {
       expect(again.wrapper.find('[data-testid=step-sheet]').exists()).toBe(true)
     })
 
+    it('the next step starts at the top of the card, below the sticky header', async () => {
+      const { wrapper } = await mountGame()
+      await click(buttonByText('Step by step'))
+      const sheet = wrapper.get('[data-testid=step-sheet]').element as HTMLElement
+      const scroll = vi.fn<(arg?: boolean | ScrollIntoViewOptions) => void>()
+      sheet.scrollIntoView = scroll
+      // Scrolled down past the top of the card, as after answering a long criterion.
+      vi.spyOn(sheet, 'getBoundingClientRect').mockReturnValue({ top: -400 } as DOMRect)
+      await click(wrapper.get('[data-testid=step-next]').element as HTMLElement)
+      expect(scroll).toHaveBeenCalledWith(expect.objectContaining({ block: 'start' }))
+      // Card top already visible: the page stays put.
+      scroll.mockClear()
+      vi.spyOn(sheet, 'getBoundingClientRect').mockReturnValue({ top: 200 } as DOMRect)
+      await click(wrapper.get('[data-testid=step-next]').element as HTMLElement)
+      expect(scroll).not.toHaveBeenCalled()
+    })
+
     it('M10-05: the last step is a summary that leads to the submit dialog', async () => {
       const { wrapper } = await mountGame()
       await score(wrapper)

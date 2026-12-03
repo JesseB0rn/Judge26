@@ -292,11 +292,13 @@ function setManualPoints(raw: string | number) {
         class="sticky top-0 z-20 -mx-4 border-b bg-background px-4 py-3 shadow-[0_4px_16px_rgb(0_0_0/0.04)]"
         data-testid="game-header"
       >
-        <div class="flex items-start gap-4">
-          <div class="min-w-0 flex-1">
+        <!-- Name and score side by side; the status chips use the full width below them, so
+             on a phone the name is not squeezed into a narrow column (M10-04). -->
+        <div class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 sm:gap-x-4">
+          <div class="min-w-0">
             <!-- M10-04: the whole name, wrapped, never cut off. -->
             <h1
-              class="text-2xl font-bold tracking-tight break-words hyphens-auto sm:text-3xl"
+              class="text-2xl leading-tight font-bold tracking-tight break-words hyphens-auto sm:text-3xl"
               data-testid="team-name"
             >
               {{ p.team.name }}
@@ -304,59 +306,61 @@ function setManualPoints(raw: string | number) {
             <p class="text-base text-muted-foreground" data-testid="game-context">
               {{ context }}<template v-if="day"> · {{ day }}</template>
             </p>
-            <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <!-- M10-01: the table, so the judge does not get lost. -->
+          </div>
+          <div class="flex items-start gap-2 sm:gap-4">
+            <!-- M10-03: the recorded run time next to the points, in the event's precision. -->
+            <div
+              v-if="s.input.value.outcome === 'completed' && s.input.value.time_ms > 0"
+              class="flex flex-col items-end rounded-xl border-2 border-foreground/30 px-3 py-1.5"
+            >
+              <span class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">{{
+                t('judging.time')
+              }}</span>
               <span
-                v-if="p.table"
-                class="inline-flex items-center gap-1 rounded-full border-2 border-foreground/70 px-3 py-0.5 text-sm font-semibold"
-                data-testid="sheet-table"
-                ><MapPinIcon class="size-3.5" aria-hidden="true" />{{ p.table.name }}</span
+                class="font-mono text-3xl leading-none font-bold tabular-nums"
+                data-testid="header-time"
+                >{{ formatTime(s.input.value.time_ms, decimals, secondsOnly) }}</span
               >
-              <ScoreStateBadge :state="state" size="lg" />
+            </div>
+            <div
+              class="flex min-w-24 flex-col items-end rounded-xl border-2 px-3 py-1.5"
+              :class="
+                state === 'final'
+                  ? 'border-success-edge bg-success-surface text-success-ink'
+                  : 'border-highlight bg-highlight text-highlight-foreground'
+              "
+            >
+              <!-- The scoreboard: Scoreboard Yellow marks what is happening now (ANI-60). -->
+              <span class="text-xs font-semibold tracking-wider uppercase">{{
+                t('judging.sheet.total')
+              }}</span>
               <span
-                v-if="s.correcting.value"
-                class="rounded-full border border-accent-edge bg-accent-surface px-3 py-1 text-sm font-medium text-accent-ink"
-                >{{ t('judging.sheet.correcting') }}</span
+                class="text-5xl leading-none font-bold tabular-nums"
+                data-testid="live-total"
+                aria-live="polite"
+                >{{ s.total.value ?? '–' }}</span
               >
-              <SaveIndicator
-                v-if="s.editable.value && !s.correcting.value"
-                :state="s.saveState.value"
-                :error="s.saveError.value"
-              />
             </div>
           </div>
-          <!-- M10-03: the recorded run time next to the points, in the event's precision. -->
-          <div
-            v-if="s.input.value.outcome === 'completed' && s.input.value.time_ms > 0"
-            class="flex flex-col items-end rounded-xl border-2 border-foreground/30 px-3 py-1.5"
-          >
-            <span class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">{{
-              t('judging.time')
-            }}</span>
+          <div class="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <!-- M10-01: the table, so the judge does not get lost. -->
             <span
-              class="font-mono text-3xl leading-none font-bold tabular-nums"
-              data-testid="header-time"
-              >{{ formatTime(s.input.value.time_ms, decimals, secondsOnly) }}</span
+              v-if="p.table"
+              class="inline-flex items-center gap-1 rounded-full border-2 border-foreground/70 px-3 py-0.5 text-sm font-semibold"
+              data-testid="sheet-table"
+              ><MapPinIcon class="size-3.5" aria-hidden="true" />{{ p.table.name }}</span
             >
-          </div>
-          <div
-            class="flex min-w-24 flex-col items-end rounded-xl border-2 px-3 py-1.5"
-            :class="
-              state === 'final'
-                ? 'border-success-edge bg-success-surface text-success-ink'
-                : 'border-highlight bg-highlight text-highlight-foreground'
-            "
-          >
-            <!-- The scoreboard: Scoreboard Yellow marks what is happening now (ANI-60). -->
-            <span class="text-xs font-semibold tracking-wider uppercase">{{
-              t('judging.sheet.total')
-            }}</span>
+            <ScoreStateBadge :state="state" size="lg" />
             <span
-              class="text-5xl leading-none font-bold tabular-nums"
-              data-testid="live-total"
-              aria-live="polite"
-              >{{ s.total.value ?? '–' }}</span
+              v-if="s.correcting.value"
+              class="rounded-full border border-accent-edge bg-accent-surface px-3 py-1 text-sm font-medium text-accent-ink"
+              >{{ t('judging.sheet.correcting') }}</span
             >
+            <SaveIndicator
+              v-if="s.editable.value && !s.correcting.value"
+              :state="s.saveState.value"
+              :error="s.saveError.value"
+            />
           </div>
         </div>
       </header>
