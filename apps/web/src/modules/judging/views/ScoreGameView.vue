@@ -31,6 +31,7 @@ import { useLiveUpdates } from '@/modules/live/useLiveUpdates'
 import { cachePage, installAutoSync } from '../drafts'
 import { formatTime, gateExplanation, gateLabel, scoreState } from '../lib'
 import { useScoreSheet } from '../useScoreSheet'
+import { useWakeLock } from '@/shared/device'
 import OutcomePicker from '../components/OutcomePicker.vue'
 import ProgramNameField from '../components/ProgramNameField.vue'
 import ReasonDialog from '../components/ReasonDialog.vue'
@@ -40,6 +41,7 @@ import ScoreHistory from '../components/ScoreHistory.vue'
 import ScoreStateBadge from '../components/ScoreStateBadge.vue'
 import StopwatchPanel from '../components/StopwatchPanel.vue'
 import SubmitDialog from '../components/SubmitDialog.vue'
+import SubmittedMoment from '../components/SubmittedMoment.vue'
 import StepSheet from '../components/StepSheet.vue'
 import type { TeamSignOff } from '../types'
 
@@ -50,6 +52,8 @@ import type { TeamSignOff } from '../types'
  */
 const props = defineProps<{ id: string }>()
 const s = useScoreSheet(props.id)
+// E4-01 (ANI-81): the screen stays on while a run is timed.
+useWakeLock(() => s.watchPhase.value === 'running')
 const p = computed(() => s.payload.value)
 /** Decimals of the event's run times (M10-19). */
 const decimals = computed(() => p.value?.event.time_decimals ?? 0)
@@ -201,10 +205,16 @@ async function confirmSubmit(signOff: TeamSignOff | undefined) {
   if (await s.submit(signOff)) {
     submitOpen.value = false
     showMissing.value = false
-    toast.success(t('judging.sheet.submittedTeam', { team: p.value?.team.name ?? '' }))
-    // The next open item is marked on the dashboard (M10-02).
-    if (afterSubmit.value) await router.push(afterSubmit.value)
+    // E2-04 (ANI-82): the "Submitted" moment, then on to the list (SubmittedMoment, momentDone).
+    moment.value = { team: p.value?.team.name ?? '', total: s.total.value ?? null }
   } else submitOpen.value = false
+}
+
+const moment = ref<{ team: string; total: number | null }>()
+async function momentDone() {
+  moment.value = undefined
+  // The next open item is marked on the dashboard (M10-02).
+  if (afterSubmit.value) await router.push(afterSubmit.value)
 }
 
 // After a review decision the head judge's next task is the next sheet in the queue, so the
@@ -320,11 +330,9 @@ function setManualPoints(raw: string | number) {
               <span class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">{{
                 t('judging.time')
               }}</span>
-              <span
-                class="font-mono text-3xl leading-none font-bold tabular-nums"
-                data-testid="header-time"
-                >{{ formatTime(s.input.value.time_ms, decimals, secondsOnly) }}</span
-              >
+              <span class="display-number text-3xl font-bold" data-testid="header-time">{{
+                formatTime(s.input.value.time_ms, decimals, secondsOnly)
+              }}</span>
             </div>
             <div
               class="flex min-w-24 flex-col items-end rounded-xl border-2 px-3 py-1.5"
@@ -339,7 +347,7 @@ function setManualPoints(raw: string | number) {
                 t('judging.sheet.total')
               }}</span>
               <span
-                class="text-5xl leading-none font-bold tabular-nums"
+                class="display-number text-5xl font-bold"
                 data-testid="live-total"
                 aria-live="polite"
                 >{{ s.total.value ?? '–' }}</span
@@ -357,7 +365,7 @@ function setManualPoints(raw: string | number) {
             <ScoreStateBadge :state="state" size="lg" />
             <span
               v-if="s.correcting.value"
-              class="rounded-full border border-accent-edge bg-accent-surface px-3 py-1 text-sm font-medium text-accent-ink"
+              class="rounded-full border border-note-edge bg-note-surface px-3 py-1 text-sm font-medium text-note-ink"
               >{{ t('judging.sheet.correcting') }}</span
             >
             <SaveIndicator
@@ -662,7 +670,7 @@ function setManualPoints(raw: string | number) {
 
             <!-- Head judge: correct a final score. -->
             <template v-else-if="s.correcting.value">
-              <span class="w-full text-sm text-accent-ink sm:w-auto sm:flex-1">
+              <span class="w-full text-sm text-note-ink sm:w-auto sm:flex-1">
                 {{ t('judging.sheet.correctingHint') }}
               </span>
               <!-- Phones: the cross alone, so Save correction keeps one row in German and French. -->
@@ -751,5 +759,6 @@ function setManualPoints(raw: string | number) {
         @confirm="mulligan"
       />
     </template>
+    <SubmittedMoment v-if="moment" :team="moment.team" :total="moment.total" @done="momentDone" />
   </div>
 </template>

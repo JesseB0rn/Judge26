@@ -23,7 +23,9 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import FilterChips from '@/shared/components/FilterChips.vue'
+import IssueMark from './IssueMark.vue'
 import type { Board, BoardTable } from '../api'
+import type { CardIssues } from '@/modules/scheduling/lib'
 import {
   dividerMove,
   endOf,
@@ -49,7 +51,16 @@ import { useBoardDrag, type DragPayload, type DropTarget } from '../useBoardDrag
  * `busy` (a write is running) pauses editing without changing the layout: removing controls
  * while saving shifted the board and made its scroll position jump (M10-26).
  */
-const props = defineProps<{ board: Board; scope: Scope; editable: boolean; busy?: boolean }>()
+const props = defineProps<{
+  board: Board
+  scope: Scope
+  editable: boolean
+  busy?: boolean
+  /** E3-04 (ANI-79): schedule conflicts, shown on the card they concern. */
+  issues?: CardIssues
+}>()
+const teamIssues = (id: string) => props.issues?.teams[id] ?? []
+const tableIssues = (id: string) => props.issues?.tables[id] ?? []
 const emit = defineEmits<{
   moveTeam: [team: string, table: string, index: number]
   moveTeams: [teams: string[], table: string, index: number]
@@ -331,9 +342,14 @@ function nextOf(groupIndex: number, tableIndex: number) {
             class="flex items-center gap-1 rounded-md border px-2 py-1 text-sm select-none outline-none focus-visible:ring-2 focus-visible:ring-ring"
             :class="[
               editable ? 'cursor-grab touch-none' : '',
-              selected.has(team.id) ? 'border-ring bg-ring/15' : 'bg-background',
+              selected.has(team.id)
+                ? 'border-ring bg-ring/15'
+                : teamIssues(team.id).length
+                  ? 'border-warning-edge bg-warning-surface'
+                  : 'bg-background',
               isDragged(team.id) ? 'opacity-40' : '',
             ]"
+            :data-team-id="team.id"
             role="option"
             :tabindex="editable ? 0 : -1"
             :aria-selected="selected.has(team.id)"
@@ -344,6 +360,7 @@ function nextOf(groupIndex: number, tableIndex: number) {
             @keydown.space.prevent="onTrayClick($event, team.id)"
           >
             <span class="min-w-0 flex-1 truncate">{{ team.name }}</span>
+            <IssueMark :reasons="teamIssues(team.id)" />
             <span class="text-xs text-muted-foreground">{{
               board.categories.find((c) => c.id === team.category)?.code
             }}</span>
@@ -443,9 +460,13 @@ function nextOf(groupIndex: number, tableIndex: number) {
           data-testid="category-group"
         >
           <!-- Category divider (M8-27) -->
+          <!-- E3-04 (ANI-79): a lane is as wide as what it holds; an empty category is one line. -->
           <div
-            class="flex w-14 shrink-0 flex-col items-center gap-2 rounded-md bg-muted px-1 py-2"
+            class="flex shrink-0 items-center gap-2 rounded-md py-2"
             :class="[
+              group.tables.length
+                ? 'min-w-14 flex-col bg-muted px-1.5'
+                : 'flex-row border border-dashed px-3 text-muted-foreground',
               editable && g > 0 ? 'cursor-grab touch-none select-none' : '',
               drag?.active && drag.payload.kind === 'divider' && drag.payload.group === g
                 ? 'opacity-50'
@@ -462,17 +483,31 @@ function nextOf(groupIndex: number, tableIndex: number) {
               and for screen readers.
             -->
             <span
-              class="text-center text-sm leading-tight font-semibold break-all"
+              class="text-center text-sm leading-tight font-semibold whitespace-nowrap text-foreground"
               :title="group.category?.name"
               :aria-label="group.category?.name"
               >{{ group.category?.code ?? t('board.unsorted') }}</span
             >
+            <template v-if="!group.tables.length && group.category">
+              <span class="text-sm whitespace-nowrap">{{ t('board.noTables') }}</span>
+              <Button
+                v-if="editable"
+                variant="outline"
+                size="sm"
+                :disabled="busy"
+                :aria-label="t('board.addTableTo', { category: group.category.name })"
+                data-testid="add-first-table"
+                @pointerdown.stop
+                @click="emit('addTable', group.category.id)"
+                ><PlusIcon /> {{ t('board.addTable') }}</Button
+              >
+            </template>
             <DropdownMenu v-if="editable && group.category">
               <DropdownMenuTrigger as-child>
                 <Button
                   variant="ghost"
                   size="icon-xs"
-                  class="mt-auto"
+                  :class="group.tables.length ? 'mt-auto' : ''"
                   :disabled="busy"
                   :aria-label="t('board.categoryActions', { category: group.category.name })"
                   @pointerdown.stop
@@ -506,6 +541,7 @@ function nextOf(groupIndex: number, tableIndex: number) {
             class="flex w-52 shrink-0 flex-col gap-2 rounded-lg border p-2"
             :class="[
               table.active ? '' : 'opacity-60',
+              tableIssues(table.id).length ? 'border-warning-edge' : '',
               zoneClass((t) => t.kind === 'column' && t.before === table.id),
             ]"
             data-drop="column"
@@ -515,6 +551,7 @@ function nextOf(groupIndex: number, tableIndex: number) {
           >
             <header class="flex items-center gap-1">
               <h3 class="min-w-0 flex-1 truncate font-semibold">{{ table.name }}</h3>
+              <IssueMark :reasons="tableIssues(table.id)" />
               <span v-if="!table.active" class="text-xs text-destructive">{{
                 t('board.inactive')
               }}</span>
@@ -643,8 +680,10 @@ function nextOf(groupIndex: number, tableIndex: number) {
                       ? 'cursor-grab touch-none'
                       : '',
                     isDragged(teamId) ? 'opacity-40' : '',
+                    teamIssues(teamId).length ? 'border-warning-edge bg-warning-surface' : '',
                   ]"
                   data-team-slot
+                  :data-team-id="teamId"
                   :data-team="teamsById.get(teamId)?.name"
                   @pointerdown="startTeam($event, teamId, table.id, table)"
                 >
@@ -652,6 +691,7 @@ function nextOf(groupIndex: number, tableIndex: number) {
                   <span class="min-w-0 flex-1 truncate">{{
                     teamsById.get(teamId)?.name ?? '?'
                   }}</span>
+                  <IssueMark :reasons="teamIssues(teamId)" />
                   <LockIcon
                     v-if="isLocked(board, teamId, table, scope)"
                     class="size-3.5 text-muted-foreground"
@@ -715,7 +755,7 @@ function nextOf(groupIndex: number, tableIndex: number) {
 
           <!-- Add a table at the end of the group (M8-26) -->
           <button
-            v-if="editable && group.category"
+            v-if="editable && group.category && group.tables.length"
             type="button"
             class="flex w-10 pointer-coarse:w-11 shrink-0 items-center justify-center rounded-lg border border-dashed text-muted-foreground hover:bg-muted disabled:opacity-50"
             :disabled="busy"

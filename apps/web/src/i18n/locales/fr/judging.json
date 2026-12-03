@@ -50,7 +50,11 @@
   "review": {
     "waiting": "En attente de contrôle",
     "nothingWaiting": "Rien n’attend de contrôle.",
-    "noEvents": "Vous ne contrôlez les scores d’aucun événement."
+    "noEvents": "Vous ne contrôlez les scores d’aucun événement.",
+    "comingNext": "Aucun match n’est en cours de notation. | Un match est encore en cours de notation ; sa feuille arrive ici quand l’arbitre la soumet. | {count} matchs sont encore en cours de notation ; leurs feuilles arrivent ici quand les arbitres les soumettent.",
+    "allFinal": "Tous les matchs de cet événement sont définitifs.",
+    "noGames": "Cet événement n’a pas encore de matchs.",
+    "showProgress": "Afficher les notations en cours"
   },
   "save": {
     "saving": "Enregistrement…",
@@ -105,6 +109,8 @@
     "offline": "Pas de connexion. La liste enregistrée sur cet appareil est affichée.",
     "pending": "Aucune feuille de score n’attend d’être envoyée. | Une feuille de score enregistrée sur cet appareil attend d’être envoyée. | {count} feuilles de score enregistrées sur cet appareil attendent d’être envoyées.",
     "upNext": "À suivre",
+    "released": "Tour libéré",
+    "releasedGo": "La notation est ouverte. Touchez pour commencer.",
     "check": "Contrôler",
     "score": "Évaluer",
     "allDone": "Toutes les manches ici sont évaluées.",

@@ -65,7 +65,10 @@
     "doneForToday": "Finito per oggi",
     "games": "{done} / {total} manche",
     "noGames": "Nessuna manche in questo giorno.",
-    "fullscreen": "Schermo intero"
+    "fullscreen": "Schermo intero",
+    "provisionalLegend": "* provvisorio: mancano risultati di turno",
+    "place": "Posto {rank}",
+    "podium": "Podio"
   },
   "tabs": {
     "rankings": "Classifiche",
@@ -81,5 +84,22 @@
     "label": "Codice QR della classifica in diretta",
     "caption": "Classifica in diretta"
   },
-  "rankedBy": "Classifica per {keys}"
+  "rankedBy": "Classifica per {keys}",
+  "share": {
+    "title": "Immagini di condivisione",
+    "description": "L’immagine che un link alle pagine live mostra nelle app di chat e nei social network: una per l’evento, una per categoria con il suo podio ufficiale. L’immagine di una categoria si aggiorna quando ne pubblichi la classifica.",
+    "notPublic": "Le immagini di condivisione vengono create quando l’evento è pubblicato.",
+    "update": "Aggiorna le immagini",
+    "updated": "Immagini di condivisione aggiornate.",
+    "eventCard": "Evento",
+    "none": "Nessuna immagine",
+    "alt": "Immagine di condivisione: {name}",
+    "live": "Risultati live",
+    "podium": "Podio ufficiale",
+    "follow": "Segui la classifica dal vivo"
+  },
+  "follow": {
+    "title": "Seguiti",
+    "toggle": "Segui {team}"
+  }
 }

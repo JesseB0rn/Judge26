@@ -44,10 +44,10 @@
   --color-danger-surface: var(--danger-surface);
   --color-danger-edge: var(--danger-edge);
   --color-danger-ink: var(--danger-ink);
-  --color-accent: var(--accent);
-  --color-accent-surface: var(--accent-surface);
-  --color-accent-edge: var(--accent-edge);
-  --color-accent-ink: var(--accent-ink);
+  --color-note: var(--note);
+  --color-note-surface: var(--note-surface);
+  --color-note-edge: var(--note-edge);
+  --color-note-ink: var(--note-ink);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
@@ -75,10 +75,26 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/*
+ * E1-02 (ANI-71 in docs/design-review/POLISH-ROADMAP.md): motion. Two easings as Tailwind
+ * utilities (`ease-standard`, `ease-spring`) and three durations as properties below. Use the
+ * `j-*` transition classes at the end of this file rather than inventing timings per screen.
+ */
+@theme {
+  /* Settles quickly, no overshoot: page and list changes. */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  /* One small overshoot: a confirmation landing. */
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+}
+
 :root {
   /* Native controls, scrollbars and form fields follow the appearance too (D1-05). */
   color-scheme: light dark;
   --radius: 0.625rem;
+  /* Motion (E1-02): exits and small state changes, entrances, things that travel. */
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-slow: 320ms;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -113,6 +129,9 @@
   /*
    * Status tones (D1-05, ANI-11): <tone>-surface, -edge and -ink for callouts and badges,
    * <tone> for colored text and strong outlines on the page (≥ 4.5:1 on background).
+   * `note` (violet) marks neutral but distinct information: the program, the draw, a pending
+   * check. It was called `accent` and overwrote shadcn's hover/focus `--accent` above, so
+   * focused menu items turned violet (E1-01, ANI-70 in docs/design-review/POLISH-ROADMAP.md).
    */
   --warning: var(--color-amber-700);
   --warning-surface: var(--color-amber-50);
@@ -130,10 +149,10 @@
   --danger-surface: var(--color-red-50);
   --danger-edge: var(--color-red-300);
   --danger-ink: var(--color-red-950);
-  --accent: var(--color-violet-700);
-  --accent-surface: var(--color-violet-50);
-  --accent-edge: var(--color-violet-300);
-  --accent-ink: var(--color-violet-950);
+  --note: var(--color-violet-700);
+  --note-surface: var(--color-violet-50);
+  --note-edge: var(--color-violet-300);
+  --note-ink: var(--color-violet-950);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -173,42 +192,48 @@
     --danger-surface: color-mix(in oklab, var(--color-red-400) 14%, var(--background));
     --danger-edge: color-mix(in oklab, var(--color-red-400) 45%, var(--background));
     --danger-ink: var(--color-red-100);
-    --accent: var(--color-violet-300);
-    --accent-surface: color-mix(in oklab, var(--color-violet-400) 14%, var(--background));
-    --accent-edge: color-mix(in oklab, var(--color-violet-400) 45%, var(--background));
-    --accent-ink: var(--color-violet-100);
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    /* 7.9:1 on background, 7.1:1 on card; dark text on it 7.9:1. */
-    --primary: oklch(0.72 0.14 266);
-    --primary-foreground: oklch(0.145 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
+    --note: var(--color-violet-300);
+    --note-surface: color-mix(in oklab, var(--color-violet-400) 14%, var(--background));
+    --note-edge: color-mix(in oklab, var(--color-violet-400) 45%, var(--background));
+    --note-ink: var(--color-violet-100);
+    /*
+     * E1-04 (ANI-76): blue-black, tinted toward Field Blue (hue 266), in three elevation
+     * steps: page < raised (card) < overlay (popover, menus, dialogs). In the dark, a surface
+     * that is closer reads lighter; shadows barely show.
+     */
+    --background: oklch(0.16 0.014 266);
+    --foreground: oklch(0.97 0.004 266);
+    --card: oklch(0.205 0.016 266);
+    --card-foreground: oklch(0.97 0.004 266);
+    --popover: oklch(0.245 0.018 266);
+    --popover-foreground: oklch(0.97 0.004 266);
+    /* 7.05:1 on background, 6.51:1 on card; dark text on it 7.05:1. More saturated than
+     * before (was 0.72 0.14), so buttons keep their weight (E1-04). */
+    --primary: oklch(0.7 0.165 266);
+    --primary-foreground: oklch(0.16 0.014 266);
+    --secondary: oklch(0.28 0.018 266);
+    --secondary-foreground: oklch(0.97 0.004 266);
+    --muted: oklch(0.28 0.018 266);
+    --muted-foreground: oklch(0.74 0.014 266);
+    --accent: oklch(0.3 0.02 266);
+    --accent-foreground: oklch(0.97 0.004 266);
     --destructive: oklch(0.704 0.191 22.216);
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
-    /* 3.14:1 on background, 3.23:1 on card. */
+    /* 3.17:1 on background, 3.22:1 on card. */
     --input-border: oklch(1 0 0 / 35%);
-    /* The ring-ring/70 halo: 4.20:1 on background. */
-    --ring: oklch(0.708 0 0);
+    /* The ring-ring/70 halo: 4.33:1 on background. */
+    --ring: oklch(0.72 0.014 266);
     --chart-1: oklch(0.488 0.243 264.376);
     --chart-2: oklch(0.696 0.17 162.48);
     --chart-3: oklch(0.769 0.188 70.08);
     --chart-4: oklch(0.627 0.265 303.9);
     --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
+    --sidebar: oklch(0.205 0.016 266);
     --sidebar-foreground: oklch(0.985 0 0);
     --sidebar-primary: oklch(0.488 0.243 264.376);
     --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent: oklch(0.3 0.02 266);
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.556 0 0);
@@ -234,6 +259,28 @@
   }
 }
 
+/*
+ * E1-03 (ANI-75 in docs/design-review/POLISH-ROADMAP.md): one typeface. Times, totals and
+ * codes are set in Inter, not a monospace fallback; mono is only for text people edit as code
+ * (JSON, expressions, templates) and for fingerprints.
+ * - numeral: figures of equal width, so times and scores align in columns and do not jitter.
+ * - display-number: the big figures (total, run time): numeral, tighter tracking, no leading.
+ * - code-label: category codes, round keys, program names, opened up a little.
+ * The bundled Inter subset has no slashed zero (`zero`) or disambiguation set (`ss02`); using
+ * them needs the full Inter build (decided against, 2026-12-03).
+ */
+@utility numeral {
+  font-variant-numeric: tabular-nums;
+}
+@utility display-number {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+@utility code-label {
+  letter-spacing: 0.02em;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/70;
@@ -254,5 +301,136 @@
   }
   label:has(> input:is([type='checkbox'], [type='radio'])) {
     min-height: 2.75rem;
+  }
+}
+
+/*
+ * E1-02 (ANI-71): shared transitions. Pages cross-fade (opacity only, so fixed action bars
+ * inside a page keep their place); list rows glide to their new place (FLIP) and fade in.
+ * Reduce Motion keeps the fades, short, and drops all movement.
+ */
+.j-page-enter-active {
+  transition: opacity var(--motion-base) var(--ease-standard);
+}
+.j-page-leave-active {
+  transition: opacity var(--motion-fast) var(--ease-standard);
+}
+.j-page-enter-from,
+.j-page-leave-to {
+  opacity: 0;
+}
+
+.j-list-move {
+  transition: transform var(--motion-slow) var(--ease-standard);
+}
+.j-list-enter-active {
+  transition: opacity var(--motion-base) var(--ease-standard);
+}
+.j-list-enter-from {
+  opacity: 0;
+}
+
+/*
+ * E2-03 (ANI-72): a row whose score just changed glows in Scoreboard Yellow ("happening now")
+ * and fades over 10 s, the time a change stays marked (CHANGE_HOLD_MS in rankings/changes.ts).
+ * An inset shadow on the cells: it paints over a row's background and keeps the rounded ends
+ * (an animated cell background left Chrome's row background unpainted when it ended).
+ */
+@keyframes j-flash {
+  from {
+    box-shadow: inset 0 0 0 100vmax color-mix(in oklab, var(--highlight) 38%, transparent);
+  }
+  to {
+    box-shadow: inset 0 0 0 100vmax transparent;
+  }
+}
+.j-flash > td {
+  animation: j-flash 10s var(--ease-standard);
+}
+
+/*
+ * E2-04 (ANI-82): a signature moment (SubmittedMoment). The yellow fills in, the card lands
+ * with one small overshoot; Reduce Motion keeps only the fade.
+ */
+.j-moment-enter-active {
+  transition: opacity var(--motion-base) var(--ease-standard);
+}
+.j-moment-enter-active .j-moment-card {
+  transition: transform var(--motion-slow) var(--ease-spring);
+}
+.j-moment-enter-from {
+  opacity: 0;
+}
+.j-moment-enter-from .j-moment-card {
+  transform: scale(0.92);
+}
+.j-moment-leave-active {
+  transition: opacity var(--motion-base) var(--ease-standard);
+}
+.j-moment-leave-to {
+  opacity: 0;
+}
+
+/*
+ * E2-04: the podium on the TV rises step by step (third, second, first); each step sets its
+ * own --delay. Reduce Motion keeps the order, without the rise.
+ */
+@keyframes j-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6vh);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.j-podium-step {
+  animation: j-rise 900ms var(--ease-spring) var(--delay, 0s) both;
+}
+
+/*
+ * E3-04 (ANI-79): "here it is". A card found from a list pulses its outline twice; Reduce
+ * Motion keeps a steady outline for the same time.
+ */
+@keyframes j-attention {
+  0%,
+  50%,
+  100% {
+    outline-color: transparent;
+  }
+  25%,
+  75% {
+    outline-color: var(--ring);
+  }
+}
+.j-attention {
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  animation: j-attention 2.4s var(--ease-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-base: var(--motion-fast);
+    --motion-slow: var(--motion-fast);
+  }
+  .j-list-move {
+    transition: none;
+  }
+  .j-moment-enter-from .j-moment-card {
+    transform: none;
+  }
+  .j-podium-step {
+    animation-name: j-fade-in;
+  }
+  .j-attention {
+    animation: none;
+    outline-color: var(--ring);
+  }
+}
+@keyframes j-fade-in {
+  from {
+    opacity: 0;
   }
 }

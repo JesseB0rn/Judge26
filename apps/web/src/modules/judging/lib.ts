@@ -398,3 +398,46 @@ export function nextUp(
   }
   return undefined
 }
+
+/** A round whose release reached this device (E2-04). */
+export interface ReleasedRound {
+  id: string
+  name: string
+  category: string
+}
+
+/**
+ * Rounds released between two loads of the dashboard (E2-04): some of their games waited for
+ * the release before, none does now. Nothing on the first load (`before` empty).
+ */
+export function releasedRounds(
+  before: readonly Pick<Assignment, 'round' | 'category' | 'gate'>[],
+  after: readonly Pick<Assignment, 'round' | 'category' | 'gate'>[],
+): ReleasedRound[] {
+  const waited = new Set(before.filter((r) => gateOf(r) === 'not_released').map((r) => r.round.id))
+  const released = new Map<string, ReleasedRound>()
+  const stillWaiting = new Set(
+    after.filter((r) => gateOf(r) === 'not_released').map((r) => r.round.id),
+  )
+  for (const r of after)
+    if (waited.has(r.round.id) && !stillWaiting.has(r.round.id) && !released.has(r.round.id))
+      released.set(r.round.id, { id: r.round.id, name: r.round.name, category: r.category.code })
+  return [...released.values()]
+}
+
+/**
+ * The event the review queue opens on when the URL names none (E3-02, ANI-77): the first with
+ * sheets waiting, else one taking place today, else the first.
+ */
+export function preferredReviewEvent(
+  events: readonly { id: string }[],
+  waiting: Readonly<Record<string, number>>,
+  today: ReadonlySet<string>,
+): string {
+  return (
+    events.find((e) => (waiting[e.id] ?? 0) > 0)?.id ??
+    events.find((e) => today.has(e.id))?.id ??
+    events[0]?.id ??
+    ''
+  )
+}

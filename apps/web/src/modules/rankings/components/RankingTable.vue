@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { t } from '@/i18n'
 import { computed, ref } from 'vue'
-import { ChevronDownIcon, ChevronRightIcon } from '@lucide/vue'
+import { ChevronDownIcon, ChevronRightIcon, StarIcon } from '@lucide/vue'
 import { decimalsOfResolution, type Ranking, type RankingConfig } from '@judge26/ranking-engine'
 import { Button } from '@/components/ui/button'
 import {
   Table,
-  TableBody,
   TableCell,
   TableEmpty,
   TableHead,
@@ -15,6 +14,8 @@ import {
 } from '@/components/ui/table'
 import { formatValue } from '../lib'
 import ResultTree from './ResultTree.vue'
+import RankMove from './RankMove.vue'
+import { useRankChanges } from '../changes'
 
 /** Ranking with key values, tie-break information and per-team explanations. */
 const props = defineProps<{
@@ -22,7 +23,33 @@ const props = defineProps<{
   config: RankingConfig
   /** Run times as seconds only instead of minutes:seconds. */
   secondsOnly?: boolean
+  /**
+   * E2-03: for a ranking that updates live, a stable key (the category) under which its changes
+   * are tracked: rows glide to their new place, a move shows ▲/▼, a new score glows. Leave it
+   * out for fixed rankings such as snapshots.
+   */
+  changesKey?: string
+  /**
+   * E4-02 (ANI-80): the team a reader came for (the QR code on its parking label): its row is
+   * marked and scrolled into view once.
+   */
+  mine?: string
+  /** E4-04: followed team ids; given, each row gets a star to follow or unfollow. */
+  followed?: readonly string[]
 }>()
+const emit = defineEmits<{ follow: [team: string] }>()
+let revealed = false
+/** Scrolls the reader's team into view the first time its row renders. */
+function reveal(el: unknown) {
+  const row = (el as { $el?: Element } | null)?.$el ?? (el as Element | null)
+  if (revealed || !(row instanceof Element)) return
+  revealed = true
+  requestAnimationFrame(() => row.scrollIntoView?.({ block: 'center', behavior: 'smooth' }))
+}
+const { change } = useRankChanges(
+  () => props.changesKey,
+  () => props.ranking.entries,
+)
 // Times as precise as the ranking used them (the event's precision, M10-19/M10-20).
 const decimals = computed(() => decimalsOfResolution(props.config.timeResolutionMs))
 const expanded = ref(new Set<string>())
@@ -39,9 +66,11 @@ const sources = () => [
     props.config.ranking.keys.map((k) => ('calc' in k.source ? k.source.calc : k.source.round)),
   ),
 ]
-const decided = (d: number | 'name' | null) =>
+const decided = (d: number | 'name' | null, rank: number | null) =>
   d === null
-    ? ''
+    ? rank === 1
+      ? t('rankings.table.leader')
+      : ''
     : d === 'name'
       ? t('rankings.table.byName')
       : t('rankings.table.by', { key: props.ranking.keys[d]?.label ?? '' })
@@ -67,14 +96,45 @@ const decided = (d: number | 'name' | null) =>
         >
       </TableRow>
     </TableHeader>
-    <TableBody>
+    <!-- E2-03: a TransitionGroup body, so rows that change place glide there (FLIP). -->
+    <TransitionGroup
+      tag="tbody"
+      name="j-list"
+      data-slot="table-body"
+      class="[&_tr:last-child]:border-0"
+    >
       <template v-for="entry in ranking.entries" :key="entry.team">
-        <TableRow :data-team="entry.name">
+        <TableRow
+          :ref="(el) => entry.team === mine && reveal(el)"
+          :data-team="entry.name"
+          :data-mine="entry.team === mine || undefined"
+          :aria-current="entry.team === mine ? 'true' : undefined"
+          :class="[
+            change(entry.team)?.scored && 'j-flash',
+            entry.team === mine && 'bg-primary/8 shadow-[inset_3px_0_0_var(--primary)]',
+          ]"
+        >
           <TableCell class="font-semibold tabular-nums" data-testid="rank">
             {{ entry.rank ?? '–'
-            }}<span v-if="entry.shared" :title="t('rankings.table.shared')">=</span>
+            }}<span v-if="entry.shared" :title="t('rankings.table.shared')">=</span
+            ><RankMove :change="change(entry.team)" />
           </TableCell>
           <TableCell>
+            <button
+              v-if="followed"
+              type="button"
+              class="-my-2 mr-1 -ml-2 inline-flex size-8 items-center justify-center rounded-full align-middle text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:size-10"
+              :aria-pressed="followed.includes(entry.team)"
+              :aria-label="t('live.follow.toggle', { team: entry.name })"
+              data-testid="follow"
+              @click="emit('follow', entry.team)"
+            >
+              <StarIcon
+                class="size-4"
+                :class="followed.includes(entry.team) && 'fill-highlight text-highlight-foreground'"
+                aria-hidden="true"
+              />
+            </button>
             {{ entry.name }}
             <span
               v-if="entry.provisional"
@@ -108,7 +168,7 @@ const decided = (d: number | 'name' | null) =>
             {{ formatValue(value, ranking.keys[i]!.field, decimals, secondsOnly) }}
           </TableCell>
           <TableCell class="hidden text-muted-foreground md:table-cell">{{
-            decided(entry.decidedBy)
+            decided(entry.decidedBy, entry.rank)
           }}</TableCell>
           <TableCell>
             <Button
@@ -137,9 +197,9 @@ const decided = (d: number | 'name' | null) =>
           </TableCell>
         </TableRow>
       </template>
-      <TableEmpty v-if="!ranking.entries.length" :colspan="ranking.keys.length + 4">{{
+      <TableEmpty v-if="!ranking.entries.length" key="empty" :colspan="ranking.keys.length + 4">{{
         t('live.tv.noTeams')
       }}</TableEmpty>
-    </TableBody>
+    </TransitionGroup>
   </Table>
 </template>

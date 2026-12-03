@@ -11,6 +11,9 @@ screenshots, measurements and the guideline each one breaks. They are grouped in
 milestones, **D1 – D6**, in the same format as [`ROADMAP.md`](../../ROADMAP.md): every task
 has an ID, acceptance criteria and a test.
 
+**Continued in** [`POLISH-ROADMAP.md`](POLISH-ROADMAP.md): crafted interactions and an
+"expensive" feel (ANI-70 onward, milestones E1 – E4).
+
 ## 1. How the review was done
 
 | Item           | Detail                                                                                                                                                                                                                                                                                                      |

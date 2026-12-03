@@ -795,6 +795,8 @@ function summary(app, auth, game, cache) {
       position: round.getInt('position'),
       // Start of the scoring run from the schedule planner, or "" (M4-14-30).
       starts_at: require(`${__hooks}/lib/planner.js`).scoringStart(app, round.id),
+      // E4-04: its planned length, for the drift against the plan on the home page.
+      scoring_minutes: require(`${__hooks}/lib/planner.js`).scoringMinutes(app, round.id),
     },
     // The round's robot check from the schedule planner, or null (M5-15).
     check: roundCheck(app, round.id, cache),

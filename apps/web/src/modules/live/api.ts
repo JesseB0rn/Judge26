@@ -53,3 +53,36 @@ export function updatePublication(
 ) {
   return pb.collection<CategoryRecord>('categories').update(categoryId, data)
 }
+
+// --- Share cards (E4-03) ---------------------------------------------------------
+
+export interface ShareCardRecord {
+  id: string
+  collectionId: string
+  collectionName: string
+  event: string
+  category: string
+  image: string
+  updated: string
+}
+
+/** The event's stored share cards; none while the event is not public. */
+export function listShareCards(eventId: string) {
+  return pb
+    .collection('share_cards')
+    .getFullList<ShareCardRecord>({ filter: pb.filter('event = {:e}', { e: eventId }) })
+}
+
+export function shareCardUrl(card: ShareCardRecord) {
+  return pb.files.getURL(card, card.image)
+}
+
+export function uploadShareCard(eventId: string, category: string, image: Blob) {
+  const form = new FormData()
+  form.append('image', image, `${category || 'event'}.png`)
+  if (category) form.append('category', category)
+  return pb.send<{ id: string; category: string; image: string }>(
+    `/api/events/${eventId}/share-cards`,
+    { method: 'POST', body: form },
+  )
+}

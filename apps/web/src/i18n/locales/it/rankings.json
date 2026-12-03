@@ -131,7 +131,11 @@
     "decided": "Deciso",
     "shared": "Rango condiviso",
     "missingResults": "Mancano alcuni risultati di turno",
-    "explain": "Spiega {team}"
+    "explain": "Spiega {team}",
+    "leader": "In testa",
+    "movedUp": "sale di {n}",
+    "movedDown": "scende di {n}",
+    "scored": "nuovo punteggio"
   },
   "matrix": {
     "resultsOf": "Risultati di {team} in {round}",

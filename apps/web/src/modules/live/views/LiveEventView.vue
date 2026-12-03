@@ -59,6 +59,8 @@ const tab = ref(String(route.query.tab ?? 'rankings'))
 const category = ref(String(route.query.category ?? ''))
 const day = ref(route.query.day === undefined ? undefined : String(route.query.day))
 const source = ref<RankingSource | ''>((route.query.source as RankingSource | undefined) ?? '')
+/** E4-02 (ANI-80): the team a parking-label QR code came from; kept until the category changes. */
+const team = ref(String(route.query.team ?? ''))
 
 const categories = computed(() => event.data.value?.categories ?? [])
 const categoryOptions = computed(() =>
@@ -86,11 +88,15 @@ watch(
   },
 )
 
+watch(category, (now, before) => {
+  if (before) team.value = ''
+})
 watch([tab, category, day, source], () => {
   const query: Record<string, string> = { tab: tab.value }
   if (category.value) query.category = category.value
   if (day.value !== undefined) query.day = day.value
   if (source.value) query.source = source.value
+  if (team.value) query.team = team.value
   void router.replace({ query })
 })
 
@@ -108,9 +114,15 @@ const ranking = useLiveResource(
   () => `ranking.${rankingCategory.value}`,
   () => getPublicRanking(rankingCategory.value),
 )
-watch(rankingCategory, (id) => {
-  if (id) void ranking.load()
-})
+// Immediate: a link that names the category (a shared link, a parking-label QR code) loads
+// its ranking at once instead of waiting for the next live revision.
+watch(
+  rankingCategory,
+  (id) => {
+    if (id) void ranking.load()
+  },
+  { immediate: true },
+)
 
 async function reload() {
   await Promise.all([event.load(), rankingCategory.value ? ranking.load() : undefined])
@@ -290,6 +302,7 @@ const shownRound = computed(() =>
           v-model:source="source"
           :ranking="ranking.data.value"
           :seconds-only="!!event.data.value?.event.time_seconds_only"
+          :mine="team || undefined"
         />
       </TabsContent>
 

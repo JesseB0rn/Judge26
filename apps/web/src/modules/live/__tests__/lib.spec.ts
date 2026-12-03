@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
+  newlyOfficial,
+  podiumOf,
   currentDay,
   filterGames,
   isProvisional,
@@ -15,9 +17,17 @@ import {
   tableQueues,
   tvBaseFontPx,
   tvRowsPerPage,
+  tvRankingFontPx,
   tvSlides,
 } from '../lib'
-import { makePublicEvent, makePublicRanking, official, SAT, SUN } from './fixtures'
+import {
+  makePublicEvent,
+  makePublicRanking,
+  makeRankingResult,
+  official,
+  SAT,
+  SUN,
+} from './fixtures'
 
 const ids = (games: { id: string }[]) => games.map((g) => g.id)
 
@@ -188,5 +198,47 @@ describe('TV sizing (D1-06)', () => {
     expect(tvRowsPerPage(1080)).toBe(9)
     expect(tvRowsPerPage(2160)).toBe(15)
     expect(tvRowsPerPage(300)).toBe(3)
+  })
+
+  // E2-02 (POLISH-ROADMAP.md, ANI-72): a short page fills the screen.
+  it('grows the type of a short ranking page, up to 1.5 × the base', () => {
+    for (const height of [720, 800, 1080, 2160]) {
+      const base = tvBaseFontPx(height)
+      expect(tvRankingFontPx(height, 3)).toBeCloseTo(base * 1.5)
+      expect(tvRankingFontPx(height, tvRowsPerPage(height))).toBeLessThan(base * 1.2)
+      expect(tvRankingFontPx(height, 40)).toBe(base)
+    }
+  })
+
+  it('never grows a page past the screen height (same row model as tvRowsPerPage)', () => {
+    for (const height of [720, 800, 1080, 2160])
+      for (let rows = 1; rows <= tvRowsPerPage(height); rows++) {
+        const font = tvRankingFontPx(height, rows)
+        expect(height * 0.1 + 150 + font * 1.2 + rows * (font * 2.2 + 6)).toBeLessThanOrEqual(
+          height + 1e-6,
+        )
+      }
+  })
+})
+
+describe('podium (E2-04)', () => {
+  it('takes places 1 to 3 and keeps every team of a shared place', () => {
+    const entries = makeRankingResult(['A', 'B', 'C', 'D']).entries
+    entries[2] = { ...entries[2]!, rank: 2, shared: true }
+    entries[3] = { ...entries[3]!, rank: 4 }
+    expect(podiumOf(entries).map((s) => [s.rank, s.entries.map((e) => e.name)])).toEqual([
+      [1, ['A']],
+      [2, ['B', 'C']],
+    ])
+  })
+
+  it('names a category when a new official ranking is published, not on the first load', () => {
+    const seen = new Map<string, string | null>()
+    expect(newlyOfficial(seen, { rmj: makePublicRanking() })).toEqual([])
+    const published = makePublicRanking({ official: official(['A']) })
+    expect(newlyOfficial(seen, { rmj: published })).toEqual(['rmj'])
+    expect(newlyOfficial(seen, { rmj: published })).toEqual([])
+    // A screen that opens after the publication shows the ranking, without the reveal.
+    expect(newlyOfficial(new Map(), { rmj: published })).toEqual([])
   })
 })

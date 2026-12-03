@@ -68,7 +68,7 @@ All settings come from `.env` (template: `.env.example`).
 
 | Variable                                        | Purpose                                                                                            |
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `APP_URL`                                       | Public URL, used in email links                                                                    |
+| `APP_URL`                                       | Public URL, used in email links and in the link previews of live pages (share cards, E4-03)        |
 | `PB_SUPERUSER_EMAIL`, `PB_SUPERUSER_PASSWORD`   | Superuser created (or password reset) on every start                                               |
 | `PB_ENCRYPTION_KEY`                             | 32 characters; encrypts stored SMTP/S3 secrets. Set once, never change                             |
 | `SMTP_*`, `MAIL_SENDER_*`                       | Email delivery (M7-01)                                                                             |
@@ -79,6 +79,7 @@ All settings come from `.env` (template: `.env.example`).
 | `DOMAIN`, `ACME_EMAIL`                          | HTTPS with Caddy                                                                                   |
 | `JUDGE26_IMAGE`, `APP_VERSION`, `GIT_COMMIT`    | Image to run and the version it reports (`/api/app/info`, status page)                             |
 | `JUDGE26_PORT`, `TZ`                            | Published port (without Caddy), time zone (backup schedule, logs)                                  |
+| `JUDGE26_PUBLIC_DIR`                            | Optional: the built web app, if not beside the hooks (`pb_public`); used for live link previews    |
 
 ### Email with OAuth (Microsoft 365)
 

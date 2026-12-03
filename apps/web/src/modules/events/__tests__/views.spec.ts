@@ -143,7 +143,10 @@ describe('event views', () => {
     expect(eventNav(wrapper.element).current).toBe('Teams')
     // Reviewing has one home: the review page, linked from the event navigation.
     expect(wrapper.text()).not.toContain('Scores')
-    expect(wrapper.get('a[href*="event=event1"]').text()).toContain('Review scores')
+    await openMenu(wrapper.get('[data-testid=event-outbound]').element)
+    expect(document.querySelector('a[href*="event=event1"]')!.textContent).toContain(
+      'Review scores',
+    )
   })
 
   it('M11-T16: old schedule links open the Assignments tab; tabs follow the setup order', async () => {
@@ -208,8 +211,11 @@ describe('event views', () => {
     // The test router serves each named route at /__{name}/{id}.
     expect(nav.get('[data-section=planner]').attributes('href')).toBe('/__event-planner/event1')
     expect(nav.get('[data-section=print]').attributes('href')).toBe('/__event-print/event1')
-    expect(nav.get('[data-outbound=review]').attributes('href')).toContain('event=event1')
-    expect(nav.get('[data-outbound=live]').attributes('href')).toBe('/__live-event/event1')
+    // E3-05 (ANI-83): the places outside the event are one action.
+    await openMenu(nav.get('[data-testid=event-outbound]').element)
+    const out = (key: string) => document.querySelector(`[data-outbound=${key}]`)!
+    expect(out('review').getAttribute('href')).toContain('event=event1')
+    expect(out('live').getAttribute('href')).toBe('/__live-event/event1')
   })
 
   it('M11-T15: publishes a complete setup at once', async () => {

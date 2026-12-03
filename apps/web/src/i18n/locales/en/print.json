@@ -32,7 +32,12 @@
   "teams": "Teams in playing order",
   "noJudges": "No judges assigned.",
   "parking": {
-    "heading": "Robot parking"
+    "heading": "Robot parking",
+    "scan": "Scan for live scores",
+    "styles": {
+      "sheet": "Flat sheet",
+      "tent": "Table card (fold in half)"
+    }
   },
   "workplace": {
     "heading": "Workplace",

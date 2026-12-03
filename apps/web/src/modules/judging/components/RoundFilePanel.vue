@@ -67,11 +67,11 @@ onBeforeUnmount(revoke)
 
 <template>
   <section
-    class="flex flex-col gap-2 rounded-xl border-2 border-accent-edge p-3"
+    class="flex flex-col gap-2 rounded-xl border-2 border-note-edge p-3"
     data-testid="round-file"
   >
     <div class="flex items-center gap-2">
-      <ShuffleIcon class="size-5 shrink-0 text-accent" aria-hidden="true" />
+      <ShuffleIcon class="size-5 shrink-0 text-note" aria-hidden="true" />
       <h2 class="min-w-0 flex-1 font-semibold">
         {{ t('checks.file.title') }}
         <span class="block truncate text-sm font-normal text-muted-foreground">{{

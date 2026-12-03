@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
+  preferredReviewEvent,
+  releasedRounds,
   IDLE,
   dayOptions,
   elapsed,
@@ -109,5 +111,35 @@ describe('dashboard filters (M5-02)', () => {
     const groups = groupByRound(rows)
     expect(groups).toHaveLength(3)
     expect(groups[1]!.subtitle).toContain('Saturday')
+  })
+})
+
+describe('releasedRounds (E2-04)', () => {
+  const r1 = { id: 'r1', key: 'r1', name: 'Round 1', position: 1 }
+  const r2 = { id: 'r2', key: 'r2', name: 'Round 2', position: 2 }
+  const row = (round: typeof r1, gate: '' | 'not_released' | 'parts_check' = '') =>
+    makeAssignment({ round, gate })
+
+  it('names a round whose games waited for the release and no longer do', () => {
+    const before = [row(r1, 'not_released'), row(r1, 'not_released'), row(r2, 'not_released')]
+    const after = [row(r1), row(r1), row(r2, 'not_released')]
+    expect(releasedRounds(before, after)).toEqual([
+      { id: 'r1', name: 'Round 1', category: after[0]!.category.code },
+    ])
+  })
+
+  it('names nothing on the first load, or for a round that never waited', () => {
+    expect(releasedRounds([], [row(r1)])).toEqual([])
+    expect(releasedRounds([row(r1, 'parts_check')], [row(r1)])).toEqual([])
+  })
+})
+
+describe('preferredReviewEvent (E3-02)', () => {
+  const events = [{ id: 'a' }, { id: 'b' }, { id: 'c' }]
+  it('prefers sheets waiting, then today, then the first event', () => {
+    expect(preferredReviewEvent(events, { c: 1 }, new Set(['b']))).toBe('c')
+    expect(preferredReviewEvent(events, { a: 0 }, new Set(['b']))).toBe('b')
+    expect(preferredReviewEvent(events, {}, new Set())).toBe('a')
+    expect(preferredReviewEvent([], {}, new Set())).toBe('')
   })
 })

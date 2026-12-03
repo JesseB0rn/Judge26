@@ -6,6 +6,7 @@ import * as api from '../api'
 import { cacheAssignments, writeDraft } from '../drafts'
 import { IDLE } from '../lib'
 import JudgeDashboardView from '../views/JudgeDashboardView.vue'
+import { useLiveUpdates } from '@/modules/live/useLiveUpdates'
 import { makeAssignment, makeSheet } from './fixtures'
 
 vi.mock('../api')
@@ -231,6 +232,26 @@ describe('JudgeDashboardView', () => {
         'Waiting for the release',
       )
       expect(wrapper.get('[data-game=g2] [data-gate]').attributes('data-gate')).toBe('not_released')
+    })
+
+    it('E2-04: a release that arrives live is announced with the team up next; a tap opens it', async () => {
+      const locked = rows.map((r) => (r.id === 'g2' ? { ...r, gate: 'not_released' as const } : r))
+      mocked.listAssignments.mockResolvedValue(locked)
+      const { router } = await mountView(JudgeDashboardView, { session: judge })
+      // Nothing on the first load.
+      expect(document.querySelector('[data-testid=released-moment]')).toBeNull()
+
+      mocked.listAssignments.mockResolvedValue(rows)
+      const reload = vi.mocked(useLiveUpdates).mock.calls.at(-1)![1] as () => Promise<void>
+      await reload()
+      await flushPromises()
+      const moment = document.querySelector<HTMLElement>('[data-testid=released-moment]')!
+      expect(moment.querySelector('[data-testid=released-team]')!.textContent).toContain('Bravo')
+      moment.click()
+      await new Promise((r) => setTimeout(r, 450))
+      await flushPromises()
+      expect(router.currentRoute.value.name).toBe('judging-game')
+      expect(router.currentRoute.value.params.id).toBe('g2')
     })
   })
 })

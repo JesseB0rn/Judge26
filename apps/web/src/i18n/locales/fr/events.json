@@ -70,7 +70,14 @@
   "nav": {
     "label": "Événement",
     "print": "Imprimer",
-    "section": "Section"
+    "section": "Section",
+    "groups": {
+      "overview": "Aperçu",
+      "setup": "Préparer",
+      "run": "Conduire",
+      "publish": "Publier"
+    },
+    "open": "Ouvrir"
   },
   "list": {
     "description": "Les compétitions auxquelles vous avez accès.",

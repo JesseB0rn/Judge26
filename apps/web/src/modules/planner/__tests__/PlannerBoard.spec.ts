@@ -182,6 +182,30 @@ describe('PlannerBoard', () => {
     localStorage.clear()
   })
 
+  it('E3-03: a column with items side by side grows so no lane is narrower than 96 px', () => {
+    const d = data()
+    const block = (id: string) => ({
+      ...d.blocks[0]!,
+      id,
+      title: 'Registration',
+      starts_at: '08:00',
+      categories: ['c2'],
+    })
+    d.blocks = [block('x1'), block('x2'), block('x3')]
+    d.issues = []
+    const wrapper = mount(PlannerBoard, {
+      props: { data: d, days: d.days, columns: gridColumns(d) },
+    })
+    // Three lanes: 3 × 96 = 288 px instead of the default 168 px; the other column keeps its width.
+    expect(wrapper.get('section[data-day="d1"] [data-column="c2"]').attributes('style')).toContain(
+      'width: 288px',
+    )
+    expect(wrapper.get('section[data-day="d1"] [data-column="c1"]').attributes('style')).toContain(
+      'width: 168px',
+    )
+    wrapper.unmount()
+  })
+
   it('M4-14-31: printed days fill the page and keep the column proportions', () => {
     const d = data()
     const wrapper = mount(PlannerBoard, {

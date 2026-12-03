@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { CardIssues } from '@/modules/scheduling/lib'
 import { t } from '@/i18n'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
@@ -35,7 +36,12 @@ import { confirmAction } from '@/shared/confirm'
  * assign teams and judges. Other open boards update live; a write based on an outdated board
  * reloads it (M8-32). Emits `changed` after every write, so the rest of the tab can reload.
  */
-const props = defineProps<{ eventId: string; editable: boolean }>()
+const props = defineProps<{
+  eventId: string
+  editable: boolean
+  /** E3-04: schedule conflicts by card. */
+  issues?: CardIssues
+}>()
 const emit = defineEmits<{ changed: [] }>()
 const board = ref<Board>()
 const loadError = ref<AppError>()
@@ -297,6 +303,7 @@ defineExpose({ reload })
       :scope="scope"
       :editable="editable"
       :busy="busy"
+      :issues="issues"
       @move-team="onMoveTeam"
       @move-teams="onMoveTeams"
       @move-judge="onMoveJudge"

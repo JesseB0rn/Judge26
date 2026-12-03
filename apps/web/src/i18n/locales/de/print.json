@@ -32,7 +32,12 @@
   "teams": "Teams in Spielreihenfolge",
   "noJudges": "Keine Schiedsrichter zugeteilt.",
   "parking": {
-    "heading": "Roboter-Parkplatz"
+    "heading": "Roboter-Parkplatz",
+    "scan": "Scannen für Live-Ergebnisse",
+    "styles": {
+      "sheet": "Einzelblatt",
+      "tent": "Tischaufsteller (in der Mitte falten)"
+    }
   },
   "workplace": {
     "heading": "Arbeitsplatz",

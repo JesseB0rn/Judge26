@@ -48,7 +48,8 @@
     "nothingSaved": "Rien n’a été enregistré.",
     "saved": "Horaire enregistré : {count} attributions de manches mises à jour.",
     "infeasible": "Certaines équipes n’ont pu être attribuées à aucune table active dotée d’un juge.",
-    "affects": "{games} | {games} | {count} manches : {games}"
+    "affects": "{games} | {games} | {count} manches : {games}",
+    "showOnBoard": "Afficher sur le tableau"
   },
   "sequence": {
     "title": "Planifier la manche",

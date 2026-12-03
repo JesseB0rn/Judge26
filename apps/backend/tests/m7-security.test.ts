@@ -30,6 +30,9 @@ const EXCEPTIONS: Record<string, string> = {
     '(event.status = "published" || event.status = "archived") || @request.auth.id != ""',
   'live_revisions.viewRule':
     '(event.status = "published" || event.status = "archived") || @request.auth.id != ""',
+  // E4-03: share cards are the link preview of public live pages; written only by a route.
+  'share_cards.listRule': '(event.status = "published" || event.status = "archived")',
+  'share_cards.viewRule': '(event.status = "published" || event.status = "archived")',
 }
 
 /** True if `rule` contains `||` outside parentheses and strings (which could bypass AUTH). */
@@ -90,6 +93,9 @@ const ROUTES: { method: string; path: string; access: 'public' | 'dev' | 'auth' 
   { method: 'GET', path: '/api/events/{id}/print', access: 'auth' },
   // Custom print template (managers, admins).
   { method: 'PUT', path: '/api/events/{id}/print-template', access: 'auth' },
+  // E4-03: share cards (managers, admins) and the live page with its link preview.
+  { method: 'POST', path: '/api/events/{id}/share-cards', access: 'auth' },
+  { method: 'GET', path: '/live/{id}', access: 'public' },
   { method: 'GET', path: '/api/events/{id}/judging', access: 'auth' },
   { method: 'GET', path: '/api/games/{id}/sheet', access: 'auth' },
   { method: 'PUT', path: '/api/games/{id}/sheet', access: 'auth' },
@@ -555,6 +561,7 @@ describe('M7 security', () => {
         ['GET', `/api/events/${ctx.event.id}/checks`],
         ['GET', `/api/events/${ctx.event.id}/print`],
         ['PUT', `/api/events/${ctx.event.id}/print-template`, { content: '<p>x</p>' }],
+        ['POST', `/api/events/${ctx.event.id}/share-cards`, {}],
         ['POST', `/api/rounds/${ctx.records.rounds}/release`, { reason: 'x' }],
         ['PUT', `/api/rounds/${ctx.records.rounds}/check-mode`, { mode: 'asynchronous' }],
         ['DELETE', `/api/rounds/${ctx.records.rounds}/file`],

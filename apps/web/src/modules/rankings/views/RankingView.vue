@@ -333,6 +333,7 @@ onMounted(load)
             :ranking="ranking"
             :config="parsed.config.config"
             :seconds-only="!!event?.time_seconds_only"
+            :changes-key="dirty ? undefined : `admin:${id}`"
           />
           <p
             v-if="ranking.issues.length"

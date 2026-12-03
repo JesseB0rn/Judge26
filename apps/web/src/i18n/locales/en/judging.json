@@ -50,7 +50,11 @@
   "review": {
     "waiting": "Waiting for review",
     "nothingWaiting": "Nothing waiting for review.",
-    "noEvents": "You do not review scores for any event."
+    "noEvents": "You do not review scores for any event.",
+    "comingNext": "No game is being scored. | One game is still being scored; its sheet arrives here when the judge submits. | {count} games are still being scored; their sheets arrive here when the judges submit.",
+    "allFinal": "Every game of this event is final.",
+    "noGames": "This event has no games yet.",
+    "showProgress": "Show the games in progress"
   },
   "save": {
     "saving": "Saving…",
@@ -105,6 +109,8 @@
     "offline": "No connection. Showing the list saved on this device.",
     "pending": "No score sheets are waiting to be sent. | One score sheet saved on this device is waiting to be sent. | {count} score sheets saved on this device are waiting to be sent.",
     "upNext": "Up next",
+    "released": "Round released",
+    "releasedGo": "Scoring is open. Tap to start.",
     "check": "Check",
     "score": "Score",
     "allDone": "All games here are scored.",

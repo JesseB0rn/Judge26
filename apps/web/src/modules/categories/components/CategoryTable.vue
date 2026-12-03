@@ -42,7 +42,7 @@ const range = (min: number, max: number) =>
     </TableHeader>
     <TableBody>
       <TableRow v-for="c in categories" :key="c.id">
-        <TableCell class="font-mono">{{ c.code }}</TableCell>
+        <TableCell class="code-label">{{ c.code }}</TableCell>
         <TableCell>{{ c.name }}</TableCell>
         <TableCell>{{ range(c.min_team_size, c.max_team_size) }}</TableCell>
         <TableCell>{{ range(c.min_age, c.max_age) }}</TableCell>

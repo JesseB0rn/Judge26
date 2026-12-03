@@ -17,7 +17,7 @@ const props = defineProps<{
   labels: Record<string, string>
   editable: boolean
 }>()
-const emit = defineEmits<{ changed: [] }>()
+const emit = defineEmits<{ changed: []; locate: [issue: ScheduleIssue] }>()
 
 const outcome = ref<GenerationOutcome>()
 const groups = computed(() => groupIssues(props.issues))
@@ -76,6 +76,15 @@ const summary = computed(() => {
             <ul class="flex flex-col gap-2">
               <li v-for="group in groups" :key="group.message" data-testid="issue-group">
                 <span class="font-medium">{{ group.message }}</span>
+                <!-- E3-04 (ANI-79): from the list to the card on the board. -->
+                <button
+                  type="button"
+                  class="ml-2 text-sm font-medium underline underline-offset-2 hover:no-underline"
+                  data-testid="issue-locate"
+                  @click="emit('locate', group.issues[0]!)"
+                >
+                  {{ t('scheduling.generate.showOnBoard') }}
+                </button>
                 <span class="block opacity-90">{{
                   t('scheduling.generate.affects', {
                     games: group.issues.map(gameLabel).join(', '),

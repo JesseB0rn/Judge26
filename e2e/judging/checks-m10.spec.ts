@@ -100,6 +100,11 @@ test.describe('M10-B checks', () => {
     await expect(page.getByTestId('sheet-locked')).toContainText('Waiting for the release')
     await expect(page.getByTestId('round-file')).toHaveCount(0)
 
+    // E2-04: a second device of the table, on the dashboard.
+    const board = await judgeContext.newPage()
+    await board.goto('/judging')
+    await expect(board.getByTestId('up-next-locked')).toContainText('Waiting for the release')
+
     // The head judge sees the table ready and releases the round.
     const headContext = await browser.newContext()
     const head = await headContext.newPage()
@@ -113,6 +118,10 @@ test.describe('M10-B checks', () => {
     await expect(card.getByTestId('table-checked')).toHaveText('2 of 2')
     await card.getByTestId('release-round').click()
     await expect(card.getByTestId('round-released')).toContainText('Head Judge')
+
+    // E2-04: the dashboard announces the release, with the team up next.
+    const moment = board.getByTestId('released-moment')
+    await expect(moment.getByTestId('released-team')).toHaveText(ctx.alpha, { timeout: 30_000 })
 
     // M10-T15: the judge's open sheet unlocks without a reload, with the round file.
     await expect(page.getByTestId('sheet-locked')).toHaveCount(0, { timeout: 30_000 })

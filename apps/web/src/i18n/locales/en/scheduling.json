@@ -48,7 +48,8 @@
     "nothingSaved": "Nothing was saved.",
     "saved": "Schedule saved: {count} game assignments updated.",
     "infeasible": "Some teams could not be assigned to an active table with a judge.",
-    "affects": "{games} | {games} | {count} games: {games}"
+    "affects": "{games} | {games} | {count} games: {games}",
+    "showOnBoard": "Show on the board"
   },
   "sequence": {
     "title": "Schedule game",

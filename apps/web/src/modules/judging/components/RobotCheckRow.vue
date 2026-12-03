@@ -25,7 +25,7 @@ defineProps<{
   >
     <span
       class="flex size-11 shrink-0 items-center justify-center rounded-lg"
-      :class="done ? 'bg-success-surface text-success-ink' : 'bg-accent-surface text-accent-ink'"
+      :class="done ? 'bg-success-surface text-success-ink' : 'bg-note-surface text-note-ink'"
     >
       <CheckIcon v-if="done" class="size-5" aria-hidden="true" />
       <ScanSearchIcon v-else class="size-5" aria-hidden="true" />

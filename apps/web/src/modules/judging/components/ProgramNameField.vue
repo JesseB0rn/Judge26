@@ -128,7 +128,7 @@ function cancel() {
       <Input
         :id="`program-${gameId}`"
         v-model="draft"
-        class="h-12 min-w-0 flex-1 font-mono text-lg placeholder:font-sans placeholder:text-base"
+        class="h-12 min-w-0 flex-1 code-label text-lg placeholder:text-base"
         maxlength="200"
         autocomplete="off"
         autocapitalize="off"
@@ -149,7 +149,7 @@ function cancel() {
     <div v-else class="flex items-center gap-3">
       <p
         v-if="name"
-        class="min-w-0 flex-1 truncate font-mono text-2xl font-bold"
+        class="min-w-0 flex-1 truncate code-label text-2xl font-bold"
         data-testid="program-value"
       >
         {{ name }}

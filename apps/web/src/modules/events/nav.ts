@@ -57,17 +57,21 @@ export function canSee(section: EventSection, a: EventAccess): boolean {
 }
 
 /**
- * The navigation in four groups (M11-17): getting started, what takes part, where and when,
- * and what goes out. Empty groups are dropped so no divider stands alone.
+ * The navigation in groups (M11-17; E3-05, ANI-83): the overview, then what an event manager
+ * sets up, runs on the day and publishes. Empty groups are dropped so no divider stands alone.
  */
-export function eventSections(a: EventAccess): EventSection[][] {
-  const groups: EventSection[][] = [
-    ['overview', 'setup'],
-    ['categories', 'teams', 'staff'],
-    ['assignments', 'planner', 'print'],
-    ['publication', 'messages', 'activity'],
+export type EventGroup = 'overview' | 'setup' | 'run' | 'publish'
+
+export function eventSections(a: EventAccess): { name: EventGroup; sections: EventSection[] }[] {
+  const groups: { name: EventGroup; sections: EventSection[] }[] = [
+    { name: 'overview', sections: ['overview'] },
+    { name: 'setup', sections: ['setup', 'categories', 'teams', 'staff'] },
+    { name: 'run', sections: ['assignments', 'planner', 'print'] },
+    { name: 'publish', sections: ['publication', 'messages', 'activity'] },
   ]
-  return groups.map((g) => g.filter((s) => canSee(s, a))).filter((g) => g.length)
+  return groups
+    .map((g) => ({ ...g, sections: g.sections.filter((s) => canSee(s, a)) }))
+    .filter((g) => g.sections.length)
 }
 
 /**

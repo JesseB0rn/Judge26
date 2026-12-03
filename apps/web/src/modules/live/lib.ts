@@ -1,4 +1,5 @@
 import { t } from '@/i18n'
+import type { RankingEntry } from '@judge26/ranking-engine'
 import type {
   PublicCategory,
   PublicDay,
@@ -275,6 +276,19 @@ export function tvRowsPerPage(height: number): number {
   return Math.max(3, Math.floor((height - chrome) / (base * 2.2 + 6)))
 }
 
+/**
+ * E2-02 (ANI-72 in docs/design-review/POLISH-ROADMAP.md): the base font for a ranking page of
+ * `rows` rows. A page with fewer rows than fit gets larger type, so the ranking fills the screen
+ * instead of its top third; up to 1.5 × the base, so long team names still fit beside the
+ * values. Same row model as tvRowsPerPage, solved for the font size.
+ */
+export function tvRankingFontPx(height: number, rows: number): number {
+  const base = tvBaseFontPx(height)
+  const n = Math.max(1, rows)
+  const fit = (height * 0.9 - 150 - 6 * n) / (1.2 + 2.2 * n)
+  return Math.max(base, Math.min(base * 1.5, fit))
+}
+
 export function pageCount(items: number, perPage: number): number {
   return Math.max(1, Math.ceil(items / Math.max(1, perPage)))
 }
@@ -335,7 +349,53 @@ export function liveRankingUrl(href: string, origin = window.location.origin) {
   return url.href
 }
 
+/** A team's row in its category's live ranking: the parking-label QR code (E4-02, ANI-80). */
+export function liveTeamUrl(
+  href: string,
+  category: string,
+  team: string,
+  origin = window.location.origin,
+) {
+  const url = new URL(liveRankingUrl(href, origin))
+  url.searchParams.set('category', category)
+  url.searchParams.set('team', team)
+  return url.href
+}
+
 /** The QR code is only shown while the event is public (M10-35). */
 export function isPublicEvent(status: string) {
   return status === 'published' || status === 'archived'
 }
+
+/** One step of the podium (E2-04): a place and its teams (more than one when shared). */
+export interface PodiumStep {
+  rank: 1 | 2 | 3
+  entries: RankingEntry[]
+}
+
+/** The places 1 to 3 of a ranking, as far as they are taken; shared places keep every team. */
+export function podiumOf(entries: readonly RankingEntry[]): PodiumStep[] {
+  return ([1, 2, 3] as const)
+    .map((rank) => ({ rank, entries: entries.filter((e) => e.rank === rank) }))
+    .filter((s) => s.entries.length > 0)
+}
+
+/**
+ * Categories whose official ranking was published since `seen` (E2-04): a new official
+ * snapshot, not the first one this screen loaded. Updates `seen`.
+ */
+export function newlyOfficial(
+  seen: Map<string, string | null>,
+  rankings: Record<string, PublicRanking>,
+): string[] {
+  const fresh: string[] = []
+  for (const [category, r] of Object.entries(rankings)) {
+    const id = r.official?.id ?? null
+    if (seen.has(category) && id && seen.get(category) !== id) fresh.push(category)
+    seen.set(category, id)
+  }
+  return fresh
+}
+
+/** How long a podium that revealed itself stays before the rotation resumes. */
+export const PODIUM_HOLD_MS = 30_000
