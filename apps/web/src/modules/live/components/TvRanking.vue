@@ -49,7 +49,8 @@ const decimals = computed(() => decimalsOfResolution(props.ranking.config.timeRe
         </th>
       </tr>
     </thead>
-    <tbody>
+    <!-- E1-02 (ANI-71): when a score moves a team, its row glides to the new place. -->
+    <TransitionGroup tag="tbody" name="j-list">
       <tr
         v-for="entry in rows"
         :key="entry.team"
@@ -85,7 +86,7 @@ const decimals = computed(() => decimalsOfResolution(props.ranking.config.timeRe
           {{ formatValue(value, keys[i]!.field, decimals, secondsOnly) }}
         </td>
       </tr>
-    </tbody>
+    </TransitionGroup>
   </table>
   <p v-if="!ranking.result.entries.length" class="text-2xl text-slate-400">
     {{ t('live.tv.noTeams') }}

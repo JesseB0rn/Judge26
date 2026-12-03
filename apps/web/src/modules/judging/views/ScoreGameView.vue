@@ -357,7 +357,7 @@ function setManualPoints(raw: string | number) {
             <ScoreStateBadge :state="state" size="lg" />
             <span
               v-if="s.correcting.value"
-              class="rounded-full border border-accent-edge bg-accent-surface px-3 py-1 text-sm font-medium text-accent-ink"
+              class="rounded-full border border-note-edge bg-note-surface px-3 py-1 text-sm font-medium text-note-ink"
               >{{ t('judging.sheet.correcting') }}</span
             >
             <SaveIndicator
@@ -662,7 +662,7 @@ function setManualPoints(raw: string | number) {
 
             <!-- Head judge: correct a final score. -->
             <template v-else-if="s.correcting.value">
-              <span class="w-full text-sm text-accent-ink sm:w-auto sm:flex-1">
+              <span class="w-full text-sm text-note-ink sm:w-auto sm:flex-1">
                 {{ t('judging.sheet.correctingHint') }}
               </span>
               <!-- Phones: the cross alone, so Save correction keeps one row in German and French. -->

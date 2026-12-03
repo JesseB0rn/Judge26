@@ -86,10 +86,26 @@ describe.each(Object.entries(appearances))('%s appearance', (_, t) => {
     expect(contrast(text, fill)).toBeGreaterThanOrEqual(4.5)
   })
 
+  // E1-T01 (ANI-70): menu and select items show their focus as accent-foreground on accent.
+  it('a focused menu item (accent-foreground on accent) is at least 4.5:1', () => {
+    expect(contrast('accent-foreground', 'accent')).toBeGreaterThanOrEqual(4.5)
+  })
+
   it.each(['background', 'muted'])('the focus halo (ring/70) on %s is at least 3:1', (surface) => {
     expect(contrast('ring', surface, 0.7)).toBeGreaterThanOrEqual(3)
   })
 })
+
+it.each([':root {', '@theme inline {', '@media screen and (prefers-color-scheme: dark) {'])(
+  'E1-T01: no token is declared twice in the block %s',
+  (opening) => {
+    // A second `--accent` (the violet tone) silently overwrote the hover and focus fill (ANI-70).
+    const start = css.indexOf(`\n${opening}`)
+    const body = css.slice(start, css.indexOf('\n}', start))
+    const names = [...body.matchAll(/(--[\w-]+):/g)].map((m) => m[1]!)
+    expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([])
+  },
+)
 
 it('every ring halo in the components uses the 70 % that the ratios above assume', () => {
   // A lighter halo, such as shadcn's default ring-ring/50, falls below 3:1 (D1-03).

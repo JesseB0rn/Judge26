@@ -18,6 +18,12 @@ export function useRouteFocus(main: () => HTMLElement | undefined) {
     frame = 0
     const root = main()
     if (!root) return
+    // E1-02: pages cross-fade out, then in (App.vue). Until the old page has left, its heading
+    // and the link just clicked in it are still here; wait for the new page.
+    if (root.querySelector('.j-page-leave-active')) {
+      if (frames < MAX_FRAMES) frame = requestAnimationFrame(() => focusHeading(frames + 1))
+      return
+    }
     const active = document.activeElement
     if (active && active !== document.body && root.contains(active)) return
     if (document.querySelector('[role=dialog]')) return

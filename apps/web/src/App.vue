@@ -14,7 +14,17 @@ useDocumentTitle(config.appName)
   <!-- TV mode has no navigation or administration controls (M6-T07). -->
   <RouterView v-if="route.meta.layout === 'bare'" />
   <AppShell v-else>
-    <RouterView />
+    <!--
+      E1-02 (ANI-71): pages cross-fade. Keyed by the matched route record, so a change of
+      parameters or query (another game, another tab) keeps the page instead of remounting it.
+    -->
+    <RouterView v-slot="{ Component, route: current }">
+      <Transition name="j-page" mode="out-in">
+        <div :key="current.matched.at(-1)?.path ?? current.path">
+          <component :is="Component" />
+        </div>
+      </Transition>
+    </RouterView>
   </AppShell>
   <!-- D4-01: confirmations of actions that cannot be undone. -->
   <ConfirmHost />
