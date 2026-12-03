@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { t } from '@/i18n'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ArrowLeftIcon, ArrowRightIcon, CircleAlertIcon, SendIcon } from '@lucide/vue'
 import type { CompiledRuleset, EvaluationResult, ScoreValues } from '@judge26/scoring-engine'
 import { Button } from '@/components/ui/button'
@@ -40,8 +40,29 @@ const missingSteps = computed(() => {
   return new Set(steps.value.filter((s) => below(s).some((id) => missing.has(id))).map((s) => s.id))
 })
 
+const sheet = ref<HTMLElement>()
+
 function go(to: number) {
-  index.value = Math.max(0, Math.min(steps.value.length, to))
+  const next = Math.max(0, Math.min(steps.value.length, to))
+  if (next === index.value) return
+  index.value = next
+  void nextTick(toTop)
+}
+
+/**
+ * A new step starts at its top: after Next at the bottom of a long criterion, the judge lands on
+ * the next one's first question, just below the sticky game header, not somewhere in its middle.
+ */
+function toTop() {
+  const el = sheet.value
+  if (!el) return
+  const header = document.querySelector<HTMLElement>('[data-testid=game-header]')
+  const offset = (header?.getBoundingClientRect().height ?? 0) + 8
+  // Already in view: do not move the page.
+  if (el.getBoundingClientRect().top >= offset) return
+  el.style.scrollMarginTop = `${offset}px`
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  el.scrollIntoView?.({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
 }
 
 // Swipe left/right on the step.
@@ -72,6 +93,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 <template>
   <section
+    ref="sheet"
     class="flex min-h-[60vh] touch-pan-y flex-col gap-4 rounded-xl border p-4"
     data-testid="step-sheet"
     @pointerdown="onDown"
