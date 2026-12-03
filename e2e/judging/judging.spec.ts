@@ -99,7 +99,8 @@ test.describe('M5 judge interface and scoring workflow', () => {
 
     // M5-T01: two interactions from login to the assigned game.
     await login(page, ctx.judge.email, ctx.judge.password)
-    await page.getByTestId('judging-card').click()
+    // E3-01: the home page leads with the judge's next game.
+    await page.locator('[data-line=judging]').click()
     const next = page.getByTestId('up-next')
     await expect(next).toContainText(ctx.alpha)
     // M10-T01: the dashboard names the judge's table.
@@ -180,7 +181,7 @@ test.describe('M5 judge interface and scoring workflow', () => {
 
     // M5-T10: the head judge approves.
     await login(page, headJudge.email, headJudge.password)
-    await page.getByTestId('review-card').click()
+    await page.locator('[data-line=review]').click()
     const queue = page.getByTestId('review-queue')
     await expect(queue).toContainText('Waiting for review (1)')
     await queue.getByRole('link', { name: `Score ${ctx.alpha}` }).click()

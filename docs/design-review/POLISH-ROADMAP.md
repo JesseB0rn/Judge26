@@ -211,6 +211,20 @@ exist and that the reduced-motion block overrides them.
 
 ### E3 – Operator craft
 
+**In progress.** E3-01 done.
+
+- **E3-01:** the home page is led by state. For each event on today that the user runs
+  (event managers and head judges), a day panel shows today's rounds in playing order with
+  start time and progress. The first round not final is marked "Now" in Scoreboard Yellow.
+  Below it come the sheets waiting and the next gate: an open parts check with its confirmed
+  tables, or a round waiting for the release with its ready tables. A table judge gets
+  "Up next at Table A: Alpha". Sheets waiting in other events, drafts in setup and the next
+  competition day follow. When nothing waits it says so; an idle judge reads when their
+  games will show. The link cards that repeated the navigation and the roles chips are gone.
+  [Desktop](screenshots/polish/after/home-today--desktop.png) ·
+  [dark](screenshots/polish/after/home-today--desktop-dark.png) ·
+  [phone](screenshots/polish/after/home-today--phone.png).
+
 | ID    | Task                     | Acceptance criteria                                                                              | ANI | Priority |
 | ----- | ------------------------ | ------------------------------------------------------------------------------------------------ | --- | -------- |
 | E3-01 | State-led dashboard      | Today's timeline, sheets waiting and next gate first; no link cards that repeat the nav          | 78  | P2       |
