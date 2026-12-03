@@ -70,7 +70,14 @@
   "nav": {
     "label": "Evento",
     "print": "Stampa",
-    "section": "Sezione"
+    "section": "Sezione",
+    "groups": {
+      "overview": "Panoramica",
+      "setup": "Preparare",
+      "run": "Svolgere",
+      "publish": "Pubblicare"
+    },
+    "open": "Apri"
   },
   "list": {
     "description": "Le competizioni a cui ha accesso.",

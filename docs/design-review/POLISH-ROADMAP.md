@@ -211,7 +211,7 @@ exist and that the reduced-motion block overrides them.
 
 ### E3 – Operator craft
 
-**In progress.** E3-01 to E3-04 done.
+**Built.** E3-01 to E3-05; the gate (a new manager sets up a test event without help) is still open.
 
 - **E3-01:** the home page is led by state. For each event on today that the user runs
   (event managers and head judges), a day panel shows today's rounds in playing order with
@@ -247,6 +247,11 @@ exist and that the reduced-motion block overrides them.
   of another category) on the table, each with a ⚠ and its reasons. In the conflict list,
   "Show on the board" scrolls to the first affected card and pulses its outline.
   [Assignments](screenshots/polish/after/assignments--desktop.png).
+- **E3-05:** the event navigation reads Overview | Set up | Run | Publish: named groups for
+  screen readers and as headings in the phone menu, dividers on the desktop row. "Review
+  scores" and "Live results" are one "Open" menu, so the row fits at 1280 px without fading.
+  [Desktop](screenshots/polish/after/event-nav--desktop.png) ·
+  [phone](screenshots/polish/after/event-nav--phone.png).
 
 | ID    | Task                     | Acceptance criteria                                                                              | ANI | Priority |
 | ----- | ------------------------ | ------------------------------------------------------------------------------------------------ | --- | -------- |

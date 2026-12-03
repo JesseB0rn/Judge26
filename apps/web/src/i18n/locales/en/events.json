@@ -70,7 +70,14 @@
   "nav": {
     "label": "Event",
     "print": "Print",
-    "section": "Section"
+    "section": "Section",
+    "groups": {
+      "overview": "Overview",
+      "setup": "Set up",
+      "run": "Run",
+      "publish": "Publish"
+    },
+    "open": "Open"
   },
   "list": {
     "description": "Competitions you can access.",

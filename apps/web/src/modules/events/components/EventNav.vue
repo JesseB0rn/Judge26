@@ -2,18 +2,19 @@
 import { t } from '@/i18n'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
-import { ArrowUpRightIcon, ChevronsUpDownIcon } from '@lucide/vue'
+import { ArrowUpRightIcon, ChevronDownIcon, ChevronsUpDownIcon } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useSessionStore } from '@/shared/auth/session'
 import type { EventRecord } from '@/shared/types/records'
-import { eventAccess, eventSections, type EventSection } from '../nav'
+import { eventAccess, eventSections, type EventGroup, type EventSection } from '../nav'
 
 /**
  * Places of an event (M11-17): one row of links in four groups, the same on every page of the
@@ -32,6 +33,8 @@ function target(key: EventSection): RouteLocationRaw {
   if (key === 'print') return { name: 'event-print', params }
   return { name: 'event', params, query: { tab: key } }
 }
+/** E3-05: group names, as headings in the phone menu and for screen readers. */
+const groupLabel = (name: EventGroup) => t(`events.nav.groups.${name}`)
 function label(key: EventSection): string {
   if (key === 'setup') return t('templates.setup.title')
   if (key === 'planner')
@@ -130,9 +133,14 @@ const currentClass = '!border-primary font-medium !text-primary'
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" class="w-[var(--reka-dropdown-menu-trigger-width)]">
-        <template v-for="(group, gi) in groups" :key="gi">
+        <template v-for="(group, gi) in groups" :key="group.name">
           <DropdownMenuSeparator v-if="gi" />
-          <DropdownMenuItem v-for="key in group" :key="key" as-child>
+          <DropdownMenuLabel
+            v-if="group.name !== 'overview'"
+            class="text-xs text-muted-foreground"
+            >{{ groupLabel(group.name) }}</DropdownMenuLabel
+          >
+          <DropdownMenuItem v-for="key in group.sections" :key="key" as-child>
             <RouterLink
               :to="target(key)"
               :aria-current="key === section ? 'page' : undefined"
@@ -158,27 +166,35 @@ const currentClass = '!border-primary font-medium !text-primary'
       :style="mask && { maskImage: mask, WebkitMaskImage: mask }"
       @scroll.passive="measure"
     >
-      <template v-for="(group, gi) in groups" :key="gi">
+      <template v-for="(group, gi) in groups" :key="group.name">
         <span v-if="gi" class="mx-1.5 h-4 w-px shrink-0 bg-border" aria-hidden="true" />
-        <RouterLink
-          v-for="key in group"
-          :key="key"
-          :to="target(key)"
-          :data-section="key"
-          :aria-current="key === section ? 'page' : undefined"
-          :class="[linkClass, key === section && currentClass]"
-          >{{ label(key) }}</RouterLink
-        >
+        <span role="group" :aria-label="groupLabel(group.name)" class="contents">
+          <RouterLink
+            v-for="key in group.sections"
+            :key="key"
+            :to="target(key)"
+            :data-section="key"
+            :aria-current="key === section ? 'page' : undefined"
+            :class="[linkClass, key === section && currentClass]"
+            >{{ label(key) }}</RouterLink
+          >
+        </span>
       </template>
       <span class="min-w-4 flex-1" aria-hidden="true" />
-      <RouterLink
-        v-for="link in outbound"
-        :key="link.key"
-        :to="link.to"
-        :data-outbound="link.key"
-        :class="linkClass"
-        >{{ link.label }} <ArrowUpRightIcon class="size-3.5" aria-hidden="true"
-      /></RouterLink>
+      <!-- E3-05 (ANI-83): the places outside the event are one action, so the row fits. -->
+      <DropdownMenu v-if="outbound.length">
+        <DropdownMenuTrigger :class="linkClass" data-testid="event-outbound">
+          {{ t('events.nav.open') }} <ChevronDownIcon class="size-3.5" aria-hidden="true" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem v-for="link in outbound" :key="link.key" as-child>
+            <RouterLink :to="link.to" :data-outbound="link.key"
+              >{{ link.label }}
+              <ArrowUpRightIcon class="ml-auto text-muted-foreground" aria-hidden="true"
+            /></RouterLink>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   </nav>
 </template>

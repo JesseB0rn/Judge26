@@ -70,7 +70,14 @@
   "nav": {
     "label": "Anlass",
     "print": "Drucken",
-    "section": "Bereich"
+    "section": "Bereich",
+    "groups": {
+      "overview": "Übersicht",
+      "setup": "Einrichten",
+      "run": "Durchführen",
+      "publish": "Veröffentlichen"
+    },
+    "open": "Öffnen"
   },
   "list": {
     "description": "Wettbewerbe, auf die Sie Zugriff haben.",
