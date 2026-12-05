@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { t } from '@/i18n'
-import { computed } from 'vue'
-import { CheckIcon, PackageCheckIcon } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
+import { t } from '@/i18n'
 import { formatDay, formatTimeOfDay } from '@/shared/format'
+import { CheckIcon, PackageCheckIcon } from '@lucide/vue'
+import { computed } from 'vue'
 import { timeRange } from '../lib'
 import type { TablePartsCheck } from '../types'
 
@@ -46,7 +46,7 @@ const done = computed(() => !!props.entry.confirmed_at || !!props.entry.complete
       <CheckIcon v-if="done" class="size-5" aria-hidden="true" />
       <PackageCheckIcon v-else class="size-5" aria-hidden="true" />
     </span>
-    <span class="min-w-0 flex-1">
+    <span class="flex-1 flex-wrap">
       <span class="block text-base font-semibold break-words">{{ entry.title }}</span>
       <span class="block text-sm text-muted-foreground">
         {{ when }}<template v-if="showTable"> · {{ entry.table.name }}</template>
