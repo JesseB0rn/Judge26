@@ -3,6 +3,7 @@ name: Release
 # M7-14: a tag v<major>.<minor>.<patch> publishes the production image to the GitHub Container
 # Registry, built from exactly that commit, for amd64 and arm64. See docs/operations/deployment.md.
 # M9-D: the OAuth mail relay image is published next to it with the same tags.
+# Automatic updates (docker/update-webhook.mjs) react to this workflow by its name, "Release".
 on:
   push:
     tags: ['v*.*.*']

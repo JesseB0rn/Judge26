@@ -9,8 +9,14 @@
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		-Server
 	}
-	# Realtime (server-sent events) must not be buffered.
-	reverse_proxy app:8090 {
-		flush_interval -1
+	# Automatic updates (update-webhook service, only with AUTO_UPDATE=1; otherwise 502).
+	handle /hooks/update {
+		reverse_proxy update-webhook:9000
+	}
+	handle {
+		# Realtime (server-sent events) must not be buffered.
+		reverse_proxy app:8090 {
+			flush_interval -1
+		}
 	}
 }

@@ -18,12 +18,17 @@
 #   JUDGE26_PORT       HTTP port without a DOMAIN. Default: 8090.
 #   INSTALL_DOCKER     0: never install Docker (fail if it is missing). Default: 1.
 #   NONINTERACTIVE     1: never ask, use the environment and defaults only.
+#   AUTO_UPDATE        1: update automatically when a new release is published (a GitHub webhook,
+#                      see docs/operations/deployment.md#automatic-updates); 0: turn it off.
+#                      Kept in .env; later runs follow it.
 #
 # Running it again upgrades: the compose files are replaced by those of the new release, .env is
 # kept (only the image version changes) and the data volume is untouched.
 #
 # Email with OAuth for Microsoft 365 (M9-D): set SMTP_AUTH=oauth2 and the SMTP_OAUTH_* values in
 # .env, then run this script again: it enables the mail relay (COMPOSE_PROFILES=mail-oauth).
+#
+# REQUIRE_BACKUP=1 (used by automatic updates): no upgrade unless the backup before it succeeds.
 #
 # For tests: JUDGE26_SOURCE (base URL or local directory holding the repository files),
 # JUDGE26_IMAGE and JUDGE26_MAIL_RELAY_IMAGE (images to run instead of the release images).
@@ -101,15 +106,28 @@ install_docker() {
   docker compose version >/dev/null 2>&1 || die "Docker was installed but 'docker compose' does not work."
 }
 
+download_file() { # download_file <source> <file>: to <file>.new
+  case $1 in
+    http://* | https://*) fetch "$1/$2" "$2.new" ;;
+    *) cp "$1/$2" "$2.new" ;;
+  esac
+}
+
 download_files() { # download_files <version>
   source=${JUDGE26_SOURCE:-https://raw.githubusercontent.com/$REPO/v$1}
-  mkdir -p docker
+  mkdir -p docker scripts
   for file in docker-compose.yml docker-compose.caddy.yml docker/Caddyfile .env.example; do
-    case $source in
-      http://* | https://*) fetch "$source/$file" "$file.new" || die "Could not download $source/$file" ;;
-      *) cp "$source/$file" "$file.new" || die "Could not copy $source/$file" ;;
-    esac
+    download_file "$source" "$file" || die "Could not get $source/$file"
     mv "$file.new" "$file"
+  done
+  # Automatic updates exist from the release that added them on; older releases lack the files.
+  # Replaced with mv, so a running auto-update.sh keeps reading its old copy.
+  for file in scripts/auto-update.sh docker/update-webhook.mjs; do
+    if download_file "$source" "$file" 2>/dev/null; then
+      mv "$file.new" "$file"
+    else
+      rm -f "$file.new" "$file"
+    fi
   done
 }
 
@@ -120,6 +138,7 @@ backup_before_upgrade() { # backup_before_upgrade <name>
   email=$(get_env PB_SUPERUSER_EMAIL)
   password=$(get_env PB_SUPERUSER_PASSWORD)
   [ -n "$email" ] && [ -n "$password" ] || {
+    [ "${REQUIRE_BACKUP:-0}" != 1 ] || die "No superuser in .env for the backup before the upgrade; nothing was changed."
     warn "No superuser in .env: no backup taken before the upgrade."
     return 0
   }
@@ -133,6 +152,7 @@ backup_before_upgrade() { # backup_before_upgrade <name>
     "$api/backups" >/dev/null 2>&1; then
     say "Backup $1 created (Dashboard → Settings → Backups)"
   else
+    [ "${REQUIRE_BACKUP:-0}" != 1 ] || die "Could not create a backup before the upgrade; nothing was changed."
     warn "Could not create a backup before the upgrade; take one now if the data matters."
     if can_ask; then
       printf 'Continue anyway? [y/N]: ' >/dev/tty
@@ -164,13 +184,87 @@ configure_mode() { # configure_mode <domain given on this run: 1 or empty>
   fi
 }
 
-# The mail relay (M9-D) runs exactly when .env asks for OAuth email.
-configure_mail() {
+# Optional services follow .env: the mail relay (M9-D) exactly when it asks for OAuth email, the
+# update webhook exactly when AUTO_UPDATE=1.
+configure_profiles() {
+  profiles=
   if [ "$(get_env SMTP_AUTH)" = oauth2 ]; then
-    set_env COMPOSE_PROFILES mail-oauth
+    profiles=mail-oauth
     say "Email: OAuth 2.0 through the mail relay (SMTP_OAUTH_* in .env)"
+  fi
+  if [ "$(get_env AUTO_UPDATE)" = 1 ]; then
+    profiles=${profiles:+$profiles,}auto-update
+  fi
+  set_env COMPOSE_PROFILES "$profiles"
+}
+
+UPDATE_UNIT=judge26-update
+
+# Automatic updates: the update-webhook service leaves requests in update-requests/, a systemd
+# path unit runs scripts/auto-update.sh for them (docs/operations/deployment.md).
+configure_auto_update() {
+  [ -z "${AUTO_UPDATE:-}" ] || set_env AUTO_UPDATE "$AUTO_UPDATE"
+  if [ "$(get_env AUTO_UPDATE)" = 1 ]; then
+    if [ ! -f scripts/auto-update.sh ] || [ ! -f docker/update-webhook.mjs ]; then
+      warn "Release $version has no automatic updates: turned off (AUTO_UPDATE=0)."
+      set_env AUTO_UPDATE 0
+    elif ! has systemctl || [ ! -d /run/systemd/system ]; then
+      warn "Automatic updates need systemd: turned off (AUTO_UPDATE=0)."
+      set_env AUTO_UPDATE 0
+    fi
+  fi
+  if [ "$(get_env AUTO_UPDATE)" != 1 ]; then
+    if [ -f "/etc/systemd/system/$UPDATE_UNIT.path" ]; then
+      systemctl disable --now "$UPDATE_UNIT.path" >/dev/null 2>&1 || true
+      rm -f "/etc/systemd/system/$UPDATE_UNIT.path" "/etc/systemd/system/$UPDATE_UNIT.service"
+      systemctl daemon-reload || true
+      say "Automatic updates: off"
+    fi
+    return 0
+  fi
+  [ -n "$(get_env UPDATE_WEBHOOK_SECRET)" ] || set_env UPDATE_WEBHOOK_SECRET "$(random 40)"
+  [ -n "$(get_env UPDATE_WEBHOOK_PORT)" ] || set_env UPDATE_WEBHOOK_PORT 9000
+  # Written by the webhook container (user node, uid 1000), read and emptied by root.
+  mkdir -p update-requests
+  chown 1000:1000 update-requests
+  chmod 700 update-requests
+  cat >"/etc/systemd/system/$UPDATE_UNIT.service" <<UNIT
+# Written by the Judge26 installer (docs/operations/deployment.md#automatic-updates).
+[Unit]
+Description=Judge26 automatic update
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Environment=JUDGE26_DIR=$dir
+ExecStart=/bin/sh $dir/scripts/auto-update.sh
+# Waits for the images of a new release (UPDATE_WAIT_MINUTES), then upgrades.
+TimeoutStartSec=4h
+UNIT
+  cat >"/etc/systemd/system/$UPDATE_UNIT.path" <<UNIT
+# Written by the Judge26 installer (docs/operations/deployment.md#automatic-updates).
+[Unit]
+Description=Judge26: update when the webhook asks for it
+
+[Path]
+DirectoryNotEmpty=$dir/update-requests
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+  systemctl daemon-reload
+  systemctl enable --now "$UPDATE_UNIT.path" >/dev/null 2>&1 ||
+    die "Could not enable $UPDATE_UNIT.path (systemctl status $UPDATE_UNIT.path)."
+  say "Automatic updates: on (pause with AUTO_UPDATE=0 in $dir/.env)"
+}
+
+webhook_url() {
+  domain=$(get_env DOMAIN)
+  if [ -n "$domain" ]; then
+    echo "https://$domain/hooks/update"
   else
-    set_env COMPOSE_PROFILES ''
+    echo "http://$(public_address):$(get_env UPDATE_WEBHOOK_PORT)/hooks/update"
   fi
 }
 
@@ -234,7 +328,8 @@ main() {
   fi
   [ -n "$(get_env JUDGE26_PORT)" ] || set_env JUDGE26_PORT 8090
   configure_mode "$domain_given"
-  configure_mail
+  configure_auto_update
+  configure_profiles
   set_env JUDGE26_IMAGE "$image"
   set_env JUDGE26_MAIL_RELAY_IMAGE "$relay_image"
   set_env APP_VERSION "$version"
@@ -280,6 +375,17 @@ EOF
     echo "  Upgraded from ${previous:-an unknown version}. To roll back: run this script with"
     echo "  JUDGE26_VERSION=${previous:-<previous version>}, then restore the pre-upgrade backup"
     echo "  (docs/operations/backup-and-restore.md), because the new migrations already ran."
+  fi
+  if [ "$(get_env AUTO_UPDATE)" = 1 ]; then
+    cat <<EOF
+
+Automatic updates: add a webhook in GitHub (repository → Settings → Webhooks → Add webhook):
+  Payload URL   $(webhook_url)
+  Content type  application/json
+  Secret        UPDATE_WEBHOOK_SECRET in $dir/.env
+  Events        Releases, Workflow runs
+  Log           journalctl -u $UPDATE_UNIT (webhook: docker compose logs update-webhook)
+EOF
   fi
   echo "Operate it from $dir: docker compose ps | logs -f app | restart app"
 }
