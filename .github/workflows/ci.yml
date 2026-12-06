@@ -27,6 +27,8 @@ jobs:
       - run: pnpm type-check
       # M0-T07: unit test results and coverage are reported.
       - run: pnpm test:coverage
+      # Automatic updates: the update webhook (docker/update-webhook.mjs).
+      - run: pnpm test:ops
       - uses: actions/upload-artifact@v7
         if: always()
         with:

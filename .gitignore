@@ -62,3 +62,5 @@ apps/backend/hooks/lib/scheduling-engine.js
 
 # Mail relay certificate and key (M10-G)
 mail-relay-certificate/
+# Update requests from the update webhook (automatic updates)
+update-requests/

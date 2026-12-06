@@ -8,6 +8,12 @@ services:
     expose:
       - '8090'
 
+  # Reached through Caddy at https://<DOMAIN>/hooks/update (with AUTO_UPDATE=1).
+  update-webhook:
+    ports: !reset []
+    expose:
+      - '9000'
+
   caddy:
     image: caddy:2.11.9-alpine@sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9
     depends_on:

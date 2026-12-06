@@ -93,5 +93,39 @@ services:
         max-size: 10m
         max-file: '5'
 
+  # Automatic updates: receives GitHub's release webhooks and leaves a request for the host's
+  # judge26-update.path unit (docs/operations/deployment.md#automatic-updates). No Docker access.
+  update-webhook:
+    profiles: ['auto-update']
+    # Same Node image as the Dockerfile; update the digests together.
+    image: node:24.22.2-alpine3.24@sha256:a34ab6d7f6f4813f4d0c5469d74685604b962fbdbf5793a7bc7b4998ecb867c8
+    command: ['node', '/app/update-webhook.mjs']
+    user: '1000:1000'
+    read_only: true
+    ports:
+      - '${UPDATE_WEBHOOK_PORT:-9000}:9000'
+    environment:
+      UPDATE_WEBHOOK_SECRET: ${UPDATE_WEBHOOK_SECRET:-}
+      REQUESTS_DIR: /requests
+      TZ: ${TZ:-Europe/Zurich}
+    volumes:
+      - ./docker/update-webhook.mjs:/app/update-webhook.mjs:ro
+      # Created by the installer, writable by uid 1000; watched by the host.
+      - ./update-requests:/requests
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:9000/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '5'
+
 volumes:
   pb_data:

@@ -24,6 +24,7 @@
     "test:e2e": "pnpm --filter @judge26/e2e test",
     "test:all": "pnpm test && pnpm test:integration && pnpm test:e2e",
     "test:docker": "docker/smoke-test.sh",
+    "test:ops": "node --test docker/update-webhook.test.mjs",
     "smoke": "node scripts/smoke-test.mjs"
   },
   "devDependencies": {

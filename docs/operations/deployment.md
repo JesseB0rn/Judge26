@@ -34,6 +34,8 @@ curl -fsSL https://raw.githubusercontent.com/JesseB0rn/Judge26/main/scripts/inst
 - **Upgrade:** run the same command again (with `JUDGE26_VERSION` for a specific release). `.env`
   and the data are kept; the installer first creates a backup `pre-upgrade-….zip` in the app's
   backup list, then replaces the compose files and starts the new image.
+- **Automatic updates:** add `AUTO_UPDATE=1` (`| sudo AUTO_UPDATE=1 DOMAIN=… sh`) and add the
+  webhook it prints in GitHub; see [Automatic updates](#automatic-updates).
 - Further options (`INSTALL_DOCKER=0`, `NONINTERACTIVE=1`) are described at the top of
   `scripts/install.sh`.
 
@@ -79,6 +81,7 @@ All settings come from `.env` (template: `.env.example`).
 | `DOMAIN`, `ACME_EMAIL`                          | HTTPS with Caddy                                                                                   |
 | `JUDGE26_IMAGE`, `APP_VERSION`, `GIT_COMMIT`    | Image to run and the version it reports (`/api/app/info`, status page)                             |
 | `JUDGE26_PORT`, `TZ`                            | Published port (without Caddy), time zone (backup schedule, logs)                                  |
+| `AUTO_UPDATE`, `UPDATE_WEBHOOK_*`               | [Automatic updates](#automatic-updates) when a release is published                                |
 | `JUDGE26_PUBLIC_DIR`                            | Optional: the built web app, if not beside the hooks (`pb_public`); used for live link previews    |
 
 ### Email with OAuth (Microsoft 365)
@@ -198,6 +201,58 @@ schedule. The version is also shown on the app's **Status** page.
    `JUDGE26_IMAGE`) to the new version.
 4. `docker compose … up -d --build` (or `pull` + `up -d`). Migrations run on start.
 5. `EXPECT_VERSION=1.3.0 pnpm smoke <url>`, then sign in and open an event.
+
+## Automatic updates
+
+An installation from the [installer](#installer) can upgrade itself when a new release is
+published on GitHub. Publishing a release (or pushing a `v*.*.*` tag) starts the _Release_
+workflow, which needs a while to build, smoke-test and push the images; the update waits for them.
+
+```text
+GitHub ── webhook ──▶ update-webhook (container)   checks the signature, writes a request file
+                          │ update-requests/
+                          ▼
+              judge26-update.path (systemd)     ──▶  scripts/auto-update.sh (root, on the host)
+                 1. asks GitHub for the latest release; nothing to do if it is not newer
+                 2. waits until its images are on ghcr.io (UPDATE_WAIT_MINUTES, default 120)
+                 3. runs that release's installer: backup pre-upgrade-….zip, pull, restart
+```
+
+The webhook container has no access to Docker, and a request carries no version: the host always
+installs the latest **published release** (no drafts or pre-releases) and only upgrades, never
+downgrades. A tag without a release changes nothing. If the backup before the upgrade fails,
+nothing is changed (`REQUIRE_BACKUP=1`).
+
+**Set up**
+
+1. Run the installer with `AUTO_UPDATE=1`, e.g.
+   `curl -fsSL …/scripts/install.sh | sudo AUTO_UPDATE=1 DOMAIN=judge.example.org sh`. It generates
+   `UPDATE_WEBHOOK_SECRET` in `.env`, starts the `update-webhook` service (compose profile
+   `auto-update`) and installs the systemd units `judge26-update.path` and `.service`.
+2. In GitHub: repository → _Settings_ → _Webhooks_ → _Add webhook_:
+   - **Payload URL:** `https://<DOMAIN>/hooks/update` (through Caddy), or without a domain
+     `http://<host>:9000/hooks/update` (`UPDATE_WEBHOOK_PORT`; open it in the firewall).
+   - **Content type:** `application/json`; **Secret:** `UPDATE_WEBHOOK_SECRET` from `.env`.
+   - **Events:** _Let me select individual events_ → **Releases** and **Workflow runs**.
+3. GitHub sends a ping; _Recent Deliveries_ shows `200 ignored: ping`.
+
+Both events are needed for the timing: _Releases_ starts the update as soon as the release is
+published (it then waits for the images), _Workflow runs_ starts it again when the _Release_
+workflow has finished, e.g. when the release was published before the tag's build, or the first
+wait timed out. A delivery while an update runs is handled after it.
+
+**Pause and operate**
+
+- **Pause** (competition days, see [Upgrade](#upgrade)): set `AUTO_UPDATE=0` in `.env`; it is read
+  at every request and again just before upgrading. `AUTO_UPDATE=1` resumes it; the next release
+  (or _Redeliver_ in GitHub) brings the installation up to date.
+- **Turn off completely:** run the installer with `AUTO_UPDATE=0`: it removes the units and the
+  webhook service.
+- **Logs:** `journalctl -u judge26-update` (waiting, upgrade, installer output);
+  `docker compose logs update-webhook` (deliveries).
+- **Update now** without a release event: `sudo systemctl start judge26-update`.
+- **Rollback:** set `AUTO_UPDATE=0` first, otherwise the next release event upgrades again; then
+  follow [Rollback](#rollback).
 
 ## Rollback
 
