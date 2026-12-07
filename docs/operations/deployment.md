@@ -199,7 +199,9 @@ schedule. The version is also shown on the app's **Status** page.
    `pnpm --filter @judge26/backend backup create --download ./backups` (see the backup runbook).
 3. `git fetch --tags && git checkout v1.3.0`, set `APP_VERSION` / `GIT_COMMIT` (or
    `JUDGE26_IMAGE`) to the new version.
-4. `docker compose … up -d --build` (or `pull` + `up -d`). Migrations run on start.
+4. `docker compose … up -d --build` (or `pull` + `up -d`). Migrations run on start. If
+   `docker/Caddyfile` changed, also `docker compose … up -d --force-recreate caddy`: a running
+   container keeps the old file (the installer does this by itself).
 5. `EXPECT_VERSION=1.3.0 pnpm smoke <url>`, then sign in and open an event.
 
 ## Automatic updates
