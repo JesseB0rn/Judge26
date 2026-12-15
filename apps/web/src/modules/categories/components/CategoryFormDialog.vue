@@ -100,7 +100,7 @@ watch(open, (isOpen) => {
 
 <template>
   <Dialog v-model:open="open">
-    <DialogContent class="sm:max-w-lg">
+    <DialogContent class="flex max-h-[90dvh] flex-col sm:max-w-lg">
       <DialogHeader>
         <DialogTitle>
           {{
@@ -112,8 +112,14 @@ watch(open, (isOpen) => {
           }}
         </DialogTitle>
       </DialogHeader>
-      <form id="category-form" class="flex flex-col gap-4" @submit.prevent="run()">
-        <ErrorAlert :error="error" />
+      <ErrorAlert :error="error" />
+      <!-- Only the fields scroll: the title, errors and buttons stay visible. The negative margin
+           keeps the fields' focus rings from being cut off. -->
+      <form
+        id="category-form"
+        class="-mx-4 min-h-0 flex-1 overflow-y-auto px-4 py-1"
+        @submit.prevent="run()"
+      >
         <FieldGroup>
           <div class="grid grid-cols-[2fr_1fr] gap-4">
             <FormField v-slot="{ id }" :label="t('common.name')" name="name" :errors="fieldErrors">
