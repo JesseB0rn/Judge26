@@ -40,6 +40,8 @@ import SaveIndicator from '../components/SaveIndicator.vue'
 import ScoreHistory from '../components/ScoreHistory.vue'
 import ScoreStateBadge from '../components/ScoreStateBadge.vue'
 import StopwatchPanel from '../components/StopwatchPanel.vue'
+import PresentationTimer from '@/modules/judged/components/PresentationTimer.vue'
+import { Textarea } from '@/components/ui/textarea'
 import SubmitDialog from '../components/SubmitDialog.vue'
 import SubmittedMoment from '../components/SubmittedMoment.vue'
 import HeadToHeadSheet from '../components/HeadToHeadSheet.vue'
@@ -77,6 +79,9 @@ const h2hScore = computed(() => {
   const points = s.game.value?.points
   return points && points.a !== null && points.b !== null ? `${points.a} : ${points.b}` : '–'
 })
+// M13: a judging group's visit to a team's booth: no program, no stopwatch, no sign-off.
+const judged = computed(() => p.value?.category.format === 'judged')
+
 const title = computed(() =>
   h2h.value ? t('headToHead.vs', sides.value) : (p.value?.team.name ?? ''),
 )
@@ -171,6 +176,16 @@ const checkLink = computed(() =>
 const context = computed(() => {
   if (!p.value) return ''
   const { category, round, game, ruleset } = p.value
+  if (judged.value) {
+    return [
+      category.code,
+      round.name,
+      game.sequence > 0 ? t('judged.words.session', { n: game.sequence }) : '',
+      t('judged.words.visit', { n: game.attempt || 1 }),
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  }
   return [
     category.code,
     round.name,
@@ -399,7 +414,7 @@ function setManualPoints(raw: string | number) {
 
       <!-- M9-B: verify the program before the start, above the stopwatch. -->
       <ProgramNameField
-        v-if="!h2h"
+        v-if="!h2h && !judged"
         :game-id="p.game.id"
         :model-value="p.game.program_name ?? ''"
         mode="sheet"
@@ -530,7 +545,10 @@ function setManualPoints(raw: string | number) {
 
       <template v-if="h2h" />
       <template v-else-if="s.input.value.outcome === 'completed'">
+        <!-- M13-05: a judging session is timed, not a run. -->
+        <PresentationTimer v-if="judged && s.editable.value" />
         <StopwatchPanel
+          v-if="!judged"
           :phase="s.watchPhase.value"
           :elapsed-ms="s.watchElapsed.value"
           :time-ms="s.input.value.time_ms"
@@ -607,6 +625,21 @@ function setManualPoints(raw: string | number) {
             :model-value="s.input.value.points ?? ''"
             @update:model-value="setManualPoints"
           />
+        </div>
+        <!-- M13-06: a note for the deliberation; reviewers see it, the team and public do not. -->
+        <div v-if="judged" class="flex flex-col gap-2">
+          <label for="sheet-comment" class="font-medium">{{ t('judged.comment.label') }}</label>
+          <Textarea
+            id="sheet-comment"
+            rows="3"
+            maxlength="2000"
+            :placeholder="t('judged.comment.placeholder')"
+            :disabled="!s.editable.value"
+            :model-value="s.input.value.comment ?? ''"
+            data-testid="sheet-comment"
+            @update:model-value="(v) => s.setComment(String(v))"
+          />
+          <p class="text-sm text-muted-foreground">{{ t('judged.comment.hint') }}</p>
         </div>
       </template>
       <p v-else class="rounded-lg border border-dashed p-4 text-center text-muted-foreground">
@@ -764,6 +797,7 @@ function setManualPoints(raw: string | number) {
         :seconds-only="secondsOnly"
         :counted-ms="countedMs"
         :allow-refusal="!!p.event.allow_team_refusal"
+        :no-sign-off="judged"
         :busy="s.busy.value"
         @confirm="confirmSubmit"
       />

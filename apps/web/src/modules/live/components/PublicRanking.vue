@@ -57,7 +57,12 @@ const sourceModel = computed({
 <template>
   <div class="flex flex-col gap-4" data-testid="public-ranking">
     <Alert v-if="!shown" data-testid="not-published">
-      <AlertDescription>{{ t('live.ranking.notPublished') }}</AlertDescription>
+      <!-- M13-13: a judged category shows nothing but that it is being judged. -->
+      <AlertDescription>{{
+        ranking.category.format === 'judged'
+          ? t('judged.publication.beingJudged')
+          : t('live.ranking.notPublished')
+      }}</AlertDescription>
     </Alert>
     <template v-else>
       <div class="flex flex-wrap items-center justify-between gap-3">

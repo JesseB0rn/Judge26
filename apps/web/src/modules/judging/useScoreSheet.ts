@@ -157,6 +157,7 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
         values: sheet.values ?? {},
         time_ms: sheet.time_ms,
         points: p.ruleset || p.head_to_head ? null : sheet.points,
+        ...(sheet.comment ? { comment: sheet.comment } : {}),
       } satisfies SheetInput
     }
     if (p.game.status !== 'scheduled') {
@@ -353,6 +354,13 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
     if (!correcting.value) persist()
   }
 
+  /** M13-06: the judges' note for the deliberation. */
+  function setComment(comment: string) {
+    if (!editable.value) return
+    input.value = { ...input.value, comment }
+    if (!correcting.value) persist()
+  }
+
   function setPoints(points: number | null) {
     if (!editable.value) return
     input.value = { ...input.value, points }
@@ -497,6 +505,7 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
     setOutcome,
     setTime,
     setPoints,
+    setComment,
     startWatch,
     pauseWatch,
     stopWatch,

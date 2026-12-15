@@ -18,7 +18,7 @@ export type CategoryInput = Pick<
   | 'min_team_size'
   | 'max_team_size'
   | 'max_teams'
-> & { format?: CategoryFormat }
+> & { format?: CategoryFormat; documents_due?: string }
 
 const categories = () => pb.collection<CategoryRecord>('categories')
 

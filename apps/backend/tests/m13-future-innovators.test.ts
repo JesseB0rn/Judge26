@@ -172,7 +172,11 @@ describe('M13 Future Innovators', () => {
         average: number | null
         correction_total: number
         provisional: boolean
-        visits: { points: number | null; sheet: { comment: string; values: object } | null }[]
+        visits: {
+          points: number | null
+          conflict: string[]
+          sheet: { comment: string; values: object } | null
+        }[]
       }[]
       ranking: { entries: { team: string; rank: number; values: (number | null)[] }[] } | null
       rulesets: Record<string, unknown>
@@ -254,6 +258,16 @@ describe('M13 Future Innovators', () => {
       if (g.table === ctx.groups[0]!.id)
         expect(ctx.teams.slice(0, 3).map((t) => t.id)).not.toContain(g.team)
       if (g.table === ctx.groups[1]!.id) expect(g.team).not.toBe(ctx.teams[4]!.id)
+    }
+    // M13-08: a judge whose country changes after planning makes their visits conflicts.
+    await ctx.judges[1]!.pb.collection('users').update(ctx.judges[1]!.id, {
+      country: 'Switzerland',
+    })
+    const d = await deliberation(ctx)
+    for (const team of ctx.teams.slice(0, 3)) {
+      // Group 1 (Swiss judge) cannot have planned them, so groups 2 and 3 did: one now conflicts.
+      const flagged = d.teams.find((t) => t.id === team.id)!.visits.filter((v) => v.conflict.length)
+      expect(flagged).toHaveLength(1)
     }
     // With only one other group, two visits per team are impossible for the Swiss teams.
     await ctx.judges[1]!.pb.collection('users').update(ctx.judges[1]!.id, {

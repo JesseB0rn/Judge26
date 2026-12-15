@@ -48,5 +48,9 @@
     "title": "Administration",
     "description": "Modèles d’événement, catégories, utilisateurs, e-mails et état du système."
   },
-  "reviewWaiting": "{count} en attente | {count} en attente"
+  "reviewWaiting": "{count} en attente | {count} en attente",
+  "details": {
+    "title": "Mes informations",
+    "saved": "Informations enregistrées."
+  }
 }

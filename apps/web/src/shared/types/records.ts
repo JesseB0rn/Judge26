@@ -21,6 +21,9 @@ export interface UserRecord extends BaseRecord {
   avatar: string
   /** UI and email language (en, de, fr, it); empty until the user has used the app. */
   language?: string
+  /** M13-08: school or institution and country, so judges do not judge their own teams. */
+  organization?: string
+  country?: string
 }
 
 export interface EventRecord extends BaseRecord {
@@ -105,6 +108,8 @@ export interface CategoryRecord extends BaseRecord {
   /** Head-to-head configuration (see @judge26/match-engine), or null for the WRO default. */
   head_to_head?: HeadToHeadConfig | null
   source: string
+  /** M13-10: when the Future Innovators report and video are due, or "". */
+  documents_due?: string
   /** M6-10: the public sees the live (provisional) ranking. */
   public_live?: boolean
   /** M6-10: id of the ranking snapshot published as the official ranking, or "". */
@@ -151,6 +156,18 @@ export interface TeamDocumentRecord extends BaseRecord {
   /** Stored file name; download it with a file token (see teams/documents.ts). */
   file: string
   uploaded_by: string
+  /** M13-10: the Future Innovators project report or video; "" or "other" otherwise. */
+  kind?: '' | 'other' | 'report' | 'video'
+}
+
+/** M13-12: correction points of the deliberation, with the reason. */
+export interface CorrectionRecord extends BaseRecord {
+  category: string
+  round: string
+  team: string
+  points: number
+  reason: string
+  created_by: string
 }
 
 export const ROLE_LABELS = translatedLabels<Role>(
@@ -218,8 +235,11 @@ export interface RoundPairing {
   rotations: number
   slots: number
   generated_at?: string
-  /** M12-18: knock-out rounds do not count for the standings. */
-  kind?: 'round_robin' | 'knockout'
+  /** M12-18: knock-out rounds do not count for the standings. M13-07: judged visits. */
+  kind?: 'round_robin' | 'knockout' | 'visits'
+  /** M13-07: visits per team, and sessions in which a judging group waits. */
+  visits_per_team?: number
+  gaps?: { table: string; name: string; session: number }[]
   /** Knock-out rounds: the places of the bracket and the round they follow ("" = standings). */
   size?: number
   from_round?: string

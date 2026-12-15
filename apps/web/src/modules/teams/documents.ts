@@ -27,10 +27,29 @@ export function listEventTeamDocuments(eventId: string) {
   })
 }
 
-export function uploadTeamDocument(teamId: string, title: string, file: File) {
+/** M13-10: Future Innovators report and video, and the limits per kind (mirrors the server). */
+export type DocumentPurpose = 'other' | 'report' | 'video'
+export const PURPOSE_LIMITS: Record<DocumentPurpose, { maxMb: number; accept: string }> = {
+  other: { maxMb: 20, accept: DOCUMENT_ACCEPT },
+  report: { maxMb: 15, accept: '.pdf' },
+  video: { maxMb: 100, accept: '.mp4,.mov,.webm,.avi' },
+}
+
+/** Uploaded after the category's due date (M13-10); false without a due date. */
+export function isLate(doc: TeamDocumentRecord, due: string | undefined) {
+  return !!due && !!doc.created && new Date(doc.created) > new Date(due)
+}
+
+export function uploadTeamDocument(
+  teamId: string,
+  title: string,
+  file: File,
+  kind: DocumentPurpose = 'other',
+) {
   const data = new FormData()
   data.append('team', teamId)
   data.append('title', title)
+  data.append('kind', kind)
   data.append('file', file)
   return documents().create(data)
 }

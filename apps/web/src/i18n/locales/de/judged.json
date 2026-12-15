@@ -1,0 +1,110 @@
+{
+  "words": {
+    "session": "Durchgang {n}",
+    "sessionLabel": "Durchgang",
+    "visit": "Besuch {n}",
+    "group": "Jurygruppe",
+    "booth": "Stand"
+  },
+  "timer": {
+    "title": "Bewertungsdurchgang",
+    "split": "{presentation} Min. Präsentation, {questions} Min. Fragen",
+    "phase": {
+      "ready": "Bereit",
+      "presentation": "Präsentation",
+      "questions": "Fragen",
+      "over": "Zeit abgelaufen"
+    },
+    "start": "Starten",
+    "resume": "Weiter",
+    "pause": "Pause",
+    "toQuestions": "Zu den Fragen",
+    "reset": "Zeit zurücksetzen"
+  },
+  "comment": {
+    "label": "Kommentar für die Beratung",
+    "placeholder": "Stärken, Zweifel, Fragen an die anderen Juroren …",
+    "hint": "Hauptschiedsrichter sehen den Kommentar in der Beratung; das Team und die Öffentlichkeit nicht."
+  },
+  "generate": {
+    "title": "Besuche für {round}",
+    "description": "Jedes Team wird von verschiedenen Jurygruppen besucht, nie zweimal im selben Durchgang und nie von einer Gruppe mit einem Juror aus seiner Organisation oder seinem Land.",
+    "visitsPerTeam": "Besuche pro Team",
+    "visitsHint": "Jeder von einer anderen Jurygruppe (Regel 8.3).",
+    "replaces": "Die Besuche der Runde werden ersetzt. Nicht mehr möglich, sobald ein Besuch bewertet ist.",
+    "summary": "{visits} Besuche bei {teams} Teams in {sessions} Durchgängen.",
+    "gaps": "Jurygruppen, die in einem Durchgang warten: {gaps}",
+    "create": "{count} Besuche erstellen",
+    "done": "Besuche erstellt."
+  },
+  "visits": {
+    "title": "Besuche",
+    "conflicts": "{n} Besuch durch eine Jurygruppe mit Interessenkonflikt. | {n} Besuche durch Jurygruppen mit Interessenkonflikt.",
+    "conflict": "Konflikt: {judges}",
+    "pairing": "Startwert {seed} · {visits} Besuche pro Team · {sessions} Durchgänge",
+    "regenerate": "Neu erstellen",
+    "generate": "Besuche erstellen",
+    "none": "Noch keine Besuche.",
+    "otherRounds": "Runden ohne Besuche:",
+    "generateFor": "Besuche für {round}",
+    "status": {
+      "completed": "Bewertet",
+      "absent": "Abwesend",
+      "disqualified": "Disqualifiziert",
+      "scheduled": "Offen"
+    }
+  },
+  "deliberation": {
+    "title": "Beratung",
+    "progress": "{scored} von {planned} Besuchen bewertet",
+    "certificates": "Urkunden: beste 25 % Gold, nächste 25 % Silber, übrige Bronze",
+    "noTeams": "Die Kategorie hat keine aktiven Teams.",
+    "rank": "Rang",
+    "team": "Team",
+    "average": "Durchschnitt",
+    "corrections": "Korrekturen",
+    "total": "Total",
+    "certificate": "Urkunde",
+    "provisional": "{n} Besuch offen | {n} Besuche offen",
+    "details": "Noten von {team}",
+    "criterion": "Kriterium"
+  },
+  "corrections": {
+    "title": "Korrekturpunkte",
+    "added": "Korrektur gespeichert.",
+    "removed": "Korrektur entfernt.",
+    "noRound": "Korrekturen werden in einer Runde ohne Besuche erfasst, z. B. «Beratung». Lege unter Runden eine an.",
+    "remove": "Korrektur entfernen",
+    "none": "Keine Korrekturen.",
+    "points": "Punkte (z. B. −10 oder 5)",
+    "reason": "Begründung (Pflicht)",
+    "add": "Hinzufügen",
+    "hint": "Korrekturen platzieren die Teams so, wie die Beratung entschieden hat (8.5.3). Zusammen senken sie den Durchschnitt eines Teams um höchstens 50 % (3.5.1)."
+  },
+  "certificate": {
+    "gold": "Gold",
+    "silver": "Silber",
+    "bronze": "Bronze"
+  },
+  "publication": {
+    "private": "Jurierung: Die Resultate bleiben privat, bis die offizielle Rangliste veröffentlicht ist.",
+    "beingJudged": "Diese Kategorie wird juriert. Die Resultate werden nach der Beratung veröffentlicht."
+  },
+  "documents": {
+    "kind": "Art",
+    "kinds": {
+      "other": "Anderes Dokument",
+      "report": "Projektbericht (PDF, max. 15 MB)",
+      "video": "Video (max. 100 MB)"
+    },
+    "due": "Bericht und Video fällig: {date}",
+    "late": "verspätet",
+    "dueLabel": "Bericht und Video fällig am",
+    "dueHint": "Future-Innovators-Teams reichen Projektbericht und Video bis dann ein (Regel 6.3); spätere Uploads werden als verspätet markiert."
+  },
+  "profile": {
+    "organization": "Schule oder Organisation",
+    "country": "Land",
+    "hint": "Jurygruppen besuchen keine Teams aus der Organisation oder dem Land ihrer Juroren (Future Innovators)."
+  }
+}

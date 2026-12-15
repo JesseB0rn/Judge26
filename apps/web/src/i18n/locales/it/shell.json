@@ -48,5 +48,9 @@
     "title": "Amministrazione",
     "description": "Modelli di evento, categorie, utenti, e-mail e stato del sistema."
   },
-  "reviewWaiting": "{count} in attesa | {count} in attesa"
+  "reviewWaiting": "{count} in attesa | {count} in attesa",
+  "details": {
+    "title": "I miei dati",
+    "saved": "Dati salvati."
+  }
 }

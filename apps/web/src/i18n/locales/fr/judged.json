@@ -1,0 +1,110 @@
+{
+  "words": {
+    "session": "Session {n}",
+    "sessionLabel": "Session",
+    "visit": "Visite {n}",
+    "group": "Groupe de jury",
+    "booth": "Stand"
+  },
+  "timer": {
+    "title": "Session d’évaluation",
+    "split": "{presentation} min de présentation, {questions} min de questions",
+    "phase": {
+      "ready": "Prêt",
+      "presentation": "Présentation",
+      "questions": "Questions",
+      "over": "Temps écoulé"
+    },
+    "start": "Démarrer",
+    "resume": "Continuer",
+    "pause": "Pause",
+    "toQuestions": "Passer aux questions",
+    "reset": "Remettre le chrono à zéro"
+  },
+  "comment": {
+    "label": "Commentaire pour la délibération",
+    "placeholder": "Points forts, doutes, questions pour les autres juges …",
+    "hint": "Les juges principaux voient le commentaire lors de la délibération ; l’équipe et le public non."
+  },
+  "generate": {
+    "title": "Visites pour {round}",
+    "description": "Chaque équipe est visitée par des groupes de jury différents, jamais deux fois dans une session et jamais par un groupe comptant un juge de son organisation ou de son pays.",
+    "visitsPerTeam": "Visites par équipe",
+    "visitsHint": "Chacune par un autre groupe de jury (règle 8.3).",
+    "replaces": "Les visites de la manche sont remplacées. Impossible dès qu’une visite est évaluée.",
+    "summary": "{visits} visites de {teams} équipes en {sessions} sessions.",
+    "gaps": "Groupes de jury qui attendent pendant une session : {gaps}",
+    "create": "Créer {count} visites",
+    "done": "Visites créées."
+  },
+  "visits": {
+    "title": "Visites",
+    "conflicts": "{n} visite par un groupe de jury en conflit d’intérêts. | {n} visites par des groupes de jury en conflit d’intérêts.",
+    "conflict": "Conflit : {judges}",
+    "pairing": "Graine {seed} · {visits} visites par équipe · {sessions} sessions",
+    "regenerate": "Générer à nouveau",
+    "generate": "Générer les visites",
+    "none": "Pas encore de visites.",
+    "otherRounds": "Manches sans visites :",
+    "generateFor": "Visites pour {round}",
+    "status": {
+      "completed": "Évaluée",
+      "absent": "Absente",
+      "disqualified": "Disqualifiée",
+      "scheduled": "Ouverte"
+    }
+  },
+  "deliberation": {
+    "title": "Délibération",
+    "progress": "{scored} visites évaluées sur {planned}",
+    "certificates": "Certificats : meilleurs 25 % or, 25 % suivants argent, autres bronze",
+    "noTeams": "La catégorie n’a pas d’équipe active.",
+    "rank": "Rang",
+    "team": "Équipe",
+    "average": "Moyenne",
+    "corrections": "Corrections",
+    "total": "Total",
+    "certificate": "Certificat",
+    "provisional": "{n} visite ouverte | {n} visites ouvertes",
+    "details": "Notes de {team}",
+    "criterion": "Critère"
+  },
+  "corrections": {
+    "title": "Points de correction",
+    "added": "Correction enregistrée.",
+    "removed": "Correction supprimée.",
+    "noRound": "Les corrections sont saisies dans une manche sans visites, p. ex. « Délibération ». Ajoutez-en une sous Manches.",
+    "remove": "Supprimer la correction",
+    "none": "Aucune correction.",
+    "points": "Points (p. ex. −10 ou 5)",
+    "reason": "Motif (obligatoire)",
+    "add": "Ajouter",
+    "hint": "Les corrections placent les équipes selon la décision de la délibération (8.5.3). Ensemble, elles réduisent la moyenne d’une équipe de 50 % au plus (3.5.1)."
+  },
+  "certificate": {
+    "gold": "Or",
+    "silver": "Argent",
+    "bronze": "Bronze"
+  },
+  "publication": {
+    "private": "Catégorie jugée : les résultats restent privés jusqu’à la publication du classement officiel.",
+    "beingJudged": "Cette catégorie est en cours d’évaluation. Les résultats seront publiés après la délibération."
+  },
+  "documents": {
+    "kind": "Type",
+    "kinds": {
+      "other": "Autre document",
+      "report": "Rapport de projet (PDF, max. 15 Mo)",
+      "video": "Vidéo (max. 100 Mo)"
+    },
+    "due": "Rapport et vidéo à rendre : {date}",
+    "late": "en retard",
+    "dueLabel": "Rapport et vidéo à rendre le",
+    "dueHint": "Les équipes Future Innovators remettent leur rapport de projet et leur vidéo d’ici là (règle 6.3) ; les envois plus tardifs sont signalés en retard."
+  },
+  "profile": {
+    "organization": "École ou organisation",
+    "country": "Pays",
+    "hint": "Les groupes de jury ne visitent pas les équipes de l’organisation ou du pays de leurs juges (Future Innovators)."
+  }
+}

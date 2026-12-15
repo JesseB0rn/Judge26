@@ -91,7 +91,7 @@ export interface Assignment extends CheckFields {
   round: RoundRef
   /** The round's robot check, or null/absent if it has none (M5-15). */
   check?: RoundCheck | null
-  category: { id: string; name: string; code: string }
+  category: { id: string; name: string; code: string; format?: CategoryFormat }
   /** `time_decimals`: decimals of run times (M10-19). */
   event: {
     id: string
@@ -116,6 +116,8 @@ export interface Assignment extends CheckFields {
 
 export interface ScoreSheet {
   id: string
+  /** M13-06: the judges' note for the deliberation (staff only). */
+  comment?: string
   status: SheetStatus
   outcome: Outcome
   ruleset: string
@@ -231,6 +233,8 @@ export interface SheetInput {
   time_ms: number
   /** Only used when the category has no published ruleset. */
   points: number | null
+  /** M13-06: the judges' note for the deliberation; left out, the stored one stays. */
+  comment?: string
 }
 
 /** The team's sign-off of the verdict, sent with a submission (M10-06). */

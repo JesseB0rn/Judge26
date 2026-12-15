@@ -39,6 +39,8 @@ const props = defineProps<{
   /** M12-12: head to head, the opponent signs too; `score` is the game points ("3 : 0"). */
   opponent?: string
   score?: string
+  /** M13: nobody signs a judged visit (teams do not see their grades). */
+  noSignOff?: boolean
 }>()
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ confirm: [signOff: TeamSignOff | undefined] }>()
@@ -60,7 +62,7 @@ watch(open, (isOpen) => {
   opponentReason.value = ''
 })
 
-const needsTeam = computed(() => props.outcome !== 'absent')
+const needsTeam = computed(() => props.outcome !== 'absent' && !props.noSignOff)
 const teamSignOff = computed<TeamSignOff | null>(() => {
   if (refusing.value) {
     const why = reason.value.trim()
@@ -119,8 +121,9 @@ const OUTCOME_LABELS = translatedLabels<Outcome>(['completed', 'disqualified', '
           </dd>
         </template>
         <template v-else-if="outcome === 'completed'">
-          <dt class="text-sm text-muted-foreground">{{ t('judging.time') }}</dt>
-          <dd class="numeral text-lg">
+          <!-- M13: a judged visit has no time. -->
+          <dt v-if="!noSignOff" class="text-sm text-muted-foreground">{{ t('judging.time') }}</dt>
+          <dd v-if="!noSignOff" class="numeral text-lg">
             <template v-if="countedMs !== null && countedMs !== undefined">
               {{ formatTime(countedMs, decimals ?? 2, secondsOnly) }}
               <span class="block text-xs font-normal text-muted-foreground">{{

@@ -306,6 +306,8 @@ onMounted(load)
       v-if="team"
       :team-id="team.id"
       :editable="isManager && event.status !== 'archived'"
+      :judged="category?.format === 'judged'"
+      :due="category?.documents_due"
       class="mt-6"
     />
   </template>

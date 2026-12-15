@@ -285,6 +285,13 @@ function deliberation(app, auth, categoryId) {
     { c: category.id },
   )
   const byTeam = {}
+  const teamRecords = {}
+  teams.forEach((t) => (teamRecords[t.id] = t))
+  const tableRecords = {}
+  const tableRecord = (id) => {
+    if (!(id in tableRecords)) tableRecords[id] = findById(app, 'tables', id)
+    return tableRecords[id]
+  }
   const rows = teams.map((t) => {
     const row = {
       id: t.id,
@@ -330,6 +337,10 @@ function deliberation(app, auth, categoryId) {
       attempt: g.getInt('attempt') || 1,
       session: g.getInt('sequence'),
       group: { id: g.getString('table'), name: tableName(g.getString('table')) },
+      // M13-08: judges of the group who share the team's organization or country.
+      conflict: tableRecord(g.getString('table'))
+        ? conflictingJudges(app, teamRecords[row.id], tableRecord(g.getString('table')))
+        : [],
       status,
       points: status === 'completed' ? g.getFloat('points') : null,
       sheet: sheet

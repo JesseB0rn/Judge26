@@ -24,6 +24,7 @@ import type templates from './locales/en/templates.json'
 import type checks from './locales/en/checks.json'
 import type print from './locales/en/print.json'
 import type headToHead from './locales/en/headToHead.json'
+import type judged from './locales/en/judged.json'
 
 export interface MessageSchema {
   auth: typeof auth
@@ -50,4 +51,5 @@ export interface MessageSchema {
   checks: typeof checks
   print: typeof print
   headToHead: typeof headToHead
+  judged: typeof judged
 }

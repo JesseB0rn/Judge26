@@ -93,6 +93,11 @@ function time(row: Assignment) {
                       })
                     : t('judging.list.position', { position: row.sequence })
                 "
+                :aria-label="
+                  row.category.format === 'judged'
+                    ? t('judged.words.session', { n: row.sequence })
+                    : undefined
+                "
               >
                 {{ row.sequence || '–' }}
               </span>
@@ -109,7 +114,9 @@ function time(row: Assignment) {
                     <template v-if="showTable"
                       >{{ row.table?.name ?? t('judging.noTable') }} · </template
                     >{{ row.round.name
-                    }}<template v-if="row.attempt > 1">
+                    }}<template v-if="row.category.format === 'judged'">
+                      · {{ t('judged.words.visit', { n: row.attempt || 1 }) }}</template
+                    ><template v-else-if="row.attempt > 1">
                       · {{ t('judging.attempt', { attempt: row.attempt }) }}</template
                     >
                   </span>

@@ -79,7 +79,7 @@ describe('TeamDocuments (M1-13)', () => {
     )
     await wrapper.get('[data-testid=document-upload]').trigger('submit')
     await flushPromises()
-    expect(mocked.uploadTeamDocument).toHaveBeenCalledWith('team1', 'technical docs', file)
+    expect(mocked.uploadTeamDocument).toHaveBeenCalledWith('team1', 'technical docs', file, 'other')
     expect(mocked.listTeamDocuments).toHaveBeenCalledTimes(2)
 
     vi.spyOn(window, 'confirm').mockReturnValue(true)

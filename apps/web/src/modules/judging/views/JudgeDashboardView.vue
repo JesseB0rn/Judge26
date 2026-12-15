@@ -231,7 +231,9 @@ const context = (row: Assignment) =>
     row.category.code,
     row.round.name,
     row.round.starts_at ? t('teams.mine.from', { time: row.round.starts_at }) : '',
-    `#${row.sequence}`,
+    row.category.format === 'judged'
+      ? t('judged.words.session', { n: row.sequence })
+      : `#${row.sequence}`,
   ]
     .filter(Boolean)
     .join(' · ')

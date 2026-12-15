@@ -67,6 +67,9 @@ import HeadToHeadConfigForm from '@/modules/headToHead/components/HeadToHeadConf
 import ResultsGrid from '@/modules/headToHead/components/ResultsGrid.vue'
 import StandingsTable from '@/modules/headToHead/components/StandingsTable.vue'
 import type { TableRecord } from '@/shared/types/records'
+import { getDeliberation, type DeliberationPayload } from '@/modules/judged/api'
+import DeliberationPanel from '@/modules/judged/components/DeliberationPanel.vue'
+import VisitsPanel from '@/modules/judged/components/VisitsPanel.vue'
 
 /** Rounds, results, ranking configuration, live ranking and snapshots of a category (M3). */
 const props = defineProps<{ id: string }>()
@@ -110,6 +113,22 @@ const standingsExport = () => {
     gamesTable(standings.value!.games, names, tableNames),
   ]
 }
+// M13: a judged category shows its visits and the deliberation.
+const isJudged = computed(() => category.value?.format === 'judged')
+const deliberation = ref<DeliberationPayload>()
+async function loadDeliberation() {
+  if (!isJudged.value || isTemplate.value || !canDeliberate.value) return
+  deliberation.value = await getDeliberation(props.id)
+}
+/** Head judges, event managers and admins see the deliberation and enter corrections (M13-12). */
+const canDeliberate = computed(() => {
+  if (!category.value?.event) return false
+  return (
+    session.isAdmin ||
+    session.rolesFor(category.value.event).some((r) => r === 'head_judge' || r === 'event_manager')
+  )
+})
+
 const openH2hGames = computed(
   () => standings.value?.games.filter((g) => g.status !== 'completed').length ?? 0,
 )
@@ -183,7 +202,7 @@ async function loadGames() {
 }
 
 async function loadResults() {
-  await Promise.all([loadRounds(), loadGames(), loadStandings()])
+  await Promise.all([loadRounds(), loadGames(), loadStandings(), loadDeliberation()])
 }
 
 async function loadDays(eventId: string) {
@@ -223,6 +242,7 @@ async function load() {
       await loadStandings()
       tables.value = (await listTables(category.value.event)) ?? []
     }
+    if (isJudged.value && !template) await loadDeliberation()
   } catch (e) {
     loadError.value = toAppError(e)
   } finally {
@@ -320,7 +340,14 @@ onMounted(load)
           isH2h ? t('headToHead.standings.title') : t('categories.ranking')
         }}</TabsTrigger>
         <TabsTrigger v-if="!isTemplate" value="results">{{
-          isH2h ? t('headToHead.games.title') : t('rankings.view.results')
+          isH2h
+            ? t('headToHead.games.title')
+            : isJudged
+              ? t('judged.visits.title')
+              : t('rankings.view.results')
+        }}</TabsTrigger>
+        <TabsTrigger v-if="!isTemplate && isJudged && canDeliberate" value="deliberation">{{
+          t('judged.deliberation.title')
         }}</TabsTrigger>
         <TabsTrigger value="rounds">{{ t('administration.audit.areas.rounds') }}</TabsTrigger>
         <TabsTrigger value="configuration">{{ t('rankings.view.configuration') }}</TabsTrigger>
@@ -460,7 +487,23 @@ onMounted(load)
           <ResultsGrid :teams="teams" :games="standings.games" />
         </section>
       </TabsContent>
-      <TabsContent v-if="!isTemplate && !isH2h" value="results">
+      <TabsContent v-if="!isTemplate && isJudged" value="results">
+        <VisitsPanel
+          :rounds="rounds"
+          :data="deliberation"
+          :editable="canManage"
+          @changed="loadResults"
+        />
+      </TabsContent>
+      <TabsContent v-if="!isTemplate && isJudged && canDeliberate" value="deliberation">
+        <DeliberationPanel
+          v-if="deliberation"
+          :data="deliberation"
+          :editable="canDeliberate && event?.status !== 'archived'"
+          @changed="loadResults"
+        />
+      </TabsContent>
+      <TabsContent v-if="!isTemplate && !isH2h && !isJudged" value="results">
         <Alert v-if="!rounds.length"
           ><AlertDescription>{{ t('rankings.view.addRoundsFirst') }}</AlertDescription></Alert
         >

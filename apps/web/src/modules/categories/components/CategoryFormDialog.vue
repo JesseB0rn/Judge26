@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { t } from '@/i18n'
-import { reactive, watch } from 'vue'
+import { reactive, ref, watch } from 'vue'
+import { fromDateTimeLocal, toDateTimeLocal } from '@/shared/format'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -34,13 +35,16 @@ const empty = (): CategoryInput => ({
   max_team_size: 3,
   max_teams: 0,
   format: 'runs',
+  documents_due: '',
 })
 // M12-04: how the category plays; RoboSports is head to head, Future Innovators judged.
 const FORMATS = ['runs', 'head_to_head', 'judged'] as const
 const form = reactive<CategoryInput>(empty())
+const dueLocal = ref('')
 
 const { run, pending, error, fieldErrors, reset } = useSubmit(async () => {
-  const data = { ...form }
+  // M13-10: the due date of the report and video, entered in local time.
+  const data = { ...form, documents_due: dueLocal.value ? fromDateTimeLocal(dueLocal.value) : '' }
   const saved = props.category
     ? await updateCategory(props.category.id, data)
     : await createCategory(props.eventId, data)
@@ -65,9 +69,11 @@ watch(open, (isOpen) => {
           max_team_size: c.max_team_size,
           max_teams: c.max_teams,
           format: c.format || 'runs',
+          documents_due: c.documents_due ?? '',
         }
       : empty(),
   )
+  dueLocal.value = toDateTimeLocal(form.documents_due)
 })
 </script>
 
@@ -113,6 +119,16 @@ watch(open, (isOpen) => {
                 t(`headToHead.format.${f}`)
               }}</NativeSelectOption>
             </NativeSelect>
+          </FormField>
+          <FormField
+            v-if="form.format === 'judged'"
+            v-slot="{ id }"
+            :label="t('judged.documents.dueLabel')"
+            name="documents_due"
+            :errors="fieldErrors"
+            :description="t('judged.documents.dueHint')"
+          >
+            <Input :id="id" v-model="dueLocal" type="datetime-local" data-testid="documents-due" />
           </FormField>
           <FormField
             v-slot="{ id }"

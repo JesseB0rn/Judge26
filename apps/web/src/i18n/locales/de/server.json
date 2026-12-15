@@ -201,7 +201,13 @@
   "head_to_head_outcome": "Ein Spiel Team gegen Team findet immer statt; erfasse stattdessen eine Forfait-Niederlage auf dem Bewertungsbogen.",
   "invalid_head_to_head_config": "Die Konfiguration für Team gegen Team ist ungültig.",
   "same_team": "Ein Team kann nicht gegen sich selbst spielen.",
-  "not_head_to_head": "Das gilt nur für Kategorien Team gegen Team.",
+  "not_head_to_head": "Nur Runden mit Team gegen Team und jurierte Runden haben erstellte Spiele.",
   "head_to_head": "Teams von Kategorien Team gegen Team werden durch das Erzeugen der Spiele einer Runde eingeteilt.",
-  "not_final": "Einige Spiele sind noch nicht definitiv."
+  "not_final": "Einige Spiele sind noch nicht definitiv.",
+  "not_enough_groups": "Nicht genug Jurygruppen dürfen jedes Team besuchen (Organisation oder Land). Füge Jurygruppen hinzu oder senke die Besuche pro Team.",
+  "reduction_limit": "Korrekturen können die Punkte eines Teams um höchstens 50 % senken.",
+  "not_judged": "Das gilt nur für jurierte Kategorien.",
+  "judged": "Teams jurierter Kategorien werden durch das Erstellen der Besuche eingeteilt.",
+  "reviewers_only": "Nur Hauptschiedsrichter und Eventmanager können das.",
+  "invalid_kind": "Die Datei passt nicht zur Art des Dokuments (Bericht: PDF; Video: .mp4, .mov, .webm, .avi)."
 }

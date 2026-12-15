@@ -201,7 +201,13 @@
   "head_to_head_outcome": "A head-to-head game is always played; record a forfeit on the sheet instead.",
   "invalid_head_to_head_config": "The head-to-head configuration is invalid.",
   "same_team": "A team cannot play against itself.",
-  "not_head_to_head": "This only applies to head-to-head categories.",
+  "not_head_to_head": "Only head-to-head and judged rounds have generated games.",
   "head_to_head": "Teams of head-to-head categories are placed by generating the round’s games.",
-  "not_final": "Some games are not final yet."
+  "not_final": "Some games are not final yet.",
+  "not_enough_groups": "Not enough judging groups may visit every team (organization or country). Add judging groups or lower the visits per team.",
+  "reduction_limit": "Corrections can reduce a team’s score by at most 50 %.",
+  "not_judged": "This only applies to judged categories.",
+  "judged": "Teams of judged categories are placed by generating the visits.",
+  "reviewers_only": "Only head judges and event managers can do this.",
+  "invalid_kind": "This file does not fit the kind of document (report: PDF; video: .mp4, .mov, .webm, .avi)."
 }

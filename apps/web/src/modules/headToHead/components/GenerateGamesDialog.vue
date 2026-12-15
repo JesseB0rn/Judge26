@@ -54,7 +54,7 @@ const preview = ref<PairingPreview>()
 
 watch(open, (isOpen) => {
   if (!isOpen) return
-  kind.value = props.round.pairing?.kind ?? 'round_robin'
+  kind.value = props.round.pairing?.kind === 'knockout' ? 'knockout' : 'round_robin'
   size.value = props.round.pairing?.size ?? sizes.value[sizes.value.length - 1] ?? 2
   fromRound.value = props.round.pairing?.from_round ?? ''
   gamesPerTeam.value = props.round.pairing?.games_per_team ?? Math.max(1, props.teamCount - 1)
