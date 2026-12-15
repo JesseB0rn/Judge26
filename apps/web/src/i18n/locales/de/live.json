@@ -101,5 +101,16 @@
   "follow": {
     "title": "Gefolgt",
     "toggle": "{team} folgen"
+  },
+  "preview": {
+    "back": "Zurück zum Anlass",
+    "notice": "Probieren Sie den Bewertungsbogen so aus, wie ihn die Schiedsrichter/innen sehen. Es wird nichts gespeichert.",
+    "finish": "Bewertung abschliessen",
+    "reset": "Zurücksetzen",
+    "keep": "Weiter ansehen",
+    "missing": "{count} Kriterium fehlt noch. | {count} Kriterien fehlen noch.",
+    "complete": "Bewertung abgeschlossen",
+    "resetTitle": "Bewertung abgeschlossen",
+    "resetDescription": "Total: {total} Punkte. Bewertungsbogen zurücksetzen und nochmals versuchen?"
   }
 }

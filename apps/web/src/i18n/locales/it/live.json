@@ -101,5 +101,16 @@
   "follow": {
     "title": "Seguiti",
     "toggle": "Segui {team}"
+  },
+  "preview": {
+    "back": "Torna all’evento",
+    "notice": "Provi il foglio di punteggio come lo vedono i giudici. Nulla viene salvato.",
+    "finish": "Termina la valutazione",
+    "reset": "Reimposta",
+    "keep": "Continua a guardare",
+    "missing": "Manca ancora {count} criterio. | Mancano ancora {count} criteri.",
+    "complete": "Valutazione completata",
+    "resetTitle": "Valutazione completata",
+    "resetDescription": "Il totale è di {total} punti. Reimpostare il foglio di punteggio per riprovare?"
   }
 }

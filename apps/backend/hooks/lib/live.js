@@ -351,6 +351,44 @@ function rankingPayload(app, categoryId) {
   }
 }
 
+/**
+ * GET /api/public/game-rules/{id}/preview: the active score sheet of a game rule whose public
+ * preview is on, shared by link. Not bound to an event: template categories have it too, and the
+ * switch alone decides. Only the definition: no scores or teams. The event is named only while
+ * it is public.
+ */
+function previewPayload(app, ruleId) {
+  const notFound = () =>
+    new NotFoundError('The score sheet preview was not found.', {
+      _error: new ValidationError('preview_not_found', 'The score sheet preview was not found.'),
+    })
+  const rule = findById(app, 'game_rules', ruleId)
+  if (!rule || !rule.getBool('public_preview')) throw notFound()
+  const category = findById(app, 'categories', rule.getString('category'))
+  if (!category) throw notFound()
+  const event = findById(app, 'events', category.getString('event'))
+  const eventPublic = !!event && PUBLIC_EVENT_STATUSES.indexOf(event.getString('status')) >= 0
+  const ruleset = require(`${__hooks}/lib/rulesets.js`).activeRuleset(app, rule.id)
+  if (!ruleset) throw notFound()
+  return {
+    event: eventPublic ? serializeEvent(event) : null,
+    category: {
+      id: category.id,
+      name: category.getString('name'),
+      code: category.getString('code'),
+    },
+    game_rule: {
+      id: rule.id,
+      name: rule.getString('name'),
+      description: rule.getString('description'),
+    },
+    ruleset: {
+      version: ruleset.getInt('version'),
+      definition: JSON.parse(ruleset.getString('definition')),
+    },
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Publication (M6-10)
 // ---------------------------------------------------------------------------
@@ -397,6 +435,7 @@ module.exports = {
   listEvents,
   eventPayload,
   rankingPayload,
+  previewPayload,
   validatePublication,
   stampPublication,
 }

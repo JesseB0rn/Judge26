@@ -74,7 +74,15 @@
     "description": "Chaque jeu a sa propre feuille de score et ses versions. Les tours choisissent le jeu qu’ils jouent.",
     "namePlaceholder": "p. ex. Parcours d’obstacles",
     "keyHint": "Identifiant court, unique dans la catégorie.",
-    "create": "Créer le jeu"
+    "create": "Créer le jeu",
+    "publicPreview": "Aperçu public de la feuille de score",
+    "publicPreviewHint": "Toute personne disposant du lien peut essayer la feuille de score active de ce jeu. Rien n’est enregistré.",
+    "previewLink": "Lien de l’aperçu",
+    "copyPreviewLink": "Copier le lien",
+    "previewCopied": "Lien copié.",
+    "previewCopyFailed": "Le lien n’a pas pu être copié. Sélectionnez-le et copiez-le à la main.",
+    "previewAfterSave": "Le lien fonctionne après l’enregistrement.",
+    "previewLinkAfterCreate": "Le lien est disponible une fois le jeu créé."
   },
   "builder": {
     "noRoot": "La définition n’a pas de groupe racine que l’éditeur puisse afficher. Corrigez-la d’abord dans l’éditeur JSON.",

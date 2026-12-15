@@ -102,3 +102,9 @@ routerAdd('GET', '/api/public/categories/{id}/ranking', (e) => {
   const live = require(`${__hooks}/lib/live.js`)
   return e.json(200, live.rankingPayload(e.app, e.request.pathValue('id')))
 })
+
+// GET /api/public/game-rules/{id}/preview -> the active score sheet to try (shared by link)
+routerAdd('GET', '/api/public/game-rules/{id}/preview', (e) => {
+  const live = require(`${__hooks}/lib/live.js`)
+  return e.json(200, live.previewPayload(e.app, e.request.pathValue('id')))
+})

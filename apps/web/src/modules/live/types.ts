@@ -47,6 +47,15 @@ export interface PublicCategory {
   official: { id: string; title: string; created: string; published_at: string } | null
 }
 
+/** GET /api/public/game-rules/{id}/preview: an active score sheet to try; nothing is saved. */
+export interface PublicPreview {
+  /** The category's event while it is public; null for templates and unpublished events. */
+  event: PublicEventInfo | null
+  category: { id: string; name: string; code: string }
+  game_rule: { id: string; name: string; description: string }
+  ruleset: { version: number; definition: unknown }
+}
+
 export interface PublicRound {
   id: string
   category: string

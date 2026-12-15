@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { RecordModel } from 'pocketbase'
+import { ClientResponseError, type RecordModel } from 'pocketbase'
 import { startPocketBase, type TestServer } from './support/pocketbase'
 import { expectDenied, expectFieldError, Fixtures, type TestUser } from './support/fixtures'
 
@@ -188,5 +188,66 @@ describe('Game rules (several games with their own rulesets per category)', () =
       .collection('rulesets')
       .getFullList({ filter: `category = "${category.id}"` })
     expect(left.map((v) => v.game_rule)).toEqual([a.id])
+  })
+
+  it('public score sheet preview: off by default, then served to guests by link, with or without an event', async () => {
+    const guest = server.client()
+    const category = await fx.category(event.id)
+    const { a, b, version } = await twoGames(category.id)
+    expect(a.public_preview).toBe(false)
+    const preview = (id: string) =>
+      guest.send<{
+        event: { id: string } | null
+        game_rule: { id: string; name: string }
+        category: { id: string }
+        ruleset: { version: number; definition: { root: { children: { points: number }[] } } }
+      }>(`/api/public/game-rules/${id}/preview`, { method: 'GET' })
+    const status = (p: Promise<unknown>) =>
+      p.then(
+        () => 200,
+        (e: unknown) => (e instanceof ClientResponseError ? e.status : 0),
+      )
+    await version(a, 10)
+    expect(await status(preview(a.id))).toBe(404)
+
+    await admin.pb.collection('game_rules').update(a.id, { public_preview: true })
+    await admin.pb.collection('game_rules').update(b.id, { public_preview: true })
+    await version(a, 20)
+    await version(a, 30, 'draft')
+    const shown = await preview(a.id)
+    expect(shown).toMatchObject({
+      event: { id: event.id },
+      game_rule: { id: a.id, name: 'Game A' },
+      category: { id: category.id },
+    })
+    // The latest published version, never a draft.
+    expect(shown.ruleset.version).toBe(2)
+    expect(shown.ruleset.definition.root.children[0]!.points).toBe(20)
+    // A game without a published version has no preview.
+    expect(await status(preview(b.id))).toBe(404)
+
+    // Not bound to a public event: a draft event (not named) and a template category.
+    const draftEvent = await fx.event({ status: 'draft' })
+    const inDraft = await fx.category(draftEvent.id)
+    const template = await fx.su.collection('categories').create({
+      name: 'Template',
+      code: `T${Date.now()}`,
+      min_team_size: 2,
+      max_team_size: 3,
+      min_age: 11,
+      max_age: 15,
+    })
+    for (const c of [inDraft, template]) {
+      const rule = await admin.pb
+        .collection('game_rules')
+        .create({ category: c.id, key: 'A', name: 'A', public_preview: true })
+      await admin.pb.collection('rulesets').create({
+        category: c.id,
+        game_rule: rule.id,
+        status: 'published',
+        definition: simple(1),
+      })
+      expect(await preview(rule.id)).toMatchObject({ event: null, category: { id: c.id } })
+    }
   })
 })

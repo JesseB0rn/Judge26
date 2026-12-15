@@ -47,7 +47,9 @@ export function listGameRules(categoryId: string) {
   })
 }
 
-export type GameRuleInput = Pick<GameRuleRecord, 'key' | 'name' | 'description'>
+export type GameRuleInput = Pick<GameRuleRecord, 'key' | 'name' | 'description'> & {
+  public_preview: boolean
+}
 
 export function createGameRule(categoryId: string, data: GameRuleInput & { position: number }) {
   return gameRules().create({ ...data, category: categoryId })

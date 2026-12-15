@@ -157,6 +157,8 @@ export interface GameRuleRecord extends BaseRecord {
   name: string
   description: string
   position: number
+  /** The public may try the active score sheet on the live pages (off by default). */
+  public_preview?: boolean
 }
 
 export interface RulesetRecord extends BaseRecord {

@@ -74,7 +74,15 @@
     "description": "Jedes Spiel hat einen eigenen Bewertungsbogen und eigene Versionen. Runden wählen das Spiel, das sie spielen.",
     "namePlaceholder": "z. B. Hindernisparcours",
     "keyHint": "Kurzes Kürzel, eindeutig in der Kategorie.",
-    "create": "Spiel erstellen"
+    "create": "Spiel erstellen",
+    "publicPreview": "Öffentliche Vorschau des Bewertungsbogens",
+    "publicPreviewHint": "Alle mit dem Link können den aktiven Bewertungsbogen dieses Spiels ausprobieren. Es wird nichts gespeichert.",
+    "previewLink": "Vorschau-Link",
+    "copyPreviewLink": "Link kopieren",
+    "previewCopied": "Link kopiert.",
+    "previewCopyFailed": "Der Link konnte nicht kopiert werden. Markieren Sie ihn und kopieren Sie ihn von Hand.",
+    "previewAfterSave": "Der Link funktioniert nach dem Speichern.",
+    "previewLinkAfterCreate": "Der Link ist verfügbar, sobald das Spiel erstellt ist."
   },
   "builder": {
     "noRoot": "Die Definition hat keine Wurzelgruppe, die der Editor anzeigen kann. Beheben Sie das zuerst im JSON-Editor.",

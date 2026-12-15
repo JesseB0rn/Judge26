@@ -1,6 +1,6 @@
 import { pb } from '@/shared/api/pocketbase'
 import type { CategoryRecord, RankingSnapshotRecord } from '@/shared/types/records'
-import type { PublicEvent, PublicEventSummary, PublicRanking } from './types'
+import type { PublicEvent, PublicEventSummary, PublicPreview, PublicRanking } from './types'
 
 // --- Public API (no sign-in required) ---
 
@@ -14,6 +14,11 @@ export function getPublicEvent(id: string) {
 
 export function getPublicRanking(categoryId: string) {
   return pb.send<PublicRanking>(`/api/public/categories/${categoryId}/ranking`, { method: 'GET' })
+}
+
+/** The active score sheet of a game rule with a public preview (nothing is saved). */
+export function getPublicPreview(gameRuleId: string) {
+  return pb.send<PublicPreview>(`/api/public/game-rules/${gameRuleId}/preview`, { method: 'GET' })
 }
 
 /** Current revision of an event's public data (0 if nothing was recorded yet). */

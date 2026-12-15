@@ -304,6 +304,25 @@ describe('RulesetsView', () => {
     expect(mocked.createDraft).toHaveBeenCalledWith('cat1', simple(30), 'b1', 'gB')
   })
 
+  it('shows the public score sheet preview link to copy once switched on', async () => {
+    mocked.listGameRules.mockResolvedValue([
+      { ...gameRule('gA', 'Obstacle course', 1), public_preview: true },
+    ])
+    const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue()
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    await mountView(RulesetsView, { props: { id: 'cat1' }, session: manager })
+    await click(document.querySelector<HTMLElement>('[aria-label="Edit game"]')!)
+    const box = document.querySelector('[data-testid=preview-link]')!
+    const url = box.querySelector('input')!.value
+    expect(url).toBe(`${window.location.origin}/__score-preview/gA`)
+    await click(box.querySelector<HTMLElement>('[data-testid=copy-preview-link]')!)
+    expect(writeText).toHaveBeenCalledWith(url)
+
+    // Switched off: no link.
+    await click(document.querySelector<HTMLElement>('[data-testid=public-preview] input')!)
+    expect(document.querySelector('[data-testid=preview-link]')).toBeNull()
+  })
+
   it('creates a new game', async () => {
     mocked.listGameRules.mockResolvedValue([gameRule('gA', 'Obstacle course', 1)])
     mocked.createGameRule.mockResolvedValue(gameRule('gB', 'Sumo', 2))
@@ -317,6 +336,7 @@ describe('RulesetsView', () => {
       key: 'sumo',
       name: 'Sumo',
       description: '',
+      public_preview: false,
       position: 2,
     })
   })

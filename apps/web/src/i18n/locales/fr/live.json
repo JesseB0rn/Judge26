@@ -101,5 +101,16 @@
   "follow": {
     "title": "Suivies",
     "toggle": "Suivre {team}"
+  },
+  "preview": {
+    "back": "Retour à l’événement",
+    "notice": "Essayez la feuille de score telle que la voient les juges. Rien n’est enregistré.",
+    "finish": "Terminer l’évaluation",
+    "reset": "Réinitialiser",
+    "keep": "Continuer à consulter",
+    "missing": "{count} critère manque encore. | {count} critères manquent encore.",
+    "complete": "Évaluation terminée",
+    "resetTitle": "Évaluation terminée",
+    "resetDescription": "Le total est de {total} points. Réinitialiser la feuille de score pour réessayer ?"
   }
 }

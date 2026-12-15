@@ -74,7 +74,15 @@
     "description": "Each game has its own score sheet and versions. Rounds choose the game they play.",
     "namePlaceholder": "e.g. Obstacle course",
     "keyHint": "Short identifier, unique in the category.",
-    "create": "Create game"
+    "create": "Create game",
+    "publicPreview": "Public score sheet preview",
+    "publicPreviewHint": "Anyone with the link can try the active score sheet of this game. Nothing is saved.",
+    "previewLink": "Preview link",
+    "copyPreviewLink": "Copy link",
+    "previewCopied": "Link copied.",
+    "previewCopyFailed": "The link could not be copied. Select it and copy it by hand.",
+    "previewAfterSave": "The link works once you save.",
+    "previewLinkAfterCreate": "The link is available once the game is created."
   },
   "builder": {
     "noRoot": "The definition has no root group the builder can show. Fix it in the JSON editor first.",

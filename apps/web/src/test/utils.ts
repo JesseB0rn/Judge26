@@ -99,6 +99,8 @@ export async function mountView<C extends Component>(
     if (!router.hasRoute(name))
       router.addRoute({ path: `/__${name}/:id?/:eventId?`, name, component: stub })
   }
+  if (!router.hasRoute('score-preview'))
+    router.addRoute({ path: '/__score-preview/:rule', name: 'score-preview', component: stub })
   await router.push(options.path ?? '/')
   await router.isReady()
 
