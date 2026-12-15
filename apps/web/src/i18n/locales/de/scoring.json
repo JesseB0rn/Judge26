@@ -6,7 +6,8 @@
     "sum": "Summe",
     "max": "Maximum",
     "min": "Minimum",
-    "distribute": "Verteilung"
+    "distribute": "Verteilung",
+    "grade": "Note 0–10"
   },
   "new": {
     "task": "Neue Aufgabe",
@@ -16,7 +17,8 @@
     "full": "Vollständig",
     "group": "Neue Gruppe",
     "distribution": "Neue Verteilung",
-    "partial": "Teilweise"
+    "partial": "Teilweise",
+    "grade": "Kriterium"
   },
   "summary": {
     "boolean": "{points} Pkt. bei Ja",
@@ -24,7 +26,8 @@
     "options": "keine Optionen | eine Option | {count} Optionen",
     "sum": "Summe",
     "max": "Höchster",
-    "min": "Tiefster"
+    "min": "Tiefster",
+    "grade": "0 – {scale} → max. {points} Pkt."
   },
   "badge": {
     "required": "PFL",
@@ -62,7 +65,8 @@
     "inactive": "Nicht verfügbar: Bedingung nicht erfüllt.",
     "deduction": "Abzug",
     "objects": "{n} Objekte",
-    "notCounted": "Nicht gezählt"
+    "notCounted": "Nicht gezählt",
+    "gradeOf": "von 10 → max. {points} Punkte"
   },
   "editor": {
     "json": "Regelwerk-Definition (JSON)",
@@ -146,7 +150,9 @@
     "zeroPointsHint": "Ein abgeschlossener Lauf mit 0 Punkten wird gewertet, als hätte er so lange gedauert; die gemessene Zeit bleibt auf dem Bewertungsbogen.",
     "objects": "Objekte verteilen",
     "objectsHint": "Kinder zählen Objekte pro Ergebnis",
-    "remainder": "Übrige Objekte sind"
+    "remainder": "Übrige Objekte sind",
+    "gradeScale": "Höchste Note",
+    "gradePoints": "Punkte der höchsten Note"
   },
   "view": {
     "draftSaved": "Entwurf gespeichert.",

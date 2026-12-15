@@ -113,6 +113,7 @@ export const PALETTE: {
     { type: 'boolean', glyph: 'TF', key: 'boolean' },
     { type: 'number', glyph: '123', key: 'number' },
     { type: 'select', glyph: '▾', key: 'select' },
+    { type: 'grade', glyph: '0–10', key: 'grade' },
     { type: 'group', aggregate: 'sum', glyph: 'Σ', key: 'sum' },
     { type: 'group', aggregate: 'max', glyph: 'MAX', key: 'max' },
     { type: 'group', aggregate: 'min', glyph: 'MIN', key: 'min' },
@@ -155,6 +156,14 @@ function newNode(def: Draft, type: NodeType, aggregate: Group['aggregate'] = 'su
         integer: true,
         min: 0,
         pointsPerUnit: 1,
+      }
+    case 'grade':
+      return {
+        id: uniqueId(def, 'grade'),
+        label: t('scoring.new.grade'),
+        type,
+        scale: 10,
+        points: 10,
       }
     case 'select': {
       return {
@@ -400,9 +409,18 @@ const TONE: Record<NodeType, Tone> = {
   boolean: 'boolean',
   number: 'number',
   select: 'select',
+  grade: 'number',
   group: 'group',
 }
-const GLYPH = { boolean: 'TF', number: '123', select: '▾', sum: 'Σ', max: 'MAX', min: 'MIN' }
+const GLYPH = {
+  boolean: 'TF',
+  number: '123',
+  select: '▾',
+  grade: '0–10',
+  sum: 'Σ',
+  max: 'MAX',
+  min: 'MIN',
+}
 
 const fmt = (n: unknown) => (typeof n === 'number' ? String(n) : '?')
 
@@ -419,6 +437,11 @@ function summary(node: ScoringNode): string {
     }
     case 'select':
       return t('scoring.summary.options', Array.isArray(node.options) ? node.options.length : 0)
+    case 'grade':
+      return t('scoring.summary.grade', {
+        scale: fmt(node.scale ?? 10),
+        points: fmt(node.points),
+      })
     case 'group':
       return t(
         `scoring.summary.${node.aggregate === 'max' ? 'max' : node.aggregate === 'min' ? 'min' : 'sum'}`,

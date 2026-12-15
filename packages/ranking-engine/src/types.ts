@@ -17,7 +17,16 @@ export interface SortKey {
 /** Reference to a round result or to another calculation. */
 export type Operand = { round: string } | { calc: string }
 
-export type CalcOp = 'ADD' | 'MAX' | 'MIN' | 'DIFFERENCE' | 'BEST_BY' | 'WORST_BY' | 'SUM_BEST_N'
+export type CalcOp =
+  | 'ADD'
+  | 'MAX'
+  | 'MIN'
+  | 'DIFFERENCE'
+  | 'BEST_BY'
+  | 'WORST_BY'
+  | 'SUM_BEST_N'
+  /** M13-02: the average of the results, rounded to the precision; excluded ones left out. */
+  | 'AVG'
 
 /** How a set of results is combined into one. */
 export interface Aggregation {

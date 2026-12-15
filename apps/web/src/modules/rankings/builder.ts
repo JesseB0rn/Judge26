@@ -54,6 +54,7 @@ const GLYPHS: Record<CalcOp, string> = {
   BEST_BY: 'BEST',
   WORST_BY: 'WRST',
   SUM_BEST_N: 'ΣN',
+  AVG: 'AVG',
 }
 
 /** Calculations of the builder palette; label and hint are read in the current language. */

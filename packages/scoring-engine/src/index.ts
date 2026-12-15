@@ -20,3 +20,4 @@ export function evaluateDefinition(
 ) {
   return evaluate(compileRuleset(definition), values, options)
 }
+export { FI_2026_ELEMENTARY, FI_2026_JUNIOR, FI_2026_RUBRICS, FI_2026_SENIOR } from './rubrics'

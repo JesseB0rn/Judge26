@@ -1,4 +1,5 @@
 import { formatUnits, fromUnits, toUnits } from './decimal'
+import { DEFAULT_GRADE_SCALE } from './types'
 import type { CompiledRuleset } from './validate'
 import type {
   Condition,
@@ -174,6 +175,13 @@ export function evaluate(
           formula = `${value as number} × ${node.pointsPerUnit} = ${fmt(units)}`
           selected = value !== 0
           break
+        case 'grade': {
+          const gradeScale = node.scale ?? DEFAULT_GRADE_SCALE
+          units = toUnits(((value as number) / gradeScale) * node.points, scale)
+          formula = `${value as number} / ${gradeScale} × ${node.points} = ${fmt(units)}`
+          selected = value !== 0
+          break
+        }
         case 'select': {
           const option = node.options.find((o) => o.id === value)!
           units = toUnits(option.points, scale)
@@ -345,6 +353,21 @@ export function valueProblem(
         return { code: 'above_maximum', message: `"${node.label}" must be at most ${node.max}.` }
       }
       return null
+    case 'grade': {
+      const gradeScale = node.scale ?? DEFAULT_GRADE_SCALE
+      if (
+        typeof value !== 'number' ||
+        !Number.isInteger(value) ||
+        value < 0 ||
+        value > gradeScale
+      ) {
+        return {
+          code: 'invalid_grade',
+          message: `"${node.label}" must be a whole number from 0 to ${gradeScale}.`,
+        }
+      }
+      return null
+    }
     case 'select':
       return typeof value === 'string' && node.options.some((o) => o.id === value)
         ? null

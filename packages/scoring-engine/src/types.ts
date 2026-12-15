@@ -48,6 +48,22 @@ export interface NumberCriterion extends NodeBase {
   required?: boolean
 }
 
+/**
+ * A grade on a scale (M13-01), e.g. the Future Innovators rubric: 0 – 10 on a criterion worth
+ * 30 points. Grade g gives g ÷ scale × points (5 of 10 on 30 points = 15).
+ */
+export interface GradeCriterion extends NodeBase {
+  type: 'grade'
+  /** The highest grade; grades are whole numbers from 0 to it. Default 10. */
+  scale?: number
+  /** Points of the highest grade. */
+  points: number
+  required?: boolean
+}
+
+/** Grades run from 0 to this by default (M13-01). */
+export const DEFAULT_GRADE_SCALE = 10
+
 export interface SelectOption {
   id: string
   label: string
@@ -89,7 +105,7 @@ export interface Distribution {
   remainder?: string
 }
 
-export type Criterion = BooleanCriterion | NumberCriterion | SelectCriterion
+export type Criterion = BooleanCriterion | NumberCriterion | SelectCriterion | GradeCriterion
 export type ScoringNode = Criterion | Group
 
 export interface RulesetDefinition {

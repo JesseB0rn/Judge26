@@ -310,6 +310,24 @@ function setZeroTime(ms: number | undefined) {
         />
       </template>
 
+      <!-- M13-01: grade 0 – scale; the highest grade gives the points. -->
+      <template v-else-if="node.type === 'grade'">
+        <div class="grid grid-cols-2 gap-2">
+          <InspectorField
+            :label="t('scoring.inspector.gradeScale')"
+            type="number"
+            :model-value="node.scale ?? 10"
+            @commit="set({ scale: $event })"
+          />
+          <InspectorField
+            :label="t('scoring.inspector.gradePoints')"
+            type="number"
+            :model-value="node.points"
+            @commit="set({ points: $event })"
+          />
+        </div>
+      </template>
+
       <template v-else-if="node.type === 'number'">
         <div class="grid grid-cols-2 gap-2">
           <InspectorField

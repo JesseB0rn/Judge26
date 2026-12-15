@@ -6,7 +6,8 @@
     "sum": "Somme",
     "max": "Maximum",
     "min": "Minimum",
-    "distribute": "Répartition"
+    "distribute": "Répartition",
+    "grade": "Note 0–10"
   },
   "new": {
     "task": "Nouvelle tâche",
@@ -16,7 +17,8 @@
     "full": "Complet",
     "group": "Nouveau groupe",
     "distribution": "Nouvelle répartition",
-    "partial": "Partiel"
+    "partial": "Partiel",
+    "grade": "Critère"
   },
   "summary": {
     "boolean": "{points} pts si oui",
@@ -24,7 +26,8 @@
     "options": "aucune option | une option | {count} options",
     "sum": "Somme",
     "max": "Le plus élevé",
-    "min": "Le plus bas"
+    "min": "Le plus bas",
+    "grade": "0 – {scale} → max. {points} pts"
   },
   "badge": {
     "required": "OBL",
@@ -62,7 +65,8 @@
     "inactive": "Non disponible : condition non remplie.",
     "deduction": "déduction",
     "objects": "{n} objets",
-    "notCounted": "Non comptés"
+    "notCounted": "Non comptés",
+    "gradeOf": "sur 10 → max. {points} points"
   },
   "editor": {
     "json": "Définition du règlement (JSON)",
@@ -146,7 +150,9 @@
     "zeroPointsHint": "Une manche terminée avec 0 point est classée comme si elle avait duré ce temps ; le temps mesuré reste sur la feuille.",
     "objects": "Objets à répartir",
     "objectsHint": "Les enfants comptent les objets par résultat",
-    "remainder": "Les objets restants sont"
+    "remainder": "Les objets restants sont",
+    "gradeScale": "Note maximale",
+    "gradePoints": "Points de la note maximale"
   },
   "view": {
     "draftSaved": "Brouillon enregistré.",

@@ -31,6 +31,10 @@
     "SUM_BEST_N": {
       "label": "Summe der besten N",
       "hint": "Addiert die N besten Resultate"
+    },
+    "AVG": {
+      "label": "Durchschnitt",
+      "hint": "Durchschnitt der vorhandenen Resultate"
     }
   },
   "builder": {
