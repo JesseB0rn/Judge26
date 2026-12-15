@@ -82,6 +82,14 @@ export interface PublicGame {
   sequence: number
   attempt: number
   state: GameState
+  /**
+   * M12-15: a head-to-head game in play: its complete matches (ball scores, winner; null while a
+   * match is open) and the matches won so far. Only while live results are public.
+   */
+  live?: {
+    matches: ({ score: { a: number | null; b: number | null }; winner: 'a' | 'b' | null } | null)[]
+    wins: { a: number; b: number }
+  } | null
 }
 
 export interface PublicEvent {

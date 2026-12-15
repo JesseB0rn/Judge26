@@ -112,5 +112,6 @@
     "complete": "Évaluation terminée",
     "resetTitle": "Évaluation terminée",
     "resetDescription": "Le total est de {total} points. Réinitialiser la feuille de score pour réessayer ?"
-  }
+  },
+  "match": "Match {n} {score}"
 }

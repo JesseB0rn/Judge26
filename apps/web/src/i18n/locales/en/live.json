@@ -112,5 +112,6 @@
     "complete": "Scoring complete",
     "resetTitle": "Scoring complete",
     "resetDescription": "The total is {total} points. Reset the score sheet to try again?"
-  }
+  },
+  "match": "Match {n} {score}"
 }

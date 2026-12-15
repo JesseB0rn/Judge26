@@ -17,6 +17,7 @@ import {
 } from '../headToHead'
 import { issueGroup } from '../useScoreSheet'
 import { makePayload, makeSheet } from './fixtures'
+import type { ScoreValues } from '@judge26/scoring-engine'
 
 vi.mock('../api')
 vi.mock('@/modules/live/useLiveUpdates', () => ({ useLiveUpdates: vi.fn<() => void>() }))
@@ -79,7 +80,8 @@ describe('head-to-head score sheet (M12-09, M12-12)', () => {
       opponent: { id: 'team2', name: 'Ball Busters', organization: '', country: '' },
       category: { id: 'cat1', name: 'RoboSports', code: 'RS', format: 'head_to_head' },
       head_to_head: { config: WRO_2026_ROBOSPORTS, cases: [...DECISIVE_CASES], knockout },
-      sheet: makeSheet({ ruleset: '', values }),
+      // A head-to-head sheet stores the game input, not the ruleset's flat values.
+      sheet: makeSheet({ ruleset: '', values: values as ScoreValues }),
     })
 
   beforeEach(() => {

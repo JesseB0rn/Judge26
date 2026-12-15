@@ -181,6 +181,11 @@ board after the event is created.
   the match result. Both teams confirm at the end.
 - **Standings:** rank, team, played, W / T / L, points, violations, opponents' ball score; an
   expandable row per team with its games; a results grid of all pairings.
+- **Live (M12-14, M12-15):** the public schedule and the TV's field view name both teams; while
+  the category's live results are public, the game in play on each field shows its matches won
+  and the ball scores of each complete match (`games[].live` of the public event: `matches`
+  with `score` and `winner` only, and `wins`; null when results are not live or the game is
+  final). Final games show their result; the standings follow the live or official ranking.
 - **Printouts (M12-08, M12-17):** the print center lists a head-to-head game once on the table
   page with both teams, and on both teams' workplace schedules "against …". _Game sheets_ (only
   with a head-to-head category) print one A4 page per game of a round, in playing order: both

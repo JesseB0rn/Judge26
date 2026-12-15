@@ -112,5 +112,6 @@
     "complete": "Valutazione completata",
     "resetTitle": "Valutazione completata",
     "resetDescription": "Il totale è di {total} punti. Reimpostare il foglio di punteggio per riprovare?"
-  }
+  },
+  "match": "Match {n} {score}"
 }

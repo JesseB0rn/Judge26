@@ -169,6 +169,40 @@ function gameState(game, sheet) {
   return 'upcoming'
 }
 
+/**
+ * M12-15: the complete matches of a head-to-head game still being scored (draft or in review):
+ * each match's ball scores and winner, and the wins so far. Null when nothing is complete yet or
+ * the category's live results are not public.
+ */
+function liveMatches(app, category, sheet, showsLive) {
+  if (!category || !sheet || !showsLive(category.id)) return null
+  const status = sheet.getString('status')
+  if (status !== 'draft' && status !== 'submitted' && status !== 'rejected') return null
+  let values
+  try {
+    values = JSON.parse(sheet.getString('values') || 'null')
+  } catch (_) {
+    return null
+  }
+  if (!values || !Array.isArray(values.matches)) return null
+  const h2h = require(`${__hooks}/lib/head_to_head.js`)
+  let result
+  try {
+    result = require(`${__hooks}/lib/match-engine.js`).evaluateGame(
+      h2h.configOf(category),
+      values,
+      'draft',
+    )
+  } catch (_) {
+    return null
+  }
+  if (!result.matches.some((m) => m.complete)) return null
+  return {
+    matches: result.matches.map((m) => (m.complete ? { score: m.score, winner: m.winner } : null)),
+    wins: result.wins,
+  }
+}
+
 function teamInfo(team) {
   return {
     id: team.id,
@@ -232,6 +266,19 @@ function eventPayload(app, eventId) {
     .findRecordsByFilter('score_sheets', 'game.team.event = {:e}', '', 0, 0, params)
     .forEach((s) => (sheetByGame[s.getString('game')] = s))
 
+  // M12-15: the match-by-match score of a head-to-head game in play, where live results are public.
+  const categoryById = {}
+  categories.forEach((c) => (categoryById[c.id] = c))
+  const liveShown = {}
+  const h2h = require(`${__hooks}/lib/head_to_head.js`)
+  const showsLive = (categoryId) => {
+    if (!(categoryId in liveShown)) {
+      const c = categoryById[categoryId]
+      liveShown[categoryId] = !!c && h2h.isHeadToHead(c) && publication(app, c).live
+    }
+    return liveShown[categoryId]
+  }
+
   const games = []
   app.findRecordsByFilter('games', 'team.event = {:e}', '', 0, 0, params).forEach((game) => {
     const team = teamById[game.getString('team')]
@@ -253,6 +300,15 @@ function eventPayload(app, eventId) {
       sequence: game.getInt('sequence'),
       attempt: game.getInt('attempt') || 1,
       state: gameState(game, sheetByGame[game.id]),
+      live:
+        opponent && game.getString('status') === 'scheduled'
+          ? liveMatches(
+              app,
+              categoryById[round.getString('category')],
+              sheetByGame[game.id],
+              showsLive,
+            )
+          : null,
     })
   })
 

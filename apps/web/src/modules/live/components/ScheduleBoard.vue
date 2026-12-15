@@ -3,7 +3,7 @@ import { t } from '@/i18n'
 import { computed } from 'vue'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatDay } from '@/shared/format'
-import { scheduleGroups, tableQueues, type LiveFilters, gameTeams } from '../lib'
+import { scheduleGroups, tableQueues, type LiveFilters, gameTeams, liveScore } from '../lib'
 import type { PublicEvent } from '../types'
 import GameStateBadge from './GameStateBadge.vue'
 import ProgressBar from './ProgressBar.vue'
@@ -47,6 +47,17 @@ const tableName = computed(() => new Map(props.event.tables.map((t) => [t.id, t.
                 }}</span>
               </span>
               <GameStateBadge :state="q.current.state" />
+            </p>
+            <!-- M12-15: the game in play, match by match. -->
+            <p
+              v-if="q.current && liveScore(q.current)"
+              class="flex flex-wrap gap-x-3 text-muted-foreground tabular-nums"
+              data-testid="table-live-score"
+            >
+              <span class="font-semibold text-foreground">{{ liveScore(q.current)!.wins }}</span>
+              <span v-for="m in liveScore(q.current)!.matches" :key="m.n">{{
+                t('live.match', { n: m.n, score: m.text })
+              }}</span>
             </p>
             <p v-for="g in q.next" :key="g.id" class="text-muted-foreground">
               {{ t('live.schedule.next') }}

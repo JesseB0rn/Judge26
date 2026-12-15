@@ -457,3 +457,18 @@ export function gameTeams(game: Pick<PublicGame, 'team' | 'opponent'>): string {
     ? t('headToHead.vs', { a: game.team.name, b: game.opponent.name })
     : game.team.name
 }
+
+/** M12-15: the live score of a head-to-head game in play, for the field cards; null without one. */
+export function liveScore(game: Pick<PublicGame, 'live'>): {
+  wins: string
+  matches: { n: number; text: string; winner: 'a' | 'b' | null }[]
+} | null {
+  const live = game.live
+  if (!live) return null
+  return {
+    wins: `${live.wins.a} : ${live.wins.b}`,
+    matches: live.matches.flatMap((m, i) =>
+      m ? [{ n: i + 1, text: `${m.score.a ?? '–'} : ${m.score.b ?? '–'}`, winner: m.winner }] : [],
+    ),
+  }
+}

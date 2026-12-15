@@ -112,5 +112,6 @@
     "complete": "Bewertung abgeschlossen",
     "resetTitle": "Bewertung abgeschlossen",
     "resetDescription": "Total: {total} Punkte. Bewertungsbogen zurücksetzen und nochmals versuchen?"
-  }
+  },
+  "match": "Match {n} {score}"
 }

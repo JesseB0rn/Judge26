@@ -420,6 +420,34 @@ describe('M12 RoboSports head to head', () => {
     expect(event.categories[0].format).toBe('head_to_head')
   })
 
+  it('M12-15: the live page shows the match-by-match score of a game in play, once results are live', async () => {
+    const ctx = await setup(2, 1)
+    await generate(ctx, { seed: 3 })
+    const [game] = await ctx.manager.pb
+      .collection('games')
+      .getFullList({ filter: `round="${ctx.round.id}"` })
+    await sheet(ctx.judge, game!.id, 'PUT', { values: { checks: CHECKED, matches: [A_WINS] } })
+    const liveOf = async () => {
+      const event = await server.client().send(`/api/public/events/${ctx.event.id}`, {})
+      return event.games.find((g: { id: string }) => g.id === game!.id)
+    }
+    // Live results off: only the state.
+    expect(await liveOf()).toMatchObject({ state: 'scoring', live: null })
+
+    await ctx.manager.pb.collection('categories').update(ctx.category.id, { public_live: true })
+    const row = await liveOf()
+    expect(row.live.wins).toEqual({ a: 1, b: 0 })
+    expect(row.live.matches).toHaveLength(3)
+    expect(row.live.matches[0]).toMatchObject({ winner: 'a' })
+    expect(row.live.matches.slice(1)).toEqual([null, null])
+    // No ball counts or other sheet details.
+    expect(Object.keys(row.live.matches[0]).sort()).toEqual(['score', 'winner'])
+
+    // Once final, the result replaces the live score.
+    await play(ctx, game!.id, { checks: CHECKED, matches: [A_WINS, TIE, TIE] })
+    expect(await liveOf()).toMatchObject({ state: 'done', live: null })
+  })
+
   it('M12-08: the board does not place head-to-head teams; the event generator leaves them alone', async () => {
     const ctx = await setup(2, 1)
     await expectError(
