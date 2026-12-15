@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { ClientResponseError, type RecordModel } from 'pocketbase'
 import { startPocketBase, type TestServer } from './support/pocketbase'
@@ -524,5 +526,31 @@ describe('M12 RoboSports head to head', () => {
       {},
     )
     expect(after.result.entries.map((e) => e.team)).toEqual(ranked)
+  })
+
+  it('M12-20: the RoboSports template creates a head-to-head category with its rounds and fields', async () => {
+    const admin = await fx.admin()
+    const content = readFileSync(
+      join(__dirname, '../../../templates/wro-2026-robosports.json'),
+      'utf8',
+    )
+    const stored = await admin.pb.send<RecordModel>('/api/event-templates', {
+      method: 'POST',
+      body: { content, name: 'WRO 2026 RoboSports' },
+    })
+    const event = await admin.pb.send<RecordModel>(`/api/event-templates/${stored.id}/events`, {
+      method: 'POST',
+      body: { name: 'RoboSports Cup', first_day: '2027-05-01' },
+    })
+    const [category] = await fx.su
+      .collection('categories')
+      .getFullList({ filter: `event="${event.id}"` })
+    expect(category).toMatchObject({ code: 'RS', format: 'head_to_head', min_age: 11, max_age: 19 })
+    const rounds = await fx.su
+      .collection('rounds')
+      .getFullList({ filter: `category="${category!.id}"`, sort: 'position' })
+    expect(rounds.map((r) => r.key)).toEqual(['RR', 'SF', 'F'])
+    const tables = await fx.su.collection('tables').getFullList({ filter: `event="${event.id}"` })
+    expect(tables.map((t) => t.name).sort()).toEqual(['Field 1', 'Field 2'])
   })
 })

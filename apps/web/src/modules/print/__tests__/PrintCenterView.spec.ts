@@ -132,6 +132,25 @@ describe('print center builders', () => {
     ])
   })
 
+  it('M12-08: a head-to-head game is on both teams’ schedules and once on the table page', () => {
+    const game = { id: 'h1', round: 'r1', attempt: 1, table: 't1', sequence: 5 }
+    const data: PrintData = {
+      ...DATA,
+      teams: DATA.teams.map((team, i) =>
+        i === 0
+          ? { ...team, games: [{ ...game, opponent: DATA.teams[1]!.id, second: false }] }
+          : i === 1
+            ? { ...team, games: [{ ...game, opponent: DATA.teams[0]!.id, second: true }] }
+            : { ...team, games: [] },
+      ),
+    }
+    const [a, b] = data.teams
+    expect(teamSchedule(data, b!).find((l) => l.key === 'h1')!.what).toBe(`against ${a!.name}`)
+    expect(tablePages(data, 'r1').map((p) => p.teams.map((t) => t.name))).toEqual([
+      [`${a!.name} vs ${b!.name}`],
+    ])
+  })
+
   it('M10-T48: one table page per table of the round, teams in playing order', () => {
     const pages = tablePages(DATA, 'r1')
     expect(pages.map((p) => [p.table.name, p.teams.map((t) => t.name)])).toEqual([

@@ -41,7 +41,17 @@ export interface PrintData {
     organization: string
     country: string
     category: string
-    games: { id: string; round: string; attempt: number; table: string; sequence: number }[]
+    games: {
+      id: string
+      round: string
+      attempt: number
+      table: string
+      sequence: number
+      /** M12-08: the other team of a head-to-head game, or "" (absent before M12). */
+      opponent?: string
+      /** M12-08: this is the opponent's copy of a head-to-head game. */
+      second?: boolean
+    }[]
   }[]
 }
 

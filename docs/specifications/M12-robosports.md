@@ -59,7 +59,8 @@ what a judge can enter. Ball values are whole numbers. Unknown properties are re
       "end": { "case": "contact_accidental", "team": "a" }
     }
   ],
-  "forfeit": null
+  "forfeit": null,
+  "checks": { "a": true, "b": true }
 }
 ```
 
@@ -70,6 +71,14 @@ what a judge can enter. Ball values are whole numbers. Unknown properties are re
   (accidental contact, more than four balls, timer, agreement) needs the balls.
 - **Forfeit** is a game-level case (failed robot check, ethics, physical data entry, second
   no-show): the named team loses every match 9 : −4.
+- **Checks** are both teams' robot checks before the game (6.1.2, M12-11): `true` passed,
+  `false` failed (then the `robot_check` forfeit of that team is required). A submitted sheet
+  needs both checks passed unless the game was forfeited.
+- **Draw** (per match, optional): `{ layout: "ABBA/3", lengthMs: 87000 }`, the ball layout from
+  the six coin tosses (orange balls in row A or B of columns 1–4, purple column) and the drawn
+  match length, kept for the record (M12-10).
+- **Extra** (knock-out rounds only, M12-18): additional matches played while the teams are still
+  equal after the matches, violations and ball scores; the first one won decides the game.
 
 ### Decisive cases
 
@@ -100,17 +109,26 @@ number it uses a circulant pairing (each team meets its k/2 neighbours on either
 shuffled ring). `n × k` must be even, otherwise it is refused with the two nearest possible
 values. The seed makes the random pairing reproducible; the app stores it with the round.
 
+`knockoutRound(ranked, size)` pairs the best `size` teams (2, 4, 8, …) in bracket order
+(1 – 8, 4 – 5, 2 – 7, 3 – 6), so `nextKnockoutRound(winners)` pairs the winners of consecutive
+games. `evaluateGame(…, { knockout: true })` adds `knockout: { winner, decidedBy }` (matches,
+violations, ball score, extra) and refuses a final sheet without a winner (rule 7.10).
+
+`placeOnTables(rotations, tables, { rest })` turns the rotations into time slots: each slot uses
+up to `tables` games of teams that are free and have rested `rest` slots since their last game.
+
 ## Data model (M12-04, M12-05)
 
-| Collection / field               | Change                                                                                         |
-| -------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `categories.format`              | New select: `runs` (default, existing data), `head_to_head`, `judged` (M13)                    |
-| `categories.settings.headToHead` | The head-to-head configuration; validated by the engine on save; default `WRO_2026_ROBOSPORTS` |
-| `games.opponent`                 | New relation to `teams`: required in head-to-head categories, empty elsewhere                  |
-| `games.result`                   | New JSON, server-owned: the engine's game result (points, violations, ball scores per side)    |
-| `rounds.pairing`                 | New JSON: how the round's games were generated (`seed`, `gamesPerTeam`, rotations) for M12-07  |
-| `score_sheets.values`            | Unchanged field; holds the match values above in head-to-head categories                       |
-| `ranking_snapshots.kind`         | New select: `ranking` (default), `standings` (M12-16)                                          |
+| Collection / field        | Change                                                                                         |
+| ------------------------- | ---------------------------------------------------------------------------------------------- |
+| `categories.format`       | New select: `runs` (default, existing data), `head_to_head`, `judged` (M13)                    |
+| `categories.head_to_head` | The head-to-head configuration; validated by the engine on save; empty = `WRO_2026_ROBOSPORTS` |
+| `games.opponent`          | New relation to `teams`: required in head-to-head categories, empty elsewhere                  |
+| `games.result`            | New JSON, server-owned: the engine's game result (points, violations, ball scores per side)    |
+| `rounds.pairing`          | New JSON: how the round's games were generated (`kind`, `seed`, games per team, rest, bracket) |
+| `score_sheets.values`     | Unchanged field; holds the match values above in head-to-head categories                       |
+| `score_sheets.opponent_*` | New: the opponent's sign-off (`opponent_confirmed_at`, `_refused_at`, `_refusal_reason`)       |
+| `ranking_snapshots.kind`  | New select: `ranking` (default), `standings` (M12-16)                                          |
 
 **Why a game with an opponent, not a new collection.** Tables, the planner, the board, judges,
 robot checks, the review workflow, the audit trail, offline drafts, mulligans, printouts and the
@@ -121,13 +139,36 @@ collection would have duplicated the whole judging workflow.
 
 - `games.team` and `games.points` keep their meaning for runs. In head-to-head categories,
   points per side live in `games.result`; `games.points` and `time_ms` stay empty.
-- A team may appear in at most one game of a round as team or opponent, and the conflict checks
-  count `opponent` (invariant 2).
+- **`sequence` is the time slot** in head-to-head rounds: games with the same sequence run at the
+  same time on different tables, and a team plays at most once per slot, as team or opponent
+  (invariant 2). The unique index on games is round, team, opponent and attempt.
+- The event's schedule generator and the board leave head-to-head games alone; they are placed
+  by the round's generator.
 - **Stages are rounds.** A tournament has a round per stage: "Round robin" holds all its games,
   ordered by rotation and spread over the tables; a later "Knock-out" round holds the bracket.
   Rotations are not rounds, so the categories grid stays short.
 
-## Screens (M12-06 – M12-17), outline
+## API
+
+| Method | Path                                     | Who                    | Body / result                                                                             |
+| ------ | ---------------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------- |
+| POST   | `/api/rounds/{id}/pairing`               | event managers, admins | `{ kind?, seed?, games_per_team?, rest?, tables?, size?, from_round?, dry_run? }` → games |
+| GET    | `/api/categories/{id}/standings`         | event staff            | → `{ config, result, games }`                                                             |
+| POST   | `/api/categories/{id}/ranking/snapshots` | event managers         | head to head: a `standings` snapshot                                                      |
+| GET    | `/api/public/categories/{id}/ranking`    | public                 | head to head: standings as `live` / `official`, and `games`                               |
+
+Generating a round replaces its games until one of them has a sheet (`games_scored`) and sets
+the round's robot check to `off`: the check is on each game's sheet. A knock-out round needs
+final standings (or `force`) or a decided previous knock-out round (`not_final`).
+
+## Template (M12-20)
+
+[`templates/wro-2026-robosports.json`](../../templates/wro-2026-robosports.json) is an event
+template for the admin page **Event templates**: one RoboSports category (11 – 19 years, teams
+of 2 – 3), a round robin, semi-finals and the final, and two fields. Judges are assigned on the
+board after the event is created.
+
+## Screens (M12-06 – M12-17)
 
 - **Category:** a format choice when the category is created; for head to head, a
   configuration form (matches, balls, points) with the JSON behind it, and Standings instead of
@@ -156,4 +197,6 @@ Work proceeds on the assumption unless decided otherwise.
    categories: "game" / "Spiel" and "match" / "Match". _Assumed_, see
    [i18n](i18n.md#words-and-formats-d6-01).
 5. **Robot check per game** (6.1.2). The M10 check is per round and table. For head to head it is
-   per game and both teams; the check result gates the game's first match. _Assumed._
+   per game and both teams, recorded on the game's sheet. _Confirmed._
+
+All five assumptions were confirmed on 2026-12-15.

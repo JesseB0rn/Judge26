@@ -39,7 +39,7 @@ Detail lives elsewhere and is linked, not repeated:
 | ----------------- | ------------------------------------------------------------- | ---------------------------- |
 | RoboMission       | Runs: one team per game, score sheet, time, rounds aggregated | **Supported**                |
 | Future Engineers  | Runs, judged the same way as RoboMission                      | **Supported** (see FE below) |
-| RoboSports        | Head to head: two teams per game, three matches, standings    | **M12, in progress**         |
+| RoboSports        | Head to head: two teams per game, three matches, standings    | **M12, P0 and P1 done**      |
 | Future Innovators | Judging rounds: judging groups visit booths, rubric, average  | **M13, planned**             |
 
 **Future Engineers** needs no new mode: its rounds, score sheets, times and rankings are
@@ -49,25 +49,11 @@ Engineers score sheets, once the FE rule document is available.
 
 ### Milestones
 
-| Milestone | Name                                  | Status                      | Spec / evidence                                                                                      |
-| --------- | ------------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------- |
-| M0        | Project foundation                    | Done                        | [development.md](docs/development.md)                                                                |
-| M1        | Identity, permissions, events         | Done                        | [M1-permissions](docs/specifications/M1-permissions.md), [M1-teams](docs/specifications/M1-teams.md) |
-| M2        | Configurable scoring engine           | Done                        | [M2-scoring-rulesets](docs/specifications/M2-scoring-rulesets.md)                                    |
-| M3        | Rounds and ranking engine             | Done                        | [M3-rounds-and-ranking](docs/specifications/M3-rounds-and-ranking.md)                                |
-| M4        | Tables and scheduling, planner        | Done                        | [M4-tables-and-scheduling](docs/specifications/M4-tables-and-scheduling.md)                          |
-| M5        | Judge interface and scoring workflow  | Done                        | [M5-judging](docs/specifications/M5-judging.md)                                                      |
-| M6        | Live competition and public interface | Done                        | [M6-live](docs/specifications/M6-live.md)                                                            |
-| M7        | Communication, security, production   | Done, except M7-12 (see §3) | M7-\* specifications                                                                                 |
-| M8        | Prototype feedback                    | Done, except M8-05 (see §3) | M8-\* specifications                                                                                 |
-| M9        | Competition feedback                  | Done                        | [M5-judging](docs/specifications/M5-judging.md#mulligan-m9-a)                                        |
-| M10       | Trial run feedback                    | Built; rehearsal gate open  | [M10-checks](docs/specifications/M10-checks.md), [M10-times](docs/specifications/M10-times.md)       |
-| M11       | Event setup flow                      | Built; user-test gate open  | [M11-setup-flow](docs/specifications/M11-setup-flow.md)                                              |
-| D1 – D6   | Design & UX review                    | Done                        | [design-review](docs/design-review/design-review.md)                                                 |
-| E1, E4    | Polish: foundation, beyond paper      | Done / built                | [polish-review](docs/design-review/polish-review.md)                                                 |
-| E2, E3    | Polish: live, operator craft          | Built; gates open (see §3)  | [polish-review](docs/design-review/polish-review.md)                                                 |
-| **M12**   | **RoboSports head to head**           | **In progress** (M12-01)    | [M12-robosports](docs/specifications/M12-robosports.md)                                              |
-| **M13**   | **Future Innovators judging rounds**  | Planned                     | §5                                                                                                   |
+| Milestone                                                        | Name                                                                                                                              | Status              | Spec / evidence |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------- | --------------- |
+| M0                                                               | Project foundation                                                                                                                | Done                | Partly done     | Open |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| M12-01 – M12-14, M12-16, M12-18, M12-20                          | M12-15 (standings and both teams on the TV; no live match-by-match view), M12-17 (CSV and Excel; no printable game sheet yet)     | M12-19, M12-21 (P3) |
 
 ## 3. Open items carried forward
 
@@ -165,6 +151,16 @@ configuration.
 
 Order: M12-01 – M12-03 (engine, no data change) → M12-04, M12-05 (schema) → M12-07, M12-09,
 M12-13, M12-14 (first playable tournament) → the rest.
+
+### Status (2026-12-15)
+
+| Done                                                     | Partly done                                                                                                                                                                                                                             | Open                |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| M12-01 – M12-07, M12-09 – M12-14, M12-16, M12-18, M12-20 | M12-08 (board, judges' lists, public schedule and TV name both teams; print center not yet), M12-15 (standings and both teams on the TV; no live match-by-match view), M12-17 (CSV and Excel; no printable game sheet or team schedule) | M12-19, M12-21 (P3) |
+
+Tests: M12-T01 – M12-T20 and M12-T22 pass (engine tests, `apps/backend/tests/m12-head-to-head.test.ts`
+covering the generated 4-team round robin to published standings, and the web sheet tests).
+M12-T21 relies on the live revision that every approval already bumps; it has no own test yet.
 
 ### Tests
 

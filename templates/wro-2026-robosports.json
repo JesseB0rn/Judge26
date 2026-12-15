@@ -1,0 +1,72 @@
+{
+  "format": "judge26.event-template",
+  "version": 1,
+  "name": "WRO 2026 RoboSports",
+  "description": "One day of RoboSports Double Tennis: a round robin on two fields, then semi-finals and the final (General Rules 2026).",
+  "exported_at": "2026-12-15T00:00:00.000Z",
+  "source": "Judge26 (M12-20)",
+  "event": {
+    "venue": "",
+    "description": "",
+    "time_decimals": 0,
+    "time_seconds_only": false,
+    "allow_team_refusal": true
+  },
+  "days": [{ "offset": 0, "label": "", "starts_at": "08:00", "ends_at": "18:00" }],
+  "categories": [
+    {
+      "code": "RS",
+      "name": "RoboSports",
+      "description": "WRO RoboSports Double Tennis: two teams per game, three matches, standings by game points.",
+      "min_age": 11,
+      "max_age": 19,
+      "min_team_size": 2,
+      "max_team_size": 3,
+      "max_teams": 0,
+      "judges_per_table": 2,
+      "settings": null,
+      "ranking": null,
+      "format": "head_to_head",
+      "head_to_head": null,
+      "game_rules": [],
+      "rounds": [
+        {
+          "key": "RR",
+          "name": "Round robin",
+          "position": 1,
+          "game_rule": "",
+          "testing_minutes": 0,
+          "scoring_minutes": 300,
+          "check_mode": "off",
+          "phases": []
+        },
+        {
+          "key": "SF",
+          "name": "Semi-finals",
+          "position": 2,
+          "game_rule": "",
+          "testing_minutes": 0,
+          "scoring_minutes": 30,
+          "check_mode": "off",
+          "phases": []
+        },
+        {
+          "key": "F",
+          "name": "Final",
+          "position": 3,
+          "game_rule": "",
+          "testing_minutes": 0,
+          "scoring_minutes": 20,
+          "check_mode": "off",
+          "phases": []
+        }
+      ]
+    }
+  ],
+  "tables": [
+    { "name": "Field 1", "position": 1, "active": true, "categories": ["RS"] },
+    { "name": "Field 2", "position": 2, "active": true, "categories": ["RS"] }
+  ],
+  "columns": [],
+  "blocks": []
+}

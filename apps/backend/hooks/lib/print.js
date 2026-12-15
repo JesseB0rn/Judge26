@@ -72,13 +72,20 @@ function printData(app, auth, eventId) {
   const games = {}
   list('games', 'team.event = {:e}', 'attempt,sequence').forEach((g) => {
     const team = g.getString('team')
-    ;(games[team] = games[team] || []).push({
+    const opponent = g.getString('opponent')
+    const entry = (other, second) => ({
       id: g.id,
       round: g.getString('round'),
       attempt: g.getInt('attempt'),
       table: g.getString('table'),
       sequence: g.getInt('sequence'),
+      // M12-08: head to head, the other team of the game ("" for runs).
+      opponent: other,
+      second,
     })
+    ;(games[team] = games[team] || []).push(entry(opponent, false))
+    // A head-to-head game is also on the opponent's schedule.
+    if (opponent) (games[opponent] = games[opponent] || []).push(entry(team, true))
   })
 
   return {

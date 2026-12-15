@@ -95,8 +95,11 @@ export function teamSchedule(data: PrintData, team: PrintTeam): ScheduleLine[] {
       lines.push({
         key: game.id,
         round: title,
-        what:
-          game.attempt > 1
+        what: game.opponent
+          ? t('headToHead.standings.against', {
+              team: data.teams.find((x) => x.id === game.opponent)?.name ?? '',
+            })
+          : game.attempt > 1
             ? `${t('planner.phase.scoring')} · ${t('judging.attempt', { attempt: game.attempt })}`
             : t('planner.phase.scoring'),
         day: dayLabel(data, scoring?.day || round.day),
@@ -128,12 +131,18 @@ export function tablePages(data: PrintData, roundId: string): TablePage[] {
       teams: data.teams
         .flatMap((team) =>
           team.games
-            .filter((g) => g.round === roundId && g.table === table.id)
+            // A head-to-head game is listed once, under its first team, with both names.
+            .filter((g) => g.round === roundId && g.table === table.id && !g.second)
             .map((g) => ({
               game: g.id,
               sequence: g.sequence,
-              name: team.name,
-              organization: team.organization,
+              name: g.opponent
+                ? t('headToHead.vs', {
+                    a: team.name,
+                    b: data.teams.find((x) => x.id === g.opponent)?.name ?? '',
+                  })
+                : team.name,
+              organization: g.opponent ? '' : team.organization,
               attempt: g.attempt,
             })),
         )
