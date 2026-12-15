@@ -1,0 +1,180 @@
+<script setup lang="ts">
+import { t } from '@/i18n'
+import { computed, ref, watch } from 'vue'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { FieldGroup } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import ErrorAlert from '@/shared/components/ErrorAlert.vue'
+import FormField from '@/shared/components/FormField.vue'
+import { useSubmit } from '@/shared/composables/useSubmit'
+import type { RoundRecord } from '@/shared/types/records'
+import { generatePairing, type PairingPreview } from '../api'
+
+/**
+ * Generates a round's round robin (M12-07): preview first, then create the games. Random
+ * pairing with a seed (rule 6.3), spread over the category's tables with a rest between a
+ * team's games. Regenerating replaces the round's games until one of them is scored.
+ */
+const props = defineProps<{ round: RoundRecord; teamCount: number; hasGames: boolean }>()
+const open = defineModel<boolean>('open', { required: true })
+const emit = defineEmits<{ generated: [] }>()
+
+const gamesPerTeam = ref(0)
+const rest = ref(1)
+const seed = ref<number | ''>('')
+const preview = ref<PairingPreview>()
+
+watch(open, (isOpen) => {
+  if (!isOpen) return
+  gamesPerTeam.value = props.round.pairing?.games_per_team ?? Math.max(1, props.teamCount - 1)
+  rest.value = props.round.pairing?.rest ?? 1
+  seed.value = ''
+  preview.value = undefined
+  previewRun.reset()
+  generateRun.reset()
+})
+
+const body = () => ({
+  games_per_team: gamesPerTeam.value,
+  rest: rest.value,
+  ...(seed.value === '' ? {} : { seed: Number(seed.value) }),
+})
+
+const previewRun = useSubmit(async () => {
+  preview.value = await generatePairing(props.round.id, { ...body(), dry_run: true })
+  // The preview's seed is kept, so the games created are the ones shown.
+  seed.value = preview.value.seed
+})
+const generateRun = useSubmit(
+  async () => {
+    await generatePairing(props.round.id, body())
+    emit('generated')
+    open.value = false
+  },
+  { success: () => t('headToHead.generate.done') },
+)
+
+/** Games of the preview by time slot. */
+const slots = computed(() => {
+  const bySlot = new Map<number, PairingPreview['games']>()
+  for (const g of preview.value?.games ?? []) {
+    bySlot.set(g.sequence, [...(bySlot.get(g.sequence) ?? []), g])
+  }
+  return [...bySlot.entries()].sort((a, b) => a[0] - b[0])
+})
+</script>
+
+<template>
+  <Dialog v-model:open="open">
+    <DialogContent class="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogHeader>
+        <DialogTitle>{{ t('headToHead.generate.title', { round: round.name }) }}</DialogTitle>
+        <DialogDescription>{{ t('headToHead.generate.description') }}</DialogDescription>
+      </DialogHeader>
+      <form id="generate-form" class="flex flex-col gap-4" @submit.prevent="previewRun.run()">
+        <FieldGroup>
+          <div class="grid grid-cols-3 gap-3">
+            <FormField
+              v-slot="{ id }"
+              :label="t('headToHead.generate.gamesPerTeam')"
+              name="games_per_team"
+              :errors="previewRun.fieldErrors.value"
+              :description="t('headToHead.generate.full', { games: Math.max(1, teamCount - 1) })"
+            >
+              <Input
+                :id="id"
+                v-model.number="gamesPerTeam"
+                type="number"
+                min="1"
+                :max="Math.max(1, teamCount - 1)"
+                @update:model-value="preview = undefined"
+              />
+            </FormField>
+            <FormField
+              v-slot="{ id }"
+              :label="t('headToHead.generate.rest')"
+              name="rest"
+              :errors="previewRun.fieldErrors.value"
+              :description="t('headToHead.generate.restHint')"
+            >
+              <Input
+                :id="id"
+                v-model.number="rest"
+                type="number"
+                min="0"
+                max="3"
+                @update:model-value="preview = undefined"
+              />
+            </FormField>
+            <FormField
+              v-slot="{ id }"
+              :label="t('headToHead.generate.seed')"
+              name="seed"
+              :errors="previewRun.fieldErrors.value"
+              :description="t('headToHead.generate.seedHint')"
+            >
+              <Input
+                :id="id"
+                v-model.number="seed"
+                type="number"
+                min="0"
+                @update:model-value="preview = undefined"
+              />
+            </FormField>
+          </div>
+        </FieldGroup>
+        <ErrorAlert :error="previewRun.error.value ?? generateRun.error.value" />
+        <Alert v-if="hasGames">
+          <AlertDescription>{{ t('headToHead.generate.replaces') }}</AlertDescription>
+        </Alert>
+      </form>
+
+      <section v-if="preview" class="flex flex-col gap-2" data-testid="pairing-preview">
+        <p class="text-sm">
+          {{
+            t('headToHead.generate.summary', {
+              games: preview.games.length,
+              slots: preview.slots,
+              tables: preview.tables.map((x) => x.name).join(', '),
+            })
+          }}
+        </p>
+        <ol class="flex flex-col gap-1 text-sm">
+          <li v-for="[slot, games] in slots" :key="slot" class="flex flex-wrap gap-x-4">
+            <span class="w-10 font-semibold tabular-nums">#{{ slot }}</span>
+            <span v-for="g in games" :key="g.team.id + g.opponent.id" class="flex gap-1">
+              <span class="text-muted-foreground">{{ g.table.name }}:</span>
+              {{ t('headToHead.vs', { a: g.team.name, b: g.opponent.name }) }}
+            </span>
+          </li>
+        </ol>
+      </section>
+
+      <DialogFooter class="gap-2">
+        <Button variant="outline" @click="open = false">{{ t('common.cancel') }}</Button>
+        <Button
+          type="submit"
+          form="generate-form"
+          variant="outline"
+          :disabled="previewRun.pending.value"
+          >{{ t('headToHead.generate.preview') }}</Button
+        >
+        <Button
+          :disabled="!preview || generateRun.pending.value"
+          data-testid="generate-games"
+          @click="generateRun.run()"
+          >{{ t('headToHead.generate.create', { count: preview?.games.length ?? 0 }) }}</Button
+        >
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
+</template>

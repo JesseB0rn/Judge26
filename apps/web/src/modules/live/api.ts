@@ -1,3 +1,4 @@
+import { withStandings } from './lib'
 import { pb } from '@/shared/api/pocketbase'
 import type { CategoryRecord, RankingSnapshotRecord } from '@/shared/types/records'
 import type { PublicEvent, PublicEventSummary, PublicPreview, PublicRanking } from './types'
@@ -12,8 +13,11 @@ export function getPublicEvent(id: string) {
   return pb.send<PublicEvent>(`/api/public/events/${id}`, { method: 'GET' })
 }
 
-export function getPublicRanking(categoryId: string) {
-  return pb.send<PublicRanking>(`/api/public/categories/${categoryId}/ranking`, { method: 'GET' })
+export async function getPublicRanking(categoryId: string) {
+  const ranking = await pb.send<PublicRanking>(`/api/public/categories/${categoryId}/ranking`, {
+    method: 'GET',
+  })
+  return withStandings(ranking)
 }
 
 /** The active score sheet of a game rule with a public preview (nothing is saved). */

@@ -28,6 +28,7 @@ import {
   tvSlides,
   newlyOfficial,
   PODIUM_HOLD_MS,
+  gameTeams,
 } from '../lib'
 import type { PublicRanking, RankingSource } from '../types'
 import { useLiveResource } from '../useLiveResource'
@@ -391,10 +392,10 @@ const title = computed(() => {
           data-testid="tv-table"
         >
           <h2 class="text-[0.8em] font-semibold text-slate-400">{{ q.table.name }}</h2>
-          <p v-if="q.current" class="mt-2 text-[1.3em] font-bold">{{ q.current.team.name }}</p>
+          <p v-if="q.current" class="mt-2 text-[1.3em] font-bold">{{ gameTeams(q.current) }}</p>
           <p v-else class="mt-2 text-slate-500">{{ t('live.tv.doneForToday') }}</p>
           <p v-for="g in q.next" :key="g.id" class="mt-1 text-[0.85em] text-slate-300">
-            <span class="text-slate-500">{{ t('live.schedule.next') }}</span> {{ g.team.name }}
+            <span class="text-slate-500">{{ t('live.schedule.next') }}</span> {{ gameTeams(g) }}
           </p>
         </section>
       </div>

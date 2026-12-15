@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog'
 import { FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
 import FormField from '@/shared/components/FormField.vue'
@@ -32,7 +33,10 @@ const empty = (): CategoryInput => ({
   min_team_size: 2,
   max_team_size: 3,
   max_teams: 0,
+  format: 'runs',
 })
+// M12-04: how the category plays; RoboSports is head to head, Future Innovators judged.
+const FORMATS = ['runs', 'head_to_head', 'judged'] as const
 const form = reactive<CategoryInput>(empty())
 
 const { run, pending, error, fieldErrors, reset } = useSubmit(async () => {
@@ -60,6 +64,7 @@ watch(open, (isOpen) => {
           min_team_size: c.min_team_size,
           max_team_size: c.max_team_size,
           max_teams: c.max_teams,
+          format: c.format || 'runs',
         }
       : empty(),
   )
@@ -96,6 +101,19 @@ watch(open, (isOpen) => {
               <Input :id="id" v-model="form.code" required pattern="[A-Za-z0-9_\-]+" />
             </FormField>
           </div>
+          <FormField
+            v-slot="{ id }"
+            :label="t('headToHead.format.label')"
+            name="format"
+            :errors="fieldErrors"
+            :description="t(`headToHead.format.hint.${form.format ?? 'runs'}`)"
+          >
+            <NativeSelect :id="id" v-model="form.format" data-testid="category-format">
+              <NativeSelectOption v-for="f in FORMATS" :key="f" :value="f">{{
+                t(`headToHead.format.${f}`)
+              }}</NativeSelectOption>
+            </NativeSelect>
+          </FormField>
           <FormField
             v-slot="{ id }"
             :label="t('common.description')"

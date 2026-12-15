@@ -10,6 +10,8 @@ import { formatDateTime } from '@/shared/format'
 import { isProvisional, pickRanking, progressFromCounts } from '../lib'
 import type { PublicRanking, RankingSource } from '../types'
 import ProgressBar from './ProgressBar.vue'
+import ResultsGrid from '@/modules/headToHead/components/ResultsGrid.vue'
+import StandingsTable from '@/modules/headToHead/components/StandingsTable.vue'
 
 /** Official and/or live ranking of one category, as published (M6-02, M6-03). */
 const props = defineProps<{
@@ -37,6 +39,15 @@ const provisional = computed(
   () => !!shown.value && isProvisional(props.ranking, shown.value.source),
 )
 const progress = computed(() => progressFromCounts(props.ranking.progress))
+// M12-14: head to head, the standings with their own columns, and the results grid.
+const standings = computed(() =>
+  shown.value ? (props.ranking.standings?.[shown.value.source] ?? null) : null,
+)
+const gridTeams = computed(() =>
+  (standings.value?.entries ?? [])
+    .map((e) => ({ id: e.team, name: e.name }))
+    .sort((a, b) => a.name.localeCompare(b.name)),
+)
 const sourceModel = computed({
   get: () => shown.value?.source ?? '',
   set: (value: string) => (source.value = value as RankingSource),
@@ -78,7 +89,10 @@ const sourceModel = computed({
           {{ t('live.ranking.liveHint') }}
         </p>
       </div>
-      <p class="text-sm text-muted-foreground" data-testid="ranked-by">
+      <p v-if="standings" class="text-sm text-muted-foreground" data-testid="ranked-by">
+        {{ t('headToHead.standings.explanation') }}
+      </p>
+      <p v-else class="text-sm text-muted-foreground" data-testid="ranked-by">
         {{
           t('live.rankedBy', {
             keys: shown.ranking.result.keys.map((k) => k.label).join(' › '),
@@ -120,7 +134,15 @@ const sourceModel = computed({
           </li>
         </ul>
       </section>
+      <template v-if="standings">
+        <StandingsTable :standings="standings" :mine="mine" />
+        <section v-if="ranking.games?.length" class="flex flex-col gap-2">
+          <h3 class="text-lg font-semibold">{{ t('headToHead.grid.title') }}</h3>
+          <ResultsGrid :teams="gridTeams" :games="ranking.games" />
+        </section>
+      </template>
       <RankingTable
+        v-else
         :ranking="shown.ranking.result"
         :config="shown.ranking.config"
         :seconds-only="secondsOnly"

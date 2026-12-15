@@ -1,5 +1,6 @@
 import { pb } from '@/shared/api/pocketbase'
 import type {
+  CategoryFormat,
   CategoryRecord,
   CompetitionDayRecord,
   GameRuleRecord,
@@ -17,7 +18,7 @@ export type CategoryInput = Pick<
   | 'min_team_size'
   | 'max_team_size'
   | 'max_teams'
->
+> & { format?: CategoryFormat }
 
 const categories = () => pb.collection<CategoryRecord>('categories')
 

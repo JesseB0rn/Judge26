@@ -41,6 +41,8 @@ export interface PublicCategory {
   id: string
   name: string
   code: string
+  /** M12: runs, head_to_head or judged; absent before M12. */
+  format?: import('@/shared/types/records').CategoryFormat
   /** The live ranking is public. */
   live: boolean
   /** The published official ranking, if any. */
@@ -71,6 +73,10 @@ export interface PublicGame {
   category: string
   round: string
   team: PublicTeam
+  /** M12: the second team of a head-to-head game. */
+  opponent?: PublicTeam | null
+  /** M12: the game's result once final. */
+  result?: import('@/shared/types/records').HeadToHeadResult | null
   /** Table id or "" (not placed yet). */
   table: string
   sequence: number
@@ -95,9 +101,27 @@ export interface PublishedRanking {
   result: Ranking
 }
 
+/** A head-to-head game of the public results grid (M12-14). */
+export interface PublicHeadToHeadGame {
+  id: string
+  round: { id: string; key: string; name: string }
+  team: string
+  opponent: string
+  table: string
+  sequence: number
+  state: GameState
+  result: import('@/shared/types/records').HeadToHeadResult | null
+}
+
 export interface PublicRanking {
   revision: number
-  category: { id: string; name: string; code: string; event: string }
+  category: {
+    id: string
+    name: string
+    code: string
+    event: string
+    format?: import('@/shared/types/records').CategoryFormat
+  }
   official:
     | (PublishedRanking & {
         id: string
@@ -110,6 +134,16 @@ export interface PublicRanking {
   live: PublishedRanking | null
   progress: { total: number; done: number; in_review: number }
   teams: Record<string, PublicTeam>
+  /** M12-14: head to head, every game; empty otherwise. */
+  games?: PublicHeadToHeadGame[]
+  /**
+   * M12: head to head, the standings as served; `official` and `live` then hold the same
+   * standings as a ranking (see standingsAsRanking), so TV and share cards show them too.
+   */
+  standings?: {
+    official: import('@judge26/match-engine').Standings | null
+    live: import('@judge26/match-engine').Standings | null
+  }
 }
 
 export type RankingSource = 'official' | 'live'

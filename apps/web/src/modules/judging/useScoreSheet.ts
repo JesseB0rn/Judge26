@@ -6,6 +6,7 @@ import {
   type CompiledRuleset,
   type ScoreValues,
 } from '@judge26/scoring-engine'
+import { evaluateGame, type GameInput, type GameResult } from '@judge26/match-engine'
 import { AppError, toAppError } from '@/shared/api/errors'
 import * as api from './api'
 import {
@@ -74,6 +75,23 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
     }
   })
 
+  /** M12: the head-to-head rules, when the sheet is a game of two teams. */
+  const headToHead = computed(() => payload.value?.head_to_head ?? null)
+  /** Live result of a head-to-head game (draft mode). */
+  const game = computed<GameResult | null>(() =>
+    headToHead.value
+      ? evaluateGame(headToHead.value.config, input.value.values as unknown as GameInput, 'draft')
+      : null,
+  )
+  /** What the server checks on submission: every match, and both robot checks (M12-11). */
+  const finalGame = computed<GameResult | null>(() =>
+    headToHead.value
+      ? evaluateGame(headToHead.value.config, input.value.values as unknown as GameInput, 'final', {
+          requireChecks: true,
+        })
+      : null,
+  )
+
   const status = computed(() => payload.value?.sheet?.status ?? null)
   /** Why scoring is locked (M10-B): until the release, the team's check or the parts check. */
   const gate = computed<ScoringGate>(() => payload.value?.gate ?? '')
@@ -101,7 +119,7 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
   )
 
   const total = computed<number | null>(() => {
-    if (input.value.outcome !== 'completed') return null
+    if (input.value.outcome !== 'completed' || headToHead.value) return null
     if (ruleset.value) return result.value?.total ?? 0
     return input.value.points
   })
@@ -109,6 +127,13 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
   /** Criteria still missing or invalid, in sheet order. */
   const problems = computed(() => {
     if (input.value.outcome !== 'completed') return []
+    if (finalGame.value) {
+      // Issues of the same match or check are one item for the judge.
+      const seen = new Set<string>()
+      return finalGame.value.issues
+        .map((i) => ({ nodeId: issueGroup(i.path), message: i.message, code: i.code }))
+        .filter((i) => !seen.has(i.nodeId) && !!seen.add(i.nodeId))
+    }
     if (!ruleset.value) {
       return input.value.points === null
         ? [{ nodeId: 'points', message: t('judging.sheet.enterPoints'), code: 'required' }]
@@ -128,7 +153,7 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
         outcome: sheet.outcome,
         values: sheet.values ?? {},
         time_ms: sheet.time_ms,
-        points: p.ruleset ? null : sheet.points,
+        points: p.ruleset || p.head_to_head ? null : sheet.points,
       } satisfies SheetInput
     }
     if (p.game.status !== 'scheduled') {
@@ -137,7 +162,7 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
         outcome: p.game.status as Outcome,
         values: {},
         time_ms: p.game.time_ms,
-        points: p.ruleset ? null : p.game.points,
+        points: p.ruleset || p.head_to_head ? null : p.game.points,
       } satisfies SheetInput
     }
     return emptyInput()
@@ -444,6 +469,8 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
     fromCache,
     notice,
     ruleset,
+    headToHead,
+    game,
     status,
     gate,
     locked,
@@ -482,3 +509,15 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
 }
 
 export type ScoreSheetState = ReturnType<typeof useScoreSheet>
+
+/**
+ * The part of the head-to-head sheet an issue belongs to: "checks", "forfeit" or "match-<n>"
+ * (M12-09). The sheet marks and scrolls to these.
+ */
+export function issueGroup(path: string): string {
+  const match = /^matches\[(\d+)\]/.exec(path)
+  if (match) return `match-${Number(match[1]) + 1}`
+  if (path.startsWith('checks')) return 'checks'
+  if (path.startsWith('forfeit')) return 'forfeit'
+  return path || 'game'
+}

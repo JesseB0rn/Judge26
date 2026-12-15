@@ -42,6 +42,7 @@ import ScoreStateBadge from '../components/ScoreStateBadge.vue'
 import StopwatchPanel from '../components/StopwatchPanel.vue'
 import SubmitDialog from '../components/SubmitDialog.vue'
 import SubmittedMoment from '../components/SubmittedMoment.vue'
+import HeadToHeadSheet from '../components/HeadToHeadSheet.vue'
 import StepSheet from '../components/StepSheet.vue'
 import type { TeamSignOff } from '../types'
 
@@ -67,6 +68,18 @@ const countedMs = computed(() => {
 })
 const route = useRoute()
 const router = useRouter()
+
+// M12: a head-to-head game has two teams and is scored match by match.
+const h2h = computed(() => p.value?.head_to_head ?? null)
+const sides = computed(() => ({ a: p.value?.team.name ?? '', b: p.value?.opponent?.name ?? '' }))
+/** Game points of both teams, "3 : 0", or "–" while incomplete. */
+const h2hScore = computed(() => {
+  const points = s.game.value?.points
+  return points && points.a !== null && points.b !== null ? `${points.a} : ${points.b}` : '–'
+})
+const title = computed(() =>
+  h2h.value ? t('headToHead.vs', sides.value) : (p.value?.team.name ?? ''),
+)
 
 // List or step-by-step view (M10-05), remembered on this device.
 const VIEW_KEY = 'judge26.judging.sheetView'
@@ -184,9 +197,14 @@ const values = computed({
 
 const missingIds = computed(() => s.problems.value.map((i) => i.nodeId!).filter(Boolean))
 const missingLabels = computed(() =>
-  [...new Set(missingIds.value)].map(
-    (id) => s.ruleset.value?.nodes.get(id)?.label ?? t('scheduling.export.points'),
-  ),
+  [...new Set(missingIds.value)].map((id) => {
+    if (h2h.value) {
+      const match = /^match-(\d+)$/.exec(id)
+      if (match) return t('headToHead.sheet.match', { n: Number(match[1]) })
+      return id === 'checks' ? t('headToHead.sheet.checks') : t('headToHead.sheet.forfeit')
+    }
+    return s.ruleset.value?.nodes.get(id)?.label ?? t('scheduling.export.points')
+  }),
 )
 
 function scrollToMissing() {
@@ -206,7 +224,7 @@ async function confirmSubmit(signOff: TeamSignOff | undefined) {
     submitOpen.value = false
     showMissing.value = false
     // E2-04 (ANI-82): the "Submitted" moment, then on to the list (SubmittedMoment, momentDone).
-    moment.value = { team: p.value?.team.name ?? '', total: s.total.value ?? null }
+    moment.value = { team: title.value, total: s.total.value ?? null }
   } else submitOpen.value = false
 }
 
@@ -315,7 +333,7 @@ function setManualPoints(raw: string | number) {
               class="text-2xl leading-tight font-bold tracking-tight break-words hyphens-auto sm:text-3xl"
               data-testid="team-name"
             >
-              {{ p.team.name }}
+              {{ title }}
             </h1>
             <p class="text-base text-muted-foreground" data-testid="game-context">
               {{ context }}<template v-if="day"> · {{ day }}</template>
@@ -324,7 +342,7 @@ function setManualPoints(raw: string | number) {
           <div class="flex items-start gap-2 sm:gap-4">
             <!-- M10-03: the recorded run time next to the points, in the event's precision. -->
             <div
-              v-if="s.input.value.outcome === 'completed' && s.input.value.time_ms > 0"
+              v-if="!h2h && s.input.value.outcome === 'completed' && s.input.value.time_ms > 0"
               class="flex flex-col items-end rounded-xl border-2 border-foreground/30 px-3 py-1.5"
             >
               <span class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">{{
@@ -350,7 +368,7 @@ function setManualPoints(raw: string | number) {
                 class="display-number text-5xl font-bold"
                 data-testid="live-total"
                 aria-live="polite"
-                >{{ s.total.value ?? '–' }}</span
+                >{{ h2h ? h2hScore : (s.total.value ?? '–') }}</span
               >
             </div>
           </div>
@@ -379,6 +397,7 @@ function setManualPoints(raw: string | number) {
 
       <!-- M9-B: verify the program before the start, above the stopwatch. -->
       <ProgramNameField
+        v-if="!h2h"
         :game-id="p.game.id"
         :model-value="p.game.program_name ?? ''"
         mode="sheet"
@@ -484,17 +503,30 @@ function setManualPoints(raw: string | number) {
       <Alert v-if="p.event.status === 'archived'">
         <AlertDescription>{{ t('judging.sheet.archived') }}</AlertDescription>
       </Alert>
-      <Alert v-if="!p.ruleset && s.input.value.outcome === 'completed'">
+      <Alert v-if="!p.ruleset && !h2h && s.input.value.outcome === 'completed'">
         <AlertDescription>{{ t('judging.sheet.noRuleset') }}</AlertDescription>
       </Alert>
 
+      <!-- M12-09: head to head, the matches and both robot checks; no outcome or run time. -->
+      <HeadToHeadSheet
+        v-if="h2h"
+        v-model="values"
+        :config="h2h.config"
+        :cases="h2h.cases"
+        :teams="sides"
+        :result="s.game.value"
+        :disabled="!s.editable.value"
+        :missing="showMissing ? missingIds : []"
+      />
       <OutcomePicker
+        v-if="!h2h"
         :model-value="s.input.value.outcome"
         :disabled="!s.editable.value"
         @update:model-value="s.setOutcome"
       />
 
-      <template v-if="s.input.value.outcome === 'completed'">
+      <template v-if="h2h" />
+      <template v-else-if="s.input.value.outcome === 'completed'">
         <StopwatchPanel
           :phase="s.watchPhase.value"
           :elapsed-ms="s.watchElapsed.value"
@@ -694,7 +726,8 @@ function setManualPoints(raw: string | number) {
               </Button>
             </template>
             <template v-else-if="p.permissions.canCorrect">
-              <span class="flex-1 text-sm text-muted-foreground"
+              <span v-if="h2h" class="flex-1 text-sm text-muted-foreground">{{ h2hScore }}</span>
+              <span v-else class="flex-1 text-sm text-muted-foreground"
                 >{{ formatTime(countedMs ?? s.input.value.time_ms, decimals, secondsOnly) }} ·
                 {{ t('judging.sheet.points', { points: s.total.value ?? '–' }) }}</span
               >
@@ -718,6 +751,8 @@ function setManualPoints(raw: string | number) {
       <SubmitDialog
         v-model:open="submitOpen"
         :team="p.team.name"
+        :opponent="p.opponent?.name"
+        :score="h2h ? h2hScore : undefined"
         :context="context"
         :outcome="s.input.value.outcome"
         :total="s.total.value"

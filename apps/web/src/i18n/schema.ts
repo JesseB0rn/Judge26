@@ -23,6 +23,7 @@ import type board from './locales/en/board.json'
 import type templates from './locales/en/templates.json'
 import type checks from './locales/en/checks.json'
 import type print from './locales/en/print.json'
+import type headToHead from './locales/en/headToHead.json'
 
 export interface MessageSchema {
   auth: typeof auth
@@ -48,4 +49,5 @@ export interface MessageSchema {
   templates: typeof templates
   checks: typeof checks
   print: typeof print
+  headToHead: typeof headToHead
 }

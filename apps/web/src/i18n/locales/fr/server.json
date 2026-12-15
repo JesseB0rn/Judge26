@@ -193,5 +193,14 @@
   "invalid_time": "Indiquez les heures au format HH:MM.",
   "print_template_not_allowed": "Seuls les responsables de l’événement et les admins peuvent modifier le modèle d’impression.",
   "print_template_invalid": "Le modèle d’impression doit être du texte.",
-  "print_template_too_large": "Le modèle d’impression est trop volumineux."
+  "print_template_too_large": "Le modèle d’impression est trop volumineux.",
+  "games_scored": "Des parties de cette manche sont déjà évaluées ; elles ne sont plus générées à nouveau.",
+  "no_tables": "La catégorie n’a aucune table active. Ajoutez d’abord des tables à l’événement.",
+  "team_in_slot": "L’une des équipes joue déjà une autre partie dans ce créneau.",
+  "format_locked": "Le format ne peut plus changer dès que la catégorie a des parties.",
+  "head_to_head_outcome": "Une partie en face à face a toujours lieu ; enregistrez plutôt un forfait sur la feuille.",
+  "invalid_head_to_head_config": "La configuration du face à face est invalide.",
+  "same_team": "Une équipe ne peut pas jouer contre elle-même.",
+  "not_head_to_head": "Ceci ne s’applique qu’aux catégories en face à face.",
+  "head_to_head": "Les équipes des catégories en face à face sont placées en générant les parties de la manche."
 }

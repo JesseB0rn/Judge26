@@ -3,7 +3,7 @@ import { t } from '@/i18n'
 import { computed } from 'vue'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatDay } from '@/shared/format'
-import { scheduleGroups, tableQueues, type LiveFilters } from '../lib'
+import { scheduleGroups, tableQueues, type LiveFilters, gameTeams } from '../lib'
 import type { PublicEvent } from '../types'
 import GameStateBadge from './GameStateBadge.vue'
 import ProgressBar from './ProgressBar.vue'
@@ -43,14 +43,14 @@ const tableName = computed(() => new Map(props.event.tables.map((t) => [t.id, t.
               <span>
                 <span class="text-muted-foreground">{{ t('live.schedule.now') }}</span>
                 <span class="ml-2 font-semibold" data-testid="table-now">{{
-                  q.current.team.name
+                  gameTeams(q.current)
                 }}</span>
               </span>
               <GameStateBadge :state="q.current.state" />
             </p>
             <p v-for="g in q.next" :key="g.id" class="text-muted-foreground">
               {{ t('live.schedule.next') }}
-              <span class="ml-2 text-foreground">{{ g.team.name }}</span>
+              <span class="ml-2 text-foreground">{{ gameTeams(g) }}</span>
             </p>
           </CardContent>
         </Card>
@@ -93,7 +93,7 @@ const tableName = computed(() => new Map(props.event.tables.map((t) => [t.id, t.
             <template v-if="game.sequence"> · #{{ game.sequence }}</template>
           </span>
           <span class="min-w-0 flex-1">
-            <span class="font-medium">{{ game.team.name }}</span>
+            <span class="font-medium">{{ gameTeams(game) }}</span>
             <span v-if="game.attempt > 1" class="text-muted-foreground">
               ({{ t('judging.attempt', { attempt: game.attempt }) }})</span
             >

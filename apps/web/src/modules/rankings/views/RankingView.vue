@@ -58,6 +58,15 @@ import EditorModeToggle from '@/shared/diagram/EditorModeToggle.vue'
 import RankingTable from '../components/RankingTable.vue'
 import ResultsMatrix from '../components/ResultsMatrix.vue'
 import RoundsPanel from '../components/RoundsPanel.vue'
+import type { Standings } from '@judge26/match-engine'
+import { listTables } from '@/modules/scheduling/api'
+import { getStandings, type StandingsPayload } from '@/modules/headToHead/api'
+import { gamesTable, standingsTable } from '@/modules/headToHead/export'
+import GamesPanel from '@/modules/headToHead/components/GamesPanel.vue'
+import HeadToHeadConfigForm from '@/modules/headToHead/components/HeadToHeadConfigForm.vue'
+import ResultsGrid from '@/modules/headToHead/components/ResultsGrid.vue'
+import StandingsTable from '@/modules/headToHead/components/StandingsTable.vue'
+import type { TableRecord } from '@/shared/types/records'
 
 /** Rounds, results, ranking configuration, live ranking and snapshots of a category (M3). */
 const props = defineProps<{ id: string }>()
@@ -84,6 +93,26 @@ const editRound = computed(() =>
 const fromBack = computed(() => eventBackTarget(route.query.from))
 const fromPlanner = computed(() => !!fromBack.value?.split('?')[0]?.endsWith('/planner'))
 const editor = ref<'visual' | 'json'>('visual')
+
+// M12: a head-to-head category shows standings, its games and the match configuration instead.
+const isH2h = computed(() => category.value?.format === 'head_to_head')
+const standings = ref<StandingsPayload>()
+const tables = ref<TableRecord[]>([])
+async function loadStandings() {
+  if (!isH2h.value || isTemplate.value) return
+  standings.value = await getStandings(props.id)
+}
+const standingsExport = () => {
+  const names = new Map(teams.value.map((x) => [x.id, x.name]))
+  const tableNames = new Map(tables.value.map((x) => [x.id, x.name]))
+  return [
+    standingsTable(standings.value!.result),
+    gamesTable(standings.value!.games, names, tableNames),
+  ]
+}
+const openH2hGames = computed(
+  () => standings.value?.games.filter((g) => g.status !== 'completed').length ?? 0,
+)
 
 const event = computed(() => category.value?.expand?.event)
 const isTemplate = computed(() => !!category.value && !category.value.event)
@@ -118,11 +147,13 @@ const liveExport = () =>
     inputs: inputs.value,
   })
 const snapshotExport = () =>
-  exportTables({
-    ranking: shownSnapshot.value!.result,
-    config: shownSnapshot.value!.config as RankingConfig,
-    inputs: (shownSnapshot.value!.inputs as TeamInput[]) ?? [],
-  })
+  shownSnapshot.value?.kind === 'standings'
+    ? [standingsTable(shownSnapshot.value.result as unknown as Standings)]
+    : exportTables({
+        ranking: shownSnapshot.value!.result,
+        config: shownSnapshot.value!.config as RankingConfig,
+        inputs: (shownSnapshot.value!.inputs as TeamInput[]) ?? [],
+      })
 const unknownRounds = computed(() => {
   const config = parsed.value.config
   if (!config) return []
@@ -152,7 +183,7 @@ async function loadGames() {
 }
 
 async function loadResults() {
-  await Promise.all([loadRounds(), loadGames()])
+  await Promise.all([loadRounds(), loadGames(), loadStandings()])
 }
 
 async function loadDays(eventId: string) {
@@ -188,6 +219,10 @@ async function load() {
     rulesets.value = rs ?? []
     gameRules.value = gr ?? []
     if (template) tab.value = 'rounds'
+    if (isH2h.value && !template) {
+      await loadStandings()
+      tables.value = (await listTables(category.value.event)) ?? []
+    }
   } catch (e) {
     loadError.value = toAppError(e)
   } finally {
@@ -281,9 +316,11 @@ onMounted(load)
 
     <Tabs v-model="tab">
       <TabsList>
-        <TabsTrigger v-if="!isTemplate" value="ranking">{{ t('categories.ranking') }}</TabsTrigger>
+        <TabsTrigger v-if="!isTemplate" value="ranking">{{
+          isH2h ? t('headToHead.standings.title') : t('categories.ranking')
+        }}</TabsTrigger>
         <TabsTrigger v-if="!isTemplate" value="results">{{
-          t('rankings.view.results')
+          isH2h ? t('headToHead.games.title') : t('rankings.view.results')
         }}</TabsTrigger>
         <TabsTrigger value="rounds">{{ t('administration.audit.areas.rounds') }}</TabsTrigger>
         <TabsTrigger value="configuration">{{ t('rankings.view.configuration') }}</TabsTrigger>
@@ -292,7 +329,50 @@ onMounted(load)
         }}</TabsTrigger>
       </TabsList>
 
-      <TabsContent v-if="!isTemplate" value="ranking" class="flex flex-col gap-4">
+      <TabsContent v-if="!isTemplate && isH2h" value="ranking" class="flex flex-col gap-4">
+        <template v-if="standings">
+          <div class="flex flex-wrap items-center gap-2">
+            <LiveIndicator :status="live.status.value" :updated-at="updatedAt" />
+            <span v-if="category.public_live" class="text-sm text-muted-foreground">{{
+              t('rankings.view.livePublic')
+            }}</span>
+            <div class="ml-auto">
+              <ExportButtons
+                :title="t('rankings.export.title', { category: category.name })"
+                :tables="standingsExport"
+              />
+            </div>
+          </div>
+          <Alert v-if="openH2hGames" data-testid="provisional">
+            <AlertDescription>{{
+              t('rankings.view.provisional', {
+                open: openH2hGames,
+                total: standings.games.length,
+              })
+            }}</AlertDescription>
+          </Alert>
+          <StandingsTable :standings="standings.result" />
+          <p class="text-sm text-muted-foreground">{{ t('headToHead.standings.explanation') }}</p>
+          <form
+            v-if="canManage"
+            class="flex flex-wrap items-end gap-2"
+            @submit.prevent="publish.run()"
+          >
+            <Input
+              v-model="snapshotTitle"
+              class="max-w-xs"
+              :placeholder="t('rankings.view.snapshotPlaceholder')"
+              :aria-label="t('rankings.view.snapshotTitle')"
+              required
+            />
+            <Button type="submit" :disabled="publish.pending.value">{{
+              t('rankings.view.publishSnapshot')
+            }}</Button>
+          </form>
+          <ErrorAlert :error="publish.error.value" />
+        </template>
+      </TabsContent>
+      <TabsContent v-if="!isTemplate && !isH2h" value="ranking" class="flex flex-col gap-4">
         <Alert v-if="!parsed.config">
           <AlertDescription>{{ t('rankings.view.configureFirst') }}</AlertDescription>
         </Alert>
@@ -366,7 +446,21 @@ onMounted(load)
         </template>
       </TabsContent>
 
-      <TabsContent v-if="!isTemplate" value="results">
+      <TabsContent v-if="!isTemplate && isH2h" value="results" class="flex flex-col gap-6">
+        <GamesPanel
+          :rounds="rounds"
+          :teams="teams"
+          :games="standings?.games ?? []"
+          :tables="tables"
+          :editable="canManage"
+          @changed="loadResults"
+        />
+        <section v-if="standings?.games.length" class="flex flex-col gap-2">
+          <h2 class="text-lg font-semibold">{{ t('headToHead.grid.title') }}</h2>
+          <ResultsGrid :teams="teams" :games="standings.games" />
+        </section>
+      </TabsContent>
+      <TabsContent v-if="!isTemplate && !isH2h" value="results">
         <Alert v-if="!rounds.length"
           ><AlertDescription>{{ t('rankings.view.addRoundsFirst') }}</AlertDescription></Alert
         >
@@ -395,7 +489,14 @@ onMounted(load)
         />
       </TabsContent>
 
-      <TabsContent value="configuration" class="flex flex-col gap-3">
+      <TabsContent v-if="isH2h" value="configuration">
+        <HeadToHeadConfigForm
+          :category="category"
+          :editable="canManage"
+          @saved="(c) => ((category = { ...category!, ...c }), loadStandings())"
+        />
+      </TabsContent>
+      <TabsContent v-else value="configuration" class="flex flex-col gap-3">
         <div v-if="canManage" class="flex flex-wrap gap-2">
           <Button
             variant="outline"
@@ -463,7 +564,12 @@ onMounted(load)
                 :title="`${category.name} ${shownSnapshot.title}`"
                 :tables="snapshotExport"
               />
-              <Button as-child variant="outline" size="sm">
+              <Button
+                v-if="shownSnapshot.kind !== 'standings'"
+                as-child
+                variant="outline"
+                size="sm"
+              >
                 <RouterLink
                   :to="{
                     name: 'category-ranking-report',
@@ -482,7 +588,12 @@ onMounted(load)
                 })
               }}
             </p>
+            <StandingsTable
+              v-if="shownSnapshot.kind === 'standings'"
+              :standings="shownSnapshot.result as unknown as Standings"
+            />
             <RankingTable
+              v-else
               :ranking="shownSnapshot.result"
               :config="shownSnapshot.config as RankingConfig"
               :seconds-only="!!event?.time_seconds_only"

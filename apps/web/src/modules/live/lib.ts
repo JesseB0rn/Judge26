@@ -1,5 +1,6 @@
 import { t } from '@/i18n'
-import type { RankingEntry } from '@judge26/ranking-engine'
+import type { Ranking, RankingEntry } from '@judge26/ranking-engine'
+import type { Standings } from '@judge26/match-engine'
 import type {
   PublicCategory,
   PublicDay,
@@ -399,3 +400,60 @@ export function newlyOfficial(
 
 /** How long a podium that revealed itself stays before the rotation resumes. */
 export const PODIUM_HOLD_MS = 30_000
+
+// ---------------------------------------------------------------------------
+// Head-to-head standings (M12-14)
+// ---------------------------------------------------------------------------
+
+/**
+ * RoboSports standings in the shape of a ranking, for the views shared with runs (TV, podium,
+ * share cards): points, violations and the opponents' ball score are its keys.
+ */
+export function standingsAsRanking(standings: Standings): Ranking {
+  return {
+    keys: [
+      { label: t('headToHead.standings.keys.points'), field: 'points', order: 'desc' },
+      { label: t('headToHead.standings.keys.violations'), field: 'points', order: 'asc' },
+      { label: t('headToHead.standings.keys.opponentBallScore'), field: 'points', order: 'desc' },
+    ],
+    entries: standings.entries.map((e) => ({
+      team: e.team,
+      name: e.name,
+      rank: e.rank,
+      shared: e.shared,
+      provisional: e.provisional,
+      values: [e.points, e.violations, e.opponentBallScore],
+      decidedBy:
+        e.decidedBy === null
+          ? null
+          : (['points', 'violations', 'opponentBallScore'] as const).indexOf(e.decidedBy),
+      results: {},
+    })),
+    issues: standings.issues,
+  }
+}
+
+/** A public ranking of a head-to-head category, with its standings also shown as a ranking. */
+export function withStandings(ranking: PublicRanking): PublicRanking {
+  if (ranking.category.format !== 'head_to_head') return ranking
+  const asStandings = (r: { result: unknown } | null) =>
+    r ? (r.result as unknown as Standings) : null
+  const official = asStandings(ranking.official)
+  const live = asStandings(ranking.live)
+  return {
+    ...ranking,
+    standings: { official, live },
+    official:
+      ranking.official && official
+        ? { ...ranking.official, result: standingsAsRanking(official) }
+        : null,
+    live: ranking.live && live ? { ...ranking.live, result: standingsAsRanking(live) } : null,
+  }
+}
+
+/** Who plays a public game: the team, or both teams of a head-to-head game (M12-08). */
+export function gameTeams(game: Pick<PublicGame, 'team' | 'opponent'>): string {
+  return game.opponent
+    ? t('headToHead.vs', { a: game.team.name, b: game.opponent.name })
+    : game.team.name
+}

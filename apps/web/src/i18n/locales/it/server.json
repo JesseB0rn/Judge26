@@ -193,5 +193,14 @@
   "invalid_time": "Indichi gli orari nel formato HH:MM.",
   "print_template_not_allowed": "Solo i responsabili dell’evento e gli admin possono modificare il modello di stampa.",
   "print_template_invalid": "Il modello di stampa deve essere testo.",
-  "print_template_too_large": "Il modello di stampa è troppo grande."
+  "print_template_too_large": "Il modello di stampa è troppo grande.",
+  "games_scored": "Partite di questo turno sono già state valutate; non vengono più rigenerate.",
+  "no_tables": "La categoria non ha tavoli attivi. Aggiungi prima dei tavoli all’evento.",
+  "team_in_slot": "Una delle squadre gioca già un’altra partita in questa fascia oraria.",
+  "format_locked": "Il formato non può più cambiare quando la categoria ha delle partite.",
+  "head_to_head_outcome": "Una partita testa a testa si gioca sempre; registra invece una sconfitta a tavolino sul foglio.",
+  "invalid_head_to_head_config": "La configurazione testa a testa non è valida.",
+  "same_team": "Una squadra non può giocare contro sé stessa.",
+  "not_head_to_head": "Vale solo per le categorie testa a testa.",
+  "head_to_head": "Le squadre delle categorie testa a testa vengono assegnate generando le partite del turno."
 }

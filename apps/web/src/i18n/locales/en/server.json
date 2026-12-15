@@ -193,5 +193,14 @@
   "invalid_time": "Times must be given as HH:MM.",
   "print_template_not_allowed": "Only event managers and admins can change the print template.",
   "print_template_invalid": "The print template must be text.",
-  "print_template_too_large": "The print template is too large."
+  "print_template_too_large": "The print template is too large.",
+  "games_scored": "Games of this round have already been scored; they are no longer regenerated.",
+  "no_tables": "The category has no active table. Add tables to the event first.",
+  "team_in_slot": "One of the teams already plays another game in this time slot.",
+  "format_locked": "The format cannot change once the category has games.",
+  "head_to_head_outcome": "A head-to-head game is always played; record a forfeit on the sheet instead.",
+  "invalid_head_to_head_config": "The head-to-head configuration is invalid.",
+  "same_team": "A team cannot play against itself.",
+  "not_head_to_head": "This only applies to head-to-head categories.",
+  "head_to_head": "Teams of head-to-head categories are placed by generating the round’s games."
 }
