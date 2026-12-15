@@ -21,6 +21,8 @@ function prepareGame(app, game) {
     fieldError('team', 'team_not_approved', 'Only approved teams can play games.')
   }
   require(`${__hooks}/lib/schedule.js`).checkPlacement(app, game, round)
+  // M12: head-to-head games have an opponent and a result from the match engine.
+  if (require(`${__hooks}/lib/head_to_head.js`).prepareGame(app, game, round)) return
 
   const status = game.getString('status')
   if (status !== 'completed') {

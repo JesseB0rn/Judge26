@@ -2,6 +2,7 @@ import { decisiveCase } from './cases'
 import { forfeitScore } from './config'
 import type {
   BallCounts,
+  EvaluateOptions,
   EvaluationMode,
   GameInput,
   GameResult,
@@ -181,6 +182,7 @@ export function evaluateGame(
   config: HeadToHeadConfig,
   input: GameInput | null | undefined,
   mode: EvaluationMode = 'final',
+  options: EvaluateOptions = {},
 ): GameResult {
   const issues: Issue[] = []
   const matchInputs = Array.isArray(input?.matches) ? input.matches : []
@@ -220,6 +222,25 @@ export function evaluateGame(
       evaluateMatch(config, matchInputs[i], i, mode, issues),
     )
     for (const m of matches) if (m.violation) violations[m.violation] += 1
+  }
+
+  // Robot checks (6.1.2): a failed check forfeits the game; a final sheet may need both passed.
+  const checks = input?.checks ?? {}
+  for (const side of SIDES) {
+    const passed = checks[side]
+    if (passed === false && !(forfeit && forfeit.team === side && forfeit.case === 'robot_check')) {
+      issues.push({
+        path: `checks.${side}`,
+        code: 'check_failed',
+        message: `Team ${side.toUpperCase()} failed the robot check: record the game as forfeited`,
+      })
+    } else if (mode === 'final' && options.requireChecks && !forfeit && passed !== true) {
+      issues.push({
+        path: `checks.${side}`,
+        code: 'check_missing',
+        message: `Check team ${side.toUpperCase()}'s robots before the game`,
+      })
+    }
   }
 
   const wins = { a: 0, b: 0 }

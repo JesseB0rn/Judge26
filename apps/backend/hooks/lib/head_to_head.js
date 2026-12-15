@@ -1,0 +1,474 @@
+/// <reference path="../../pb_data/types.d.ts" />
+
+// M12: RoboSports head to head (docs/specifications/M12-robosports.md). A category's `format`
+// says how its games are played; in `head_to_head` categories a game has two teams (`team` and
+// `opponent`), one score sheet with the matches, and a server-computed `result`. Sequence numbers
+// are time slots: games with the same sequence in a round run at the same time on different
+// tables, so a team can be in only one of them.
+
+const FORMATS = ['runs', 'head_to_head', 'judged']
+
+function engine() {
+  return require(`${__hooks}/lib/match-engine.js`)
+}
+
+function fieldError(field, code, message) {
+  require(`${__hooks}/lib/errors.js`).fieldError(field, code, message)
+}
+
+function parseJson(raw, fallback) {
+  if (!raw || raw === 'null') return fallback
+  try {
+    return JSON.parse(raw)
+  } catch (_) {
+    return fallback
+  }
+}
+
+/** The category's format; categories from before M12 play runs. */
+function formatOf(category) {
+  const format = category ? category.getString('format') : ''
+  return FORMATS.indexOf(format) === -1 ? 'runs' : format
+}
+
+function isHeadToHead(category) {
+  return formatOf(category) === 'head_to_head'
+}
+
+/** The category's head-to-head configuration, or the WRO 2026 default. */
+function configOf(category) {
+  const raw = parseJson(category.getString('head_to_head'), null)
+  return raw || engine().WRO_2026_ROBOSPORTS
+}
+
+/**
+ * Category validation (M12-04, M12-06): a missing format means runs; the configuration must be
+ * valid; the format cannot change once the category has games.
+ */
+function validateCategory(app, record) {
+  if (!record.getString('format')) record.set('format', 'runs')
+  const raw = record.getString('head_to_head')
+  if (raw && raw !== 'null') {
+    const result = engine().validateConfig(parseJson(raw, raw))
+    if (!result.ok) {
+      fieldError(
+        'head_to_head',
+        'invalid_head_to_head_config',
+        result.issues
+          .slice(0, 5)
+          .map((i) => `${i.path}: ${i.message}`)
+          .join(' '),
+      )
+    }
+  }
+  if (record.isNew()) return
+  const original = record.original()
+  if (formatOf(original) === formatOf(record)) return
+  const games = app.findRecordsByFilter('games', 'round.category = {:c}', '', 1, 0, {
+    c: record.id,
+  })
+  if (games.length) {
+    fieldError(
+      'format',
+      'format_locked',
+      'The format cannot change once the category has games. Delete its games first.',
+    )
+  }
+}
+
+/** A JSON-safe copy of the engine's game result for `games.result`. */
+function storedResult(result) {
+  return {
+    complete: result.complete,
+    winner: result.winner,
+    points: result.points,
+    wins: result.wins,
+    ties: result.ties,
+    violations: result.violations,
+    ballScore: result.ballScore,
+    forfeit: result.forfeit || null,
+    matches: result.matches.map((m) => ({
+      score: m.score,
+      winner: m.winner,
+      case: m.case || null,
+      violation: m.violation,
+      formula: m.formula,
+    })),
+  }
+}
+
+function inSameSlot(app, game, round, teamId) {
+  const sequence = game.getInt('sequence')
+  if (sequence < 1) return false
+  return (
+    app.findRecordsByFilter(
+      'games',
+      'round = {:round} && sequence = {:sequence} && id != {:id} && (team = {:team} || opponent = {:team})',
+      '',
+      1,
+      0,
+      { round: round.id, sequence, id: game.id, team: teamId },
+    ).length > 0
+  )
+}
+
+/**
+ * Game validation for head to head (M12-05): the opponent is required, approved, of the same
+ * category and not the team; neither team plays twice in one slot; a completed game's result is
+ * computed from its values by the match engine (points stay empty, there is no run time).
+ * In other formats the opponent must be empty.
+ */
+function prepareGame(app, game, round) {
+  const category = app.findRecordById('categories', round.getString('category'))
+  const opponentId = game.getString('opponent')
+  if (!isHeadToHead(category)) {
+    if (opponentId) {
+      fieldError('opponent', 'not_head_to_head', 'Only head-to-head games have an opponent.')
+    }
+    game.set('result', null)
+    return false
+  }
+  if (!opponentId) fieldError('opponent', 'required', 'A head-to-head game needs an opponent.')
+  if (opponentId === game.getString('team')) {
+    fieldError('opponent', 'same_team', 'A team cannot play against itself.')
+  }
+  const opponent = app.findRecordById('teams', opponentId)
+  if (opponent.getString('category') !== category.id) {
+    fieldError('opponent', 'invalid_team', 'The opponent is not registered in this category.')
+  }
+  if (opponent.getString('status') !== 'approved') {
+    fieldError('opponent', 'team_not_approved', 'Only approved teams can play games.')
+  }
+  for (const [field, id] of [
+    ['team', game.getString('team')],
+    ['opponent', opponentId],
+  ]) {
+    if (inSameSlot(app, game, round, id)) {
+      fieldError(
+        field,
+        'team_in_slot',
+        'This team already plays another game at the same time (same sequence) in this round.',
+      )
+    }
+  }
+
+  const status = game.getString('status')
+  if (status === 'disqualified' || status === 'absent') {
+    fieldError(
+      'status',
+      'head_to_head_outcome',
+      'Record a forfeit (e.g. no-show or failed robot check) on the score sheet instead.',
+    )
+  }
+  game.set('points', null)
+  game.set('time_ms', 0)
+  game.set('ruleset', '')
+  if (status !== 'completed') {
+    game.set('result', null)
+    return true
+  }
+  const values = parseJson(game.getString('values'), null)
+  const result = engine().evaluateGame(configOf(category), values, 'final')
+  if (!result.valid) {
+    fieldError(
+      'values',
+      'invalid_score_sheet',
+      result.issues
+        .slice(0, 5)
+        .map((i) => i.message)
+        .join(' '),
+    )
+  }
+  game.set('result', storedResult(result))
+  return true
+}
+
+/**
+ * Tables a category's games can be placed on: active, with a judge, for this category (or
+ * for every category), in board order.
+ */
+function categoryTables(app, category) {
+  return app
+    .findRecordsByFilter('tables', 'event = {:e} && active = true', 'position,name', 0, 0, {
+      e: category.getString('event'),
+    })
+    .filter((t) => {
+      const categories = t.getStringSlice('categories')
+      return (
+        t.getStringSlice('judges').length > 0 &&
+        (!categories.length || categories.indexOf(category.id) !== -1)
+      )
+    })
+}
+
+function badRequestError(code, message) {
+  throw new BadRequestError(message, { _error: new ValidationError(code, message) })
+}
+
+/**
+ * POST /api/rounds/{id}/pairing (M12-07): generates the round robin of a head-to-head round.
+ * Body: { seed?, games_per_team?, tables?: [id], rest?: 0..3, dry_run? }. Without `dry_run` the
+ * round's games are replaced: refused once any of them has a score sheet. The seed and settings
+ * are stored on the round so the pairing can be reproduced.
+ */
+function generateRound(app, auth, roundId, body) {
+  const access = require(`${__hooks}/lib/access.js`)
+  const round = app.findRecordById('rounds', roundId)
+  const category = app.findRecordById('categories', round.getString('category'))
+  const eventId = category.getString('event')
+  if (!access.isVerifiedUser(auth) || !access.canManageEvent(app, auth, eventId)) {
+    throw new ForbiddenError('Only event managers and admins can generate games.', {
+      _error: new ValidationError(
+        'managers_only',
+        'Only event managers and admins can generate games.',
+      ),
+    })
+  }
+  const event = app.findRecordById('events', eventId)
+  if (event.getString('status') === 'archived') {
+    badRequestError('event_archived', 'Archived events cannot be changed.')
+  }
+  if (!isHeadToHead(category)) {
+    badRequestError('not_head_to_head', 'Only rounds of head-to-head categories are paired.')
+  }
+
+  const teams = app.findRecordsByFilter(
+    'teams',
+    'category = {:c} && status = "approved"',
+    'name',
+    0,
+    0,
+    { c: category.id },
+  )
+  const available = categoryTables(app, category)
+  let tables = available
+  if (Array.isArray(body.tables) && body.tables.length) {
+    tables = body.tables.map((id) => {
+      const table = available.filter((t) => t.id === id)[0]
+      if (!table) {
+        fieldError(
+          'tables',
+          'invalid_table',
+          'Choose active tables with a judge for this category.',
+        )
+      }
+      return table
+    })
+  }
+  if (!tables.length) {
+    badRequestError(
+      'no_tables',
+      'The category has no active table with a judge. Set up tables on the board first.',
+    )
+  }
+  const seed =
+    body.seed === undefined || body.seed === null || body.seed === ''
+      ? Math.floor(Math.random() * 1000000)
+      : Number(body.seed)
+  const gamesPerTeam =
+    body.games_per_team === undefined || body.games_per_team === null || body.games_per_team === ''
+      ? undefined
+      : Number(body.games_per_team)
+  const rest = body.rest === undefined || body.rest === null ? 1 : Number(body.rest)
+  if (!Number.isInteger(rest) || rest < 0 || rest > 3) {
+    fieldError('rest', 'range', 'Rest must be a whole number of games from 0 to 3.')
+  }
+
+  const m = engine()
+  const pairing = m.roundRobin(
+    teams.map((t) => t.id),
+    { seed, gamesPerTeam },
+  )
+  if (!pairing.ok) {
+    const issue = pairing.issues[0]
+    const field = issue.path === 'gamesPerTeam' ? 'games_per_team' : issue.path
+    fieldError(field, issue.code, issue.message)
+  }
+  const placed = m.placeOnTables(pairing.rotations, tables.length, { rest })
+  const names = {}
+  teams.forEach((t) => (names[t.id] = t.getString('name')))
+  const games = placed.map((g) => ({
+    team: { id: g.a, name: names[g.a] },
+    opponent: { id: g.b, name: names[g.b] },
+    table: { id: tables[g.table].id, name: tables[g.table].getString('name') },
+    sequence: g.slot + 1,
+    rotation: g.rotation + 1,
+  }))
+  const summary = {
+    seed,
+    games_per_team: pairing.gamesPerTeam,
+    rest,
+    tables: tables.map((t) => t.id),
+    teams: teams.length,
+    rotations: pairing.rotations.length,
+    slots: placed.length
+      ? Math.max.apply(
+          null,
+          placed.map((g) => g.slot),
+        ) + 1
+      : 0,
+    byes: pairing.rotations.map((r) => r.byes.map((id) => ({ id, name: names[id] }))),
+  }
+  if (body.dry_run) return { ...summary, games, dry_run: true }
+
+  app.runInTransaction((tx) => {
+    const existing = tx.findRecordsByFilter('games', 'round = {:r}', '', 0, 0, { r: round.id })
+    const judging = require(`${__hooks}/lib/judging.js`)
+    existing.forEach((g) => {
+      if (judging.sheetFor(tx, g.id) || g.getString('status') !== 'scheduled') {
+        badRequestError(
+          'games_scored',
+          'Games of this round were already scored. Delete their score sheets or use a new round.',
+        )
+      }
+    })
+    existing.forEach((g) => tx.delete(g))
+    const collection = tx.findCollectionByNameOrId('games')
+    games.forEach((g) => {
+      const record = new Record(collection)
+      record.set('round', round.id)
+      record.set('team', g.team.id)
+      record.set('opponent', g.opponent.id)
+      record.set('status', 'scheduled')
+      record.set('attempt', 1)
+      record.set('table', g.table.id)
+      record.set('sequence', g.sequence)
+      tx.save(record)
+    })
+    const fresh = tx.findRecordById('rounds', round.id)
+    fresh.set('pairing', Object.assign({}, summary, { generated_at: new Date().toISOString() }))
+    // The robot check is part of every game's sheet (6.1.2), not a round-wide gate.
+    fresh.set('check_mode', 'off')
+    tx.save(fresh)
+  })
+  const audit = require(`${__hooks}/lib/audit.js`)
+  audit.log(app, {
+    auth,
+    action: 'round.pairing',
+    collection: 'rounds',
+    record: round.id,
+    event: eventId,
+    summary: `Generated ${games.length} games for ${round.getString('name')}`,
+  })
+  return { ...summary, games, dry_run: false }
+}
+
+/** Rounds whose games count for the standings: all but knock-out rounds (M12-18). */
+function standingsRounds(app, categoryId) {
+  return app
+    .findRecordsByFilter('rounds', 'category = {:c}', 'position,key', 0, 0, { c: categoryId })
+    .filter((r) => {
+      const pairing = parseJson(r.getString('pairing'), null)
+      return !pairing || pairing.kind !== 'knockout'
+    })
+}
+
+/**
+ * Standings inputs (M12-02): the category's approved teams and the games of its standings
+ * rounds. Finalized (completed) games carry their values; the others count as scheduled.
+ */
+function loadStandingsInputs(app, category) {
+  const teams = app
+    .findRecordsByFilter('teams', 'category = {:c} && status = "approved"', 'name', 0, 0, {
+      c: category.id,
+    })
+    .map((t) => ({ id: t.id, name: t.getString('name') }))
+  const approved = {}
+  teams.forEach((t) => (approved[t.id] = true))
+  const games = []
+  standingsRounds(app, category.id).forEach((round) => {
+    app
+      .findRecordsByFilter('games', 'round = {:r} && opponent != ""', 'sequence,created', 0, 0, {
+        r: round.id,
+      })
+      .forEach((g) => {
+        const a = g.getString('team')
+        const b = g.getString('opponent')
+        if (!approved[a] || !approved[b]) return
+        const done = g.getString('status') === 'completed'
+        games.push({
+          id: g.id,
+          a,
+          b,
+          status: done ? 'finalized' : 'scheduled',
+          input: done ? parseJson(g.getString('values'), null) : null,
+        })
+      })
+  })
+  return { teams, games }
+}
+
+/** The category's live standings: configuration, inputs and result. */
+function standings(app, category) {
+  const config = configOf(category)
+  const inputs = loadStandingsInputs(app, category)
+  return { config, inputs, result: engine().computeStandings(config, inputs.teams, inputs.games) }
+}
+
+/**
+ * GET /api/categories/{id}/standings (event staff): the live standings and every game of the
+ * category with its result, for the standings page and its results grid (M12-14).
+ */
+function standingsPayload(app, auth, categoryId) {
+  const access = require(`${__hooks}/lib/access.js`)
+  const category = app.findRecordById('categories', categoryId)
+  const eventId = category.getString('event')
+  const staff =
+    access.isVerifiedUser(auth) &&
+    (access.isAdmin(app, auth) ||
+      access.hasEventRole(app, auth, eventId, ['event_manager', 'head_judge', 'judge']))
+  if (!staff) {
+    throw new ForbiddenError('Only event staff can see the standings.', {
+      _error: new ValidationError('staff_only', 'Only event staff can see the standings.'),
+    })
+  }
+  const { config, result } = standings(app, category)
+  return { config, result, games: gameRows(app, category.id) }
+}
+
+/** Every head-to-head game of a category with its state and result, in playing order. */
+function gameRows(app, categoryId) {
+  const rounds = app.findRecordsByFilter('rounds', 'category = {:c}', 'position,key', 0, 0, {
+    c: categoryId,
+  })
+  const rows = []
+  rounds.forEach((round) => {
+    app
+      .findRecordsByFilter('games', 'round = {:r} && opponent != ""', 'sequence,created', 0, 0, {
+        r: round.id,
+      })
+      .forEach((g) => {
+        const sheet = require(`${__hooks}/lib/judging.js`).sheetFor(app, g.id)
+        rows.push({
+          id: g.id,
+          round: { id: round.id, key: round.getString('key'), name: round.getString('name') },
+          team: g.getString('team'),
+          opponent: g.getString('opponent'),
+          table: g.getString('table'),
+          sequence: g.getInt('sequence'),
+          status: g.getString('status'),
+          sheet: sheet ? sheet.getString('status') : '',
+          result: parseJson(g.getString('result'), null),
+        })
+      })
+  })
+  return rows
+}
+
+module.exports = {
+  standingsRounds,
+  loadStandingsInputs,
+  standings,
+  standingsPayload,
+  gameRows,
+  categoryTables,
+  generateRound,
+  FORMATS,
+  formatOf,
+  isHeadToHead,
+  configOf,
+  validateCategory,
+  prepareGame,
+  storedResult,
+  parseJson,
+}

@@ -19,15 +19,18 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/
 COPY packages/scoring-engine/package.json packages/scoring-engine/
 COPY packages/ranking-engine/package.json packages/ranking-engine/
-RUN pnpm install --frozen-lockfile --filter @judge26/web --filter @judge26/scoring-engine --filter @judge26/ranking-engine
+COPY packages/match-engine/package.json packages/match-engine/
+RUN pnpm install --frozen-lockfile --filter @judge26/web --filter @judge26/scoring-engine --filter @judge26/ranking-engine --filter @judge26/match-engine
 COPY packages/scoring-engine packages/scoring-engine
 COPY packages/ranking-engine packages/ranking-engine
+COPY packages/match-engine packages/match-engine
 COPY apps/web apps/web
-# SPA build, and the scoring/ranking bundles for PocketBase hooks (apps/backend/hooks/lib).
+# SPA build, and the scoring/ranking/match bundles for PocketBase hooks (apps/backend/hooks/lib).
 # (The scheduling engine is used by neither the SPA nor the hooks.)
 RUN pnpm --filter @judge26/web build-only \
  && pnpm --filter @judge26/scoring-engine build:hooks \
- && pnpm --filter @judge26/ranking-engine build:hooks
+ && pnpm --filter @judge26/ranking-engine build:hooks \
+ && pnpm --filter @judge26/match-engine build:hooks
 
 # Downloads the binary for the target platform (TARGETARCH), so it also runs natively.
 FROM --platform=$BUILDPLATFORM ${ALPINE_IMAGE} AS pocketbase
@@ -60,7 +63,7 @@ WORKDIR /pb
 COPY --from=pocketbase /pb/pocketbase /pb/pocketbase
 COPY apps/backend/migrations /pb/migrations
 COPY apps/backend/hooks /pb/hooks
-COPY --from=web /app/apps/backend/hooks/lib/scoring-engine.js /app/apps/backend/hooks/lib/ranking-engine.js /pb/hooks/lib/
+COPY --from=web /app/apps/backend/hooks/lib/scoring-engine.js /app/apps/backend/hooks/lib/ranking-engine.js /app/apps/backend/hooks/lib/match-engine.js /pb/hooks/lib/
 COPY --from=web /app/apps/web/dist /pb/pb_public
 COPY --chmod=755 docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 

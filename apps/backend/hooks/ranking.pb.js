@@ -56,6 +56,34 @@ routerAdd(
         title: new ValidationError('required', 'A title is required.'),
       })
     }
+    // M12-16: a head-to-head category publishes its standings.
+    const h2h = require(`${__hooks}/lib/head_to_head.js`)
+    if (h2h.isHeadToHead(category)) {
+      const fingerprint = require(`${__hooks}/lib/ranking-engine.js`).fingerprint
+      const { config, inputs, result } = h2h.standings(e.app, category)
+      const snapshot = new Record(e.app.findCollectionByNameOrId('ranking_snapshots'))
+      snapshot.set('category', category.id)
+      snapshot.set('kind', 'standings')
+      snapshot.set('title', title)
+      snapshot.set('config', config)
+      snapshot.set('config_fingerprint', fingerprint(config))
+      snapshot.set('inputs', inputs)
+      snapshot.set('result', result)
+      snapshot.set('fingerprint', fingerprint({ config, inputs, result }))
+      if (!e.auth.isSuperuser()) snapshot.set('created_by', e.auth.id)
+      e.app.save(snapshot)
+      require(`${__hooks}/lib/audit.js`).log(e.app, {
+        auth: e.auth,
+        action: 'create',
+        collection: 'ranking_snapshots',
+        record: snapshot.id,
+        event: eventId,
+        summary: `Published standings snapshot “${title}” of ${category.getString('name')}`,
+        changes: { title, fingerprint: snapshot.getString('fingerprint') },
+        ip: require(`${__hooks}/lib/audit.js`).requestIp(e),
+      })
+      return e.json(201, snapshot)
+    }
     const configJson = category.getString('ranking')
     if (!configJson || configJson === 'null') {
       throw new BadRequestError('This category has no ranking configuration.', {
@@ -76,6 +104,7 @@ routerAdd(
 
     const snapshot = new Record(e.app.findCollectionByNameOrId('ranking_snapshots'))
     snapshot.set('category', category.id)
+    snapshot.set('kind', 'ranking')
     snapshot.set('title', title)
     snapshot.set('config', config)
     snapshot.set('config_fingerprint', engine.fingerprint(config))

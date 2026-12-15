@@ -151,3 +151,59 @@ export function roundRobin(
     full || n % 2 === 0 ? circle(order, full ? (n % 2 === 0 ? n - 1 : n) : k) : circulant(order, k)
   return { ok: true, rotations, gamesPerTeam: k, issues: [] }
 }
+
+export interface PlacedGame extends Pairing {
+  /** 0-based index of the table (field). */
+  table: number
+  /** 0-based time slot; games in one slot run at the same time on different tables. */
+  slot: number
+  /** 0-based rotation the game came from. */
+  rotation: number
+}
+
+export interface PlaceOptions {
+  /**
+   * Slots a team rests between two games (rule 6.11: practice time between games). Default 1.
+   * Relaxed for a slot only when no game could run in it otherwise.
+   */
+  rest?: number
+}
+
+/**
+ * Places games on tables in time slots (M12-07): games keep their rotation order as far as
+ * possible, a slot never has a team twice, and a team rests `rest` slots between games when
+ * the table count allows it.
+ */
+export function placeOnTables(
+  rotations: readonly Rotation[],
+  tables: number,
+  options: PlaceOptions = {},
+): PlacedGame[] {
+  if (!Number.isInteger(tables) || tables < 1) throw new RangeError('At least one table is needed')
+  const rest = Math.max(0, Math.floor(options.rest ?? 1))
+  const queue = rotations.flatMap((r, rotation) => r.games.map((g) => ({ ...g, rotation })))
+  const lastSlot = new Map<string, number>()
+  const placed: PlacedGame[] = []
+  for (let slot = 0; queue.length > 0; slot++) {
+    const busy = new Set<string>()
+    const rested = (team: string) => {
+      const last = lastSlot.get(team)
+      return last === undefined || slot - last > rest
+    }
+    const pick = (strict: boolean) => {
+      for (let i = 0; i < queue.length && busy.size / 2 < tables; i++) {
+        const g = queue[i] as (typeof queue)[number]
+        if (busy.has(g.a) || busy.has(g.b)) continue
+        if (strict && !(rested(g.a) && rested(g.b))) continue
+        queue.splice(i--, 1)
+        busy.add(g.a)
+        busy.add(g.b)
+        placed.push({ ...g, table: busy.size / 2 - 1, slot })
+      }
+    }
+    pick(true)
+    if (busy.size === 0) pick(false)
+    for (const team of busy) lastSlot.set(team, slot)
+  }
+  return placed
+}

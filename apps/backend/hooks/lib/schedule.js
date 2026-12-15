@@ -146,10 +146,22 @@ function generate(app, eventId, dryRun) {
     0,
     { event: eventId },
   )
+  // M12: head-to-head rounds are paired by their own generator (POST /api/rounds/{id}/pairing);
+  // their games are left as they are.
+  const h2h = require(`${__hooks}/lib/head_to_head.js`)
+  const headToHead = {}
+  app
+    .findRecordsByFilter('categories', 'event = {:event}', '', 0, 0, { event: eventId })
+    .forEach((c) => {
+      if (h2h.isHeadToHead(c)) headToHead[c.id] = true
+    })
+  const roundCategory = {}
+  rounds.forEach((r) => (roundCategory[r.id] = r.getString('category')))
+  const runGames = gameRecords.filter((g) => !headToHead[roundCategory[g.getString('round')]])
   const gamesByKey = new Set(
-    gameRecords.map((game) => gameKey(game.getString('round'), game.getString('team'))),
+    runGames.map((game) => gameKey(game.getString('round'), game.getString('team'))),
   )
-  const plans = gameRecords.map((record) => ({
+  const plans = runGames.map((record) => ({
     id: record.id,
     record,
     roundId: record.getString('round'),
@@ -164,6 +176,7 @@ function generate(app, eventId, dryRun) {
   let nextId = 0
   for (const round of rounds) {
     const categoryId = round.getString('category')
+    if (headToHead[categoryId]) continue
     for (const team of teams) {
       if (team.getString('category') !== categoryId) continue
       if (gamesByKey.has(gameKey(round.id, team.id))) continue

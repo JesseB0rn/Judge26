@@ -1,0 +1,446 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { ClientResponseError, type RecordModel } from 'pocketbase'
+import { startPocketBase, type TestServer } from './support/pocketbase'
+import { expectFieldError, Fixtures, type TestUser } from './support/fixtures'
+
+// M12: RoboSports head to head (docs/specifications/M12-robosports.md, ROADMAP.md §4).
+
+async function expectError(promise: Promise<unknown>, status: number, code?: string) {
+  const error = await promise.then(
+    () => null,
+    (e: unknown) => e,
+  )
+  expect(error).toBeInstanceOf(ClientResponseError)
+  const e = error as ClientResponseError
+  expect(e.status).toBe(status)
+  if (code) {
+    const data = e.response.data as Record<string, { code: string }>
+    expect(Object.values(data).map((d) => d.code)).toContain(code)
+  }
+  return e
+}
+
+const balls = (ao: number, ap: number, bo: number, bp: number) => ({
+  balls: { a: { orange: ao, purple: ap }, b: { orange: bo, purple: bp } },
+})
+const A_WINS = balls(0, 1, 5, 0)
+const TIE = balls(2, 0, 2, 0)
+const CHECKED = { a: true, b: true }
+
+interface Ctx {
+  event: RecordModel
+  category: RecordModel
+  round: RecordModel
+  manager: TestUser
+  judge: TestUser
+  headJudge: TestUser
+  tables: RecordModel[]
+  teams: RecordModel[]
+}
+
+describe('M12 RoboSports head to head', () => {
+  let server: TestServer
+  let fx: Fixtures
+
+  beforeAll(async () => {
+    server = await startPocketBase()
+    fx = await Fixtures.create(server)
+  })
+  afterAll(() => server?.dispose())
+
+  async function setup(teamCount = 4, tableCount = 2): Promise<Ctx> {
+    const event = await fx.event()
+    const manager = await fx.user({ roles: [{ role: 'event_manager', event: event.id }] })
+    const judge = await fx.user({ roles: [{ role: 'judge', event: event.id }] })
+    const headJudge = await fx.user({ roles: [{ role: 'head_judge', event: event.id }] })
+    const category = await fx.category(event.id, {
+      name: 'RoboSports',
+      format: 'head_to_head',
+      min_age: 11,
+      max_age: 19,
+    })
+    const round = await manager.pb.collection('rounds').create({
+      category: category.id,
+      key: 'RR',
+      name: 'Round robin',
+      position: 1,
+      check_mode: 'off',
+      scoring_minutes: 120,
+    })
+    const tables: RecordModel[] = []
+    for (let i = 0; i < tableCount; i++) {
+      tables.push(
+        await manager.pb.collection('tables').create({
+          event: event.id,
+          name: `Field ${i + 1}`,
+          active: true,
+          position: i + 1,
+          judges: [judge.id],
+          categories: [category.id],
+        }),
+      )
+    }
+    const teams: RecordModel[] = []
+    for (let i = 0; i < teamCount; i++) {
+      teams.push(
+        await fx.team(event.id, category.id, { name: `Team ${'ABCDEFGH'[i]}`, status: 'approved' }),
+      )
+    }
+    return { event, category, round, manager, judge, headJudge, tables, teams }
+  }
+
+  const generate = (ctx: Ctx, body: Record<string, unknown> = {}) =>
+    ctx.manager.pb.send<{
+      games: {
+        team: { id: string }
+        opponent: { id: string }
+        sequence: number
+        table: { id: string }
+      }[]
+      seed: number
+      games_per_team: number
+      slots: number
+      dry_run: boolean
+    }>(`/api/rounds/${ctx.round.id}/pairing`, { method: 'POST', body })
+
+  const sheet = (user: TestUser, game: string, method = 'GET', body?: unknown, action = '') =>
+    user.pb.send(`/api/games/${game}/sheet${action}`, { method, body })
+
+  async function play(ctx: Ctx, gameId: string, values: unknown) {
+    await sheet(
+      ctx.judge,
+      gameId,
+      'POST',
+      {
+        values,
+        team_confirmation: 'confirmed',
+        opponent_confirmation: 'confirmed',
+      },
+      '/submit',
+    )
+    await sheet(ctx.headJudge, gameId, 'POST', {}, '/approve')
+  }
+
+  it('migration: format, configuration, opponent, result, pairing, opponent sign-off, snapshot kind', async () => {
+    const fields = async (name: string) =>
+      (await fx.su.collections.getOne(name)).fields.map((f) => f.name)
+    expect(await fields('categories')).toEqual(expect.arrayContaining(['format', 'head_to_head']))
+    expect(await fields('games')).toEqual(expect.arrayContaining(['opponent', 'result']))
+    expect(await fields('rounds')).toContain('pairing')
+    expect(await fields('score_sheets')).toEqual(
+      expect.arrayContaining([
+        'opponent_confirmed_at',
+        'opponent_refused_at',
+        'opponent_refusal_reason',
+      ]),
+    )
+    expect(await fields('ranking_snapshots')).toContain('kind')
+  })
+
+  it('M12-04: categories default to runs; the format is copied and locked once games exist', async () => {
+    const event = await fx.event()
+    const runs = await fx.category(event.id)
+    expect(runs.format).toBe('runs')
+    const ctx = await setup(2, 1)
+    const copy = await fx.su.send<RecordModel>(`/api/categories/${ctx.category.id}/copy`, {
+      method: 'POST',
+      body: { event: ctx.event.id, code: 'RS2' },
+    })
+    expect(copy.format).toBe('head_to_head')
+    await generate(ctx)
+    await expectFieldError(
+      ctx.manager.pb.collection('categories').update(ctx.category.id, { format: 'runs' }),
+      'format',
+    )
+  })
+
+  it('M12-06: the head-to-head configuration is validated on save', async () => {
+    const event = await fx.event()
+    await expectFieldError(
+      fx.category(event.id, { format: 'head_to_head', head_to_head: { schemaVersion: 1 } }),
+      'head_to_head',
+    )
+    const ok = await fx.category(event.id, {
+      format: 'head_to_head',
+      head_to_head: {
+        schemaVersion: 1,
+        matchesPerGame: 2,
+        balls: [{ id: 'tennis', label: 'Tennis', value: 1, count: 5 }],
+        gamePoints: { win: 3, tie: 1, loss: 0 },
+      },
+    })
+    expect(ok.head_to_head.matchesPerGame).toBe(2)
+  })
+
+  it('M12-05 / M12-T18: opponent rules and one game per team and slot', async () => {
+    const ctx = await setup(3, 2)
+    const [a, b, c] = ctx.teams as [RecordModel, RecordModel, RecordModel]
+    const games = ctx.manager.pb.collection('games')
+    const base = { round: ctx.round.id, status: 'scheduled' }
+    await expectFieldError(games.create({ ...base, team: a.id }), 'opponent')
+    await expectFieldError(games.create({ ...base, team: a.id, opponent: a.id }), 'opponent')
+    await games.create({
+      ...base,
+      team: a.id,
+      opponent: b.id,
+      table: ctx.tables[0]!.id,
+      sequence: 1,
+    })
+    await expectFieldError(
+      games.create({ ...base, team: c.id, opponent: b.id, table: ctx.tables[1]!.id, sequence: 1 }),
+      'opponent',
+    )
+    await games.create({
+      ...base,
+      team: c.id,
+      opponent: b.id,
+      table: ctx.tables[1]!.id,
+      sequence: 2,
+    })
+
+    // Runs categories have no opponent.
+    const runs = await fx.category(ctx.event.id)
+    const round = await ctx.manager.pb
+      .collection('rounds')
+      .create({ category: runs.id, key: 'R1', name: 'R1', position: 1, check_mode: 'off' })
+    const t1 = await fx.team(ctx.event.id, runs.id, { status: 'approved' })
+    const t2 = await fx.team(ctx.event.id, runs.id, { status: 'approved' })
+    await expectFieldError(
+      games.create({ round: round.id, status: 'scheduled', team: t1.id, opponent: t2.id }),
+      'opponent',
+    )
+  })
+
+  it('M12-07: preview, then generate the round robin across the tables', async () => {
+    const ctx = await setup(4, 2)
+    const preview = await generate(ctx, { seed: 5, dry_run: true })
+    expect(preview).toMatchObject({ dry_run: true, seed: 5, games_per_team: 3 })
+    expect(preview.games).toHaveLength(6)
+    expect(
+      await ctx.manager.pb.collection('games').getFullList({ filter: `round="${ctx.round.id}"` }),
+    ).toHaveLength(0)
+
+    const created = await generate(ctx, { seed: 5 })
+    expect(created.games).toEqual(preview.games)
+    const games = await ctx.manager.pb
+      .collection('games')
+      .getFullList({ filter: `round="${ctx.round.id}"`, sort: 'sequence' })
+    expect(games).toHaveLength(6)
+    const pairs = new Set(games.map((g) => [g.team, g.opponent].sort().join('|')))
+    expect(pairs.size).toBe(6)
+    const round = await ctx.manager.pb.collection('rounds').getOne(ctx.round.id)
+    expect(round.pairing).toMatchObject({ seed: 5, games_per_team: 3 })
+    expect(round.check_mode).toBe('off')
+
+    // Regenerating replaces unscored games, but not once one was scored.
+    await generate(ctx, { seed: 6 })
+    const first = (
+      await ctx.manager.pb.collection('games').getFullList({ filter: `round="${ctx.round.id}"` })
+    )[0]!
+    await sheet(ctx.judge, first.id, 'PUT', { values: { checks: CHECKED, matches: [] } })
+    await expectError(generate(ctx, { seed: 7 }), 400, 'games_scored')
+  })
+
+  it('M12-07: odd totals are refused; judges cannot generate; runs rounds are not paired', async () => {
+    const ctx = await setup(3, 1)
+    await expectFieldError(generate(ctx, { games_per_team: 1 }), 'games_per_team')
+    await expectError(
+      ctx.judge.pb.send(`/api/rounds/${ctx.round.id}/pairing`, { method: 'POST', body: {} }),
+      403,
+    )
+    const runs = await fx.category(ctx.event.id)
+    const round = await ctx.manager.pb
+      .collection('rounds')
+      .create({ category: runs.id, key: 'R1', name: 'R1', position: 1, check_mode: 'off' })
+    await expectError(
+      ctx.manager.pb.send(`/api/rounds/${round.id}/pairing`, { method: 'POST', body: {} }),
+      400,
+      'not_head_to_head',
+    )
+  })
+
+  it('M12-09 / M12-11 / M12-12 / M12-T19: the sheet needs every match, both checks and both teams', async () => {
+    const ctx = await setup(2, 1)
+    await generate(ctx)
+    const [game] = await ctx.manager.pb
+      .collection('games')
+      .getFullList({ filter: `round="${ctx.round.id}"` })
+    const payload = await sheet(ctx.judge, game!.id)
+    expect(payload).toMatchObject({
+      category: { format: 'head_to_head' },
+      opponent: { id: game!.opponent },
+      ruleset: null,
+      head_to_head: { config: { matchesPerGame: 3 } },
+    })
+    expect(payload.head_to_head.cases).toHaveLength(24)
+
+    const submit = (body: Record<string, unknown>) =>
+      sheet(
+        ctx.judge,
+        game!.id,
+        'POST',
+        {
+          team_confirmation: 'confirmed',
+          opponent_confirmation: 'confirmed',
+          ...body,
+        },
+        '/submit',
+      )
+    await expectFieldError(
+      submit({ values: { checks: CHECKED, matches: [A_WINS, TIE] } }),
+      'values',
+    )
+    await expectFieldError(submit({ values: { matches: [A_WINS, TIE, TIE] } }), 'values')
+    await expectFieldError(
+      submit({
+        values: { checks: CHECKED, matches: [A_WINS, TIE, TIE] },
+        opponent_confirmation: '',
+      }),
+      'opponent_confirmation',
+    )
+    await expectFieldError(
+      submit({ values: { checks: CHECKED, matches: [A_WINS, TIE, TIE] }, outcome: 'absent' }),
+      'outcome',
+    )
+    const submitted = await submit({ values: { checks: CHECKED, matches: [A_WINS, TIE, TIE] } })
+    expect(submitted.sheet).toMatchObject({ status: 'submitted', points: 0 })
+    expect(submitted.sheet.opponent_confirmed_at).not.toBe('')
+  })
+
+  it('M12-13 / M12-T20: approval computes the result; a correction changes the standings', async () => {
+    const ctx = await setup(2, 1)
+    await generate(ctx)
+    const [game] = await ctx.manager.pb
+      .collection('games')
+      .getFullList({ filter: `round="${ctx.round.id}"` })
+    await play(ctx, game!.id, { checks: CHECKED, matches: [A_WINS, TIE, TIE] })
+    const scored = await ctx.manager.pb.collection('games').getOne(game!.id)
+    expect(scored).toMatchObject({
+      status: 'completed',
+      result: { winner: 'a', points: { a: 3, b: 0 }, wins: { a: 1, b: 0 }, ties: 2 },
+    })
+
+    const standings = () =>
+      ctx.manager.pb.send<{
+        result: { entries: { team: string; points: number; rank: number }[] }
+      }>(`/api/categories/${ctx.category.id}/standings`, {})
+    const before = await standings()
+    expect(before.result.entries.map((e) => [e.team, e.points])).toEqual([
+      [game!.team, 3],
+      [game!.opponent, 0],
+    ])
+
+    await sheet(
+      ctx.headJudge,
+      game!.id,
+      'POST',
+      {
+        reason: 'Ball count was wrong',
+        values: { checks: CHECKED, matches: [TIE, TIE, TIE] },
+      },
+      '/correct',
+    )
+    const after = await standings()
+    expect(after.result.entries.map((e) => e.points)).toEqual([1, 1])
+    const audit = await fx.su
+      .collection('score_audit')
+      .getFullList({ filter: `game="${game!.id}"`, sort: 'created' })
+    expect(audit.map((a) => a.action)).toEqual(['submitted', 'approved', 'corrected'])
+    expect(audit[2]!.before.result.points).toEqual({ a: 3, b: 0 })
+    expect(audit[2]!.after.result.points).toEqual({ a: 1, b: 1 })
+
+    // A re-run replays the whole game: the result stops counting.
+    await sheet(ctx.headJudge, game!.id, 'POST', { reason: 'Field fault' }, '/mulligan')
+    const replay = await ctx.manager.pb.collection('games').getOne(game!.id)
+    expect(replay).toMatchObject({ status: 'scheduled', result: null })
+  })
+
+  it('M12-11: a failed robot check is recorded as a forfeit', async () => {
+    const ctx = await setup(2, 1)
+    await generate(ctx)
+    const [game] = await ctx.manager.pb
+      .collection('games')
+      .getFullList({ filter: `round="${ctx.round.id}"` })
+    await play(ctx, game!.id, {
+      checks: { a: true, b: false },
+      forfeit: { case: 'robot_check', team: 'b' },
+      matches: [],
+    })
+    const scored = await ctx.manager.pb.collection('games').getOne(game!.id)
+    expect(scored.result).toMatchObject({
+      points: { a: 3, b: 0 },
+      violations: { a: 0, b: 1 },
+      forfeit: { case: 'robot_check', team: 'b' },
+    })
+  })
+
+  it('M12-14 / M12-16 / M12-T22: public standings, results grid and an immutable standings snapshot', async () => {
+    const ctx = await setup(4, 2)
+    await generate(ctx, { seed: 11 })
+    const games = await ctx.manager.pb
+      .collection('games')
+      .getFullList({ filter: `round="${ctx.round.id}"`, sort: 'sequence,table' })
+    // Team "a" of every game wins its first match; the rest are ties.
+    for (const g of games) await play(ctx, g.id, { checks: CHECKED, matches: [A_WINS, TIE, TIE] })
+    await ctx.manager.pb.collection('categories').update(ctx.category.id, { public_live: true })
+
+    const pub = await server.client().send(`/api/public/categories/${ctx.category.id}/ranking`, {})
+    expect(pub.category.format).toBe('head_to_head')
+    expect(pub.games).toHaveLength(6)
+    expect(pub.games.every((g: { state: string }) => g.state === 'done')).toBe(true)
+    const wins: Record<string, number> = {}
+    for (const g of games) wins[g.team] = (wins[g.team] ?? 0) + 1
+    const expected = ctx.teams
+      .map((t) => wins[t.id] ?? 0)
+      .map((w) => w * 3)
+      .sort((x, y) => y - x)
+    expect(pub.live.result.entries.map((e: { points: number }) => e.points)).toEqual(expected)
+    expect(Object.keys(pub.live.result.entries[0])).not.toContain('input')
+
+    const snapshot = await ctx.manager.pb.send<RecordModel>(
+      `/api/categories/${ctx.category.id}/ranking/snapshots`,
+      { method: 'POST', body: { title: 'Final standings' } },
+    )
+    expect(snapshot).toMatchObject({ kind: 'standings' })
+    expect(snapshot.result.entries).toHaveLength(4)
+    await ctx.manager.pb.collection('categories').update(ctx.category.id, {
+      published_snapshot: snapshot.id,
+      results_published_at: new Date().toISOString(),
+    })
+    const official = await server
+      .client()
+      .send(`/api/public/categories/${ctx.category.id}/ranking`, {})
+    expect(official.official).toMatchObject({ kind: 'standings', title: 'Final standings' })
+
+    const event = await server.client().send(`/api/public/events/${ctx.event.id}`, {})
+    const row = event.games.find((g: { id: string }) => g.id === games[0]!.id)
+    expect(row.opponent.id).toBe(games[0]!.opponent)
+    expect(event.categories[0].format).toBe('head_to_head')
+  })
+
+  it('M12-08: the board does not place head-to-head teams; the event generator leaves them alone', async () => {
+    const ctx = await setup(2, 1)
+    await expectError(
+      ctx.manager.pb.send(`/api/events/${ctx.event.id}/board/teams`, {
+        method: 'POST',
+        body: { team: ctx.teams[0]!.id, table: ctx.tables[0]!.id },
+      }),
+      400,
+    )
+    const result = await ctx.manager.pb.send(`/api/events/${ctx.event.id}/schedule/generate`, {
+      method: 'POST',
+      body: {},
+    })
+    expect(result.status).toBe('complete')
+    expect(
+      await ctx.manager.pb.collection('games').getFullList({ filter: `round="${ctx.round.id}"` }),
+    ).toHaveLength(0)
+  })
+
+  it('M12-20: event templates keep the format and configuration', async () => {
+    const ctx = await setup(2, 1)
+    const template = await ctx.manager.pb.send(`/api/events/${ctx.event.id}/template`, {})
+    const category = template.categories.find((c: { code: string }) => c.code === ctx.category.code)
+    expect(category.format).toBe('head_to_head')
+  })
+})

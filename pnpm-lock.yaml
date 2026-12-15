@@ -14,6 +14,9 @@ importers:
 
   apps/backend:
     devDependencies:
+      '@judge26/match-engine':
+        specifier: workspace:^
+        version: link:../../packages/match-engine
       '@judge26/ranking-engine':
         specifier: workspace:^
         version: link:../../packages/ranking-engine
@@ -72,6 +75,9 @@ importers:
       '@fontsource-variable/inter':
         specifier: ^5.3.0
         version: 5.3.0
+      '@judge26/match-engine':
+        specifier: workspace:^
+        version: link:../../packages/match-engine
       '@judge26/ranking-engine':
         specifier: workspace:^
         version: link:../../packages/ranking-engine

@@ -53,6 +53,7 @@ routerAdd(
       'max_team_size',
       'max_teams',
       'judges_per_table',
+      'format',
     ]) {
       copy.set(field, source.get(field))
     }
@@ -71,6 +72,9 @@ routerAdd(
     copy.set('settings', settings ? JSON.parse(settings) : null)
     const ranking = source.getString('ranking')
     copy.set('ranking', ranking ? JSON.parse(ranking) : null)
+    // M12: the head-to-head configuration is part of the category's rules.
+    const headToHead = source.getString('head_to_head')
+    copy.set('head_to_head', headToHead && headToHead !== 'null' ? JSON.parse(headToHead) : null)
 
     e.app.runInTransaction((txApp) => {
       txApp.save(copy)

@@ -134,6 +134,8 @@ function serializeDays(app, eventId) {
 }
 
 function hasRanking(category) {
+  // M12: head-to-head standings need no configuration.
+  if (require(`${__hooks}/lib/head_to_head.js`).isHeadToHead(category)) return true
   const raw = category.getString('ranking')
   return !!raw && raw !== 'null'
 }
@@ -231,11 +233,18 @@ function eventPayload(app, eventId) {
     const team = teamById[game.getString('team')]
     const round = roundById[game.getString('round')]
     if (!team || !round) return
+    const opponent = teamById[game.getString('opponent')]
     games.push({
       id: game.id,
       category: round.getString('category'),
       round: round.id,
       team: teamInfo(team),
+      // M12: the second team of a head-to-head game, and its result once final.
+      opponent: opponent ? teamInfo(opponent) : null,
+      result:
+        opponent && game.getString('status') === 'completed'
+          ? JSON.parse(game.getString('result') || 'null')
+          : null,
       table: game.getString('table'),
       sequence: game.getInt('sequence'),
       attempt: game.getInt('attempt') || 1,
@@ -251,6 +260,7 @@ function eventPayload(app, eventId) {
       id: c.id,
       name: c.getString('name'),
       code: c.getString('code'),
+      format: require(`${__hooks}/lib/head_to_head.js`).formatOf(c),
       ...publication(app, c),
     })),
     tables: tables.map((t) => ({ id: t.id, name: t.getString('name') })),
@@ -288,6 +298,7 @@ function rankingPayload(app, categoryId) {
     const snapshot = app.findRecordById('ranking_snapshots', pub.official.id)
     official = {
       ...pub.official,
+      kind: snapshot.getString('kind') || 'ranking',
       fingerprint: snapshot.getString('fingerprint'),
       config: JSON.parse(snapshot.getString('config')),
       result: JSON.parse(snapshot.getString('result')),
@@ -316,8 +327,13 @@ function rankingPayload(app, categoryId) {
       if (state === 'in_review') progress.in_review++
     })
 
+  const h2h = require(`${__hooks}/lib/head_to_head.js`)
   let live = null
-  if (pub.live) {
+  if (pub.live && h2h.isHeadToHead(category)) {
+    // M12-14: standings; only the result is public, not the sheets.
+    const s = h2h.standings(app, category)
+    live = { config: s.config, result: s.result }
+  } else if (pub.live) {
     const engine = require(`${__hooks}/lib/ranking-engine.js`)
     const ranking = require(`${__hooks}/lib/ranking.js`)
     // With the event's time precision (M10-20), which the shown times follow too.
@@ -343,11 +359,35 @@ function rankingPayload(app, categoryId) {
       name: category.getString('name'),
       code: category.getString('code'),
       event: eventId,
+      format: h2h.formatOf(category),
     },
     official,
     live,
     progress,
     teams,
+    // M12-14: the results grid of a head-to-head category.
+    games: h2h.isHeadToHead(category) ? h2h.gameRows(app, category.id).map(publicGameRow) : [],
+  }
+}
+
+/** A head-to-head game for the public: who played, when, and the result once final. */
+function publicGameRow(row) {
+  return {
+    id: row.id,
+    round: row.round,
+    team: row.team,
+    opponent: row.opponent,
+    table: row.table,
+    sequence: row.sequence,
+    state:
+      row.status !== 'scheduled'
+        ? 'done'
+        : row.sheet === 'submitted'
+          ? 'in_review'
+          : row.sheet
+            ? 'scoring'
+            : 'upcoming',
+    result: row.status === 'completed' ? row.result : null,
   }
 }
 

@@ -67,12 +67,27 @@ export interface MatchInput {
    * to; a scored case may name the team that caused it.
    */
   end?: { case: string; team?: Side }
+  /**
+   * What the judge's device drew before the match (M12-10), kept for the record: the ball layout
+   * from the coin tosses and the random match length. Not used for scoring.
+   */
+  draw?: { layout?: string; lengthMs?: number }
 }
 
 export interface GameInput {
   matches: (MatchInput | null | undefined)[]
   /** A game-level decisive case (e.g. a failed robot check): the team loses every match. */
   forfeit?: { case: string; team: Side } | null
+  /**
+   * The robot check of each team before the game (rule 6.1.2): `true` passed, `false` failed,
+   * absent not checked yet. A failed check needs the `robot_check` forfeit of that team.
+   */
+  checks?: { a?: boolean | null; b?: boolean | null } | null
+}
+
+export interface EvaluateOptions {
+  /** Final mode only: both robot checks must have passed, unless the game was forfeited. */
+  requireChecks?: boolean
 }
 
 export type EvaluationMode = 'draft' | 'final'
