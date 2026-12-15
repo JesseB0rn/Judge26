@@ -96,6 +96,60 @@ describe('categories grid (M11-01 – M11-04)', () => {
     )
   })
 
+  describe('overlapping loads', () => {
+    /** Holds back the next ruleset states; the returned function delivers them. */
+    function holdRulesets() {
+      let deliver!: (states: Awaited<ReturnType<typeof api.listEventRulesetStates>>) => void
+      mocked.listEventRulesetStates.mockImplementationOnce(
+        () => new Promise((resolve) => (deliver = resolve)),
+      )
+      return (states: Parameters<typeof deliver>[0]) => deliver(states)
+    }
+    const added = round('rms', 'R1', 1)
+
+    async function addRoundToRms() {
+      rankings.createRound.mockResolvedValue(added)
+      await click(document.querySelector<HTMLElement>('[aria-label="Add a round to RM-S"]')!)
+      await fill('[role=dialog] input[pattern]', 'R1')
+      await fill(
+        '[role=dialog] [data-testid=round-form] input[required]:not([pattern]):not([type=number])',
+        'Run 1',
+      )
+      await click(buttonByText('Add round'))
+      await flushPromises()
+    }
+
+    it('keeps an added round when an older, slower load finishes after it', async () => {
+      const { wrapper } = await mountGrid()
+      // A second load reads the old rounds, and waits for its slowest request.
+      const deliverRulesets = holdRulesets()
+      await wrapper.setProps({ categories: [rme, rmj, rms] })
+      mocked.listEventRounds.mockResolvedValue([...rmeRounds, ...rmjRounds, added])
+      await addRoundToRms()
+      expect(cellsOf('RM-S')).toEqual(['R1'])
+
+      deliverRulesets([ruleset(gE, 'published'), ruleset(gJ, 'published')])
+      await flushPromises()
+      expect(cellsOf('RM-S')).toEqual(['R1'])
+      // The rest of the older load is still the newest there is.
+      const link = document.querySelector('tr[data-category="RM-J"] [data-testid=rules-link]')!
+      expect(link.getAttribute('data-rules')).toBe('published')
+    })
+
+    it('keeps the error of a failed refresh when an older load finishes after it', async () => {
+      const { wrapper } = await mountGrid()
+      const deliverRulesets = holdRulesets()
+      await wrapper.setProps({ categories: [rme, rmj, rms] })
+      mocked.listEventRounds.mockRejectedValue(new Error('offline'))
+      await addRoundToRms()
+      expect(document.querySelector('[role=alert]')).not.toBeNull()
+
+      deliverRulesets([])
+      await flushPromises()
+      expect(document.querySelector('[role=alert]')).not.toBeNull()
+    })
+  })
+
   it('M11-T02: managers add, edit and delete rounds from the grid', async () => {
     rankings.createRound.mockResolvedValue(round('rms', 'R1', 1))
     rankings.updateRound.mockResolvedValue(rmjRounds[1]!)

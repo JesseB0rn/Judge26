@@ -78,7 +78,32 @@ const days = ref<CompetitionDayRecord[]>([])
 const loaded = ref(false)
 const error = ref<AppError>()
 
+// Loads overlap: the grid loads on mount and again with the categories, and a round can be saved
+// meanwhile. Loads are numbered as they start, and one never replaces the result of a later one.
+let lastLoad = 0
+let failedLoad = 0
+const shownLoad = { rounds: 0, setup: 0 }
+
+function isNewest(part: keyof typeof shownLoad, load: number) {
+  if (load < shownLoad[part]) return false
+  shownLoad[part] = load
+  return true
+}
+
+function showRounds(load: number, r: RoundRecord[], p: ScoringPhase[]) {
+  if (!isNewest('rounds', load)) return
+  rounds.value = r
+  phases.value = p
+}
+
+function showError(load: number, e: unknown) {
+  if (load < failedLoad) return
+  failedLoad = load
+  error.value = toAppError(e)
+}
+
 async function loadAll() {
+  const load = ++lastLoad
   try {
     const [r, p, g, s, d] = await Promise.all([
       listEventRounds(props.eventId),
@@ -87,14 +112,16 @@ async function loadAll() {
       listEventRulesetStates(props.eventId),
       listEventDays(props.eventId),
     ])
-    rounds.value = r
-    phases.value = p
-    gameRules.value = g
-    rulesets.value = s
-    days.value = d
-    error.value = undefined
+    showRounds(load, r, p)
+    if (isNewest('setup', load)) {
+      gameRules.value = g
+      rulesets.value = s
+      days.value = d
+    }
+    if (load > failedLoad) error.value = undefined
   } catch (e) {
-    error.value = toAppError(e)
+    // A later full load has already shown everything this one was for.
+    if (load > shownLoad.setup) showError(load, e)
   } finally {
     loaded.value = true
   }
@@ -102,15 +129,15 @@ async function loadAll() {
 
 /** After a round changes: its rounds and their scoring phases. */
 async function loadRounds() {
+  const load = ++lastLoad
   try {
     const [r, p] = await Promise.all([
       listEventRounds(props.eventId),
       listEventScoringPhases(props.eventId),
     ])
-    rounds.value = r
-    phases.value = p
+    showRounds(load, r, p)
   } catch (e) {
-    error.value = toAppError(e)
+    if (load > shownLoad.rounds) showError(load, e)
   }
 }
 
