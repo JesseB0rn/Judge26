@@ -16,7 +16,18 @@ export interface PrintData {
   /** Whether the person may upload or remove the template (event managers, admins). */
   can_edit_template: boolean
   days: { id: string; date: string; label: string }[]
-  categories: { id: string; name: string; code: string }[]
+  categories: {
+    id: string
+    name: string
+    code: string
+    /** M12-17: absent before M12. */
+    format?: 'runs' | 'head_to_head' | 'judged'
+    /** M12-17: what a printed game sheet asks for, for head-to-head categories. */
+    head_to_head?: {
+      matches: number
+      balls: { id: string; label: string; value: number }[]
+    } | null
+  }[]
   rounds: {
     id: string
     category: string
@@ -60,7 +71,7 @@ export type PrintTable = PrintData['tables'][number]
 export type PrintRound = PrintData['rounds'][number]
 
 /** The printouts of the print center (M10-32 – M10-35); custom: the event's own template. */
-export type PrintoutKind = 'parking' | 'workplace' | 'tables' | 'custom' | 'qr'
+export type PrintoutKind = 'parking' | 'workplace' | 'tables' | 'gamesheets' | 'custom' | 'qr'
 
 /** What a table assignment page lists (M10-34). */
 export type TableVariant = 'teams' | 'judges' | 'both'

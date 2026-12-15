@@ -181,6 +181,14 @@ board after the event is created.
   the match result. Both teams confirm at the end.
 - **Standings:** rank, team, played, W / T / L, points, violations, opponents' ball score; an
   expandable row per team with its games; a results grid of all pairings.
+- **Printouts (M12-08, M12-17):** the print center lists a head-to-head game once on the table
+  page with both teams, and on both teams' workplace schedules "against …". _Game sheets_ (only
+  with a head-to-head category) print one A4 page per game of a round, in playing order: both
+  teams, field and game number; per match the balls left on each half by kind (from the
+  category's configuration), the decisive case, the ball scores and the winner; game points,
+  violations, the robot check of both teams; signature lines for both teams and the judge
+  (rule 7.8). The print data gives each category its `format` and, head to head, its matches and
+  ball kinds.
 
 ## Open questions
 

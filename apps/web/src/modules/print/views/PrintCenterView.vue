@@ -10,6 +10,7 @@ import EventFrame from '@/modules/events/components/EventFrame.vue'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
 import QrCode from '@/shared/components/QrCode.vue'
 import { isPublicEvent, liveRankingUrl, liveTeamUrl } from '@/modules/live/lib'
+import GameSheetPrint from '../components/GameSheetPrint.vue'
 import ParkingLabel from '../components/ParkingLabel.vue'
 import { AppError, toAppError } from '@/shared/api/errors'
 import { useQueryRefs } from '@/shared/composables/useQueryRefs'
@@ -32,6 +33,8 @@ import {
   categoryPages,
   dayLabel,
   filterTeams,
+  gameSheetPages,
+  headToHeadRounds,
   roundKeyOptions,
   roundOptions,
   tablePages,
@@ -74,10 +77,14 @@ const teamQr = (team: PrintTeam) =>
   data.value && isPublicEvent(data.value.event.status)
     ? liveTeamUrl(liveHref.value, team.category, team.id)
     : ''
-const ALL_KINDS: PrintoutKind[] = ['parking', 'workplace', 'tables', 'custom', 'qr']
-/** The QR poster only while the event is public (M10-35). */
+const ALL_KINDS: PrintoutKind[] = ['parking', 'workplace', 'tables', 'gamesheets', 'custom', 'qr']
+/** The QR poster only while the event is public (M10-35); game sheets with head to head (M12-17). */
 const KINDS = computed(() =>
-  ALL_KINDS.filter((k) => k !== 'qr' || (data.value && isPublicEvent(data.value.event.status))),
+  ALL_KINDS.filter(
+    (k) =>
+      (k !== 'qr' || (data.value && isPublicEvent(data.value.event.status))) &&
+      (k !== 'gamesheets' || data.value?.categories.some((c) => c.head_to_head)),
+  ),
 )
 const router = useRouter()
 const rankingUrl = computed(() => liveRankingUrl(liveHref.value))
@@ -112,10 +119,22 @@ onMounted(async () => {
 
 const filter = computed(() => ({ category: category.value, day: day.value }))
 const teams = computed(() => (data.value ? filterTeams(data.value, filter.value) : []))
-const rounds = computed(() => (data.value ? roundOptions(data.value, filter.value) : []))
+const rounds = computed(() =>
+  !data.value
+    ? []
+    : shownKind.value === 'gamesheets'
+      ? headToHeadRounds(data.value, filter.value)
+      : roundOptions(data.value, filter.value),
+)
 const shownRound = computed(() => rounds.value.find((r) => r.id === round.value) ?? rounds.value[0])
 const tables = computed(() =>
   data.value && shownRound.value ? tablePages(data.value, shownRound.value.id) : [],
+)
+/** M12-17: the game sheets of the chosen head-to-head round. */
+const gameSheets = computed(() =>
+  data.value && shownKind.value === 'gamesheets' && shownRound.value
+    ? gameSheetPages(data.value, shownRound.value.id)
+    : [],
 )
 const roundKeys = computed(() => (data.value ? roundKeyOptions(data.value, filter.value) : []))
 const shownKey = computed(() =>
@@ -128,6 +147,12 @@ const overviews = computed(() =>
 /** The records of the current printout: one page each. */
 const records = computed(() => {
   if (shownKind.value === 'qr') return [{ id: 'qr', label: t('print.kinds.qr') }]
+  if (shownKind.value === 'gamesheets') {
+    return gameSheets.value.map((p) => ({
+      id: p.game,
+      label: t('headToHead.vs', { a: p.teamA.name, b: p.teamB.name }),
+    }))
+  }
   if (single.value) {
     return overviews.value.map((p) => ({ id: p.round.id, label: categoryLabel(p.category.id) }))
   }
@@ -150,6 +175,7 @@ const selectedCount = computed(() => records.value.filter((r) => isIncluded(r.id
 const shownTeams = computed(() => teams.value.filter((team) => isIncluded(team.id)))
 const shownTables = computed(() => tables.value.filter((p) => isIncluded(p.table.id)))
 const shownOverviews = computed(() => overviews.value.filter((p) => isIncluded(p.round.id)))
+const shownGameSheets = computed(() => gameSheets.value.filter((p) => isIncluded(p.game)))
 
 const categoryLabel = (id: string) => {
   const c = data.value ? categoryOf(data.value, id) : undefined
@@ -264,6 +290,18 @@ async function removeTemplate() {
             <NativeSelect v-model="style" data-testid="print-style">
               <NativeSelectOption v-for="s in STYLES" :key="s" :value="s">{{
                 t(`print.parking.styles.${s}`)
+              }}</NativeSelectOption>
+            </NativeSelect>
+          </label>
+          <label v-if="shownKind === 'gamesheets'" class="flex flex-col gap-1 text-sm font-medium">
+            {{ t('print.round') }}
+            <NativeSelect
+              :model-value="shownRound?.id ?? ''"
+              data-testid="print-round"
+              @update:model-value="round = String($event)"
+            >
+              <NativeSelectOption v-for="r in rounds" :key="r.id" :value="r.id">{{
+                `${r.key} · ${r.name} · ${categoryOf(data, r.category)?.code ?? ''}`
               }}</NativeSelectOption>
             </NativeSelect>
           </label>
@@ -423,7 +461,9 @@ async function removeTemplate() {
               ? t('print.noCategories')
               : shownKind === 'tables'
                 ? t('print.noTables')
-                : t('print.noTeams')
+                : shownKind === 'gamesheets'
+                  ? t('print.gameSheet.none')
+                  : t('print.noTeams')
           }}
         </p>
       </template>
@@ -475,6 +515,22 @@ async function removeTemplate() {
             :category="categoryOf(data, team.category)"
             :event="data.event.name"
             :qr="teamQr(team)"
+          />
+        </section>
+      </template>
+
+      <template v-else-if="shownKind === 'gamesheets'">
+        <section
+          v-for="page in shownGameSheets"
+          :key="page.game"
+          class="print-page"
+          data-page="gamesheet"
+          :data-record="page.game"
+        >
+          <GameSheetPrint
+            :page="page"
+            :event="data.event.name"
+            :category="categoryLabel(page.round.category)"
           />
         </section>
       </template>

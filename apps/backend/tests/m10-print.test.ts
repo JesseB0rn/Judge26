@@ -9,7 +9,12 @@ interface PrintData {
   template: string
   can_edit_template: boolean
   days: { id: string; date: string }[]
-  categories: { id: string; code: string }[]
+  categories: {
+    id: string
+    code: string
+    format?: string
+    head_to_head?: { matches: number; balls: { id: string; value: number }[] } | null
+  }[]
   rounds: {
     id: string
     key: string
@@ -119,6 +124,25 @@ describe('M10-F print center data', () => {
       },
     ])
     expect((await get(ctx.manager.pb, ctx.event.id)).teams).toHaveLength(1)
+  })
+
+  it('M12-17: categories carry their format and, head to head, the game sheet setup', async () => {
+    const ctx = await setup()
+    const sports = await fx.category(ctx.event.id, { code: 'RS', format: 'head_to_head' })
+    const data = await get(ctx.headJudge.pb, ctx.event.id)
+    const byCode = Object.fromEntries(data.categories.map((c) => [c.code, c]))
+    expect(byCode.RMJ).toMatchObject({ format: 'runs', head_to_head: null })
+    expect(byCode.RS).toMatchObject({
+      id: sports.id,
+      format: 'head_to_head',
+      head_to_head: {
+        matches: 3,
+        balls: [
+          { id: 'orange', value: 1 },
+          { id: 'purple', value: -2 },
+        ],
+      },
+    })
   })
 
   it('M10-T46: judges and staff of other events are denied', async () => {

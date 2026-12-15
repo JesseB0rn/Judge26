@@ -104,11 +104,24 @@ function printData(app, auth, eventId) {
       date: d.getString('date'),
       label: d.getString('label'),
     })),
-    categories: list('categories', 'event = {:e}', 'code,name').map((c) => ({
-      id: c.id,
-      name: c.getString('name'),
-      code: c.getString('code'),
-    })),
+    categories: list('categories', 'event = {:e}', 'code,name').map((c) => {
+      const h2h = require(`${__hooks}/lib/head_to_head.js`)
+      const headToHead = h2h.isHeadToHead(c)
+      const config = headToHead ? h2h.configOf(c) : null
+      return {
+        id: c.id,
+        name: c.getString('name'),
+        code: c.getString('code'),
+        format: h2h.formatOf(c),
+        // M12-17: what a printed game sheet asks for: the matches and the ball kinds.
+        head_to_head: config
+          ? {
+              matches: config.matchesPerGame,
+              balls: config.balls.map((b) => ({ id: b.id, label: b.label, value: b.value })),
+            }
+          : null,
+      }
+    }),
     rounds: list('rounds', 'category.event = {:e}', 'position,key').map((r) => ({
       id: r.id,
       category: r.getString('category'),

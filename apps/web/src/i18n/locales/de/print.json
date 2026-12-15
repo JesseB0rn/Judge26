@@ -7,7 +7,8 @@
     "workplace": "Arbeitsplatzblätter",
     "tables": "Tischzuteilungen",
     "custom": "Eigene Vorlage",
-    "qr": "QR-Code-Plakat"
+    "qr": "QR-Code-Plakat",
+    "gamesheets": "Bewertungsbogen (Spiele)"
   },
   "category": "Kategorie",
   "day": "Tag",
@@ -82,5 +83,20 @@
       "team_tables": "Spieltische des Teams",
       "team_judges": "Schiedsrichter an diesen Tischen"
     }
+  },
+  "gameSheet": {
+    "heading": "Bewertungsbogen",
+    "game": "Spiel {n}",
+    "match": "Match",
+    "case": "Entscheidender Fall",
+    "winner": "Sieger",
+    "score": "Ballwert",
+    "scoreHint": "Zähle die Bälle, die am Matchende auf jeder Hälfte liegen; der tiefere Ballwert gewinnt. Ein entscheidender Fall kann ein Match vorzeitig beenden.",
+    "result": "Spielpunkte",
+    "violations": "Regelverstösse",
+    "robotCheck": "Roboterkontrolle bestanden",
+    "referee": "Schiedsrichter/in",
+    "signature": "Unterschrift",
+    "none": "Keine Kopf-an-Kopf-Spiele in dieser Runde."
   }
 }

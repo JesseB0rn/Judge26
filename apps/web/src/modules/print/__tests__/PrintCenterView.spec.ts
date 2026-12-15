@@ -6,6 +6,7 @@ import * as api from '../api'
 import {
   categoryPages,
   filterTeams,
+  gameSheetPages,
   roundKeyOptions,
   tablePages,
   teamSchedule,
@@ -305,5 +306,84 @@ describe('custom print template', () => {
     const doc = wrapper.get('iframe[data-record=a]').attributes('srcdoc')!
     expect(doc).toContain('<p class="x">Alpha / Table 1, Table 2</p>')
     expect(wrapper.find('[data-testid=print-template-remove]').exists()).toBe(true)
+  })
+})
+
+describe('RoboSports game sheets (M12-17)', () => {
+  const sports: PrintData = {
+    ...DATA,
+    categories: [
+      {
+        id: 'rmj',
+        name: 'RoboSports',
+        code: 'RS',
+        format: 'head_to_head',
+        head_to_head: {
+          matches: 3,
+          balls: [
+            { id: 'orange', label: 'Orange', value: 1 },
+            { id: 'purple', label: 'Purple', value: -2 },
+          ],
+        },
+      },
+      {
+        id: 'rme',
+        name: 'RoboMission Elementary',
+        code: 'RME',
+        format: 'runs',
+        head_to_head: null,
+      },
+    ],
+    teams: DATA.teams.map((team, i) => {
+      const game = { round: 'r1', attempt: 1, table: 't1' }
+      if (i === 0) {
+        return {
+          ...team,
+          games: [
+            { ...game, id: 'g2', sequence: 2, opponent: 'b', second: false },
+            { ...game, id: 'g1', sequence: 1, opponent: 'b', second: true, table: 't2' },
+          ],
+        }
+      }
+      if (i === 1) {
+        return {
+          ...team,
+          games: [
+            { ...game, id: 'g2', sequence: 2, opponent: 'a', second: true },
+            { ...game, id: 'g1', sequence: 1, opponent: 'a', second: false, table: 't2' },
+          ],
+        }
+      }
+      return team
+    }),
+  }
+
+  it('builds one sheet per game, in playing order, with the category’s matches and balls', () => {
+    const pages = gameSheetPages(sports, 'r1')
+    expect(pages.map((p) => [p.game, p.teamA.name, p.teamB.name, p.table])).toEqual([
+      ['g1', 'Bravo', 'Alpha', 'Table 2'],
+      ['g2', 'Alpha', 'Bravo', 'Table 1'],
+    ])
+    expect(pages[0]!.matches).toBe(3)
+    expect(gameSheetPages(sports, 'e1')).toEqual([])
+  })
+
+  it('prints the sheets with both teams’ signature lines; only offered with head to head', async () => {
+    mocked.getPrintData.mockResolvedValue(sports)
+    const { wrapper } = await mountPrint('?kind=gamesheets')
+    expect(pages(wrapper)).toEqual(['g1', 'g2'])
+    const sheet = wrapper.get('[data-page=gamesheet]')
+    expect(sheet.text()).toContain('Bravo vs Alpha')
+    expect(sheet.findAll('[data-testid=game-sheet-matches] tbody tr')).toHaveLength(3)
+    expect(sheet.get('[data-testid=game-sheet-matches] thead').text()).toContain('Purple (-2)')
+    const signatures = sheet.get('[data-testid=game-sheet-signatures]').text()
+    expect(signatures).toContain('A · Bravo')
+    expect(signatures).toContain('B · Alpha')
+    expect(signatures).toContain('Judge')
+
+    document.body.replaceChildren()
+    mocked.getPrintData.mockResolvedValue(DATA)
+    const runs = await mountPrint()
+    expect(runs.wrapper.find('[data-kind=gamesheets]').exists()).toBe(false)
   })
 })

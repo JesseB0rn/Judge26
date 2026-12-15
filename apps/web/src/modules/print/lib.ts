@@ -184,3 +184,47 @@ export function categoryPages(data: PrintData, key: string, filter: PrintFilter)
     .filter((page) => page.category && page.tables.length > 0)
     .sort((a, b) => a.category.code.localeCompare(b.category.code))
 }
+
+/** M12-17: a printable head-to-head game sheet, one per game. */
+export interface GameSheetPage {
+  game: string
+  round: PrintRound
+  table: string
+  sequence: number
+  teamA: PrintTeam
+  teamB: PrintTeam
+  matches: number
+  balls: { id: string; label: string; value: number }[]
+}
+
+/** M12-17: the game sheets of a head-to-head round, in playing order. */
+export function gameSheetPages(data: PrintData, roundId: string): GameSheetPage[] {
+  const round = roundOf(data, roundId)
+  const config = round ? categoryOf(data, round.category)?.head_to_head : null
+  if (!round || !config) return []
+  const tableName = (id: string) => data.tables.find((x) => x.id === id)?.name ?? ''
+  const order = (id: string) => data.tables.findIndex((x) => x.id === id)
+  return data.teams
+    .flatMap((team) =>
+      team.games
+        .filter((g) => g.round === roundId && g.opponent && !g.second)
+        .map((g) => ({ team, g, b: data.teams.find((x) => x.id === g.opponent) })),
+    )
+    .filter((x): x is typeof x & { b: PrintTeam } => !!x.b)
+    .sort((x, y) => x.g.sequence - y.g.sequence || order(x.g.table) - order(y.g.table))
+    .map(({ team, g, b }) => ({
+      game: g.id,
+      round,
+      table: tableName(g.table),
+      sequence: g.sequence,
+      teamA: team,
+      teamB: b,
+      matches: config.matches,
+      balls: config.balls,
+    }))
+}
+
+/** M12-17: rounds with head-to-head games, for the game sheet printout. */
+export function headToHeadRounds(data: PrintData, filter: PrintFilter): PrintRound[] {
+  return roundOptions(data, filter).filter((r) => !!categoryOf(data, r.category)?.head_to_head)
+}
