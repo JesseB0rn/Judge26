@@ -214,5 +214,6 @@
   "invalid_award": "Nominez pour un prix de cette catégorie.",
   "invalid_awards": "Vérifiez la liste des prix : chaque prix a besoin d’un nom, et chaque nom ne peut figurer qu’une fois.",
   "no_ties": "Aucune équipe ne partage un rang au classement.",
-  "not_enough_teams": "Une ronde au système suisse nécessite au moins deux équipes."
+  "not_enough_teams": "Une ronde au système suisse nécessite au moins deux équipes.",
+  "invalid_certificates": "L’or doit avoir une part plus petite que l’argent, les deux en pourcentages entiers jusqu’à 100."
 }

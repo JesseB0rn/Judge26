@@ -118,6 +118,7 @@ describe('category views', () => {
       code: 'FI-TPL',
       format: 'judged',
       awards: [{ key: 'team_spirit', name: 'Team Spirit Award' }],
+      settings: { keep: true },
     })
     mocked.listTemplates.mockResolvedValue([judged])
     mocked.updateCategory.mockResolvedValue(judged)
@@ -127,6 +128,11 @@ describe('category views', () => {
     const inputs = document.querySelectorAll<HTMLInputElement>('[data-testid=award-rows] input')
     expect(inputs).toHaveLength(2)
     await fill('[data-testid=award-rows] li:nth-child(2) input', 'Start-Up Idea Award')
+    // M13-14: certificate thresholds, kept with the other settings.
+    expect(document.querySelector<HTMLInputElement>('[data-testid=certificate-gold]')!.value).toBe(
+      '25',
+    )
+    await fill('[data-testid=certificate-silver]', '60')
     await click(buttonByText('Save'))
     expect(mocked.updateCategory).toHaveBeenCalledWith(
       'tpl',
@@ -135,6 +141,7 @@ describe('category views', () => {
           { key: 'team_spirit', name: 'Team Spirit Award' },
           { key: 'start_up_idea_award', name: 'Start-Up Idea Award' },
         ],
+        settings: { keep: true, certificates: { gold: 25, silver: 60 } },
       }),
     )
   })

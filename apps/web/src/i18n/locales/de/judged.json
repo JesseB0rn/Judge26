@@ -139,5 +139,11 @@
     "add": "Preis hinzufügen",
     "namePlaceholder": "Name des Preises",
     "remove": "{name} entfernen"
+  },
+  "certificates": {
+    "gold": "Goldzertifikat (beste %)",
+    "goldHint": "Anteil der rangierten Teams, von oben.",
+    "silver": "Silberzertifikat (bis %)",
+    "silverHint": "Teams nach Gold bis zu diesem Anteil; die übrigen erhalten Bronze (Regel 9.3)."
   }
 }

@@ -68,6 +68,8 @@ export interface DeliberationPayload {
     event: string
     format: 'judged'
     results_published_at: string
+    /** M13-14: % of ranked teams for gold and silver; absent before M13-14. */
+    certificates?: { gold: number; silver: number }
   }
   rounds: { id: string; key: string; name: string; visits: boolean }[]
   /** Rubrics by ruleset id, as the visits' sheets used them. */

@@ -8,7 +8,8 @@
     "tables": "Attributions des tables",
     "custom": "Modèle personnalisé",
     "qr": "Affiche avec code QR",
-    "gamesheets": "Feuilles de score (jeux)"
+    "gamesheets": "Feuilles de score (jeux)",
+    "certificates": "Certificats"
   },
   "category": "Catégorie",
   "day": "Jour",
@@ -98,5 +99,16 @@
     "referee": "Juge",
     "signature": "Signature",
     "none": "Aucun jeu en face-à-face dans cette manche."
+  },
+  "certificate": {
+    "title": {
+      "gold": "Certificat or",
+      "silver": "Certificat argent",
+      "bronze": "Certificat bronze"
+    },
+    "awardedTo": "décerné à",
+    "headJudge": "Juge principal·e",
+    "organizer": "Organisateur",
+    "none": "Les certificats s’impriment une fois le classement officiel d’une catégorie évaluée publié."
   }
 }

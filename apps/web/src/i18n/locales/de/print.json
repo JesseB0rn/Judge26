@@ -8,7 +8,8 @@
     "tables": "Tischzuteilungen",
     "custom": "Eigene Vorlage",
     "qr": "QR-Code-Plakat",
-    "gamesheets": "Bewertungsbogen (Spiele)"
+    "gamesheets": "Bewertungsbogen (Spiele)",
+    "certificates": "Zertifikate"
   },
   "category": "Kategorie",
   "day": "Tag",
@@ -98,5 +99,16 @@
     "referee": "Schiedsrichter/in",
     "signature": "Unterschrift",
     "none": "Keine Kopf-an-Kopf-Spiele in dieser Runde."
+  },
+  "certificate": {
+    "title": {
+      "gold": "Goldzertifikat",
+      "silver": "Silberzertifikat",
+      "bronze": "Bronzezertifikat"
+    },
+    "awardedTo": "verliehen an",
+    "headJudge": "Oberschiedsrichter/in",
+    "organizer": "Veranstalter",
+    "none": "Zertifikate werden gedruckt, sobald die offizielle Rangliste einer bewerteten Kategorie veröffentlicht ist."
   }
 }

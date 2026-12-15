@@ -8,7 +8,8 @@
     "tables": "Table assignments",
     "custom": "Custom template",
     "qr": "QR code poster",
-    "gamesheets": "Game sheets"
+    "gamesheets": "Game sheets",
+    "certificates": "Certificates"
   },
   "category": "Category",
   "day": "Day",
@@ -98,5 +99,16 @@
     "referee": "Judge",
     "signature": "Signature",
     "none": "No head-to-head games in this round."
+  },
+  "certificate": {
+    "title": {
+      "gold": "Gold certificate",
+      "silver": "Silver certificate",
+      "bronze": "Bronze certificate"
+    },
+    "awardedTo": "awarded to",
+    "headJudge": "Head judge",
+    "organizer": "Organizer",
+    "none": "Certificates are printed once a judged category’s official ranking is published."
   }
 }

@@ -180,6 +180,7 @@ describe('M13 Future Innovators', () => {
       }[]
       ranking: { entries: { team: string; rank: number; values: (number | null)[] }[] } | null
       rulesets: Record<string, unknown>
+      category: { certificates: { gold: number; silver: number } }
     }>(`/api/categories/${ctx.category.id}/deliberation`, {})
 
   const correct = (ctx: Ctx, team: string, points: number, reason: string) =>
@@ -528,6 +529,56 @@ describe('M13 Future Innovators', () => {
       category: { format: string }
     }
     expect(body).toMatchObject({ live: null, official: null, category: { format: 'judged' } })
+  })
+
+  it('M13-14: certificates print from the published ranking, with the category’s thresholds', async () => {
+    const ctx = await setup(4, 2)
+    await generate(ctx, { seed: 2 })
+    const games = await visitsOf(ctx)
+    for (const [i, g] of games.entries()) await grade(ctx, g, 4 + (i % 5))
+    // Thresholds: gold below silver, whole percentages.
+    await expectError(
+      ctx.admin.pb
+        .collection('categories')
+        .update(ctx.category.id, { settings: { certificates: { gold: 60, silver: 50 } } }),
+      400,
+      'invalid_certificates',
+    )
+    await ctx.admin.pb
+      .collection('categories')
+      .update(ctx.category.id, { settings: { certificates: { gold: 50, silver: 75 } } })
+    expect((await deliberation(ctx)).category.certificates).toEqual({ gold: 50, silver: 75 })
+
+    type Print = {
+      categories: {
+        id: string
+        certificates: {
+          thresholds: unknown
+          teams: { team: string; rank: number; certificate: string }[]
+        } | null
+      }[]
+    }
+    const print = async () =>
+      (await ctx.headJudge.pb.send<Print>(`/api/events/${ctx.event.id}/print`, {})).categories.find(
+        (c) => c.id === ctx.category.id,
+      )!.certificates
+    expect(await print()).toBeNull()
+
+    const snapshot = await ctx.admin.pb.send<RecordModel>(
+      `/api/categories/${ctx.category.id}/ranking/snapshots`,
+      { method: 'POST', body: { title: 'Official' } },
+    )
+    await ctx.admin.pb.collection('categories').update(ctx.category.id, {
+      published_snapshot: snapshot.id,
+      results_published_at: new Date().toISOString(),
+    })
+    const certificates = (await print())!
+    expect(certificates.thresholds).toEqual({ gold: 50, silver: 75 })
+    const byRank = [...certificates.teams].sort((a, b) => a.rank - b.rank)
+    expect(byRank.map((x) => x.certificate)).toEqual(
+      byRank.map((x) => (x.rank <= 2 ? 'gold' : x.rank <= 3 ? 'silver' : 'bronze')),
+    )
+    expect(certificates.teams).toHaveLength(4)
   })
 
   it('M13-T10: two groups visit four teams, the head judge corrects one: average + corrections', async () => {

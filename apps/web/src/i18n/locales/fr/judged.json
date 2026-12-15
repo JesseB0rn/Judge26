@@ -139,5 +139,11 @@
     "add": "Ajouter un prix",
     "namePlaceholder": "Nom du prix",
     "remove": "Retirer {name}"
+  },
+  "certificates": {
+    "gold": "Certificat or (meilleurs %)",
+    "goldHint": "Part des équipes classées, depuis le haut.",
+    "silver": "Certificat argent (jusqu’à %)",
+    "silverHint": "Équipes après l’or jusqu’à cette part ; les autres reçoivent le bronze (règle 9.3)."
   }
 }

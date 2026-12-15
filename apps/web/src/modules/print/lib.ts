@@ -228,3 +228,21 @@ export function gameSheetPages(data: PrintData, roundId: string): GameSheetPage[
 export function headToHeadRounds(data: PrintData, filter: PrintFilter): PrintRound[] {
   return roundOptions(data, filter).filter((r) => !!categoryOf(data, r.category)?.head_to_head)
 }
+
+/** M13-14: one certificate page per ranked team of a published judged ranking. */
+export interface CertificatePage {
+  team: PrintTeam
+  rank: number
+  certificate: 'gold' | 'silver' | 'bronze'
+}
+
+/** M13-14: the certificates of the filtered teams, by category and rank. */
+export function certificatePages(data: PrintData, filter: PrintFilter): CertificatePage[] {
+  const teams = new Map(filterTeams(data, filter).map((team) => [team.id, team]))
+  return data.categories.flatMap((c) =>
+    (c.certificates?.teams ?? []).flatMap((x) => {
+      const team = teams.get(x.team)
+      return team ? [{ team, rank: x.rank, certificate: x.certificate }] : []
+    }),
+  )
+}

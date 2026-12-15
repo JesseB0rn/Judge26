@@ -435,6 +435,8 @@ function deliberation(app, auth, categoryId) {
       event: eventId,
       format: 'judged',
       results_published_at: category.getString('results_published_at'),
+      // M13-14: the certificate thresholds (% of ranked teams for gold and silver).
+      certificates: certificateThresholds(category),
     },
     rounds: rounds.map((r) => ({
       id: r.id,
@@ -482,6 +484,46 @@ function validateAwards(category) {
   }
 }
 
+/** M13-14: the share of ranked teams (in %) that get a gold, then a silver certificate. */
+const DEFAULT_CERTIFICATES = { gold: 25, silver: 50 }
+
+/** M13-14: the category's certificate thresholds (`settings.certificates`), or the default. */
+function certificateThresholds(category) {
+  const settings = h2h().parseJson(category.getString('settings'), null)
+  const c = settings && settings.certificates
+  return c && Number.isFinite(c.gold) && Number.isFinite(c.silver) ? c : DEFAULT_CERTIFICATES
+}
+
+/** M13-14: gold, silver or bronze for a rank among `count` ranked teams (rule 9.3). */
+function certificateFor(rank, count, thresholds) {
+  const share = (rank / count) * 100
+  // The tolerance matches the web app's (modules/judged/lib.ts): 25 % of 4 is exactly rank 1.
+  if (share <= thresholds.gold + 1e-9) return 'gold'
+  if (share <= thresholds.silver + 1e-9) return 'silver'
+  return 'bronze'
+}
+
+/** M13-14: thresholds are whole percentages, gold below silver, silver at most 100. */
+function validateCertificates(category) {
+  const settings = h2h().parseJson(category.getString('settings'), null)
+  const c = settings && settings.certificates
+  if (c === undefined || c === null) return
+  const ok =
+    typeof c === 'object' &&
+    Number.isInteger(c.gold) &&
+    Number.isInteger(c.silver) &&
+    c.gold >= 1 &&
+    c.gold < c.silver &&
+    c.silver <= 100
+  if (!ok) {
+    fieldError(
+      'settings',
+      'invalid_certificates',
+      'Gold needs a smaller share than silver, both whole percentages up to 100.',
+    )
+  }
+}
+
 /** M13-16: a winner is a team of the category, for one of its awards. */
 function validateAwardDecision(app, record) {
   const category = findById(app, 'categories', record.getString('category'))
@@ -496,6 +538,10 @@ function validateAwardDecision(app, record) {
 }
 
 module.exports = {
+  DEFAULT_CERTIFICATES,
+  certificateThresholds,
+  certificateFor,
+  validateCertificates,
   awardsOf,
   validateAwards,
   validateAwardDecision,

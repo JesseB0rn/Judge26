@@ -387,3 +387,56 @@ describe('RoboSports game sheets (M12-17)', () => {
     expect(runs.wrapper.find('[data-kind=gamesheets]').exists()).toBe(false)
   })
 })
+
+describe('certificates (M13-14)', () => {
+  const judged: PrintData = {
+    ...DATA,
+    categories: [
+      {
+        id: 'rmj',
+        name: 'Future Innovators Junior',
+        code: 'FIJ',
+        format: 'judged',
+        certificates: {
+          thresholds: { gold: 25, silver: 50 },
+          teams: [
+            { team: 'b', rank: 1, certificate: 'gold' },
+            { team: 'a', rank: 2, certificate: 'silver' },
+          ],
+        },
+      },
+      {
+        id: 'rme',
+        name: 'RoboMission Elementary',
+        code: 'RME',
+        format: 'runs',
+        certificates: null,
+      },
+    ],
+  }
+
+  it('prints one certificate per ranked team, by rank', async () => {
+    mocked.getPrintData.mockResolvedValue(judged)
+    const { wrapper } = await mountPrint('?kind=certificates')
+    expect(pages(wrapper)).toEqual(['b', 'a'])
+    const first = wrapper.get('[data-page=certificate]')
+    expect(first.get('[data-certificate]').attributes('data-certificate')).toBe('gold')
+    expect(first.text()).toContain('Gold certificate')
+    expect(first.text()).toContain('Bravo')
+  })
+
+  it('says so before the ranking is published; not offered without a judged category', async () => {
+    mocked.getPrintData.mockResolvedValue({
+      ...judged,
+      categories: judged.categories.map((c) => ({ ...c, certificates: null })),
+    })
+    const { wrapper } = await mountPrint('?kind=certificates')
+    expect(pages(wrapper)).toEqual([])
+    expect(wrapper.text()).toContain('Certificates are printed once')
+
+    document.body.replaceChildren()
+    mocked.getPrintData.mockResolvedValue(DATA)
+    const runs = await mountPrint()
+    expect(runs.wrapper.find('[data-kind=certificates]').exists()).toBe(false)
+  })
+})

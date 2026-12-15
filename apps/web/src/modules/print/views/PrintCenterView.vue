@@ -10,6 +10,7 @@ import EventFrame from '@/modules/events/components/EventFrame.vue'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
 import QrCode from '@/shared/components/QrCode.vue'
 import { isPublicEvent, liveRankingUrl, liveTeamUrl } from '@/modules/live/lib'
+import CertificatePrint from '../components/CertificatePrint.vue'
 import GameSheetPrint from '../components/GameSheetPrint.vue'
 import ParkingLabel from '../components/ParkingLabel.vue'
 import { AppError, toAppError } from '@/shared/api/errors'
@@ -31,6 +32,7 @@ import {
 import {
   categoryOf,
   categoryPages,
+  certificatePages,
   dayLabel,
   filterTeams,
   gameSheetPages,
@@ -77,13 +79,23 @@ const teamQr = (team: PrintTeam) =>
   data.value && isPublicEvent(data.value.event.status)
     ? liveTeamUrl(liveHref.value, team.category, team.id)
     : ''
-const ALL_KINDS: PrintoutKind[] = ['parking', 'workplace', 'tables', 'gamesheets', 'custom', 'qr']
+const ALL_KINDS: PrintoutKind[] = [
+  'parking',
+  'workplace',
+  'tables',
+  'gamesheets',
+  'certificates',
+  'custom',
+  'qr',
+]
 /** The QR poster only while the event is public (M10-35); game sheets with head to head (M12-17). */
 const KINDS = computed(() =>
   ALL_KINDS.filter(
     (k) =>
       (k !== 'qr' || (data.value && isPublicEvent(data.value.event.status))) &&
-      (k !== 'gamesheets' || data.value?.categories.some((c) => c.head_to_head)),
+      (k !== 'gamesheets' || data.value?.categories.some((c) => c.head_to_head)) &&
+      // M13-14: certificates with a judged category (printable once its ranking is published).
+      (k !== 'certificates' || data.value?.categories.some((c) => c.format === 'judged')),
   ),
 )
 const router = useRouter()
@@ -130,6 +142,13 @@ const shownRound = computed(() => rounds.value.find((r) => r.id === round.value)
 const tables = computed(() =>
   data.value && shownRound.value ? tablePages(data.value, shownRound.value.id) : [],
 )
+/** M13-14: the certificates of the published judged rankings. */
+const certificates = computed(() =>
+  data.value && shownKind.value === 'certificates'
+    ? certificatePages(data.value, filter.value)
+    : [],
+)
+
 /** M12-17: the game sheets of the chosen head-to-head round. */
 const gameSheets = computed(() =>
   data.value && shownKind.value === 'gamesheets' && shownRound.value
@@ -147,6 +166,9 @@ const overviews = computed(() =>
 /** The records of the current printout: one page each. */
 const records = computed(() => {
   if (shownKind.value === 'qr') return [{ id: 'qr', label: t('print.kinds.qr') }]
+  if (shownKind.value === 'certificates') {
+    return certificates.value.map((p) => ({ id: p.team.id, label: p.team.name }))
+  }
   if (shownKind.value === 'gamesheets') {
     return gameSheets.value.map((p) => ({
       id: p.game,
@@ -176,6 +198,7 @@ const shownTeams = computed(() => teams.value.filter((team) => isIncluded(team.i
 const shownTables = computed(() => tables.value.filter((p) => isIncluded(p.table.id)))
 const shownOverviews = computed(() => overviews.value.filter((p) => isIncluded(p.round.id)))
 const shownGameSheets = computed(() => gameSheets.value.filter((p) => isIncluded(p.game)))
+const shownCertificates = computed(() => certificates.value.filter((p) => isIncluded(p.team.id)))
 
 const categoryLabel = (id: string) => {
   const c = data.value ? categoryOf(data.value, id) : undefined
@@ -463,7 +486,9 @@ async function removeTemplate() {
                 ? t('print.noTables')
                 : shownKind === 'gamesheets'
                   ? t('print.gameSheet.none')
-                  : t('print.noTeams')
+                  : shownKind === 'certificates'
+                    ? t('print.certificate.none')
+                    : t('print.noTeams')
           }}
         </p>
       </template>
@@ -515,6 +540,23 @@ async function removeTemplate() {
             :category="categoryOf(data, team.category)"
             :event="data.event.name"
             :qr="teamQr(team)"
+          />
+        </section>
+      </template>
+
+      <template v-else-if="shownKind === 'certificates'">
+        <section
+          v-for="page in shownCertificates"
+          :key="page.team.id"
+          class="print-page"
+          data-page="certificate"
+          :data-record="page.team.id"
+        >
+          <CertificatePrint
+            :page="page"
+            :event="data.event.name"
+            :season="data.event.season"
+            :category="categoryLabel(page.team.category)"
           />
         </section>
       </template>

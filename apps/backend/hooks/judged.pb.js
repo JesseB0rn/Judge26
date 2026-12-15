@@ -14,7 +14,10 @@ onRecordValidate((e) => {
 
 // M13-16: special awards. The category's list, and the winners head judges decide on.
 onRecordValidate((e) => {
-  require(`${__hooks}/lib/judged.js`).validateAwards(e.record)
+  const judged = require(`${__hooks}/lib/judged.js`)
+  judged.validateAwards(e.record)
+  // M13-14: certificate thresholds.
+  judged.validateCertificates(e.record)
   e.next()
 }, 'categories')
 

@@ -8,7 +8,8 @@
     "tables": "Assegnazioni dei tavoli",
     "custom": "Modello personalizzato",
     "qr": "Manifesto con codice QR",
-    "gamesheets": "Fogli di punteggio (giochi)"
+    "gamesheets": "Fogli di punteggio (giochi)",
+    "certificates": "Certificati"
   },
   "category": "Categoria",
   "day": "Giorno",
@@ -98,5 +99,16 @@
     "referee": "Giudice",
     "signature": "Firma",
     "none": "Nessun gioco testa a testa in questo turno."
+  },
+  "certificate": {
+    "title": {
+      "gold": "Certificato d’oro",
+      "silver": "Certificato d’argento",
+      "bronze": "Certificato di bronzo"
+    },
+    "awardedTo": "conferito a",
+    "headJudge": "Giudice capo",
+    "organizer": "Organizzatore",
+    "none": "I certificati si stampano quando la classifica ufficiale di una categoria valutata è pubblicata."
   }
 }

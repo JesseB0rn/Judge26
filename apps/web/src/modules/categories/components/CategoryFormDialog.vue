@@ -2,7 +2,7 @@
 import { t } from '@/i18n'
 import { reactive, ref, watch } from 'vue'
 import { PlusIcon, XIcon } from '@lucide/vue'
-import { awardsToSave } from '@/modules/judged/lib'
+import { awardsToSave, DEFAULT_CERTIFICATES } from '@/modules/judged/lib'
 import { fromDateTimeLocal, toDateTimeLocal } from '@/shared/format'
 import { Button } from '@/components/ui/button'
 import {
@@ -45,6 +45,12 @@ const form = reactive<CategoryInput>(empty())
 const dueLocal = ref('')
 /** M13-16: the special awards being edited; new rows have no key yet. */
 const awardRows = ref<{ key: string; name: string }[]>([])
+/** M13-14: % of ranked teams that get a gold, then a silver certificate. */
+const certificates = reactive({ ...DEFAULT_CERTIFICATES })
+const storedSettings = (): Record<string, unknown> => {
+  const s = props.category?.settings
+  return s && typeof s === 'object' && !Array.isArray(s) ? (s as Record<string, unknown>) : {}
+}
 
 const { run, pending, error, fieldErrors, reset } = useSubmit(async () => {
   // M13-10: the due date of the report and video, entered in local time.
@@ -53,6 +59,9 @@ const { run, pending, error, fieldErrors, reset } = useSubmit(async () => {
     documents_due: dueLocal.value ? fromDateTimeLocal(dueLocal.value) : '',
     // M13-16: only judged categories have special awards.
     awards: form.format === 'judged' ? awardsToSave(awardRows.value) : [],
+    ...(form.format === 'judged'
+      ? { settings: { ...storedSettings(), certificates: { ...certificates } } }
+      : {}),
   }
   const saved = props.category
     ? await updateCategory(props.category.id, data)
@@ -84,6 +93,8 @@ watch(open, (isOpen) => {
   )
   dueLocal.value = toDateTimeLocal(form.documents_due)
   awardRows.value = (c?.awards ?? []).map((a) => ({ ...a }))
+  const stored = storedSettings().certificates as { gold?: number; silver?: number } | undefined
+  Object.assign(certificates, DEFAULT_CERTIFICATES, stored ?? {})
 })
 </script>
 
@@ -140,6 +151,39 @@ watch(open, (isOpen) => {
           >
             <Input :id="id" v-model="dueLocal" type="datetime-local" data-testid="documents-due" />
           </FormField>
+          <div v-if="form.format === 'judged'" class="grid grid-cols-2 gap-3">
+            <FormField
+              v-slot="{ id }"
+              :label="t('judged.certificates.gold')"
+              name="settings"
+              :errors="fieldErrors"
+              :description="t('judged.certificates.goldHint')"
+            >
+              <Input
+                :id="id"
+                v-model.number="certificates.gold"
+                type="number"
+                min="1"
+                max="99"
+                data-testid="certificate-gold"
+              />
+            </FormField>
+            <FormField
+              v-slot="{ id }"
+              :label="t('judged.certificates.silver')"
+              name="settings_silver"
+              :description="t('judged.certificates.silverHint')"
+            >
+              <Input
+                :id="id"
+                v-model.number="certificates.silver"
+                type="number"
+                min="2"
+                max="100"
+                data-testid="certificate-silver"
+              />
+            </FormField>
+          </div>
           <FormField
             v-if="form.format === 'judged'"
             :label="t('judged.awards.list')"

@@ -214,5 +214,6 @@
   "invalid_award": "Nominiere für einen Preis dieser Kategorie.",
   "invalid_awards": "Prüfe die Preisliste: Jeder Preis braucht einen Namen, und jeder Name darf nur einmal vorkommen.",
   "no_ties": "Keine Teams teilen sich einen Rang in der Tabelle.",
-  "not_enough_teams": "Eine Runde im Schweizer System braucht mindestens zwei Teams."
+  "not_enough_teams": "Eine Runde im Schweizer System braucht mindestens zwei Teams.",
+  "invalid_certificates": "Gold braucht einen kleineren Anteil als Silber, beides ganze Prozente bis 100."
 }

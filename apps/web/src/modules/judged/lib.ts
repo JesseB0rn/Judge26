@@ -80,7 +80,7 @@ export function rankedTeams(data: DeliberationPayload): {
         team,
         rank,
         total: entry?.values[0] ?? null,
-        certificate: rank && ranked ? certificate(rank, ranked) : null,
+        certificate: rank && ranked ? certificate(rank, ranked, data.category.certificates) : null,
       }
     })
     .sort(

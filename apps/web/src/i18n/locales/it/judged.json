@@ -139,5 +139,11 @@
     "add": "Aggiungi premio",
     "namePlaceholder": "Nome del premio",
     "remove": "Rimuovi {name}"
+  },
+  "certificates": {
+    "gold": "Certificato d’oro (migliori %)",
+    "goldHint": "Quota delle squadre classificate, dall’alto.",
+    "silver": "Certificato d’argento (fino al %)",
+    "silverHint": "Squadre dopo l’oro fino a questa quota; le altre ricevono il bronzo (regola 9.3)."
   }
 }

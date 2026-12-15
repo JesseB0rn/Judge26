@@ -214,5 +214,6 @@
   "invalid_award": "Nomina per un premio di questa categoria.",
   "invalid_awards": "Controlla l’elenco dei premi: ogni premio ha bisogno di un nome e ogni nome può comparire una sola volta.",
   "no_ties": "Nessuna squadra condivide un posto in classifica.",
-  "not_enough_teams": "Un turno con il sistema svizzero richiede almeno due squadre."
+  "not_enough_teams": "Un turno con il sistema svizzero richiede almeno due squadre.",
+  "invalid_certificates": "L’oro richiede una quota inferiore all’argento, entrambi percentuali intere fino a 100."
 }

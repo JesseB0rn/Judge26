@@ -22,6 +22,11 @@ export interface PrintData {
     code: string
     /** M12-17: absent before M12. */
     format?: 'runs' | 'head_to_head' | 'judged'
+    /** M13-14: certificates from the published official ranking of a judged category. */
+    certificates?: {
+      thresholds: { gold: number; silver: number }
+      teams: { team: string; rank: number; certificate: 'gold' | 'silver' | 'bronze' }[]
+    } | null
     /** M12-17: what a printed game sheet asks for, for head-to-head categories. */
     head_to_head?: {
       matches: number
@@ -71,7 +76,8 @@ export type PrintTable = PrintData['tables'][number]
 export type PrintRound = PrintData['rounds'][number]
 
 /** The printouts of the print center (M10-32 – M10-35); custom: the event's own template. */
-export type PrintoutKind = 'parking' | 'workplace' | 'tables' | 'gamesheets' | 'custom' | 'qr'
+export type PrintoutKind =
+  'parking' | 'workplace' | 'tables' | 'gamesheets' | 'certificates' | 'custom' | 'qr'
 
 /** What a table assignment page lists (M10-34). */
 export type TableVariant = 'teams' | 'judges' | 'both'

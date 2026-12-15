@@ -136,6 +136,21 @@ own age group's sheet, with one ranking (the sheets are built to be comparable: 
 - The category's age limits stay the manager's choice: a mixed category needs limits wide enough
   for all its teams.
 
+## Certificates (M13-14)
+
+Rule 9.3: every team gets a gold, silver or bronze certificate by its points. A team's
+certificate follows its place among the ranked teams: rank ÷ ranked teams × 100 at most the gold
+share gives gold, at most the silver share silver, the rest bronze. The shares are the
+category's `settings.certificates` (`{ gold, silver }`, whole percentages, gold below silver,
+silver at most 100: `invalid_certificates`), 25 and 50 by default, set in the category form.
+Server and app use the same rule.
+
+- The deliberation tab and its export show each team's certificate from the live ranking.
+- The print center's _Certificates_ print one A4 page per ranked team, by rank, from the
+  published official ranking only (before publication the print data has `certificates: null`
+  and the page says so). Each page names the event, the certificate, the team, its organization
+  and category, with signature lines for the head judge and the organizer.
+
 ## Special awards (M13-16)
 
 Rule 9.2: awards the judges decide independently of the ranking.
@@ -180,5 +195,4 @@ comments are never public.
 
 ## Not yet built
 
-- M13-14 partly: certificates are not printed, and the thresholds are fixed.
 - Head judges cannot publish the official ranking themselves; event managers do (M6-10).

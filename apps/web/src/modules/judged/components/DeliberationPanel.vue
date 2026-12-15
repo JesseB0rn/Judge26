@@ -58,7 +58,9 @@ const correctionRound = computed(() => props.data.rounds.find((r) => !r.visits))
 
 const certificateOf = (team: DeliberationTeam): Certificate | null => {
   const rank = entries.value.get(team.id)?.rank
-  return rank && rankedCount.value ? certificate(rank, rankedCount.value) : null
+  return rank && rankedCount.value
+    ? certificate(rank, rankedCount.value, props.data.category.certificates)
+    : null
 }
 const CERTIFICATE_CLASS: Record<Certificate, string> = {
   gold: 'border-amber-400 bg-amber-100 text-amber-950 dark:bg-amber-950 dark:text-amber-100',

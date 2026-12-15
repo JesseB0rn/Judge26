@@ -113,6 +113,9 @@ function printData(app, auth, eventId) {
         name: c.getString('name'),
         code: c.getString('code'),
         format: h2h.formatOf(c),
+        // M13-14: certificates (gold, silver, bronze) from the published official ranking of a
+        // judged category; null before publication.
+        certificates: certificatesOf(app, c),
         // M12-17: what a printed game sheet asks for: the matches and the ball kinds.
         head_to_head: config
           ? {
@@ -201,6 +204,33 @@ function setTemplate(e, eventId, content) {
     ip: audit.requestIp(e),
   })
   return { template: content }
+}
+
+/**
+ * M13-14: each ranked team's certificate from the category's published official ranking (rule
+ * 9.3), with the thresholds; null for other categories or before the ranking is published.
+ */
+function certificatesOf(app, category) {
+  const judged = require(`${__hooks}/lib/judged.js`)
+  if (!judged.isJudged(category) || !category.getString('results_published_at')) return null
+  const id = category.getString('published_snapshot')
+  if (!id) return null
+  let result
+  try {
+    result = JSON.parse(app.findRecordById('ranking_snapshots', id).getString('result'))
+  } catch (_) {
+    return null
+  }
+  const ranked = ((result && result.entries) || []).filter((e) => e.rank !== null)
+  const thresholds = judged.certificateThresholds(category)
+  return {
+    thresholds,
+    teams: ranked.map((e) => ({
+      team: e.team,
+      rank: e.rank,
+      certificate: judged.certificateFor(e.rank, ranked.length, thresholds),
+    })),
+  }
 }
 
 module.exports = { printData, canPrint, setTemplate, MAX_TEMPLATE }

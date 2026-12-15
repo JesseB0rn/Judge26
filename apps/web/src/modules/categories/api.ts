@@ -22,6 +22,8 @@ export type CategoryInput = Pick<
   format?: CategoryFormat
   documents_due?: string
   awards?: { key: string; name: string }[]
+  /** M13-14: other keys of the stored settings are kept by the form. */
+  settings?: Record<string, unknown> | null
 }
 
 const categories = () => pb.collection<CategoryRecord>('categories')

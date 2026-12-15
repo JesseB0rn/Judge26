@@ -139,5 +139,11 @@
     "add": "Add award",
     "namePlaceholder": "Award name",
     "remove": "Remove {name}"
+  },
+  "certificates": {
+    "gold": "Gold certificate (best %)",
+    "goldHint": "Share of the ranked teams, from the top.",
+    "silver": "Silver certificate (up to %)",
+    "silverHint": "Teams after gold up to this share; the rest get bronze (rule 9.3)."
   }
 }
