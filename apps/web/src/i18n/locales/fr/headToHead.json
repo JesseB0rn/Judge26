@@ -151,7 +151,12 @@
     "sizeHint": "Tête de série 1 contre la dernière, 2 contre l’avant-dernière, …",
     "summaryKnockout": "{games} parties en {slots} créneaux sur {tables}.",
     "tiebreak": "Départage",
-    "tiebreakHint": "Pour les équipes encore à égalité après les infractions et le score des balles (règle 7.9.3) : chaque paire au même rang joue des matchs supplémentaires jusqu’à ce qu’une équipe en ait gagné deux de plus. Cela ne donne aucun point ; cela ne fait que les départager."
+    "tiebreakHint": "Pour les équipes encore à égalité après les infractions et le score des balles (règle 7.9.3) : chaque paire au même rang joue des matchs supplémentaires jusqu’à ce qu’une équipe en ait gagné deux de plus. Cela ne donne aucun point ; cela ne fait que les départager.",
+    "swiss": "Système suisse",
+    "swissHint": "Une ronde au système suisse (règle 6.3) : des équipes de niveau proche se rencontrent, jamais deux fois tant qu’un autre appariement est possible. Chaque ronde suivante est générée une fois le classement définitif. Avec un nombre impair d’équipes, l’équipe la moins bien classée sans exemption ne joue pas (pas de jeu, pas de points).",
+    "swissSeedHint": "Ordonne les équipes de la première ronde au hasard.",
+    "bye": "Exemptée : {team}.",
+    "rematches": "Aucun appariement sans revanche | 1 paire se rencontre à nouveau : aucun autre appariement n’est possible. | {n} paires se rencontrent à nouveau : aucun autre appariement n’est possible."
   },
   "grid": {
     "title": "Grille des résultats",

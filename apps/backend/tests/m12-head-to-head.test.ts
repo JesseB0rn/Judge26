@@ -474,6 +474,74 @@ describe('M12 RoboSports head to head', () => {
     expect(category.format).toBe('head_to_head')
   })
 
+  it('M12-21: Swiss rounds pair from the standings without rematches while possible', async () => {
+    const ctx = await setup(5, 2)
+    type Preview = {
+      kind: string
+      byes: string[]
+      rematches: number
+      games: { team: { id: string }; opponent: { id: string } }[]
+    }
+    const swiss = (round: RecordModel, body: Record<string, unknown> = {}) =>
+      ctx.manager.pb.send<Preview>(`/api/rounds/${round.id}/pairing`, {
+        method: 'POST',
+        body: { kind: 'swiss', seed: 5, ...body },
+      })
+    const met = new Set<string>()
+    const key = (a: string, b: string) => [a, b].sort().join('|')
+    const byes: string[] = []
+    let round = ctx.round
+    for (let n = 1; n <= 4; n++) {
+      if (n > 1) {
+        round = await ctx.manager.pb.collection('rounds').create({
+          category: ctx.category.id,
+          key: `S${n}`,
+          name: `Swiss ${n}`,
+          position: n,
+          check_mode: 'off',
+        })
+      }
+      const generated = await swiss(round)
+      expect(generated.kind).toBe('swiss')
+      expect(generated.games).toHaveLength(2)
+      expect(generated.rematches).toBe(0)
+      // Five teams: one bye per round, never twice for the same team.
+      expect(generated.byes).toHaveLength(1)
+      expect(byes).not.toContain(generated.byes[0])
+      byes.push(generated.byes[0]!)
+      for (const g of generated.games) {
+        expect(met.has(key(g.team.id, g.opponent.id))).toBe(false)
+        met.add(key(g.team.id, g.opponent.id))
+      }
+      const games = await ctx.manager.pb
+        .collection('games')
+        .getFullList({ filter: `round="${round.id}"` })
+      if (n === 1) {
+        // Later rounds wait for final standings.
+        const next = await ctx.manager.pb.collection('rounds').create({
+          category: ctx.category.id,
+          key: 'SX',
+          name: 'Too early',
+          position: 9,
+          check_mode: 'off',
+        })
+        await play(ctx, games[0]!.id, { checks: CHECKED, matches: [A_WINS, TIE, TIE] })
+        await expectError(swiss(next), 400, 'not_final')
+        await ctx.manager.pb.collection('rounds').delete(next.id)
+        await play(ctx, games[1]!.id, { checks: CHECKED, matches: [A_WINS, TIE, TIE] })
+      } else {
+        for (const g of games) {
+          await play(ctx, g.id, { checks: CHECKED, matches: [A_WINS, TIE, TIE] })
+        }
+      }
+    }
+    // Swiss games count for the standings like any round.
+    const { result } = await ctx.manager.pb.send<{
+      result: { entries: { played: number }[] }
+    }>(`/api/categories/${ctx.category.id}/standings`, {})
+    expect(result.entries.map((e) => e.played).reduce((x, y) => x + y, 0)).toBe(16)
+  })
+
   it('M12-19: tie-break games for teams still equal order them without points', async () => {
     const ctx = await setup(2, 1)
     await generate(ctx, { seed: 3 })

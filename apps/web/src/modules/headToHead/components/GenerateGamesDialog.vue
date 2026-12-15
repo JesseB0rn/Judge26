@@ -35,7 +35,7 @@ const props = defineProps<{
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ generated: [] }>()
 
-const kind = ref<'round_robin' | 'knockout' | 'tiebreak'>('round_robin')
+const kind = ref<'round_robin' | 'knockout' | 'tiebreak' | 'swiss'>('round_robin')
 /** Knock-out: the number of places from the standings, or the round whose winners follow. */
 const size = ref(4)
 const fromRound = ref('')
@@ -55,7 +55,8 @@ const preview = ref<PairingPreview>()
 watch(open, (isOpen) => {
   if (!isOpen) return
   const stored = props.round.pairing?.kind
-  kind.value = stored === 'knockout' || stored === 'tiebreak' ? stored : 'round_robin'
+  kind.value =
+    stored === 'knockout' || stored === 'tiebreak' || stored === 'swiss' ? stored : 'round_robin'
   size.value = props.round.pairing?.size ?? sizes.value[sizes.value.length - 1] ?? 2
   fromRound.value = props.round.pairing?.from_round ?? ''
   gamesPerTeam.value = props.round.pairing?.games_per_team ?? Math.max(1, props.teamCount - 1)
@@ -67,19 +68,22 @@ watch(open, (isOpen) => {
 })
 
 const body = () =>
-  kind.value === 'tiebreak'
-    ? // M12-19: every pair of teams that share a rank in the standings.
-      { kind: 'tiebreak' as const }
-    : kind.value === 'knockout'
-      ? {
-          kind: 'knockout' as const,
-          ...(fromRound.value ? { from_round: fromRound.value } : { size: size.value }),
-        }
-      : {
-          games_per_team: gamesPerTeam.value,
-          rest: rest.value,
-          ...(seed.value === '' ? {} : { seed: Number(seed.value) }),
-        }
+  kind.value === 'swiss'
+    ? // M12-21: one Swiss round from the standings; the seed orders the first round.
+      { kind: 'swiss' as const, ...(seed.value === '' ? {} : { seed: Number(seed.value) }) }
+    : kind.value === 'tiebreak'
+      ? // M12-19: every pair of teams that share a rank in the standings.
+        { kind: 'tiebreak' as const }
+      : kind.value === 'knockout'
+        ? {
+            kind: 'knockout' as const,
+            ...(fromRound.value ? { from_round: fromRound.value } : { size: size.value }),
+          }
+        : {
+            games_per_team: gamesPerTeam.value,
+            rest: rest.value,
+            ...(seed.value === '' ? {} : { seed: Number(seed.value) }),
+          }
 
 const previewRun = useSubmit(async () => {
   preview.value = await generatePairing(props.round.id, { ...body(), dry_run: true })
@@ -127,13 +131,35 @@ const slots = computed(() => {
               <NativeSelectOption value="knockout">{{
                 t('headToHead.generate.knockout')
               }}</NativeSelectOption>
+              <NativeSelectOption value="swiss">{{
+                t('headToHead.generate.swiss')
+              }}</NativeSelectOption>
               <NativeSelectOption value="tiebreak">{{
                 t('headToHead.generate.tiebreak')
               }}</NativeSelectOption>
             </NativeSelect>
           </label>
+          <div v-if="kind === 'swiss'" class="flex flex-col gap-3" data-testid="swiss-options">
+            <p class="text-sm text-muted-foreground">{{ t('headToHead.generate.swissHint') }}</p>
+            <FormField
+              v-slot="{ id }"
+              :label="t('headToHead.generate.seed')"
+              name="seed"
+              :errors="previewRun.fieldErrors.value"
+              :description="t('headToHead.generate.swissSeedHint')"
+            >
+              <Input
+                :id="id"
+                v-model.number="seed"
+                type="number"
+                min="0"
+                class="w-40"
+                @update:model-value="preview = undefined"
+              />
+            </FormField>
+          </div>
           <p
-            v-if="kind === 'tiebreak'"
+            v-else-if="kind === 'tiebreak'"
             class="text-sm text-muted-foreground"
             data-testid="tiebreak-hint"
           >
@@ -230,7 +256,7 @@ const slots = computed(() => {
         <p class="text-sm">
           {{
             t(
-              kind === 'knockout' || kind === 'tiebreak'
+              kind !== 'round_robin'
                 ? 'headToHead.generate.summaryKnockout'
                 : 'headToHead.generate.summary',
               {
@@ -240,6 +266,18 @@ const slots = computed(() => {
               },
             )
           }}
+        </p>
+        <p
+          v-if="preview.kind === 'swiss' && (preview.bye_teams?.length || preview.rematches)"
+          class="text-sm text-muted-foreground"
+          data-testid="swiss-notes"
+        >
+          <template v-if="preview.bye_teams?.length">{{
+            t('headToHead.generate.bye', { team: preview.bye_teams[0]!.name })
+          }}</template>
+          <template v-if="preview.rematches">
+            {{ t('headToHead.generate.rematches', preview.rematches) }}</template
+          >
         </p>
         <ol class="flex flex-col gap-1 text-sm">
           <li v-for="[slot, games] in slots" :key="slot" class="flex flex-wrap gap-x-4">

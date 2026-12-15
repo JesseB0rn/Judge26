@@ -151,7 +151,12 @@
     "sizeHint": "Gesetzt 1 gegen den Letzten, 2 gegen den Zweitletzten, …",
     "summaryKnockout": "{games} Spiele in {slots} Zeitfenstern auf {tables}.",
     "tiebreak": "Stichspiel",
-    "tiebreakHint": "Für Teams, die nach Regelverstössen und Ballwert noch gleich sind (Regel 7.9.3): Jedes Paar mit gleichem Rang spielt zusätzliche Matches, bis ein Team zwei mehr gewonnen hat. Es gibt keine Punkte; es ordnet nur die Teams."
+    "tiebreakHint": "Für Teams, die nach Regelverstössen und Ballwert noch gleich sind (Regel 7.9.3): Jedes Paar mit gleichem Rang spielt zusätzliche Matches, bis ein Team zwei mehr gewonnen hat. Es gibt keine Punkte; es ordnet nur die Teams.",
+    "swiss": "Schweizer System",
+    "swissHint": "Eine Runde im Schweizer System (Regel 6.3): Teams mit ähnlichem Stand treffen aufeinander, nie zweimal, solange eine andere Paarung möglich ist. Jede weitere Runde wird erstellt, sobald die Tabelle definitiv ist. Bei ungerader Anzahl setzt das tiefstplatzierte Team ohne Freilos aus (kein Spiel, keine Punkte).",
+    "swissSeedHint": "Ordnet die Teams der ersten Runde zufällig.",
+    "bye": "Freilos: {team}.",
+    "rematches": "Keine Paarung ohne Wiederholung | 1 Paarung wiederholt sich: Keine andere ist möglich. | {n} Paarungen wiederholen sich: Keine andere ist möglich."
   },
   "grid": {
     "title": "Resultattabelle",

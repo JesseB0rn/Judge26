@@ -28,4 +28,6 @@ export type {
   Rotation,
 } from './pairing'
 export { planVisits, visitConflict } from './visits'
+export { swissPairs } from './swiss'
+export type { SwissOptions, SwissResult } from './swiss'
 export type { Visit, VisitGroup, VisitOptions, VisitPlan, VisitTeam } from './visits'

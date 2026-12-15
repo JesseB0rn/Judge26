@@ -151,7 +151,12 @@
     "sizeHint": "Seeded 1 against the last, 2 against the second last, …",
     "summaryKnockout": "{games} games in {slots} time slots on {tables}.",
     "tiebreak": "Tie-break",
-    "tiebreakHint": "For teams still equal after violations and ball score (rule 7.9.3): every pair of teams that share a rank plays additional matches until one has won two more. It gives no points; it only orders them."
+    "tiebreakHint": "For teams still equal after violations and ball score (rule 7.9.3): every pair of teams that share a rank plays additional matches until one has won two more. It gives no points; it only orders them.",
+    "swiss": "Swiss system",
+    "swissHint": "One Swiss round (rule 6.3): teams of similar standing meet, never twice while another pairing is possible. Each further round is generated once the standings are final. With an odd number of teams, the lowest-ranked team without a bye sits out (no game, no points).",
+    "swissSeedHint": "Orders the teams of the first Swiss round at random.",
+    "bye": "Bye: {team}.",
+    "rematches": "No pairing without a rematch | 1 pair meets again: no other pairing is possible. | {n} pairs meet again: no other pairing is possible."
   },
   "grid": {
     "title": "Results grid",

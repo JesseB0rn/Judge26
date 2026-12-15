@@ -31,7 +31,7 @@ export function getStandings(categoryId: string) {
 
 export interface PairingRequest {
   /** M12-18: a knock-out round from the standings (`size`) or a previous round (`from_round`). */
-  kind?: 'round_robin' | 'knockout' | 'tiebreak'
+  kind?: 'round_robin' | 'knockout' | 'tiebreak' | 'swiss'
   size?: number
   from_round?: string
   seed?: number
@@ -43,7 +43,7 @@ export interface PairingRequest {
 
 export interface PairingPreview {
   dry_run: boolean
-  kind?: 'round_robin' | 'knockout' | 'tiebreak'
+  kind?: 'round_robin' | 'knockout' | 'tiebreak' | 'swiss'
   seed: number | null
   games_per_team: number
   rest: number
@@ -52,6 +52,10 @@ export interface PairingPreview {
   rotations: number
   slots: number
   byes: string[]
+  /** M12-21: Swiss pairs that meet again because no other pairing was possible. */
+  rematches?: number
+  /** M12-21: the team with the Swiss bye, with its name. */
+  bye_teams?: { id: string; name: string }[]
   games: {
     team: { id: string; name: string }
     opponent: { id: string; name: string }

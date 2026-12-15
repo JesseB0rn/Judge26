@@ -151,7 +151,12 @@
     "sizeHint": "Testa di serie 1 contro l’ultima, 2 contro la penultima, …",
     "summaryKnockout": "{games} partite in {slots} fasce su {tables}.",
     "tiebreak": "Spareggio",
-    "tiebreakHint": "Per le squadre ancora pari dopo infrazioni e punteggio palline (regola 7.9.3): ogni coppia allo stesso posto gioca match supplementari finché una squadra ne ha vinti due in più. Non dà punti; serve solo a ordinarle."
+    "tiebreakHint": "Per le squadre ancora pari dopo infrazioni e punteggio palline (regola 7.9.3): ogni coppia allo stesso posto gioca match supplementari finché una squadra ne ha vinti due in più. Non dà punti; serve solo a ordinarle.",
+    "swiss": "Sistema svizzero",
+    "swissHint": "Un turno con il sistema svizzero (regola 6.3): si affrontano squadre con una classifica simile, mai due volte finché è possibile un altro abbinamento. Ogni turno successivo si genera quando la classifica è definitiva. Con un numero dispari di squadre, la squadra peggio classificata senza riposo resta ferma (nessun gioco, nessun punto).",
+    "swissSeedHint": "Ordina a caso le squadre del primo turno.",
+    "bye": "Riposo: {team}.",
+    "rematches": "Nessun abbinamento senza rivincita | 1 coppia si affronta di nuovo: nessun altro abbinamento è possibile. | {n} coppie si affrontano di nuovo: nessun altro abbinamento è possibile."
   },
   "grid": {
     "title": "Tabella dei risultati",

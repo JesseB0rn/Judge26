@@ -181,6 +181,14 @@ board after the event is created.
   the match result. Both teams confirm at the end.
 - **Standings:** rank, team, played, W / T / L, points, violations, opponents' ball score; an
   expandable row per team with its games; a results grid of all pairings.
+- **Swiss system (M12-21, rule 6.3):** for large fields, instead of a round robin, each round can
+  be a Swiss round (_Generate games_, kind _Swiss system_). The first one pairs a seeded random
+  order; each later one waits for final standings (`not_final`, unless `force`) and pairs from
+  the top: each team meets the best-ranked team it has not played (backtracking, within a
+  search budget, so no pair meets twice while another pairing exists; otherwise the fewest
+  rematches, reported as `rematches`). With an odd number of teams the lowest-ranked team
+  without a bye sits out: no game and no points (_assumed_; the rules say nothing about byes).
+  Swiss games count for the standings like round-robin games.
 - **Tie-break (M12-19, rule 7.9.3):** teams still equal after points, violations and the
   opponents' ball score can play additional matches. _Generate games_ of a new round with the
   kind _Tie-break_ pairs every two teams that share a rank (`no_ties` when none do; `not_final`

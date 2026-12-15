@@ -240,7 +240,7 @@ export interface RoundPairing {
   slots: number
   generated_at?: string
   /** M12-18: knock-out rounds do not count for the standings. M13-07: judged visits. */
-  kind?: 'round_robin' | 'knockout' | 'tiebreak' | 'visits'
+  kind?: 'round_robin' | 'knockout' | 'tiebreak' | 'swiss' | 'visits'
   /** M13-07: visits per team, and sessions in which a judging group waits. */
   visits_per_team?: number
   gaps?: { table: string; name: string; session: number }[]

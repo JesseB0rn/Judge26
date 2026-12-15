@@ -301,6 +301,37 @@ function generateRound(app, auth, roundId, body) {
   const m = engine()
   const names = {}
   teams.forEach((t) => (names[t.id] = t.getString('name')))
+  if (body.kind === 'swiss') {
+    // M12-21: a Swiss round, paired from the standings without rematches where possible.
+    const swiss = swissPairing(app, category, round, teams, seed, body)
+    const games = swiss.pairs.map((pair, i) => ({
+      team: { id: pair.a, name: names[pair.a] },
+      opponent: { id: pair.b, name: names[pair.b] },
+      table: {
+        id: tables[i % tables.length].id,
+        name: tables[i % tables.length].getString('name'),
+      },
+      sequence: Math.floor(i / tables.length) + 1,
+      rotation: 1,
+    }))
+    const summary = {
+      kind: 'swiss',
+      seed,
+      games_per_team: 1,
+      rest: 0,
+      tables: tables.map((t) => t.id),
+      teams: teams.length,
+      rotations: 1,
+      slots: Math.ceil(games.length / tables.length),
+      byes: swiss.bye ? [swiss.bye] : [],
+      bye_teams: swiss.bye ? [{ id: swiss.bye, name: names[swiss.bye] }] : [],
+      rematches: swiss.rematches.length,
+    }
+    if (body.dry_run) return { ...summary, games, dry_run: true }
+    replaceGames(app, round, games, summary)
+    auditPairing(app, auth, round, eventId, games.length)
+    return { ...summary, games, dry_run: false }
+  }
   if (body.kind === 'tiebreak') {
     // M12-19: additional matches for teams still equal after rule 7.9.2.
     const pairs = tiebreakPairs(app, category, body)
@@ -475,6 +506,38 @@ function evaluate(category, round, values, mode, options) {
     mode,
     Object.assign({}, options || {}, { knockout: isKnockout(round) }),
   )
+}
+
+/**
+ * M12-21: the pairs of a Swiss round. The first Swiss round, before any game counts, pairs a
+ * seeded random order; later ones follow the standings and need them final (unless `force`).
+ * Games of every other standings round count as played; earlier Swiss byes are remembered.
+ */
+function swissPairing(app, category, round, teams, seed, body) {
+  const m = engine()
+  const { result, inputs } = standings(app, category)
+  const started = inputs.games.some((g) => g.status === 'finalized')
+  if (started && !body.force && result.entries.some((e) => e.provisional)) {
+    badRequestError('not_final', 'The standings are provisional: some games are not final yet.')
+  }
+  const ids = teams.map((t) => t.id)
+  const ranked = started
+    ? result.entries.map((e) => e.team).filter((id) => ids.indexOf(id) !== -1)
+    : m.shuffle(ids, seed)
+  const played = []
+  const byes = []
+  standingsRounds(app, category.id).forEach((r) => {
+    if (r.id === round.id || isTiebreak(r)) return
+    app
+      .findRecordsByFilter('games', 'round = {:r} && opponent != ""', '', 0, 0, { r: r.id })
+      .forEach((g) => played.push({ a: g.getString('team'), b: g.getString('opponent') }))
+    const pairing = parseJson(r.getString('pairing'), null)
+    if (pairing && pairing.kind === 'swiss') (pairing.byes || []).forEach((t) => byes.push(t))
+  })
+  if (ranked.length < 2) {
+    badRequestError('not_enough_teams', 'A Swiss round needs at least two teams.')
+  }
+  return m.swissPairs(ranked, { played, byes })
 }
 
 /**

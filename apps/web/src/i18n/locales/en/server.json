@@ -213,5 +213,6 @@
   "invalid_kind": "This file does not fit the kind of document (report: PDF; video: .mp4, .mov, .webm, .avi).",
   "invalid_award": "Nominate for an award of this category.",
   "invalid_awards": "Check the award list: each award needs a name, and a name can only be listed once.",
-  "no_ties": "No teams share a rank in the standings."
+  "no_ties": "No teams share a rank in the standings.",
+  "not_enough_teams": "A Swiss round needs at least two teams."
 }

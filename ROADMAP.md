@@ -154,9 +154,9 @@ M12-13, M12-14 (first playable tournament) → the rest.
 
 ### Status (2026-12-15)
 
-| Done            | Open        |
-| --------------- | ----------- |
-| M12-01 – M12-20 | M12-21 (P3) |
+| Done            |
+| --------------- |
+| M12-01 – M12-21 |
 
 Tests: M12-T01 – M12-T20 and M12-T22 pass (engine tests, `apps/backend/tests/m12-head-to-head.test.ts`
 covering the generated 4-team round robin to published standings, and the web sheet tests).
