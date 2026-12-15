@@ -1,0 +1,159 @@
+# M12 – RoboSports head to head
+
+Refines roadmap milestone M12 ([ROADMAP.md §4](../../ROADMAP.md#4-m12--robosports-head-to-head)).
+Source: WRO 2026 RoboSports Category, Double Tennis General Rules (version of 15 January 2026),
+§5 – §7 and the table of decisive cases (§12). Rule numbers below refer to that document.
+
+**Status:** M12-01 – M12-03 built (`packages/match-engine`). The data model and screens below
+are the agreed design for M12-04 onward, not built yet.
+
+## The game in brief
+
+| Rules                                                                                                 | In the app                                                                  |
+| ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Two teams, two robots each, one field; each team on its own half (§5)                                 | A **game** with two teams, `a` and `b` (`a` is the team, `b` the opponent)  |
+| A game is three matches of the same two teams in a row (6.1.3)                                        | `matchesPerGame: 3`; one score sheet per game                               |
+| Ball score on a team's half: orange +1, purple −2; lower wins the match (7.2, 7.3)                    | `BallKind.value`, `matchWinner`                                             |
+| A ball touching a robot counts for that robot's team (7.4)                                            | The judge counts it on that team's half                                     |
+| Losing a match by a rule: 9 : −4 (3.10.1)                                                             | `forfeitScore`: all positive balls to the loser, all negative to the winner |
+| Most matches won wins the game: 3 points, the loser 0; equal wins is a tie, 1 point each (7.6, 7.7)   | `gamePoints: { win: 3, tie: 1, loss: 0 }`                                   |
+| Ranking: points, then fewer violations, then the higher ball score the opponents were left with (7.9) | `computeStandings`                                                          |
+| Knock-out: a tied game is decided by violations, then ball score, then additional matches (7.10)      | `knockoutWinner`                                                            |
+| Everyone plays everyone, or as many as possible with equal game counts; random pairing (6.3)          | `roundRobin`                                                                |
+
+## Match engine (M12-01 – M12-03)
+
+`packages/match-engine`, framework-independent like the scoring and ranking engines. It runs in
+the browser (live sheet, standings preview) and, bundled by `pnpm --filter
+@judge26/match-engine build:hooks`, in PocketBase hooks (server-side results, snapshots).
+
+### Configuration (schema version 1)
+
+```json
+{
+  "schemaVersion": 1,
+  "matchesPerGame": 3,
+  "balls": [
+    { "id": "orange", "label": "Orange", "value": 1, "count": 9 },
+    { "id": "purple", "label": "Purple", "value": -2, "count": 2 }
+  ],
+  "gamePoints": { "win": 3, "tie": 1, "loss": 0 },
+  "matchLengthMs": { "min": 60000, "max": 120000 }
+}
+```
+
+`WRO_2026_ROBOSPORTS` is this configuration. National organizers may adapt the rules (§1, §10:
+larger balls, a field without ramps): ball kinds, values and counts, matches per game and game
+points are configurable. `count` is the number of balls of a kind on the whole field; it bounds
+what a judge can enter. Ball values are whole numbers. Unknown properties are rejected.
+
+### Score sheet values
+
+```json
+{
+  "matches": [
+    { "balls": { "a": { "orange": 2, "purple": 1 }, "b": { "orange": 6, "purple": 1 } } },
+    { "end": { "case": "red_area", "team": "b" } },
+    {
+      "balls": { "a": { "orange": 3, "purple": 0 }, "b": { "orange": 4, "purple": 1 } },
+      "end": { "case": "contact_accidental", "team": "a" }
+    }
+  ],
+  "forfeit": null
+}
+```
+
+- **Balls** are counted on each half when the match ends. The middle ball that never moved
+  counts for neither half, so the counts of a kind add up to at most its `count`.
+- **End** is the decisive case that ended the match; absent means the timer expired. A case
+  with outcome `loss` needs the `team` it applies to and ignores the balls; a `scored` case
+  (accidental contact, more than four balls, timer, agreement) needs the balls.
+- **Forfeit** is a game-level case (failed robot check, ethics, physical data entry, second
+  no-show): the named team loses every match 9 : −4.
+
+### Decisive cases
+
+`DECISIVE_CASES` encodes all 24 rows of §12 with a stable `id`, the row and rule numbers, the
+outcome (`loss` or `scored`), whether it is a **violation** (rows marked "[Violation]") and where
+it can be recorded (match, game or both). Losses that are not violations: rows 5 (robots did not
+start), 6 and 23 (both robots removed) and 17 (all orange balls on one half).
+
+### Results
+
+`evaluateGame(config, values, mode)` returns each match's ball scores, winner and formula
+(`A 0 : 4 B → A`), the game's wins, ties, winner, points, violations and ball score sums, and
+issues with paths into the values. `draft` mode accepts missing matches; `final` mode (submit)
+needs every match. A game forfeit counts **one** violation for the forfeiting team when its case
+is a violation.
+
+`computeStandings(config, teams, games)` counts finalized games only; teams with games still
+scheduled (or with an invalid finalized sheet, which is also reported) are **provisional**. Each
+entry has played, won, tied, lost, points, violations, its own ball score, the opponents' ball
+score, the per-game breakdown and `decidedBy`, the key that placed it below the previous team.
+Teams equal on all three keys share a rank (1, 2, 2, 4) and are listed by name; rule 7.9.3's
+additional matches are outside the standings (M12-19).
+
+`roundRobin(teams, { seed, gamesPerTeam })` pairs by the circle method in rotations in which no
+team plays twice: n − 1 rotations for an even number of teams, n with one bye each for an odd
+number. A partial round robin with an even number of teams takes the first rotations; with an odd
+number it uses a circulant pairing (each team meets its k/2 neighbours on either side of a
+shuffled ring). `n × k` must be even, otherwise it is refused with the two nearest possible
+values. The seed makes the random pairing reproducible; the app stores it with the round.
+
+## Data model (M12-04, M12-05)
+
+| Collection / field               | Change                                                                                         |
+| -------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `categories.format`              | New select: `runs` (default, existing data), `head_to_head`, `judged` (M13)                    |
+| `categories.settings.headToHead` | The head-to-head configuration; validated by the engine on save; default `WRO_2026_ROBOSPORTS` |
+| `games.opponent`                 | New relation to `teams`: required in head-to-head categories, empty elsewhere                  |
+| `games.result`                   | New JSON, server-owned: the engine's game result (points, violations, ball scores per side)    |
+| `rounds.pairing`                 | New JSON: how the round's games were generated (`seed`, `gamesPerTeam`, rotations) for M12-07  |
+| `score_sheets.values`            | Unchanged field; holds the match values above in head-to-head categories                       |
+| `ranking_snapshots.kind`         | New select: `ranking` (default), `standings` (M12-16)                                          |
+
+**Why a game with an opponent, not a new collection.** Tables, the planner, the board, judges,
+robot checks, the review workflow, the audit trail, offline drafts, mulligans, printouts and the
+live revision are all built around `games` and `score_sheets`. A head-to-head game is one game
+on one table at one time with one sheet; giving it a second team keeps all of that working, and
+changes only the places that ask "which team" (listed under M12-08). A separate `matchups`
+collection would have duplicated the whole judging workflow.
+
+- `games.team` and `games.points` keep their meaning for runs. In head-to-head categories,
+  points per side live in `games.result`; `games.points` and `time_ms` stay empty.
+- A team may appear in at most one game of a round as team or opponent, and the conflict checks
+  count `opponent` (invariant 2).
+- **Stages are rounds.** A tournament has a round per stage: "Round robin" holds all its games,
+  ordered by rotation and spread over the tables; a later "Knock-out" round holds the bracket.
+  Rotations are not rounds, so the categories grid stays short.
+
+## Screens (M12-06 – M12-17), outline
+
+- **Category:** a format choice when the category is created; for head to head, a
+  configuration form (matches, balls, points) with the JSON behind it, and Standings instead of
+  the ranking configuration.
+- **Round:** _Generate games_ opens a preview of the round robin (teams, games per team, seed,
+  tables) and creates the games in rotation order across the tables.
+- **Score sheet:** header with both teams, their game points and wins; three match panels. Each
+  panel: ball layout (coin tosses), match timer with the drawn length, the 30 s mark and 10 s / 5 s
+  countdowns; then four steppers (orange and purple per half) or a decisive case with the team;
+  the match result. Both teams confirm at the end.
+- **Standings:** rank, team, played, W / T / L, points, violations, opponents' ball score; an
+  expandable row per team with its games; a results grid of all pairings.
+
+## Open questions
+
+Work proceeds on the assumption unless decided otherwise.
+
+1. **Row 17 vs. rule 6.32.4.** The text says the match is stopped and scored, the table says the
+   team controlling the balls loses 9 : −4 (without a violation). _Assumed: the table._ In
+   practice both end with that team losing.
+2. **Violations of a forfeited game.** One violation (one rule broken) or three (three matches
+   lost)? _Assumed: one._
+3. **Match length.** The judge's device draws it at the start of the match and shows it only to
+   the judge. _Assumed._ The draw is stored on the sheet for the record.
+4. **Words.** The glossary says "game", German "Lauf", for one team's run. For head-to-head
+   categories: "game" / "Spiel" and "match" / "Match". _Assumed_, see
+   [i18n](i18n.md#words-and-formats-d6-01).
+5. **Robot check per game** (6.1.2). The M10 check is per round and table. For head to head it is
+   per game and both teams; the check result gates the game's first match. _Assumed._

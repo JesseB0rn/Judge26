@@ -1,0 +1,176 @@
+/**
+ * Head-to-head configuration and results (schema version 1).
+ * Specified in docs/specifications/M12-robosports.md.
+ *
+ * Terms (WRO RoboSports): a **game** is played by two teams, `a` and `b`, and consists of
+ * several **matches** (three in WRO 2026). In every match each team is left with balls on its
+ * own half; their values add up to the team's **ball score**, and the lower ball score wins.
+ */
+
+export const SCHEMA_VERSION = 1
+
+export type Side = 'a' | 'b'
+
+export interface BallKind {
+  /** Identifier used in ball counts, e.g. "orange". */
+  id: string
+  label: string
+  /** Ball score per ball on a team's half, a whole number (orange +1, purple −2). */
+  value: number
+  /** Balls of this kind in play on the field, both halves together. */
+  count: number
+}
+
+export interface HeadToHeadConfig {
+  schemaVersion: typeof SCHEMA_VERSION
+  /** Matches per game. WRO 2026: 3. */
+  matchesPerGame: number
+  balls: BallKind[]
+  /** Points a game gives its winner, each team on a tie, and its loser. WRO 2026: 3 / 1 / 0. */
+  gamePoints: { win: number; tie: number; loss: number }
+  /** Random match length range in milliseconds. WRO 2026: 60–120 s. */
+  matchLengthMs?: { min: number; max: number }
+}
+
+/** How a decisive case (rule §12) ends a match. */
+export type CaseOutcome =
+  /** The team the case applies to loses the match with the forfeit score (9 : −4). */
+  | 'loss'
+  /** The match is stopped and scored by the balls on each half. */
+  | 'scored'
+
+export interface DecisiveCase {
+  /** Stable identifier stored on score sheets. */
+  id: string
+  /** Row in the WRO table of decisive cases. */
+  row: number
+  /** Rule number(s) in the general rules. */
+  rule: string
+  label: string
+  outcome: CaseOutcome
+  /** Counts as a violation for the ranking (rule 7.9.1). */
+  violation: boolean
+  /** Where the case can be recorded: on a single match, on the whole game, or both. */
+  levels: readonly ('match' | 'game')[]
+}
+
+// --- Inputs (what a judge records) ---
+
+/** Number of balls of each kind on one team's half, keyed by ball kind id. */
+export type BallCounts = Record<string, number | null | undefined>
+
+export interface MatchInput {
+  /** Balls on each team's half when the match ended. Required unless a losing case ends it. */
+  balls?: { a?: BallCounts; b?: BallCounts }
+  /**
+   * Why the match ended. Absent: the timer expired. A losing case names the team it applies
+   * to; a scored case may name the team that caused it.
+   */
+  end?: { case: string; team?: Side }
+}
+
+export interface GameInput {
+  matches: (MatchInput | null | undefined)[]
+  /** A game-level decisive case (e.g. a failed robot check): the team loses every match. */
+  forfeit?: { case: string; team: Side } | null
+}
+
+export type EvaluationMode = 'draft' | 'final'
+
+// --- Results ---
+
+export interface Issue {
+  code: string
+  message: string
+  /** Path into the input, e.g. "matches[1].balls.a.orange". */
+  path: string
+}
+
+export interface MatchResult {
+  /** Ball score of each team; null while the match is not complete. */
+  score: { a: number | null; b: number | null }
+  /** Lower ball score wins; null on a tie or while incomplete. */
+  winner: Side | null
+  complete: boolean
+  /** The decisive case that ended the match (absent: the timer). */
+  case?: string
+  /** The team charged with a violation in this match. */
+  violation: Side | null
+  /** Human-readable explanation, e.g. "A 0 : 4 B → A". */
+  formula: string
+}
+
+export interface GameResult {
+  /** No issues: the sheet can be submitted (in final mode, every match is complete). */
+  valid: boolean
+  issues: Issue[]
+  complete: boolean
+  matches: MatchResult[]
+  wins: { a: number; b: number }
+  ties: number
+  /** The game winner; null on a tie or while incomplete. */
+  winner: Side | null
+  /** Game points (3 / 1 / 0); null while incomplete. */
+  points: { a: number | null; b: number | null }
+  violations: { a: number; b: number }
+  /** Sum of each team's own ball scores over the complete matches. */
+  ballScore: { a: number; b: number }
+  /** The game-level case, if the game was forfeited. */
+  forfeit?: { case: string; team: Side }
+}
+
+// --- Standings ---
+
+export type GameStatus = 'scheduled' | 'finalized'
+
+export interface StandingsGame {
+  id: string
+  a: string
+  b: string
+  /** Only finalized games count; scheduled ones mark their teams provisional. */
+  status: GameStatus
+  input?: GameInput | null
+}
+
+export interface StandingsTeam {
+  id: string
+  name: string
+}
+
+export type StandingsKey = 'points' | 'violations' | 'opponentBallScore'
+
+export interface StandingsEntry {
+  team: string
+  name: string
+  rank: number
+  shared: boolean
+  /** Some of the team's games are not finalized yet. */
+  provisional: boolean
+  played: number
+  won: number
+  tied: number
+  lost: number
+  points: number
+  violations: number
+  /** Sum of the team's own ball scores (lower is better play; for information). */
+  ballScore: number
+  /** Sum of the ball scores the team's opponents were left with (tie-breaker 7.9.2). */
+  opponentBallScore: number
+  /** Key that placed the team below the previous entry; null for the first or a shared rank. */
+  decidedBy: StandingsKey | null
+  /** Per game: opponent, points and ball scores, in input order. */
+  games: {
+    game: string
+    opponent: string
+    points: number
+    ballScore: number
+    opponentBallScore: number
+    violations: number
+  }[]
+}
+
+export interface Standings {
+  entries: StandingsEntry[]
+  /** Problems with the input; affected games are ignored. */
+  issues: Issue[]
+}

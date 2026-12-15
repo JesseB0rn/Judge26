@@ -1,0 +1,25 @@
+{
+  "name": "@judge26/match-engine",
+  "private": true,
+  "license": "BUSL-1.1",
+  "type": "module",
+  "description": "Framework-independent head-to-head engine: match and game results, standings and round-robin pairing (M12, RoboSports).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "type-check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "build:hooks": "node scripts/build-hooks.mjs"
+  },
+  "devDependencies": {
+    "@tsconfig/node24": "^24.0.5",
+    "@types/node": "^24",
+    "@vitest/coverage-v8": "4.1.12",
+    "esbuild": "^0.28.2",
+    "fast-check": "^4.10.2",
+    "typescript": "~6.0.0",
+    "vitest": "4.1.12"
+  }
+}
