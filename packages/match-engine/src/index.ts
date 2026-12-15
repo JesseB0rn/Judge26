@@ -27,3 +27,5 @@ export type {
   RoundRobinResult,
   Rotation,
 } from './pairing'
+export { planVisits, visitConflict } from './visits'
+export type { Visit, VisitGroup, VisitOptions, VisitPlan, VisitTeam } from './visits'

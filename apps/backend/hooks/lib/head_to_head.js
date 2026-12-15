@@ -235,8 +235,12 @@ function generateRound(app, auth, roundId, body) {
   if (event.getString('status') === 'archived') {
     badRequestError('event_archived', 'Archived events cannot be changed.')
   }
-  if (!isHeadToHead(category)) {
-    badRequestError('not_head_to_head', 'Only rounds of head-to-head categories are paired.')
+  const judged = formatOf(category) === 'judged'
+  if (!isHeadToHead(category) && !judged) {
+    badRequestError(
+      'not_head_to_head',
+      'Only rounds of head-to-head and judged categories have generated games.',
+    )
   }
 
   const teams = app.findRecordsByFilter(
@@ -265,7 +269,9 @@ function generateRound(app, auth, roundId, body) {
   if (!tables.length) {
     badRequestError(
       'no_tables',
-      'The category has no active table with a judge. Set up tables on the board first.',
+      judged
+        ? 'The category has no active judging group with a judge. Set up groups on the board first.'
+        : 'The category has no active table with a judge. Set up tables on the board first.',
     )
   }
   const seed =
@@ -279,6 +285,15 @@ function generateRound(app, auth, roundId, body) {
   const rest = body.rest === undefined || body.rest === null ? 1 : Number(body.rest)
   if (!Number.isInteger(rest) || rest < 0 || rest > 3) {
     fieldError('rest', 'range', 'Rest must be a whole number of games from 0 to 3.')
+  }
+
+  // M13-07: the visits of judging groups to the teams' booths.
+  if (judged) {
+    const visits = require(`${__hooks}/lib/judged.js`).visitRound(app, teams, tables, seed, body)
+    if (body.dry_run) return { ...visits.summary, games: visits.games, dry_run: true }
+    replaceGames(app, round, visits.games, visits.summary)
+    auditPairing(app, auth, round, eventId, visits.games.length)
+    return { ...visits.summary, games: visits.games, dry_run: false }
   }
 
   const m = engine()
@@ -373,9 +388,10 @@ function replaceGames(app, round, games, summary) {
       const record = new Record(collection)
       record.set('round', round.id)
       record.set('team', g.team.id)
-      record.set('opponent', g.opponent.id)
+      record.set('opponent', g.opponent ? g.opponent.id : '')
       record.set('status', 'scheduled')
-      record.set('attempt', 1)
+      // M13-07: the team's visit number; head-to-head games have one attempt.
+      record.set('attempt', g.attempt || 1)
       record.set('table', g.table.id)
       record.set('sequence', g.sequence)
       tx.save(record)

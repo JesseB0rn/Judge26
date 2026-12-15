@@ -26,6 +26,7 @@ onRecordCreateRequest(
   'ranking_snapshots',
   'mail_templates',
   'event_templates',
+  'corrections',
 )
 
 onRecordUpdateRequest(
@@ -51,6 +52,7 @@ onRecordUpdateRequest(
   'ranking_snapshots',
   'mail_templates',
   'event_templates',
+  'corrections',
 )
 
 onRecordDeleteRequest(
@@ -76,6 +78,7 @@ onRecordDeleteRequest(
   'ranking_snapshots',
   'mail_templates',
   'event_templates',
+  'corrections',
 )
 
 // Backups: created by a superuser (API/dashboard) or by the automatic schedule (M7-09).

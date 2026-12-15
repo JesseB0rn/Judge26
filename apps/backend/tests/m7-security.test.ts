@@ -83,6 +83,7 @@ const ROUTES: { method: string; path: string; access: 'public' | 'dev' | 'auth' 
   { method: 'DELETE', path: '/api/rounds/{id}/release', access: 'auth' },
   { method: 'POST', path: '/api/rounds/{id}/pairing', access: 'auth' },
   { method: 'GET', path: '/api/categories/{id}/standings', access: 'auth' },
+  { method: 'GET', path: '/api/categories/{id}/deliberation', access: 'auth' },
   { method: 'PUT', path: '/api/rounds/{id}/check-mode', access: 'auth' },
   { method: 'GET', path: '/api/rounds/{id}/file', access: 'auth' },
   { method: 'POST', path: '/api/rounds/{id}/file', access: 'auth' },

@@ -114,7 +114,43 @@ function applyStatusChange(e, from) {
   }
 }
 
+// M13-10: limits per document kind (Future Innovators rule 6.3). The collection allows 100 MB
+// so videos fit; other documents keep the 20 MB of M1-13.
+const MB = 1024 * 1024
+const DOCUMENT_KINDS = {
+  report: { maxSize: 15 * MB, extensions: ['pdf'], label: 'The project report must be a PDF' },
+  video: {
+    maxSize: 100 * MB,
+    extensions: ['mp4', 'mov', 'webm', 'avi'],
+    label: 'The video must be an .mp4, .mov, .webm or .avi file',
+  },
+  other: { maxSize: 20 * MB, extensions: null, label: '' },
+}
+
+/** Checks a newly uploaded file against the document's kind; kept files are not checked. */
+function checkDocument(record) {
+  const kind = DOCUMENT_KINDS[record.getString('kind')] || DOCUMENT_KINDS.other
+  const file = record.get('file')
+  // A new upload is a file object; a kept file is its stored name.
+  if (!file || typeof file === 'string' || typeof file.size !== 'number') return
+  const name = String(file.originalName || file.name || '')
+  const extension = name.indexOf('.') === -1 ? '' : name.split('.').pop().toLowerCase()
+  const fieldError = require(`${__hooks}/lib/errors.js`).fieldError
+  if (kind.extensions && kind.extensions.indexOf(extension) === -1) {
+    fieldError('file', 'invalid_kind', `${kind.label}.`)
+  }
+  if (file.size > kind.maxSize) {
+    fieldError(
+      'file',
+      'too_large',
+      `The file is larger than ${Math.round(kind.maxSize / MB)} MB, the limit for this kind of document.`,
+    )
+  }
+}
+
 module.exports = {
+  checkDocument,
+  DOCUMENT_KINDS,
   applyStatusChange,
   TRANSITIONS,
   COMPLETE_STATUSES,

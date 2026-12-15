@@ -146,14 +146,14 @@ function generate(app, eventId, dryRun) {
     0,
     { event: eventId },
   )
-  // M12: head-to-head rounds are paired by their own generator (POST /api/rounds/{id}/pairing);
-  // their games are left as they are.
+  // M12, M13: head-to-head and judged rounds have their own generator
+  // (POST /api/rounds/{id}/pairing); their games are left as they are.
   const h2h = require(`${__hooks}/lib/head_to_head.js`)
   const headToHead = {}
   app
     .findRecordsByFilter('categories', 'event = {:event}', '', 0, 0, { event: eventId })
     .forEach((c) => {
-      if (h2h.isHeadToHead(c)) headToHead[c.id] = true
+      if (h2h.formatOf(c) !== 'runs') headToHead[c.id] = true
     })
   const roundCategory = {}
   rounds.forEach((r) => (roundCategory[r.id] = r.getString('category')))

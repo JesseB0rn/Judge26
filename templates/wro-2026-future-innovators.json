@@ -1,0 +1,734 @@
+{
+  "format": "judge26.event-template",
+  "version": 1,
+  "name": "WRO 2026 Future Innovators",
+  "description": "One day of Future Innovators judging: judging groups visit the booths of the Elementary, Junior and Senior teams (two visits each), then the deliberation (General Rules 2026).",
+  "exported_at": "2026-12-15T00:00:00.000Z",
+  "source": "Judge26 (M13-03)",
+  "event": {
+    "venue": "",
+    "description": "",
+    "time_decimals": 0,
+    "time_seconds_only": false,
+    "allow_team_refusal": false
+  },
+  "days": [
+    {
+      "offset": 0,
+      "label": "",
+      "starts_at": "08:00",
+      "ends_at": "18:00"
+    }
+  ],
+  "categories": [
+    {
+      "code": "FIE",
+      "name": "Future Innovators Elementary",
+      "description": "WRO Future Innovators: judging groups grade every criterion 0 – 10 at the team’s booth; the score is the average of the visits plus the deliberation’s corrections (maximum 200).",
+      "min_age": 8,
+      "max_age": 12,
+      "min_team_size": 2,
+      "max_team_size": 3,
+      "max_teams": 0,
+      "judges_per_table": 2,
+      "settings": null,
+      "ranking": {
+        "schemaVersion": 1,
+        "precision": 2,
+        "rounds": [
+          {
+            "key": "V",
+            "label": "Visits",
+            "attempts": {
+              "op": "AVG"
+            }
+          },
+          {
+            "key": "D",
+            "label": "Corrections",
+            "attempts": {
+              "op": "ADD"
+            }
+          }
+        ],
+        "calculations": [
+          {
+            "id": "total",
+            "label": "Total",
+            "op": "ADD",
+            "operands": [
+              {
+                "round": "V"
+              },
+              {
+                "round": "D"
+              }
+            ]
+          }
+        ],
+        "policies": {
+          "missing": "exclude",
+          "absent": "exclude",
+          "disqualified": "zero"
+        },
+        "ranking": {
+          "keys": [
+            {
+              "source": {
+                "calc": "total"
+              },
+              "field": "points",
+              "order": "desc",
+              "label": "Total"
+            },
+            {
+              "source": {
+                "round": "V"
+              },
+              "field": "points",
+              "order": "desc",
+              "label": "Average"
+            }
+          ]
+        }
+      },
+      "format": "judged",
+      "head_to_head": null,
+      "game_rules": [
+        {
+          "key": "sheet",
+          "name": "Scoring sheet",
+          "description": "Future Innovators Elementary scoring sheet 2026 (General Rules, Part 2)",
+          "position": 1,
+          "ruleset": {
+            "definition": {
+              "schemaVersion": 1,
+              "precision": 1,
+              "root": {
+                "id": "root",
+                "label": "Future Innovators",
+                "type": "group",
+                "aggregate": "sum",
+                "children": [
+                  {
+                    "id": "project",
+                    "label": "Project & Innovation",
+                    "type": "group",
+                    "aggregate": "sum",
+                    "children": [
+                      {
+                        "id": "idea",
+                        "label": "Idea, Quality & Creativity",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 30
+                      },
+                      {
+                        "id": "research",
+                        "label": "Research & Report",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 15
+                      },
+                      {
+                        "id": "usage",
+                        "label": "Usage of the idea",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 15
+                      },
+                      {
+                        "id": "key",
+                        "label": "Key Innovation & Slogan",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 10
+                      }
+                    ]
+                  },
+                  {
+                    "id": "robotic",
+                    "label": "Robotic Solution",
+                    "type": "group",
+                    "aggregate": "sum",
+                    "children": [
+                      {
+                        "id": "robotic_solution",
+                        "label": "Robotic Solution",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 30
+                      },
+                      {
+                        "id": "engineering",
+                        "label": "Meaningful use of engineering concepts",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 10
+                      },
+                      {
+                        "id": "code",
+                        "label": "Code Efficiency & Software Automation",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 10
+                      },
+                      {
+                        "id": "demonstration",
+                        "label": "Demonstration of Robotic Solution",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 15
+                      }
+                    ]
+                  },
+                  {
+                    "id": "presentation",
+                    "label": "Presentation & Team Spirit",
+                    "type": "group",
+                    "aggregate": "sum",
+                    "children": [
+                      {
+                        "id": "booth",
+                        "label": "Presentation & Project booth",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 30
+                      },
+                      {
+                        "id": "technical",
+                        "label": "Technical Understanding & Quick Thinking",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 15
+                      },
+                      {
+                        "id": "spirit",
+                        "label": "Team Spirit",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 20
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "notes": ""
+          }
+        }
+      ],
+      "rounds": [
+        {
+          "key": "V",
+          "name": "Judging",
+          "position": 1,
+          "game_rule": "sheet",
+          "testing_minutes": 0,
+          "scoring_minutes": 10,
+          "check_mode": "off",
+          "phases": []
+        },
+        {
+          "key": "D",
+          "name": "Deliberation",
+          "position": 2,
+          "game_rule": "sheet",
+          "testing_minutes": 0,
+          "scoring_minutes": 60,
+          "check_mode": "off",
+          "phases": []
+        }
+      ]
+    },
+    {
+      "code": "FIJ",
+      "name": "Future Innovators Junior",
+      "description": "WRO Future Innovators: judging groups grade every criterion 0 – 10 at the team’s booth; the score is the average of the visits plus the deliberation’s corrections (maximum 200).",
+      "min_age": 11,
+      "max_age": 15,
+      "min_team_size": 2,
+      "max_team_size": 3,
+      "max_teams": 0,
+      "judges_per_table": 2,
+      "settings": null,
+      "ranking": {
+        "schemaVersion": 1,
+        "precision": 2,
+        "rounds": [
+          {
+            "key": "V",
+            "label": "Visits",
+            "attempts": {
+              "op": "AVG"
+            }
+          },
+          {
+            "key": "D",
+            "label": "Corrections",
+            "attempts": {
+              "op": "ADD"
+            }
+          }
+        ],
+        "calculations": [
+          {
+            "id": "total",
+            "label": "Total",
+            "op": "ADD",
+            "operands": [
+              {
+                "round": "V"
+              },
+              {
+                "round": "D"
+              }
+            ]
+          }
+        ],
+        "policies": {
+          "missing": "exclude",
+          "absent": "exclude",
+          "disqualified": "zero"
+        },
+        "ranking": {
+          "keys": [
+            {
+              "source": {
+                "calc": "total"
+              },
+              "field": "points",
+              "order": "desc",
+              "label": "Total"
+            },
+            {
+              "source": {
+                "round": "V"
+              },
+              "field": "points",
+              "order": "desc",
+              "label": "Average"
+            }
+          ]
+        }
+      },
+      "format": "judged",
+      "head_to_head": null,
+      "game_rules": [
+        {
+          "key": "sheet",
+          "name": "Scoring sheet",
+          "description": "Future Innovators Junior scoring sheet 2026 (General Rules, Part 2)",
+          "position": 1,
+          "ruleset": {
+            "definition": {
+              "schemaVersion": 1,
+              "precision": 1,
+              "root": {
+                "id": "root",
+                "label": "Future Innovators",
+                "type": "group",
+                "aggregate": "sum",
+                "children": [
+                  {
+                    "id": "project",
+                    "label": "Project & Innovation",
+                    "type": "group",
+                    "aggregate": "sum",
+                    "children": [
+                      {
+                        "id": "idea",
+                        "label": "Idea, Quality & Creativity",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 30
+                      },
+                      {
+                        "id": "research",
+                        "label": "Research & Report",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 15
+                      },
+                      {
+                        "id": "social",
+                        "label": "Social Impact & Need",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 10
+                      },
+                      {
+                        "id": "key",
+                        "label": "Key Innovation & Slogan",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 10
+                      },
+                      {
+                        "id": "entrepreneurship",
+                        "label": "Extra element of entrepreneurship (cost structure, revenue stream, key resources, partners)",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 10
+                      }
+                    ]
+                  },
+                  {
+                    "id": "robotic",
+                    "label": "Robotic Solution",
+                    "type": "group",
+                    "aggregate": "sum",
+                    "children": [
+                      {
+                        "id": "robotic_solution",
+                        "label": "Robotic Solution",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 30
+                      },
+                      {
+                        "id": "engineering",
+                        "label": "Meaningful use of engineering concepts",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 15
+                      },
+                      {
+                        "id": "code",
+                        "label": "Code Efficiency & Software Automation",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 10
+                      },
+                      {
+                        "id": "demonstration",
+                        "label": "Demonstration of Robotic Solution",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 15
+                      }
+                    ]
+                  },
+                  {
+                    "id": "presentation",
+                    "label": "Presentation & Team Spirit",
+                    "type": "group",
+                    "aggregate": "sum",
+                    "children": [
+                      {
+                        "id": "booth",
+                        "label": "Presentation & Project booth",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 25
+                      },
+                      {
+                        "id": "technical",
+                        "label": "Technical Understanding & Quick Thinking",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 15
+                      },
+                      {
+                        "id": "spirit",
+                        "label": "Team Spirit",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 15
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "notes": ""
+          }
+        }
+      ],
+      "rounds": [
+        {
+          "key": "V",
+          "name": "Judging",
+          "position": 1,
+          "game_rule": "sheet",
+          "testing_minutes": 0,
+          "scoring_minutes": 10,
+          "check_mode": "off",
+          "phases": []
+        },
+        {
+          "key": "D",
+          "name": "Deliberation",
+          "position": 2,
+          "game_rule": "sheet",
+          "testing_minutes": 0,
+          "scoring_minutes": 60,
+          "check_mode": "off",
+          "phases": []
+        }
+      ]
+    },
+    {
+      "code": "FIS",
+      "name": "Future Innovators Senior",
+      "description": "WRO Future Innovators: judging groups grade every criterion 0 – 10 at the team’s booth; the score is the average of the visits plus the deliberation’s corrections (maximum 200).",
+      "min_age": 14,
+      "max_age": 19,
+      "min_team_size": 2,
+      "max_team_size": 3,
+      "max_teams": 0,
+      "judges_per_table": 2,
+      "settings": null,
+      "ranking": {
+        "schemaVersion": 1,
+        "precision": 2,
+        "rounds": [
+          {
+            "key": "V",
+            "label": "Visits",
+            "attempts": {
+              "op": "AVG"
+            }
+          },
+          {
+            "key": "D",
+            "label": "Corrections",
+            "attempts": {
+              "op": "ADD"
+            }
+          }
+        ],
+        "calculations": [
+          {
+            "id": "total",
+            "label": "Total",
+            "op": "ADD",
+            "operands": [
+              {
+                "round": "V"
+              },
+              {
+                "round": "D"
+              }
+            ]
+          }
+        ],
+        "policies": {
+          "missing": "exclude",
+          "absent": "exclude",
+          "disqualified": "zero"
+        },
+        "ranking": {
+          "keys": [
+            {
+              "source": {
+                "calc": "total"
+              },
+              "field": "points",
+              "order": "desc",
+              "label": "Total"
+            },
+            {
+              "source": {
+                "round": "V"
+              },
+              "field": "points",
+              "order": "desc",
+              "label": "Average"
+            }
+          ]
+        }
+      },
+      "format": "judged",
+      "head_to_head": null,
+      "game_rules": [
+        {
+          "key": "sheet",
+          "name": "Scoring sheet",
+          "description": "Future Innovators Senior scoring sheet 2026 (General Rules, Part 2)",
+          "position": 1,
+          "ruleset": {
+            "definition": {
+              "schemaVersion": 1,
+              "precision": 1,
+              "root": {
+                "id": "root",
+                "label": "Future Innovators",
+                "type": "group",
+                "aggregate": "sum",
+                "children": [
+                  {
+                    "id": "project",
+                    "label": "Project & Innovation",
+                    "type": "group",
+                    "aggregate": "sum",
+                    "children": [
+                      {
+                        "id": "idea",
+                        "label": "Idea, Quality & Creativity",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 20
+                      },
+                      {
+                        "id": "research",
+                        "label": "Research & Report",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 15
+                      },
+                      {
+                        "id": "social",
+                        "label": "Social Impact & Need",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 10
+                      },
+                      {
+                        "id": "key",
+                        "label": "Key Innovation & Slogan",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 10
+                      },
+                      {
+                        "id": "entrepreneurship",
+                        "label": "Extra element of entrepreneurship (cost structure, revenue stream, key resources, partners)",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 10
+                      },
+                      {
+                        "id": "next_steps",
+                        "label": "Next Steps & Prototype Development",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 10
+                      }
+                    ]
+                  },
+                  {
+                    "id": "robotic",
+                    "label": "Robotic Solution",
+                    "type": "group",
+                    "aggregate": "sum",
+                    "children": [
+                      {
+                        "id": "robotic_solution",
+                        "label": "Robotic Solution",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 30
+                      },
+                      {
+                        "id": "engineering",
+                        "label": "Meaningful use of engineering concepts",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 15
+                      },
+                      {
+                        "id": "code",
+                        "label": "Code Efficiency & Software Automation",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 10
+                      },
+                      {
+                        "id": "demonstration",
+                        "label": "Demonstration of Robotic Solution",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 15
+                      }
+                    ]
+                  },
+                  {
+                    "id": "presentation",
+                    "label": "Presentation & Team Spirit",
+                    "type": "group",
+                    "aggregate": "sum",
+                    "children": [
+                      {
+                        "id": "booth",
+                        "label": "Presentation & Project booth",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 25
+                      },
+                      {
+                        "id": "technical",
+                        "label": "Technical Understanding & Quick Thinking",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 15
+                      },
+                      {
+                        "id": "spirit",
+                        "label": "Team Spirit",
+                        "type": "grade",
+                        "scale": 10,
+                        "points": 15
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "notes": ""
+          }
+        }
+      ],
+      "rounds": [
+        {
+          "key": "V",
+          "name": "Judging",
+          "position": 1,
+          "game_rule": "sheet",
+          "testing_minutes": 0,
+          "scoring_minutes": 10,
+          "check_mode": "off",
+          "phases": []
+        },
+        {
+          "key": "D",
+          "name": "Deliberation",
+          "position": 2,
+          "game_rule": "sheet",
+          "testing_minutes": 0,
+          "scoring_minutes": 60,
+          "check_mode": "off",
+          "phases": []
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "name": "Judging group 1",
+      "position": 1,
+      "active": true,
+      "categories": []
+    },
+    {
+      "name": "Judging group 2",
+      "position": 2,
+      "active": true,
+      "categories": []
+    },
+    {
+      "name": "Judging group 3",
+      "position": 3,
+      "active": true,
+      "categories": []
+    },
+    {
+      "name": "Judging group 4",
+      "position": 4,
+      "active": true,
+      "categories": []
+    }
+  ],
+  "columns": [],
+  "blocks": []
+}

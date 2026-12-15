@@ -82,7 +82,9 @@ function loadContext(app, gameId) {
     }
   }
   const headToHead = h2h().isHeadToHead(category)
-  return { game, round, category, event, team, opponent, table, day, headToHead }
+  // M13: a judging group's visit to a team's booth.
+  const judged = h2h().formatOf(category) === 'judged'
+  return { game, round, category, event, team, opponent, table, day, headToHead, judged }
 }
 
 function permissions(app, auth, ctx) {
@@ -190,6 +192,8 @@ function serializeSheet(app, sheet) {
     opponent_confirmed_at: sheet.getString('opponent_confirmed_at'),
     opponent_refused_at: sheet.getString('opponent_refused_at'),
     opponent_refusal_reason: sheet.getString('opponent_refusal_reason'),
+    // M13-06: the judges' note for the deliberation (staff only).
+    comment: sheet.getString('comment'),
     updated: sheet.getString('updated'),
   }
 }
@@ -370,6 +374,13 @@ function readInput(body) {
   ) {
     badRequest('opponent_confirmation', 'invalid_value', 'Use confirmed or refused.')
   }
+  if (body.comment !== undefined && body.comment !== null && typeof body.comment !== 'string') {
+    badRequest('comment', 'invalid_type', 'The comment must be text.')
+  }
+  const comment = typeof body.comment === 'string' ? body.comment.trim() : null
+  if (comment !== null && comment.length > 2000) {
+    badRequest('comment', 'too_long', 'The comment can have at most 2000 characters.')
+  }
   const savedAt = Number(body.client_saved_at || 0)
   const mulligans =
     body.mulligans === undefined || body.mulligans === null ? null : Number(body.mulligans)
@@ -386,6 +397,8 @@ function readInput(body) {
     opponent_refusal_reason:
       typeof body.opponent_refusal_reason === 'string' ? body.opponent_refusal_reason.trim() : '',
     client_saved_at: Number.isFinite(savedAt) && savedAt > 0 ? Math.round(savedAt) : 0,
+    // M13-06: null keeps the stored comment.
+    comment,
   }
 }
 
@@ -456,6 +469,7 @@ function applyInput(sheet, ruleset, input, scored, auth) {
   sheet.set('time_ms', scored.time_ms)
   sheet.set('points', scored.points)
   if (input.client_saved_at) sheet.set('client_saved_at', input.client_saved_at)
+  if (input.comment !== null) sheet.set('comment', input.comment)
   if (auth && !auth.isSuperuser()) sheet.set('judge', auth.id)
 }
 
@@ -529,9 +543,10 @@ function requireOpen(app, ctx, outcome) {
  * after the team confirmed it (slide to confirm), or, if the event allows refusals, with the
  * judge's note that the team refused and why. Absent teams cannot sign.
  */
-function applyTeamSignOff(sheet, event, input, headToHead) {
+function applyTeamSignOff(sheet, event, input, headToHead, judged) {
   clearTeamSignOff(sheet)
-  if (input.outcome === 'absent') return
+  // M13: teams do not see their grades, so nobody signs a judged visit.
+  if (input.outcome === 'absent' || judged) return
   signOff(sheet, event, 'team', input.team_confirmation, input.refusal_reason, 'refusal', 'reason')
   // M12-12: both teams sign a head-to-head sheet (rule 7.8).
   if (headToHead) {
@@ -600,7 +615,7 @@ function submit(app, auth, gameId, body) {
     if (!sheet) sheet = newSheet(tx, gameId)
     const ruleset = ctx.headToHead ? null : rulesetFor(tx, ctx, sheet)
     applyInput(sheet, ruleset, input, score(ruleset, input, 'final', ctx), auth)
-    applyTeamSignOff(sheet, ctx.event, input, ctx.headToHead)
+    applyTeamSignOff(sheet, ctx.event, input, ctx.headToHead, ctx.judged)
     sheet.set('status', 'submitted')
     sheet.set('submitted_at', new DateTime())
     if (!auth.isSuperuser()) sheet.set('submitted_by', auth.id)

@@ -144,7 +144,11 @@ function hasRanking(category) {
 function publication(app, category) {
   const snapshot = findById(app, 'ranking_snapshots', category.getString('published_snapshot'))
   return {
-    live: category.getBool('public_live') && hasRanking(category),
+    // M13-13: a judged category's ranking stays private until the head judge publishes it.
+    live:
+      category.getBool('public_live') &&
+      hasRanking(category) &&
+      require(`${__hooks}/lib/head_to_head.js`).formatOf(category) !== 'judged',
     official: snapshot
       ? {
           id: snapshot.id,
