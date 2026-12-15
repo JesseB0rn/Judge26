@@ -324,6 +324,57 @@ describe('M13 Future Innovators', () => {
     await grade(ctx, other, 6)
   })
 
+  it('M13-15: a mixed category grades each team on its own age group’s sheet', async () => {
+    const ctx = await setup(2, 2)
+    const senior = JSON.parse(TEMPLATE).categories[2].game_rules[0].ruleset.definition
+    const rule = await ctx.admin.pb
+      .collection('game_rules')
+      .create({ category: ctx.category.id, key: 'senior', name: 'Senior sheet', position: 2 })
+    await ctx.admin.pb.collection('rulesets').create({
+      category: ctx.category.id,
+      game_rule: rule.id,
+      status: 'published',
+      definition: senior,
+    })
+    const [a, b] = ctx.teams
+    await ctx.admin.pb.collection('teams').update(b!.id, { game_rule: rule.id })
+    // A sheet of another category is refused.
+    const other = await fx.su
+      .collection('game_rules')
+      .getFirstListItem(`category.event="${ctx.event.id}" && category.code="FIJ"`)
+    const refused = await expectError(
+      ctx.admin.pb.collection('teams').update(a!.id, { game_rule: other.id }),
+      400,
+    )
+    expect(Object.keys(refused.response.data)).toContain('game_rule')
+
+    await generate(ctx)
+    const games = await visitsOf(ctx)
+    const sheetOf = async (team: string) => {
+      const game = games.find((g) => g.team === team)!
+      const judge = ctx.judges[ctx.groups.findIndex((t) => t.id === game.table)]!
+      return judge.pb.send<{
+        ruleset: { definition: { root: { children: { children: { id: string }[] }[] } } }
+      }>(`/api/games/${game.id}/sheet`, {})
+    }
+    const ids = async (team: string) =>
+      (await sheetOf(team)).ruleset.definition.root.children[0]!.children.map((c) => c.id)
+    expect(await ids(a!.id)).toContain('usage')
+    expect(await ids(b!.id)).toContain('next_steps')
+    // The Senior sheet, all grades 10: still 200 points.
+    const game = games.find((g) => g.team === b!.id)!
+    const judge = ctx.judges[ctx.groups.findIndex((t) => t.id === game.table)]!
+    const all: Record<string, number> = {}
+    const walk = (n: Criterion) =>
+      n.type === 'grade' ? (all[n.id] = 10) : (n.children ?? []).forEach(walk)
+    walk(senior.root)
+    const submitted = await judge.pb.send<{ sheet: { points: number } }>(
+      `/api/games/${game.id}/sheet/submit`,
+      { method: 'POST', body: { values: all } },
+    )
+    expect(submitted.sheet.points).toBe(200)
+  })
+
   it('M13-T05: missing visits are left out of the average and make it provisional', async () => {
     const ctx = await setup(2, 3)
     await generate(ctx, { visits_per_team: 3 })

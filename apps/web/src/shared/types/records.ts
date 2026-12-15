@@ -140,6 +140,8 @@ export interface TeamRecord extends BaseRecord {
   coach_name: string
   coach_email: string
   members: TeamMember[] | null
+  /** M13-15: the team's own scoring sheet (game rule) in a mixed judged category; empty: the round's. */
+  game_rule?: string
   /** Active (`approved`) or `withdrawn`; the others only occur on teams registered before M8-A. */
   status: TeamStatus
   review_note: string

@@ -113,7 +113,8 @@
       "required": "Wählen Sie den Tag dieser Phase."
     },
     "game_rule": {
-      "required": "Wählen Sie das Spiel."
+      "required": "Wählen Sie das Spiel.",
+      "invalid_sheet": "Wähle einen Bewertungsbogen der Kategorie des Teams."
     },
     "message": {
       "required": "Eine Nachricht ist erforderlich."

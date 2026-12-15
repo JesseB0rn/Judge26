@@ -12,6 +12,27 @@ onRecordValidate((e) => {
   e.next()
 }, 'corrections')
 
+// M13-15: a team's own sheet must be a game rule of its category.
+onRecordValidate((e) => {
+  const rule = e.record.getString('game_rule')
+  if (rule) {
+    let category = ''
+    try {
+      category = e.app.findRecordById('game_rules', rule).getString('category')
+    } catch (_) {
+      category = ''
+    }
+    if (category !== e.record.getString('category')) {
+      require(`${__hooks}/lib/errors.js`).fieldError(
+        'game_rule',
+        'invalid_sheet',
+        'Choose a scoring sheet of the team’s category.',
+      )
+    }
+  }
+  e.next()
+}, 'teams')
+
 // GET /api/categories/{id}/deliberation (M13-11): visits side by side, for head judges.
 routerAdd(
   'GET',

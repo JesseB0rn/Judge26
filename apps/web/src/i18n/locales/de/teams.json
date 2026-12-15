@@ -105,7 +105,9 @@
     "delete": "Team löschen",
     "confirmDelete": "{team} mit seinen Läufen und Dokumenten löschen?",
     "saveDraft": "Entwurf speichern",
-    "deleteDraft": "Entwurf löschen"
+    "deleteDraft": "Entwurf löschen",
+    "sheet": "Bewertungsbogen",
+    "sheetDefault": "Bogen der Runde"
   },
   "contact": "Kontakt",
   "contactEmail": "E-Mail Kontakt",

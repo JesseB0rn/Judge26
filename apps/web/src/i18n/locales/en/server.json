@@ -113,7 +113,8 @@
       "required": "Choose the day of this phase."
     },
     "game_rule": {
-      "required": "Choose the game."
+      "required": "Choose the game.",
+      "invalid_sheet": "Choose a scoring sheet of the team’s category."
     },
     "message": {
       "required": "A message is required."

@@ -121,6 +121,21 @@ and at most 3 chairs, no fire, mist or more than 1 litre of water: 5.4.1, 5.7.1,
 the program name. A team is checked once per round: the first group to visit it checks the booth,
 and the check counts for every group. In asynchronous mode a visit cannot be scored before.
 
+## Mixed age groups (M13-15)
+
+Rule 7.7 lets an organizer judge teams of all age groups together in one group, each team on its
+own age group's sheet, with one ranking (the sheets are built to be comparable: 200 points each).
+
+- A mixed category gets one game rule (scoring sheet) per age group, each with a published
+  version. The team form offers _Scoring sheet_ when the judged category has more than one;
+  `teams.game_rule` stores the choice, empty means the round's sheet. A game rule of another
+  category is refused (`game_rule: invalid_sheet`).
+- A judge's sheet uses the team's own sheet; the sheet is pinned to its version as before.
+- The deliberation shows each visit with its own sheet's criteria; the grades export has one
+  column per criterion of all sheets.
+- The category's age limits stay the manager's choice: a mixed category needs limits wide enough
+  for all its teams.
+
 ## Documents (M13-10)
 
 `team_documents.kind`: `report` (PDF, at most 15 MB), `video` (.mp4, .mov, .webm, .avi, at most
@@ -144,6 +159,6 @@ comments are never public.
 
 ## Not yet built
 
-- M13-15 mixed age groups, M13-16 special awards (P2/P3).
+- M13-16 special awards (P3).
 - M13-14 partly: certificates are not printed, and the thresholds are fixed.
 - Head judges cannot publish the official ranking themselves; event managers do (M6-10).

@@ -113,7 +113,8 @@
       "required": "Scelga il giorno di questa fase."
     },
     "game_rule": {
-      "required": "Scelga il gioco."
+      "required": "Scelga il gioco.",
+      "invalid_sheet": "Scegli una scheda di valutazione della categoria della squadra."
     },
     "message": {
       "required": "È richiesto un messaggio."

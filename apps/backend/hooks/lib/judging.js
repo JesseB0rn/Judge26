@@ -220,7 +220,11 @@ function history(app, gameId) {
 function rulesetFor(app, ctx, sheet) {
   const pinned = sheet && sheet.getString('ruleset')
   if (pinned) return app.findRecordById('rulesets', pinned)
-  return require(`${__hooks}/lib/rulesets.js`).activeRulesetForRound(app, ctx.round)
+  const rulesets = require(`${__hooks}/lib/rulesets.js`)
+  // M13-15: a team of a mixed category is graded on its own age group's sheet.
+  const own = ctx.team && ctx.judged ? ctx.team.getString('game_rule') : ''
+  const ownRuleset = own ? rulesets.activeRuleset(app, own) : null
+  return ownRuleset || rulesets.activeRulesetForRound(app, ctx.round)
 }
 
 /** The game a version belongs to; null when its category plays only one game. */

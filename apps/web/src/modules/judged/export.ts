@@ -41,8 +41,14 @@ export function deliberationTable(data: DeliberationPayload): ExportTable {
 
 /** One row per visit: group, session, every criterion's grade, points and the comment. */
 export function gradesTable(data: DeliberationPayload): ExportTable {
-  const rulesetId = Object.keys(data.rulesets)[0]
-  const rows = criteria(rulesetId ? data.rulesets[rulesetId] : null)
+  // M13-15: a mixed category has several sheets; each criterion gets one column (by id).
+  const rows = [
+    ...new Map(
+      Object.values(data.rulesets)
+        .flatMap((definition) => criteria(definition))
+        .map((r) => [r.id, r]),
+    ).values(),
+  ]
   return {
     name: t('judged.export.grades'),
     columns: [

@@ -4,7 +4,14 @@ import type { TeamImportData } from './import/csv'
 
 export type TeamInput = Pick<
   TeamRecord,
-  'category' | 'name' | 'organization' | 'country' | 'coach_name' | 'coach_email' | 'members'
+  | 'category'
+  | 'name'
+  | 'organization'
+  | 'country'
+  | 'coach_name'
+  | 'coach_email'
+  | 'members'
+  | 'game_rule'
 >
 
 const teams = () => pb.collection<TeamRecord>('teams')

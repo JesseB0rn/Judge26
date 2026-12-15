@@ -105,7 +105,9 @@
     "delete": "Elimina la squadra",
     "confirmDelete": "Eliminare {team} con le sue manche e i documenti?",
     "saveDraft": "Salva bozza",
-    "deleteDraft": "Elimina bozza"
+    "deleteDraft": "Elimina bozza",
+    "sheet": "Scheda di valutazione",
+    "sheetDefault": "Scheda del turno"
   },
   "contact": "Contatto",
   "contactEmail": "E-mail del contatto",
