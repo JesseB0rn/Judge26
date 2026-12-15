@@ -259,6 +259,33 @@ UNIT
   say "Automatic updates: on (pause with AUTO_UPDATE=0 in $dir/.env)"
 }
 
+mail_relay_enabled() {
+  case ",$(get_env COMPOSE_PROFILES)," in *,mail-oauth,*) return 0 ;; esac
+  return 1
+}
+
+# Files bind-mounted into containers, as <service>:<file>. download_files replaces them (mv), and
+# a running container keeps the file it started with; Caddy does not reload by itself either.
+MOUNTED_FILES="caddy:docker/Caddyfile update-webhook:docker/update-webhook.mjs"
+
+mounted_checksums() {
+  for entry in $MOUNTED_FILES; do
+    printf '%s %s\n' "$entry" "$(cksum <"${entry#*:}" 2>/dev/null || echo none)"
+  done
+}
+
+recreate_changed() { # recreate_changed <mounted_checksums from before the download>
+  running=$(docker compose ps --status running --services 2>/dev/null) || return 0
+  mounted_checksums | while read -r entry checksum; do
+    service=${entry%%:*}
+    printf '%s\n' "$1" | grep -qxF "$entry $checksum" && continue
+    printf '%s\n' "$running" | grep -qx "$service" || continue
+    say "Recreating $service (${entry#*:} changed)"
+    docker compose up -d --no-deps --force-recreate "$service" ||
+      warn "Could not recreate $service; run: cd $dir && docker compose up -d --force-recreate $service"
+  done
+}
+
 webhook_url() {
   domain=$(get_env DOMAIN)
   if [ -n "$domain" ]; then
@@ -315,6 +342,7 @@ main() {
   if [ "$fresh" = 0 ]; then
     backup_before_upgrade "pre-upgrade-$(echo "${previous:-unknown}-to-$version" | tr -c 'a-z0-9_\n-' '_')-$(date +%Y%m%d%H%M%S).zip"
   fi
+  mounted_before=$(mounted_checksums)
   download_files "$version"
 
   if [ "$fresh" = 1 ]; then
@@ -343,7 +371,7 @@ main() {
     docker compose pull --quiet app ||
       die "Could not pull $image. Is the version right (JUDGE26_VERSION) and the package public?"
   fi
-  if [ -n "$(get_env COMPOSE_PROFILES)" ] && ! docker image inspect "$relay_image" >/dev/null 2>&1; then
+  if mail_relay_enabled && ! docker image inspect "$relay_image" >/dev/null 2>&1; then
     say "Pulling $relay_image"
     docker compose pull --quiet mail-relay ||
       die "Could not pull $relay_image (the mail relay exists from the release that added M9-D on)."
@@ -351,6 +379,7 @@ main() {
   say "Starting (migrations run on start)"
   docker compose up -d --no-build --remove-orphans --wait --wait-timeout 180 ||
     die "Judge26 did not become healthy. Logs: cd $dir && docker compose logs app"
+  [ "$fresh" = 1 ] || recreate_changed "$mounted_before"
 
   app_url=$(get_env APP_URL)
   echo
