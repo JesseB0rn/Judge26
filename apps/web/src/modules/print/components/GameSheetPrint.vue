@@ -7,6 +7,12 @@ import type { GameSheetPage } from '../lib'
 // result; and signature lines for both teams and the judge (rule 7.8: teams verify and sign the sheet).
 
 defineProps<{ page: GameSheetPage; event: string; category: string }>()
+
+/** The sides' names and the boxes to mark: symbols, the same in every language. */
+const A = 'A'
+const B = 'B'
+const WINNER_CHOICES = 'A / B / ='
+const CHECKBOX = '☐'
 </script>
 
 <template>
@@ -34,10 +40,10 @@ defineProps<{ page: GameSheetPage; event: string; category: string }>()
             {{ t('print.gameSheet.match') }}
           </th>
           <th class="border border-black px-2 py-1 text-center" :colspan="page.balls.length + 1">
-            A · {{ page.teamA.name }}
+            {{ A }} · {{ page.teamA.name }}
           </th>
           <th class="border border-black px-2 py-1 text-center" :colspan="page.balls.length + 1">
-            B · {{ page.teamB.name }}
+            {{ B }} · {{ page.teamB.name }}
           </th>
           <th class="border border-black px-2 py-1" rowspan="2">
             {{ t('print.gameSheet.case') }}
@@ -70,7 +76,9 @@ defineProps<{ page: GameSheetPage; event: string; category: string }>()
             class="w-[9%] border border-black"
           />
           <td class="w-[18%] border border-black" />
-          <td class="w-[10%] border border-black px-2 text-center text-gray-500">A / B / =</td>
+          <td class="w-[10%] border border-black px-2 text-center text-gray-500">
+            {{ WINNER_CHOICES }}
+          </td>
         </tr>
       </tbody>
     </table>
@@ -82,24 +90,24 @@ defineProps<{ page: GameSheetPage; event: string; category: string }>()
           <th class="w-1/3 border border-black px-2 text-left">
             {{ t('print.gameSheet.result') }}
           </th>
-          <td class="border border-black px-2">A · {{ page.teamA.name }}</td>
+          <td class="border border-black px-2">{{ A }} · {{ page.teamA.name }}</td>
           <td class="w-[12%] border border-black" />
-          <td class="border border-black px-2">B · {{ page.teamB.name }}</td>
+          <td class="border border-black px-2">{{ B }} · {{ page.teamB.name }}</td>
           <td class="w-[12%] border border-black" />
         </tr>
         <tr class="h-10">
           <th class="border border-black px-2 text-left">
             {{ t('print.gameSheet.violations') }}
           </th>
-          <td class="border border-black px-2">A</td>
+          <td class="border border-black px-2">{{ A }}</td>
           <td class="border border-black" />
-          <td class="border border-black px-2">B</td>
+          <td class="border border-black px-2">{{ B }}</td>
           <td class="border border-black" />
         </tr>
         <tr class="h-10">
           <th class="border border-black px-2 text-left">{{ t('print.gameSheet.robotCheck') }}</th>
-          <td class="border border-black px-2" colspan="2">A ☐</td>
-          <td class="border border-black px-2" colspan="2">B ☐</td>
+          <td class="border border-black px-2" colspan="2">{{ A }} {{ CHECKBOX }}</td>
+          <td class="border border-black px-2" colspan="2">{{ B }} {{ CHECKBOX }}</td>
         </tr>
       </tbody>
     </table>
@@ -107,8 +115,8 @@ defineProps<{ page: GameSheetPage; event: string; category: string }>()
     <div class="mt-auto grid grid-cols-3 gap-6 pt-6" data-testid="game-sheet-signatures">
       <div
         v-for="who in [
-          `A · ${page.teamA.name}`,
-          `B · ${page.teamB.name}`,
+          `${A} · ${page.teamA.name}`,
+          `${B} · ${page.teamB.name}`,
           t('print.gameSheet.referee'),
         ]"
         :key="who"
