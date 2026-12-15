@@ -69,6 +69,7 @@ import StandingsTable from '@/modules/headToHead/components/StandingsTable.vue'
 import type { TableRecord } from '@/shared/types/records'
 import { getDeliberation, type DeliberationPayload } from '@/modules/judged/api'
 import DeliberationPanel from '@/modules/judged/components/DeliberationPanel.vue'
+import { deliberationTable, gradesTable } from '@/modules/judged/export'
 import VisitsPanel from '@/modules/judged/components/VisitsPanel.vue'
 
 /** Rounds, results, ranking configuration, live ranking and snapshots of a category (M3). */
@@ -496,6 +497,12 @@ onMounted(load)
         />
       </TabsContent>
       <TabsContent v-if="!isTemplate && isJudged && canDeliberate" value="deliberation">
+        <div v-if="deliberation" class="mb-3 flex justify-end">
+          <ExportButtons
+            :title="t('judged.export.title', { category: category.name })"
+            :tables="() => [deliberationTable(deliberation!), gradesTable(deliberation!)]"
+          />
+        </div>
         <DeliberationPanel
           v-if="deliberation"
           :data="deliberation"

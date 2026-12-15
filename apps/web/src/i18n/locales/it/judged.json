@@ -106,5 +106,9 @@
     "organization": "Scuola o organizzazione",
     "country": "Paese",
     "hint": "I gruppi di giuria non visitano squadre dell’organizzazione o del paese dei loro giudici (Future Innovators)."
+  },
+  "export": {
+    "grades": "Voti",
+    "title": "Deliberazione {category}"
   }
 }

@@ -48,6 +48,8 @@ export interface ScheduleIssue {
   gameId: string
   otherGameId?: string
   message: string
+  /** M13-08: conflict_of_interest names the conflicting judges. */
+  judges?: string[]
 }
 
 export function listScheduleIssues(eventId: string) {

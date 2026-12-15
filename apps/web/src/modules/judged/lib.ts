@@ -1,3 +1,4 @@
+import type { DeliberationPayload, DeliberationTeam } from './api'
 import {
   DEFAULT_GRADE_SCALE,
   type RulesetDefinition,
@@ -61,3 +62,30 @@ export function certificate(
 /** Rounds a value for display, at most two decimals. */
 export const formatPoints = (value: number | null | undefined) =>
   value === null || value === undefined ? '–' : String(Math.round(value * 100) / 100)
+
+/** The deliberation's teams in ranking order with rank, total and certificate (M13-11, M13-14). */
+export function rankedTeams(data: DeliberationPayload): {
+  team: DeliberationTeam
+  rank: number | null
+  total: number | null
+  certificate: Certificate | null
+}[] {
+  const entries = new Map((data.ranking?.entries ?? []).map((e) => [e.team, e]))
+  const ranked = (data.ranking?.entries ?? []).filter((e) => e.rank !== null).length
+  return [...data.teams]
+    .map((team) => {
+      const entry = entries.get(team.id)
+      const rank = entry?.rank ?? null
+      return {
+        team,
+        rank,
+        total: entry?.values[0] ?? null,
+        certificate: rank && ranked ? certificate(rank, ranked) : null,
+      }
+    })
+    .sort(
+      (a, b) =>
+        (a.rank ?? Number.MAX_SAFE_INTEGER) - (b.rank ?? Number.MAX_SAFE_INTEGER) ||
+        a.team.name.localeCompare(b.team.name),
+    )
+}

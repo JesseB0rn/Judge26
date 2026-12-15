@@ -106,5 +106,9 @@
     "organization": "Schule oder Organisation",
     "country": "Land",
     "hint": "Jurygruppen besuchen keine Teams aus der Organisation oder dem Land ihrer Juroren (Future Innovators)."
+  },
+  "export": {
+    "grades": "Noten",
+    "title": "Beratung {category}"
   }
 }

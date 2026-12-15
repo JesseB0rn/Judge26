@@ -106,5 +106,9 @@
     "organization": "School or organization",
     "country": "Country",
     "hint": "Judging groups do not visit teams of their judges’ organization or country (Future Innovators)."
+  },
+  "export": {
+    "grades": "Grades",
+    "title": "Deliberation {category}"
   }
 }

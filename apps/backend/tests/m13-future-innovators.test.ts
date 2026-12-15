@@ -269,6 +269,13 @@ describe('M13 Future Innovators', () => {
       const flagged = d.teams.find((t) => t.id === team.id)!.visits.filter((v) => v.conflict.length)
       expect(flagged).toHaveLength(1)
     }
+    // The planner and board list the same conflicts (schedule issues).
+    const { issues } = await ctx.admin.pb.send<{
+      issues: { code: string; judges?: string[] }[]
+    }>(`/api/events/${ctx.event.id}/schedule/validation`, {})
+    const coi = issues.filter((i) => i.code === 'conflict_of_interest')
+    expect(coi).toHaveLength(3)
+    expect(coi[0]!.judges).toHaveLength(1)
     // With only one other group, two visits per team are impossible for the Swiss teams.
     await ctx.judges[1]!.pb.collection('users').update(ctx.judges[1]!.id, {
       country: 'Switzerland',

@@ -356,6 +356,12 @@ function validateEvent(app, eventId) {
     { event: eventId },
   )
   const issues = []
+  // M13-08: a judged visit by a group with a judge of the team's organization or country.
+  const judged = require(`${__hooks}/lib/judged.js`)
+  const judgedCategory = {}
+  app
+    .findRecordsByFilter('categories', 'event = {:event}', '', 0, 0, { event: eventId })
+    .forEach((c) => (judgedCategory[c.id] = judged.isJudged(c)))
   for (const game of games) {
     if (!game.getString('table')) {
       issues.push({
@@ -369,6 +375,22 @@ function validateEvent(app, eventId) {
     const round = app.findRecordById('rounds', game.getString('round'))
     for (const issue of placementIssues(app, game, round)) {
       issues.push({ ...issue, gameId: game.id })
+    }
+    if (judgedCategory[round.getString('category')]) {
+      const names = judged.conflictingJudges(
+        app,
+        app.findRecordById('teams', game.getString('team')),
+        app.findRecordById('tables', game.getString('table')),
+      )
+      if (names.length) {
+        issues.push({
+          code: 'conflict_of_interest',
+          field: 'table',
+          gameId: game.id,
+          judges: names,
+          message: `A judge of this judging group shares the team's organization or country: ${names.join(', ')}.`,
+        })
+      }
     }
   }
   return issues

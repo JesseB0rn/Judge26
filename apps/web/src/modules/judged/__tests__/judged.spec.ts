@@ -329,3 +329,29 @@ describe('judged visit sheet (M13-04 – M13-06)', () => {
     )
   })
 })
+
+describe('deliberation exports (M13-14)', () => {
+  it('lists teams in ranking order with visits, total and certificate', async () => {
+    const { deliberationTable, gradesTable } = await import('../export')
+    const table = deliberationTable(deliberation())
+    expect(table.columns.map((c) => c.header)).toEqual([
+      'Rank',
+      'Team',
+      'School or organization',
+      'Country',
+      'Visit 1',
+      'Visit 2',
+      'Average',
+      'Corrections',
+      'Total',
+      'Certificate',
+    ])
+    expect(table.rows[0]).toEqual([1, 'Ants', '', 'DE', 150, null, 150, 5, 155, 'Silver'])
+    expect(table.rows[1]![9]).toBe('Bronze')
+    const grades = gradesTable(deliberation())
+    expect(grades.rows).toHaveLength(3)
+    expect(grades.rows[2]).toEqual(
+      expect.arrayContaining(['Ants', 'Group 2', 1, 8, 7, 150, 'Great booth']),
+    )
+  })
+})

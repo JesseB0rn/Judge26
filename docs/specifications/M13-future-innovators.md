@@ -87,7 +87,8 @@ few allowed groups for a team is the error `not_enough_groups`. The round's `pai
 `{ kind: "visits", seed, visits_per_team, slots, gaps … }`; regenerating replaces the visits until
 one is scored. Judges keep their `organization` and `country` on their user record ("My details"
 in the account menu). A visit whose group has a conflicting judge (for example after a judge
-changed their country) is flagged in the visits and deliberation tabs.
+changed their country) is flagged in the visits and deliberation tabs, and is the schedule issue
+`conflict_of_interest` (with the judges' names) on the team's board card and in the planner.
 
 ## Sheets (M13-04 – M13-06)
 
@@ -108,7 +109,8 @@ correction is one attempt of its round in the ranking. The reason is required; a
 a team together may reduce its visit average by at most 50 % (`reduction_limit`).
 
 Certificates (7.11): of the ranked teams the best 25 % get gold, the next 25 % silver, the rest
-bronze; shown on the deliberation tab.
+bronze; shown on the deliberation tab and in its CSV/Excel export (ranking with certificates, and
+every visit's grades and comment).
 
 ## Documents (M13-10)
 
@@ -133,8 +135,6 @@ comments are never public.
 
 ## Not yet built
 
-- M13-08 partly: conflicts are flagged in the visits and deliberation tabs, not on the board or
-  in the schedule planner.
 - M13-09 booth check, M13-15 mixed age groups, M13-16 special awards (P2/P3).
-- M13-14 partly: certificates are not yet in exports or printouts, and the thresholds are fixed.
+- M13-14 partly: certificates are not printed, and the thresholds are fixed.
 - Head judges cannot publish the official ranking themselves; event managers do (M6-10).

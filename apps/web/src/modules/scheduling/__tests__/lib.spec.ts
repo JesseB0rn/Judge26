@@ -92,6 +92,23 @@ describe('conflicts on board cards (E3-04)', () => {
     })
   })
 
+  it('M13-08: marks a conflict of interest on the team’s card with the judges’ names', () => {
+    const conflict = {
+      code: 'conflict_of_interest',
+      message: 'server text',
+      gameId: 'g3',
+      judges: ['Ada', 'Ben'],
+    }
+    expect(issuesByCard([conflict], games)).toEqual({
+      teams: {
+        bravo: [
+          'A judge of this judging group shares the team’s organization or country: Ada, Ben.',
+        ],
+      },
+      tables: {},
+    })
+  })
+
   it('names the card to scroll to', () => {
     expect(cardSelector(issues[0]!, games)).toBe('[data-team-id="alpha"]')
     expect(cardSelector(issues[2]!, games)).toBe('section[data-table="tA"]')

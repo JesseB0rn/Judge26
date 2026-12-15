@@ -106,5 +106,9 @@
     "organization": "École ou organisation",
     "country": "Pays",
     "hint": "Les groupes de jury ne visitent pas les équipes de l’organisation ou du pays de leurs juges (Future Innovators)."
+  },
+  "export": {
+    "grades": "Notes",
+    "title": "Délibération {category}"
   }
 }

@@ -237,9 +237,9 @@ M13-07, M13-11 → the rest.
 
 ### Status (2026-12-15)
 
-| Done                             | Partly done                                                                                                                                                       | Open                             |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| M13-01 – M13-07, M13-10 – M13-13 | M13-08 (conflicts flagged in the visits and deliberation tabs, not on the board or planner), M13-14 (certificates on the deliberation tab only, fixed thresholds) | M13-09, M13-15 (P2), M13-16 (P3) |
+| Done                             | Partly done                                                           | Open                             |
+| -------------------------------- | --------------------------------------------------------------------- | -------------------------------- |
+| M13-01 – M13-08, M13-10 – M13-13 | M13-14 (on the deliberation tab and in its exports; fixed thresholds) | M13-09, M13-15 (P2), M13-16 (P3) |
 
 Tests: M13-T01 – M13-T10 pass (engine tests, `apps/backend/tests/m13-future-innovators.test.ts`
 with the template from visits to ranking = average + corrections, and the web tests in

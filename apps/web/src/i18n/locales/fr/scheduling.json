@@ -32,7 +32,8 @@
     "missing_table_judge": "Attribuez un juge à la table avant d’y planifier des manches.",
     "sequence_required": "L’ordre de passage doit être un nombre positif.",
     "sequence_in_use": "Ce numéro d’ordre est déjà utilisé sur cette table pour ce tour.",
-    "missing_table": "Attribuez cette équipe à une table."
+    "missing_table": "Attribuez cette équipe à une table.",
+    "conflict_of_interest": "Un juge de ce groupe de jury partage l’organisation ou le pays de l’équipe : {judges}."
   },
   "generate": {
     "title": "Contrôle et génération de l’horaire",
