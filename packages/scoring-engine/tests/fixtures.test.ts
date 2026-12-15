@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { evaluate } from '../src'
 import { bool, codes, group, num, ruleset } from './helpers'
 
-// Mandatory scoring fixtures from ROADMAP §4.
+// Mandatory scoring fixtures from docs/archive/requirements-m0-m11.md §4.
 describe('M2 mandatory fixtures', () => {
   it('M2-F01: additive scoring (10 + 15 + 20 = 45)', () => {
     const r = ruleset([bool('A', 10), bool('B', 15), bool('C', 20)])

@@ -6,7 +6,8 @@
     "sum": "Sum",
     "max": "Maximum",
     "min": "Minimum",
-    "distribute": "Distribution"
+    "distribute": "Distribution",
+    "grade": "Grade 0–10"
   },
   "new": {
     "task": "New task",
@@ -16,7 +17,8 @@
     "full": "Full",
     "group": "New group",
     "distribution": "New distribution",
-    "partial": "Partial"
+    "partial": "Partial",
+    "grade": "Criterion"
   },
   "summary": {
     "boolean": "{points} pts if yes",
@@ -24,7 +26,8 @@
     "options": "no options | one option | {count} options",
     "sum": "Sum",
     "max": "Highest",
-    "min": "Lowest"
+    "min": "Lowest",
+    "grade": "0 – {scale} → max. {points} pts"
   },
   "badge": {
     "required": "REQ",
@@ -62,7 +65,8 @@
     "inactive": "Not available: condition not met.",
     "deduction": "deduction",
     "objects": "{n} objects",
-    "notCounted": "Not counted"
+    "notCounted": "Not counted",
+    "gradeOf": "of 10 → max. {points} points"
   },
   "editor": {
     "json": "Ruleset definition (JSON)",
@@ -74,7 +78,15 @@
     "description": "Each game has its own score sheet and versions. Rounds choose the game they play.",
     "namePlaceholder": "e.g. Obstacle course",
     "keyHint": "Short identifier, unique in the category.",
-    "create": "Create game"
+    "create": "Create game",
+    "publicPreview": "Public score sheet preview",
+    "publicPreviewHint": "Anyone with the link can try the active score sheet of this game. Nothing is saved.",
+    "previewLink": "Preview link",
+    "copyPreviewLink": "Copy link",
+    "previewCopied": "Link copied.",
+    "previewCopyFailed": "The link could not be copied. Select it and copy it by hand.",
+    "previewAfterSave": "The link works once you save.",
+    "previewLinkAfterCreate": "The link is available once the game is created."
   },
   "builder": {
     "noRoot": "The definition has no root group the builder can show. Fix it in the JSON editor first.",
@@ -138,7 +150,9 @@
     "zeroPointsHint": "A completed run with 0 points ranks as if it took this long; the measured time stays on the score sheet.",
     "objects": "Distribute objects",
     "objectsHint": "Children count objects per outcome",
-    "remainder": "Remaining objects are"
+    "remainder": "Remaining objects are",
+    "gradeScale": "Highest grade",
+    "gradePoints": "Points of the highest grade"
   },
   "view": {
     "draftSaved": "Draft saved.",

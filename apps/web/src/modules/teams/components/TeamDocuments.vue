@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
 import { useFileToken } from '@/shared/composables/useFileToken'
 import { useLoader, useSubmit } from '@/shared/composables/useSubmit'
@@ -22,9 +23,10 @@ import type { TeamDocumentRecord } from '@/shared/types/records'
 import {
   defaultTitle,
   deleteTeamDocument,
-  DOCUMENT_ACCEPT,
-  DOCUMENT_MAX_BYTES,
   documentKind,
+  isLate,
+  PURPOSE_LIMITS,
+  type DocumentPurpose,
   documentUrl,
   listTeamDocuments,
   uploadTeamDocument,
@@ -35,7 +37,15 @@ import { confirmAction } from '@/shared/confirm'
  * Documents of a team (M1-13): managers upload and delete them; event staff
  * open and download them.
  */
-const props = defineProps<{ teamId: string; editable: boolean }>()
+const props = defineProps<{
+  teamId: string
+  editable: boolean
+  /** M13-10: a Future Innovators team: report and video, due by the category's date. */
+  judged?: boolean
+  due?: string
+}>()
+const purpose = ref<DocumentPurpose>('other')
+const limit = computed(() => PURPOSE_LIMITS[purpose.value])
 
 const { token } = useFileToken()
 const { data, loading, error, load } = useLoader(() => listTeamDocuments([props.teamId]))
@@ -49,7 +59,9 @@ const sizeError = ref('')
 function onFile(event: Event) {
   const picked = (event.target as HTMLInputElement).files?.[0] ?? null
   sizeError.value =
-    picked && picked.size > DOCUMENT_MAX_BYTES ? t('teams.documents.tooLarge', { max: 20 }) : ''
+    picked && picked.size > limit.value.maxMb * 1024 * 1024
+      ? t('teams.documents.tooLarge', { max: limit.value.maxMb })
+      : ''
   file.value = sizeError.value ? null : picked
   if (picked && !title.value) title.value = defaultTitle(picked.name)
 }
@@ -57,7 +69,7 @@ function onFile(event: Event) {
 const upload = useSubmit(
   async () => {
     if (!file.value) return
-    await uploadTeamDocument(props.teamId, title.value.trim(), file.value)
+    await uploadTeamDocument(props.teamId, title.value.trim(), file.value, purpose.value)
     file.value = null
     title.value = ''
     if (input.value) input.value.value = ''
@@ -92,6 +104,9 @@ onMounted(load)
     <CardHeader>
       <CardTitle>{{ t('teams.documents.title') }}</CardTitle>
       <CardDescription>{{ t('teams.documents.visibility') }}</CardDescription>
+      <p v-if="judged && due" class="text-sm font-medium" data-testid="documents-due">
+        {{ t('judged.documents.due', { date: formatDateTime(due) }) }}
+      </p>
     </CardHeader>
     <CardContent class="flex flex-col gap-4">
       <ErrorAlert :error="error ?? remove.error.value" />
@@ -117,7 +132,12 @@ onMounted(load)
               >{{ doc.title }}</a
             >
             <span class="block truncate text-xs text-muted-foreground"
-              >{{ doc.file }} · {{ formatDateTime(doc.created) }}</span
+              ><template v-if="doc.kind === 'report' || doc.kind === 'video'"
+                >{{ t(`judged.documents.kinds.${doc.kind}`) }} · </template
+              >{{ doc.file }} · {{ formatDateTime(doc.created)
+              }}<span v-if="isLate(doc, due)" class="text-destructive" data-testid="document-late">
+                · {{ t('judged.documents.late') }}</span
+              ></span
             >
           </span>
           <Button as-child size="icon" variant="ghost">
@@ -161,13 +181,29 @@ onMounted(load)
         data-testid="document-upload"
         @submit.prevent="upload.run()"
       >
+        <div v-if="judged" class="flex flex-col gap-1.5">
+          <Label for="document-kind">{{ t('judged.documents.kind') }}</Label>
+          <NativeSelect
+            id="document-kind"
+            v-model="purpose"
+            data-testid="document-kind"
+            @update:model-value="file = null"
+          >
+            <NativeSelectOption
+              v-for="k in ['report', 'video', 'other'] as const"
+              :key="k"
+              :value="k"
+              >{{ t(`judged.documents.kinds.${k}`) }}</NativeSelectOption
+            >
+          </NativeSelect>
+        </div>
         <div class="flex min-w-0 flex-1 flex-col gap-1.5">
-          <Label for="document-file">{{ t('teams.documents.file', { max: 20 }) }}</Label>
+          <Label for="document-file">{{ t('teams.documents.file', { max: limit.maxMb }) }}</Label>
           <input
             id="document-file"
             ref="input"
             type="file"
-            :accept="DOCUMENT_ACCEPT"
+            :accept="limit.accept"
             class="text-sm file:mr-3 file:rounded-md file:border file:bg-background file:px-3 file:py-1.5 file:text-sm file:font-medium pointer-coarse:min-h-11 pointer-coarse:file:min-h-11"
             required
             @change="onFile"

@@ -36,6 +36,7 @@ const TYPE_KEYS: Record<string, string[]> = {
   boolean: ['points', 'required'],
   number: ['integer', 'min', 'max', 'pointsPerUnit', 'unit', 'required'],
   select: ['options', 'required'],
+  grade: ['scale', 'points', 'required'],
   group: ['aggregate', 'children', 'selection', 'clamp', 'empty', 'distribute'],
 }
 
@@ -196,7 +197,11 @@ export function validateRuleset(raw: unknown): ValidationResult {
     }
     const type = raw.type
     if (typeof type !== 'string' || !(type in TYPE_KEYS)) {
-      add(`${path}.type`, 'invalid_type', 'type must be one of boolean, number, select, group.')
+      add(
+        `${path}.type`,
+        'invalid_type',
+        'type must be one of boolean, number, select, grade, group.',
+      )
       return
     }
     checkKeys(raw, [...NODE_KEYS, ...TYPE_KEYS[type]!], path, add)
@@ -226,6 +231,14 @@ export function validateRuleset(raw: unknown): ValidationResult {
       case 'boolean':
         checkNumber(raw, 'points', path, { required: true, nonNegative: deduction, points: true })
         break
+      case 'grade': {
+        checkNumber(raw, 'points', path, { required: true, nonNegative: true, points: true })
+        const gradeScale = checkNumber(raw, 'scale', path, { integer: true })
+        if (gradeScale !== undefined && (gradeScale < 1 || gradeScale > 100)) {
+          add(`${path}.scale`, 'invalid_range', 'scale must be from 1 to 100.', nodeId)
+        }
+        break
+      }
       case 'number': {
         checkBoolean(raw, 'integer', path)
         const integer = raw.integer === true
@@ -469,6 +482,7 @@ function checkCondition(
       break
     }
     case 'number':
+    case 'grade':
     case 'group':
       if (!COMPARE_OPS.includes(op as never) || !isFiniteNumber(value)) {
         invalid(`"${target.id}" supports ${COMPARE_OPS.join('/')} with a number.`)

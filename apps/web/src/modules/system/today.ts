@@ -8,7 +8,7 @@ import type {
 
 /**
  * The state of a competition day, for the home page (E3-01, ANI-78 in
- * docs/design-review/POLISH-ROADMAP.md): its rounds in order with their progress, and the next
+ * docs/design-review/polish-review.md): its rounds in order with their progress, and the next
  * gate that holds the floor. Pure: no Vue, no API.
  */
 

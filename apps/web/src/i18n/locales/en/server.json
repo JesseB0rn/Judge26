@@ -113,7 +113,8 @@
       "required": "Choose the day of this phase."
     },
     "game_rule": {
-      "required": "Choose the game."
+      "required": "Choose the game.",
+      "invalid_sheet": "Choose a scoring sheet of the team’s category."
     },
     "message": {
       "required": "A message is required."
@@ -193,5 +194,26 @@
   "invalid_time": "Times must be given as HH:MM.",
   "print_template_not_allowed": "Only event managers and admins can change the print template.",
   "print_template_invalid": "The print template must be text.",
-  "print_template_too_large": "The print template is too large."
+  "print_template_too_large": "The print template is too large.",
+  "games_scored": "Games of this round have already been scored; they are no longer regenerated.",
+  "no_tables": "The category has no active table. Add tables to the event first.",
+  "team_in_slot": "One of the teams already plays another game in this time slot.",
+  "format_locked": "The format cannot change once the category has games.",
+  "head_to_head_outcome": "A head-to-head game is always played; record a forfeit on the sheet instead.",
+  "invalid_head_to_head_config": "The head-to-head configuration is invalid.",
+  "same_team": "A team cannot play against itself.",
+  "not_head_to_head": "Only head-to-head and judged rounds have generated games.",
+  "head_to_head": "Teams of head-to-head categories are placed by generating the round’s games.",
+  "not_final": "Some games are not final yet.",
+  "not_enough_groups": "Not enough judging groups may visit every team (organization or country). Add judging groups or lower the visits per team.",
+  "reduction_limit": "Corrections can reduce a team’s score by at most 50 %.",
+  "not_judged": "This only applies to judged categories.",
+  "judged": "Teams of judged categories are placed by generating the visits.",
+  "reviewers_only": "Only head judges and event managers can do this.",
+  "invalid_kind": "This file does not fit the kind of document (report: PDF; video: .mp4, .mov, .webm, .avi).",
+  "invalid_award": "Nominate for an award of this category.",
+  "invalid_awards": "Check the award list: each award needs a name, and a name can only be listed once.",
+  "no_ties": "No teams share a rank in the standings.",
+  "not_enough_teams": "A Swiss round needs at least two teams.",
+  "invalid_certificates": "Gold needs a smaller share than silver, both whole percentages up to 100."
 }

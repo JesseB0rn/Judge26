@@ -8,7 +8,7 @@ import {
   setRanking,
 } from '../support/backend'
 
-// D5 (docs/design-review/ROADMAP.md, ANI-40 / ANI-41): spectators on a phone see the ranking
+// D5 (docs/design-review/design-review.md, ANI-40 / ANI-41): spectators on a phone see the ranking
 // near the top, and the ranking says by what it is ranked.
 
 const RANKING = {

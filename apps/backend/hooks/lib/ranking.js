@@ -45,6 +45,13 @@ function loadInputs(app, categoryId) {
         timeMs: status === 'completed' && time > 0 ? time : null,
       })
     })
+    // M13-12: deliberation corrections count as attempts of their round.
+    require(`${__hooks}/lib/judged.js`)
+      .correctionGames(app, categoryId, keyById)
+      .forEach((c) => {
+        const team = byTeam[c.team]
+        if (team) team.games.push(c.game)
+      })
   }
   return inputs
 }

@@ -36,6 +36,11 @@ const props = defineProps<{
   busy?: boolean
   /** The event allows teams to refuse (M10-06). */
   allowRefusal?: boolean
+  /** M12-12: head to head, the opponent signs too; `score` is the game points ("3 : 0"). */
+  opponent?: string
+  score?: string
+  /** M13: nobody signs a judged visit (teams do not see their grades). */
+  noSignOff?: boolean
 }>()
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ confirm: [signOff: TeamSignOff | undefined] }>()
@@ -43,22 +48,40 @@ const emit = defineEmits<{ confirm: [signOff: TeamSignOff | undefined] }>()
 const confirmed = ref(false)
 const refusing = ref(false)
 const reason = ref('')
+const opponentConfirmed = ref(false)
+const opponentRefusing = ref(false)
+const opponentReason = ref('')
 // Every opening asks the team again.
 watch(open, (isOpen) => {
   if (!isOpen) return
   confirmed.value = false
   refusing.value = false
   reason.value = ''
+  opponentConfirmed.value = false
+  opponentRefusing.value = false
+  opponentReason.value = ''
 })
 
-const needsTeam = computed(() => props.outcome !== 'absent')
-const signOff = computed<TeamSignOff | undefined | null>(() => {
-  if (!needsTeam.value) return undefined
+const needsTeam = computed(() => props.outcome !== 'absent' && !props.noSignOff)
+const teamSignOff = computed<TeamSignOff | null>(() => {
   if (refusing.value) {
     const why = reason.value.trim()
     return why ? { team_confirmation: 'refused', refusal_reason: why } : null
   }
   return confirmed.value ? { team_confirmation: 'confirmed' } : null
+})
+const opponentSignOff = computed(() => {
+  if (opponentRefusing.value) {
+    const why = opponentReason.value.trim()
+    return why ? { opponent_confirmation: 'refused' as const, opponent_refusal_reason: why } : null
+  }
+  return opponentConfirmed.value ? { opponent_confirmation: 'confirmed' as const } : null
+})
+const signOff = computed<TeamSignOff | undefined | null>(() => {
+  if (!needsTeam.value) return undefined
+  if (!teamSignOff.value) return null
+  if (!props.opponent) return teamSignOff.value
+  return opponentSignOff.value ? { ...teamSignOff.value, ...opponentSignOff.value } : null
 })
 
 function submit() {
@@ -77,7 +100,9 @@ const OUTCOME_LABELS = translatedLabels<Outcome>(['completed', 'disqualified', '
       <DialogHeader>
         <!-- pr-8: a long title wraps before the close button instead of under it. -->
         <DialogTitle class="pr-8 leading-snug">{{
-          t('judging.submit.title', { team })
+          t('judging.submit.title', {
+            team: opponent ? t('headToHead.vs', { a: team, b: opponent }) : team,
+          })
         }}</DialogTitle>
         <DialogDescription>{{ t('judging.submit.description') }}</DialogDescription>
       </DialogHeader>
@@ -89,9 +114,16 @@ const OUTCOME_LABELS = translatedLabels<Outcome>(['completed', 'disqualified', '
         <dd class="text-sm">{{ context }}</dd>
         <dt class="text-sm text-muted-foreground">{{ t('judging.outcome.label') }}</dt>
         <dd class="font-medium">{{ OUTCOME_LABELS[outcome] }}</dd>
-        <template v-if="outcome === 'completed'">
-          <dt class="text-sm text-muted-foreground">{{ t('judging.time') }}</dt>
-          <dd class="numeral text-lg">
+        <template v-if="opponent">
+          <dt class="text-sm text-muted-foreground">{{ t('headToHead.sheet.points') }}</dt>
+          <dd class="display-number text-4xl font-bold" data-testid="submit-score">
+            {{ score ?? '–' }}
+          </dd>
+        </template>
+        <template v-else-if="outcome === 'completed'">
+          <!-- M13: a judged visit has no time. -->
+          <dt v-if="!noSignOff" class="text-sm text-muted-foreground">{{ t('judging.time') }}</dt>
+          <dd v-if="!noSignOff" class="numeral text-lg">
             <template v-if="countedMs !== null && countedMs !== undefined">
               {{ formatTime(countedMs, decimals ?? 2, secondsOnly) }}
               <span class="block text-xs font-normal text-muted-foreground">{{
@@ -135,6 +167,42 @@ const OUTCOME_LABELS = translatedLabels<Outcome>(['completed', 'disqualified', '
             type="button"
             class="self-start text-sm text-muted-foreground underline underline-offset-2"
             @click="refusing = false"
+          >
+            {{ t('judging.confirm.backToSlide') }}
+          </button>
+        </template>
+      </section>
+      <!-- M12-12: the opponent signs the same sheet (rule 7.8). -->
+      <section v-if="opponent" class="flex flex-col gap-2" data-testid="opponent-sign-off">
+        <template v-if="!opponentRefusing">
+          <SlideToConfirm
+            v-model="opponentConfirmed"
+            :label="t('judging.confirm.slide', { team: opponent })"
+          />
+          <button
+            v-if="allowRefusal && !opponentConfirmed"
+            type="button"
+            class="self-start text-sm text-muted-foreground underline underline-offset-2"
+            data-testid="opponent-refuses"
+            @click="opponentRefusing = true"
+          >
+            {{ t('judging.confirm.refuses') }}
+          </button>
+        </template>
+        <template v-else>
+          <label for="opponent-refusal-reason" class="text-sm font-medium">{{
+            t('judging.confirm.refusalReason')
+          }}</label>
+          <Textarea
+            id="opponent-refusal-reason"
+            v-model="opponentReason"
+            rows="2"
+            maxlength="1000"
+          />
+          <button
+            type="button"
+            class="self-start text-sm text-muted-foreground underline underline-offset-2"
+            @click="opponentRefusing = false"
           >
             {{ t('judging.confirm.backToSlide') }}
           </button>

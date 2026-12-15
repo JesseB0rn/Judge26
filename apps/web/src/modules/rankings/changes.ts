@@ -2,7 +2,7 @@ import { onScopeDispose, ref, watch } from 'vue'
 
 /**
  * What changed in a ranking since the viewer last saw it (E2-03, ANI-72 / ANI-85 in
- * docs/design-review/POLISH-ROADMAP.md): rank moves (▲ 2) and teams whose ranked value changed,
+ * docs/design-review/polish-review.md): rank moves (▲ 2) and teams whose ranked value changed,
  * a new score. Paper can only show the state; the screen can show the change.
  */
 

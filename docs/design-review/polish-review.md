@@ -1,8 +1,12 @@
-# Production polish roadmap
+# Production polish review (E1 – E4)
+
+> **Archived.** All milestones here are built. Status, open gates and open questions are tracked
+> in the central [ROADMAP.md](../../ROADMAP.md); this file keeps the findings (ANI-70 – ANI-85),
+> their evidence and the E-series acceptance criteria that tests and code comments cite.
 
 **Document type:** Improvement roadmap from a craft review\
 **Reviewed:** `main` at `9788660`, 2026-12-03\
-**Follows:** [Design & UX improvement roadmap](ROADMAP.md) (D1 – D6, done 2026-12-02)\
+**Follows:** [Design & UX review](design-review.md) (D1 – D6, done 2026-12-02)\
 **Goals:** carefully crafted interactions, creative use of what a digital system can do, and
 an "expensive" feel
 
@@ -12,8 +16,7 @@ are **E1 – E4** ("experience") and use the same format: every task has an ID, 
 criteria and a test.
 
 A shareable copy of this roadmap, with a drawn phase diagram, lives as a Claude doc:
-<https://claude.ai/artifact/TFowr4wZ7cQ4ZvAy8trzjU>. This file is the source of truth for
-status.
+<https://claude.ai/artifact/TFowr4wZ7cQ4ZvAy8trzjU>. Status is tracked in the central roadmap.
 
 ## 1. How the review was done
 

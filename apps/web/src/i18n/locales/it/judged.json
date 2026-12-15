@@ -1,0 +1,149 @@
+{
+  "words": {
+    "session": "Sessione {n}",
+    "sessionLabel": "Sessione",
+    "visit": "Visita {n}",
+    "group": "Gruppo di giuria",
+    "booth": "Stand"
+  },
+  "timer": {
+    "title": "Sessione di valutazione",
+    "split": "{presentation} min di presentazione, {questions} min di domande",
+    "phase": {
+      "ready": "Pronto",
+      "presentation": "Presentazione",
+      "questions": "Domande",
+      "over": "Tempo scaduto"
+    },
+    "start": "Avvia",
+    "resume": "Continua",
+    "pause": "Pausa",
+    "toQuestions": "Alle domande",
+    "reset": "Azzera il timer"
+  },
+  "comment": {
+    "label": "Commento per la deliberazione",
+    "placeholder": "Punti di forza, dubbi, domande per gli altri giudici …",
+    "hint": "I giudici capo vedono il commento nella deliberazione; la squadra e il pubblico no."
+  },
+  "generate": {
+    "title": "Visite per {round}",
+    "description": "Ogni squadra è visitata da gruppi di giuria diversi, mai due volte nella stessa sessione e mai da un gruppo con un giudice della sua organizzazione o del suo paese.",
+    "visitsPerTeam": "Visite per squadra",
+    "visitsHint": "Ciascuna da un altro gruppo di giuria (regola 8.3).",
+    "replaces": "Le visite del turno vengono sostituite. Non più possibile quando una visita è valutata.",
+    "summary": "{visits} visite a {teams} squadre in {sessions} sessioni.",
+    "gaps": "Gruppi di giuria in attesa durante una sessione: {gaps}",
+    "create": "Crea {count} visite",
+    "done": "Visite create."
+  },
+  "visits": {
+    "title": "Visite",
+    "conflicts": "{n} visita da un gruppo di giuria con conflitto di interessi. | {n} visite da gruppi di giuria con conflitto di interessi.",
+    "conflict": "Conflitto: {judges}",
+    "pairing": "Seme {seed} · {visits} visite per squadra · {sessions} sessioni",
+    "regenerate": "Genera di nuovo",
+    "generate": "Genera le visite",
+    "none": "Ancora nessuna visita.",
+    "otherRounds": "Turni senza visite:",
+    "generateFor": "Visite per {round}",
+    "status": {
+      "completed": "Valutata",
+      "absent": "Assente",
+      "disqualified": "Squalificata",
+      "scheduled": "Aperta"
+    }
+  },
+  "deliberation": {
+    "title": "Deliberazione",
+    "progress": "{scored} di {planned} visite valutate",
+    "certificates": "Attestati: migliori 25 % oro, successivi 25 % argento, altri bronzo",
+    "noTeams": "La categoria non ha squadre attive.",
+    "rank": "Posizione",
+    "team": "Squadra",
+    "average": "Media",
+    "corrections": "Correzioni",
+    "total": "Totale",
+    "certificate": "Attestato",
+    "provisional": "{n} visita aperta | {n} visite aperte",
+    "details": "Voti di {team}",
+    "criterion": "Criterio"
+  },
+  "corrections": {
+    "title": "Punti di correzione",
+    "added": "Correzione salvata.",
+    "removed": "Correzione rimossa.",
+    "noRound": "Le correzioni si inseriscono in un turno senza visite, ad es. «Deliberazione». Aggiungine uno sotto Turni.",
+    "remove": "Rimuovi la correzione",
+    "none": "Nessuna correzione.",
+    "points": "Punti (ad es. −10 o 5)",
+    "reason": "Motivo (obbligatorio)",
+    "add": "Aggiungi",
+    "hint": "Le correzioni posizionano le squadre come deciso nella deliberazione (8.5.3). Insieme riducono la media di una squadra al massimo del 50 % (3.5.1)."
+  },
+  "certificate": {
+    "gold": "Oro",
+    "silver": "Argento",
+    "bronze": "Bronzo"
+  },
+  "publication": {
+    "private": "Categoria valutata: i risultati restano privati fino alla pubblicazione della classifica ufficiale.",
+    "beingJudged": "Questa categoria è in fase di valutazione. I risultati saranno pubblicati dopo la deliberazione."
+  },
+  "documents": {
+    "kind": "Tipo",
+    "kinds": {
+      "other": "Altro documento",
+      "report": "Relazione del progetto (PDF, max. 15 MB)",
+      "video": "Video (max. 100 MB)"
+    },
+    "due": "Relazione e video entro: {date}",
+    "late": "in ritardo",
+    "dueLabel": "Relazione e video entro",
+    "dueHint": "Le squadre Future Innovators consegnano relazione del progetto e video entro questa data (regola 6.3); i caricamenti successivi sono segnalati in ritardo."
+  },
+  "profile": {
+    "organization": "Scuola o organizzazione",
+    "country": "Paese",
+    "hint": "I gruppi di giuria non visitano squadre dell’organizzazione o del paese dei loro giudici (Future Innovators)."
+  },
+  "export": {
+    "grades": "Voti",
+    "title": "Deliberazione {category}"
+  },
+  "booth": {
+    "title": "Controllo dello stand",
+    "rules": {
+      "size": "Lo stand misura 2 × 2 × 2 m (5.4.1).",
+      "inside": "La soluzione robotica e tutte le decorazioni stanno nello stand, altrimenti la squadra non può essere valutata (5.4.1).",
+      "furniture": "Un tavolo, se usato, sta nello stand; al massimo 3 sedie (5.7.1).",
+      "safety": "Niente fuoco né nebbia; al massimo 1 litro di acqua limpida (5.8)."
+    }
+  },
+  "awards": {
+    "title": "Premi speciali",
+    "hint": "Decisi dai giudici, indipendentemente dalla classifica (9.2). I gruppi di giuria nominano le squadre sulle loro schede.",
+    "nominate": "Nomina per un premio speciale",
+    "nominateHint": "I giudici capo decidono i premi nella deliberazione.",
+    "nominations": "Nomine",
+    "noNominations": "Ancora nessuna nomina.",
+    "count": "nessuna visita | 1 visita | {n} visite",
+    "choose": "Scegli come vincitrice",
+    "clear": "Annulla",
+    "open": "Non ancora deciso.",
+    "decidedBy": "deciso da {name}",
+    "otherTeam": "Altra squadra",
+    "award": "Premio",
+    "winner": "Vincitrice",
+    "list": "Premi speciali",
+    "add": "Aggiungi premio",
+    "namePlaceholder": "Nome del premio",
+    "remove": "Rimuovi {name}"
+  },
+  "certificates": {
+    "gold": "Certificato d’oro (migliori %)",
+    "goldHint": "Quota delle squadre classificate, dall’alto.",
+    "silver": "Certificato d’argento (fino al %)",
+    "silverHint": "Squadre dopo l’oro fino a questa quota; le altre ricevono il bronzo (regola 9.3)."
+  }
+}

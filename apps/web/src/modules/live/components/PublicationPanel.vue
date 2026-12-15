@@ -136,14 +136,21 @@ const error = computed(() => save.error.value ?? publishNow.error.value)
               <input
                 type="checkbox"
                 class="size-5 accent-foreground"
-                :checked="!!c.public_live"
-                :disabled="!editable || pending || !hasRanking(c)"
+                :checked="!!c.public_live && c.format !== 'judged'"
+                :disabled="!editable || pending || !hasRanking(c) || c.format === 'judged'"
                 :aria-label="t('live.publication.showLive', { category: c.name })"
                 @change="save.run(c, { public_live: ($event.target as HTMLInputElement).checked })"
               />
               {{ c.public_live ? t('live.publication.public') : t('live.publication.hidden') }}
             </label>
-            <span v-if="!hasRanking(c)" class="block text-xs text-muted-foreground">{{
+            <!-- M13-13: judged results stay private until the official ranking is published. -->
+            <span
+              v-if="c.format === 'judged'"
+              class="block text-xs text-muted-foreground"
+              data-testid="judged-private"
+              >{{ t('judged.publication.private') }}</span
+            >
+            <span v-else-if="!hasRanking(c)" class="block text-xs text-muted-foreground">{{
               t('live.publication.configureFirst')
             }}</span>
           </TableCell>

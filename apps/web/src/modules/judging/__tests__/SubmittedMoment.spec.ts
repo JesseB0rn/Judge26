@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import SubmittedMoment from '../components/SubmittedMoment.vue'
 
-// E2-04 (docs/design-review/POLISH-ROADMAP.md, ANI-82): the "Submitted" moment hands over by
+// E2-04 (docs/design-review/polish-review.md, ANI-82): the "Submitted" moment hands over by
 // itself, or at once on a tap or a key, and only once.
 
 describe('SubmittedMoment', () => {

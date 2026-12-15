@@ -271,6 +271,16 @@ export function computeTeam(
           chosen.explanation.id,
         )
       }
+      case 'AVG': {
+        // M13-02 (WRO Future Innovators 8.4.1): the average of the visits that took place.
+        const s = sum(included)
+        const units = Math.round(s.units / included.length)
+        return ok(
+          units,
+          null,
+          `AVG(${included.map((v) => pts(v.units)).join(', ')}) = ${pts(units)}`,
+        )
+      }
       case 'SUM_BEST_N': {
         const n = agg.n as number
         const best = included

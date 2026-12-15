@@ -20,6 +20,11 @@ function access() {
   return require(`${__hooks}/lib/access.js`)
 }
 
+/** M12: head-to-head helpers (format, configuration, match engine). */
+function h2h() {
+  return require(`${__hooks}/lib/head_to_head.js`)
+}
+
 function parseJson(raw, fallback) {
   if (!raw || raw === 'null') return fallback
   try {
@@ -63,6 +68,8 @@ function loadContext(app, gameId) {
   const category = app.findRecordById('categories', round.getString('category'))
   const event = app.findRecordById('events', category.getString('event'))
   const team = app.findRecordById('teams', game.getString('team'))
+  const opponentId = game.getString('opponent')
+  const opponent = opponentId ? app.findRecordById('teams', opponentId) : null
   const tableId = game.getString('table')
   const table = tableId ? app.findRecordById('tables', tableId) : null
   const dayId = round.getString('day')
@@ -74,7 +81,10 @@ function loadContext(app, gameId) {
       day = null
     }
   }
-  return { game, round, category, event, team, table, day }
+  const headToHead = h2h().isHeadToHead(category)
+  // M13: a judging group's visit to a team's booth.
+  const judged = h2h().formatOf(category) === 'judged'
+  return { game, round, category, event, team, opponent, table, day, headToHead, judged }
 }
 
 function permissions(app, auth, ctx) {
@@ -121,6 +131,10 @@ function snapshot(record) {
     time_ms: record.getInt('time_ms'),
     points: points === null || points === undefined ? null : record.getFloat('points'),
     ruleset: record.getString('ruleset'),
+    // M12: a head-to-head game's result (games only).
+    ...(record.collection().name === 'games' && record.getString('opponent')
+      ? { result: parseJson(record.getString('result'), null) }
+      : {}),
   }
 }
 
@@ -174,6 +188,14 @@ function serializeSheet(app, sheet) {
     team_confirmed_at: sheet.getString('team_confirmed_at'),
     team_refused_at: sheet.getString('team_refused_at'),
     team_refusal_reason: sheet.getString('team_refusal_reason'),
+    // M12-12: the opponent's sign-off of a head-to-head game.
+    opponent_confirmed_at: sheet.getString('opponent_confirmed_at'),
+    opponent_refused_at: sheet.getString('opponent_refused_at'),
+    opponent_refusal_reason: sheet.getString('opponent_refusal_reason'),
+    // M13-06: the judges' note for the deliberation (staff only).
+    comment: sheet.getString('comment'),
+    // M13-16: the special awards the group nominates the team for.
+    nominations: parseJson(sheet.getString('nominations'), null) || [],
     updated: sheet.getString('updated'),
   }
 }
@@ -200,7 +222,11 @@ function history(app, gameId) {
 function rulesetFor(app, ctx, sheet) {
   const pinned = sheet && sheet.getString('ruleset')
   if (pinned) return app.findRecordById('rulesets', pinned)
-  return require(`${__hooks}/lib/rulesets.js`).activeRulesetForRound(app, ctx.round)
+  const rulesets = require(`${__hooks}/lib/rulesets.js`)
+  // M13-15: a team of a mixed category is graded on its own age group's sheet.
+  const own = ctx.team && ctx.judged ? ctx.team.getString('game_rule') : ''
+  const ownRuleset = own ? rulesets.activeRuleset(app, own) : null
+  return ownRuleset || rulesets.activeRulesetForRound(app, ctx.round)
 }
 
 /** The game a version belongs to; null when its category plays only one game. */
@@ -216,8 +242,19 @@ function gameRuleInfo(app, id) {
   }
 }
 
+function teamRef(team) {
+  return team
+    ? {
+        id: team.id,
+        name: team.getString('name'),
+        organization: team.getString('organization'),
+        country: team.getString('country'),
+      }
+    : null
+}
+
 function serializeContext(ctx) {
-  const { game, round, category, event, team, table, day } = ctx
+  const { game, round, category, event, team, opponent, table, day } = ctx
   return {
     game: {
       id: game.id,
@@ -227,14 +264,12 @@ function serializeContext(ctx) {
       points: game.getFloat('points'),
       time_ms: game.getInt('time_ms'),
       program_name: game.getString('program_name'),
+      result: parseJson(game.getString('result'), null),
       updated: game.getString('updated'),
     },
-    team: {
-      id: team.id,
-      name: team.getString('name'),
-      organization: team.getString('organization'),
-      country: team.getString('country'),
-    },
+    team: teamRef(team),
+    // M12: the second team of a head-to-head game.
+    opponent: teamRef(opponent),
     round: {
       id: round.id,
       key: round.getString('key'),
@@ -247,6 +282,9 @@ function serializeContext(ctx) {
       id: category.id,
       name: category.getString('name'),
       code: category.getString('code'),
+      format: h2h().formatOf(category),
+      // M13-16: the special awards judges can nominate the team for.
+      awards: ctx.judged ? require(`${__hooks}/lib/judged.js`).awardsOf(category) : [],
     },
     event: {
       id: event.id,
@@ -269,10 +307,21 @@ function sheetPayload(app, auth, gameId) {
   const ctx = loadContext(app, gameId)
   const p = requireView(app, auth, ctx)
   const sheet = sheetFor(app, gameId)
-  const ruleset = rulesetFor(app, ctx, sheet)
+  const ruleset = ctx.headToHead ? null : rulesetFor(app, ctx, sheet)
   const status = sheet ? sheet.getString('status') : ''
   return {
     ...serializeContext(ctx),
+    // M12: the rules a head-to-head sheet is scored with, and the decisive cases (rule §12).
+    head_to_head: ctx.headToHead
+      ? {
+          config: h2h().configOf(ctx.category),
+          cases: require(`${__hooks}/lib/match-engine.js`).DECISIVE_CASES,
+          // M12-18: a knock-out game needs a winner; additional matches may decide it.
+          knockout: h2h().isKnockout(ctx.round),
+          // M12-19: a tie-break game: additional matches until one team has two more wins.
+          tiebreak: h2h().isTiebreak(ctx.round),
+        }
+      : null,
     // M10-B: robot check state, why scoring is locked, and the round file once it is shown.
     ...require(`${__hooks}/lib/checks.js`).rowState(app, auth, ctx.round, ctx.event, ctx.game, {}),
     ruleset: ruleset
@@ -295,7 +344,7 @@ function sheetPayload(app, auth, gameId) {
 }
 
 /** Reads and normalizes the scored fields of a request body. */
-function readInput(body) {
+function readInput(body, ctx) {
   const outcome = body.outcome === undefined ? 'completed' : body.outcome
   if (!OUTCOMES.includes(outcome)) {
     badRequest('outcome', 'invalid_outcome', 'Choose completed, disqualified or absent.')
@@ -325,6 +374,24 @@ function readInput(body) {
   ) {
     badRequest('team_confirmation', 'invalid_value', 'Use confirmed or refused.')
   }
+  const opponent = body.opponent_confirmation
+  if (
+    opponent !== undefined &&
+    opponent !== null &&
+    opponent !== '' &&
+    opponent !== 'confirmed' &&
+    opponent !== 'refused'
+  ) {
+    badRequest('opponent_confirmation', 'invalid_value', 'Use confirmed or refused.')
+  }
+  if (body.comment !== undefined && body.comment !== null && typeof body.comment !== 'string') {
+    badRequest('comment', 'invalid_type', 'The comment must be text.')
+  }
+  const comment = typeof body.comment === 'string' ? body.comment.trim() : null
+  if (comment !== null && comment.length > 2000) {
+    badRequest('comment', 'too_long', 'The comment can have at most 2000 characters.')
+  }
+  const nominations = readNominations(body.nominations, ctx)
   const savedAt = Number(body.client_saved_at || 0)
   const mulligans =
     body.mulligans === undefined || body.mulligans === null ? null : Number(body.mulligans)
@@ -337,15 +404,49 @@ function readInput(body) {
     points,
     team_confirmation: team || '',
     refusal_reason: typeof body.refusal_reason === 'string' ? body.refusal_reason.trim() : '',
+    opponent_confirmation: opponent || '',
+    opponent_refusal_reason:
+      typeof body.opponent_refusal_reason === 'string' ? body.opponent_refusal_reason.trim() : '',
     client_saved_at: Number.isFinite(savedAt) && savedAt > 0 ? Math.round(savedAt) : 0,
+    // M13-06: null keeps the stored comment.
+    comment,
+    // M13-16: null keeps the stored nominations.
+    nominations,
   }
+}
+
+/**
+ * M13-16: the special awards the visiting group nominates the team for: keys of the category's
+ * awards, each once. Undefined or null keeps the stored nominations.
+ */
+function readNominations(raw, ctx) {
+  if (raw === undefined || raw === null) return null
+  if (!Array.isArray(raw) || raw.some((k) => typeof k !== 'string')) {
+    badRequest('nominations', 'invalid_type', 'Nominations are a list of award keys.')
+  }
+  if (!ctx || !ctx.judged) {
+    if (!raw.length) return null
+    badRequest('nominations', 'not_judged', 'Only judged categories have special awards.')
+  }
+  const keys = require(`${__hooks}/lib/judged.js`)
+    .awardsOf(ctx.category)
+    .map((a) => a.key)
+  const unique = []
+  raw.forEach((k) => {
+    if (!keys.includes(k)) {
+      badRequest('nominations', 'invalid_award', 'Nominate for an award of this category.')
+    }
+    if (!unique.includes(k)) unique.push(k)
+  })
+  return unique
 }
 
 /**
  * Scores the input with the ruleset. In `final` mode an incomplete or invalid sheet is
  * rejected (M5-T09); drafts are stored as entered so offline changes are never lost.
  */
-function score(ruleset, input, mode) {
+function score(ruleset, input, mode, ctx) {
+  if (ctx && ctx.headToHead) return scoreHeadToHead(ctx, input, mode)
   if (input.outcome !== 'completed') return { points: null, values: {}, time_ms: 0 }
   if (!ruleset) {
     if (mode === 'final' && input.points === null) {
@@ -369,6 +470,36 @@ function score(ruleset, input, mode) {
   return { points: result.total, values: input.values, time_ms: input.time_ms }
 }
 
+/**
+ * M12-09: a head-to-head sheet is always "completed"; forfeits, no-shows and failed robot checks
+ * are decisive cases inside its values. A submitted sheet needs every match and both robot checks
+ * (M12-11). Points stay empty: the game's result lives on the game.
+ */
+function scoreHeadToHead(ctx, input, mode) {
+  if (input.outcome !== 'completed') {
+    badRequest(
+      'outcome',
+      'head_to_head_outcome',
+      'Record a forfeit (e.g. no-show or failed robot check) on the score sheet instead.',
+    )
+  }
+  // By the round: a regular, knock-out (M12-18) or tie-break game (M12-19, no robot check).
+  const result = h2h().evaluate(ctx.category, ctx.round, input.values, mode, {
+    requireChecks: true,
+  })
+  if (mode === 'final' && !result.valid) {
+    badRequest(
+      'values',
+      'invalid_score_sheet',
+      result.issues
+        .slice(0, 5)
+        .map((i) => i.message)
+        .join(' '),
+    )
+  }
+  return { points: null, values: input.values, time_ms: 0 }
+}
+
 function applyInput(sheet, ruleset, input, scored, auth) {
   sheet.set('outcome', input.outcome)
   sheet.set('ruleset', ruleset ? ruleset.id : '')
@@ -376,6 +507,8 @@ function applyInput(sheet, ruleset, input, scored, auth) {
   sheet.set('time_ms', scored.time_ms)
   sheet.set('points', scored.points)
   if (input.client_saved_at) sheet.set('client_saved_at', input.client_saved_at)
+  if (input.comment !== null) sheet.set('comment', input.comment)
+  if (input.nominations !== null) sheet.set('nominations', input.nominations)
   if (auth && !auth.isSuperuser()) sheet.set('judge', auth.id)
 }
 
@@ -411,7 +544,7 @@ function saveDraft(app, auth, gameId, body) {
     throw new BadRequestError('Archived events are read-only.', {
       _error: new ValidationError('event_archived', 'Archived events are read-only.'),
     })
-  const input = readInput(body)
+  const input = readInput(body, ctx)
   let sheet = sheetFor(app, gameId)
   if (sheet && !EDITABLE.includes(sheet.getString('status'))) {
     // An outdated offline draft never overwrites a submitted or finalized score (M5-T15).
@@ -427,19 +560,21 @@ function saveDraft(app, auth, gameId, body) {
   }
   if (!sheet) {
     // A sheet cannot be started while scoring is locked (M10-11, M10-12, M10-16).
-    require(`${__hooks}/lib/checks.js`).requireScoringOpen(
-      app,
-      ctx.round,
-      ctx.team.id,
-      input.outcome,
-    )
+    requireOpen(app, ctx, input.outcome)
     sheet = newSheet(app, gameId)
   }
-  const ruleset = rulesetFor(app, ctx, sheet)
-  applyInput(sheet, ruleset, input, score(ruleset, input, 'draft'), auth)
+  const ruleset = ctx.headToHead ? null : rulesetFor(app, ctx, sheet)
+  applyInput(sheet, ruleset, input, score(ruleset, input, 'draft', ctx), auth)
   sheet.set('status', 'draft')
   app.save(sheet)
   return { sheet: serializeSheet(app, sheet), stale: false }
+}
+
+/** Scoring gates (M10-11, M10-12, M10-16) for the team and, head to head, the opponent. */
+function requireOpen(app, ctx, outcome) {
+  const checks = require(`${__hooks}/lib/checks.js`)
+  checks.requireScoringOpen(app, ctx.round, ctx.team.id, outcome)
+  if (ctx.opponent) checks.requireScoringOpen(app, ctx.round, ctx.opponent.id, outcome)
 }
 
 /**
@@ -447,31 +582,56 @@ function saveDraft(app, auth, gameId, body) {
  * after the team confirmed it (slide to confirm), or, if the event allows refusals, with the
  * judge's note that the team refused and why. Absent teams cannot sign.
  */
-function applyTeamSignOff(sheet, event, input) {
+function applyTeamSignOff(sheet, event, input, headToHead, judged) {
   clearTeamSignOff(sheet)
-  if (input.outcome === 'absent') return
-  if (input.team_confirmation === 'confirmed') {
-    sheet.set('team_confirmed_at', new DateTime())
+  // M13: teams do not see their grades, so nobody signs a judged visit.
+  if (input.outcome === 'absent' || judged) return
+  signOff(sheet, event, 'team', input.team_confirmation, input.refusal_reason, 'refusal', 'reason')
+  // M12-12: both teams sign a head-to-head sheet (rule 7.8).
+  if (headToHead) {
+    signOff(
+      sheet,
+      event,
+      'opponent',
+      input.opponent_confirmation,
+      input.opponent_refusal_reason,
+      'opponent_refusal',
+      'opponent_reason',
+    )
+  }
+}
+
+function signOff(sheet, event, prefix, confirmation, reason, refusalField, reasonField) {
+  if (confirmation === 'confirmed') {
+    sheet.set(`${prefix}_confirmed_at`, new DateTime())
     return
   }
-  if (input.team_confirmation === 'refused') {
+  if (confirmation === 'refused') {
     if (!event.getBool('allow_team_refusal')) {
-      badRequest('refusal', 'not_allowed', 'This event does not allow teams to refuse.')
+      badRequest(refusalField, 'not_allowed', 'This event does not allow teams to refuse.')
     }
-    if (!input.refusal_reason) {
-      badRequest('reason', 'required', 'Enter why the team refused to confirm.')
+    if (!reason) {
+      badRequest(reasonField, 'required', 'Enter why the team refused to confirm.')
     }
-    sheet.set('team_refused_at', new DateTime())
-    sheet.set('team_refusal_reason', input.refusal_reason)
+    sheet.set(`${prefix}_refused_at`, new DateTime())
+    sheet.set(`${prefix}_refusal_reason`, reason)
     return
   }
-  badRequest('team_confirmation', 'required', 'The team must confirm the score sheet first.')
+  badRequest(
+    `${prefix}_confirmation`,
+    'required',
+    prefix === 'team'
+      ? 'The team must confirm the score sheet first.'
+      : 'The opponent must confirm the score sheet first.',
+  )
 }
 
 function clearTeamSignOff(sheet) {
-  sheet.set('team_confirmed_at', '')
-  sheet.set('team_refused_at', '')
-  sheet.set('team_refusal_reason', '')
+  for (const prefix of ['team', 'opponent']) {
+    sheet.set(`${prefix}_confirmed_at`, '')
+    sheet.set(`${prefix}_refused_at`, '')
+    sheet.set(`${prefix}_refusal_reason`, '')
+  }
 }
 
 /** POST /api/games/{id}/sheet/submit (M5-10). */
@@ -482,7 +642,7 @@ function submit(app, auth, gameId, body) {
     throw new BadRequestError('Archived events are read-only.', {
       _error: new ValidationError('event_archived', 'Archived events are read-only.'),
     })
-  const input = readInput(body)
+  const input = readInput(body, ctx)
   let result = null
   app.runInTransaction((tx) => {
     let sheet = sheetFor(tx, gameId)
@@ -490,16 +650,11 @@ function submit(app, auth, gameId, body) {
       conflict(STATUS_MESSAGES[sheet.getString('status')], sheet.getString('status'))
     }
     // No submission while scoring is locked (M10-11, M10-12, M10-16).
-    require(`${__hooks}/lib/checks.js`).requireScoringOpen(
-      tx,
-      ctx.round,
-      ctx.team.id,
-      input.outcome,
-    )
+    requireOpen(tx, ctx, input.outcome)
     if (!sheet) sheet = newSheet(tx, gameId)
-    const ruleset = rulesetFor(tx, ctx, sheet)
-    applyInput(sheet, ruleset, input, score(ruleset, input, 'final'), auth)
-    applyTeamSignOff(sheet, ctx.event, input)
+    const ruleset = ctx.headToHead ? null : rulesetFor(tx, ctx, sheet)
+    applyInput(sheet, ruleset, input, score(ruleset, input, 'final', ctx), auth)
+    applyTeamSignOff(sheet, ctx.event, input, ctx.headToHead, ctx.judged)
     sheet.set('status', 'submitted')
     sheet.set('submitted_at', new DateTime())
     if (!auth.isSuperuser()) sheet.set('submitted_by', auth.id)
@@ -514,7 +669,10 @@ function submit(app, auth, gameId, body) {
 function applyToGame(app, game, sheet) {
   const outcome = sheet.getString('outcome')
   game.set('status', outcome)
-  if (outcome === 'completed') {
+  if (outcome === 'completed' && game.getString('opponent')) {
+    // M12: the games hook computes the result from the values with the match engine.
+    game.set('values', parseJson(sheet.getString('values'), {}))
+  } else if (outcome === 'completed') {
     const rulesetId = sheet.getString('ruleset')
     game.set('ruleset', rulesetId)
     game.set('values', rulesetId ? parseJson(sheet.getString('values'), {}) : null)
@@ -617,7 +775,7 @@ function correct(app, auth, gameId, body) {
     })
   }
   const reason = requireReason(body)
-  const input = readInput(body)
+  const input = readInput(body, ctx)
   let result = null
   app.runInTransaction((tx) => {
     const sheet = sheetFor(tx, gameId)
@@ -641,10 +799,10 @@ function correct(app, auth, gameId, body) {
         'corrected_meanwhile',
       )
     }
-    const ruleset = rulesetFor(tx, ctx, sheet)
+    const ruleset = ctx.headToHead ? null : rulesetFor(tx, ctx, sheet)
     const game = tx.findRecordById('games', gameId)
     const before = snapshot(game)
-    applyInput(sheet, ruleset, input, score(ruleset, input, 'final'), null)
+    applyInput(sheet, ruleset, input, score(ruleset, input, 'final', ctx), null)
     sheet.set('corrections', sheet.getInt('corrections') + 1)
     sheet.set('reviewed_at', new DateTime())
     sheet.set('reviewed_by', auth.isSuperuser() ? '' : auth.id)
@@ -776,6 +934,7 @@ function summary(app, auth, game, cache) {
   const category = get('categories', round.getString('category'))
   const event = get('events', category.getString('event'))
   const team = get('teams', game.getString('team'))
+  const opponent = get('teams', game.getString('opponent'))
   const table = get('tables', game.getString('table'))
   const day = get('competition_days', round.getString('day'))
   const sheet = sheetFor(app, game.id)
@@ -788,6 +947,9 @@ function summary(app, auth, game, cache) {
     time_ms: game.getInt('time_ms'),
     program_name: game.getString('program_name'),
     team: { id: team.id, name: team.getString('name') },
+    // M12: head to head, the second team and the game's result.
+    opponent: opponent ? { id: opponent.id, name: opponent.getString('name') } : null,
+    result: parseJson(game.getString('result'), null),
     round: {
       id: round.id,
       key: round.getString('key'),
@@ -806,6 +968,7 @@ function summary(app, auth, game, cache) {
       id: category.id,
       name: category.getString('name'),
       code: category.getString('code'),
+      format: h2h().formatOf(category),
     },
     event: {
       id: event.id,
@@ -980,7 +1143,7 @@ function eventGames(app, auth, eventId) {
 }
 
 /**
- * Score sheets waiting for review (D2-04 in docs/design-review/ROADMAP.md): the count behind
+ * Score sheets waiting for review (D2-04 in docs/design-review/design-review.md): the count behind
  * the Review badge in the navigation. Only the user's own review events (head judge or event
  * manager; every event for admins), archived events left out. One query per event and no game
  * summaries, so the header can ask on every page.

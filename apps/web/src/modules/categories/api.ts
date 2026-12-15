@@ -1,5 +1,6 @@
 import { pb } from '@/shared/api/pocketbase'
 import type {
+  CategoryFormat,
   CategoryRecord,
   CompetitionDayRecord,
   GameRuleRecord,
@@ -17,7 +18,13 @@ export type CategoryInput = Pick<
   | 'min_team_size'
   | 'max_team_size'
   | 'max_teams'
->
+> & {
+  format?: CategoryFormat
+  documents_due?: string
+  awards?: { key: string; name: string }[]
+  /** M13-14: other keys of the stored settings are kept by the form. */
+  settings?: Record<string, unknown> | null
+}
 
 const categories = () => pb.collection<CategoryRecord>('categories')
 

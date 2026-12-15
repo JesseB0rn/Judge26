@@ -32,7 +32,8 @@
     "missing_table_judge": "Assegni un giudice al tavolo prima di pianificarvi delle manche.",
     "sequence_required": "L’ordine deve essere un numero positivo.",
     "sequence_in_use": "Questo numero d’ordine è già usato su questo tavolo in questo turno.",
-    "missing_table": "Assegni questa squadra a un tavolo."
+    "missing_table": "Assegni questa squadra a un tavolo.",
+    "conflict_of_interest": "Un giudice di questo gruppo di giuria condivide l’organizzazione o il paese della squadra: {judges}."
   },
   "generate": {
     "title": "Verifica e generazione del programma",

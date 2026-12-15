@@ -32,7 +32,8 @@
     "missing_table_judge": "Assign a judge to the table before scheduling games there.",
     "sequence_required": "The team sequence must be a positive number.",
     "sequence_in_use": "That sequence number is already used on this table in this round.",
-    "missing_table": "Assign this team to a table."
+    "missing_table": "Assign this team to a table.",
+    "conflict_of_interest": "A judge of this judging group shares the team’s organization or country: {judges}."
   },
   "generate": {
     "title": "Schedule check and generation",

@@ -6,6 +6,7 @@ import * as api from '../api'
 import {
   categoryPages,
   filterTeams,
+  gameSheetPages,
   roundKeyOptions,
   tablePages,
   teamSchedule,
@@ -129,6 +130,25 @@ describe('print center builders', () => {
     ])
     expect(categoryPages(DATA, 'R2', { category: '', day: '' }).map((p) => p.round.id)).toEqual([
       'r2',
+    ])
+  })
+
+  it('M12-08: a head-to-head game is on both teams’ schedules and once on the table page', () => {
+    const game = { id: 'h1', round: 'r1', attempt: 1, table: 't1', sequence: 5 }
+    const data: PrintData = {
+      ...DATA,
+      teams: DATA.teams.map((team, i) =>
+        i === 0
+          ? { ...team, games: [{ ...game, opponent: DATA.teams[1]!.id, second: false }] }
+          : i === 1
+            ? { ...team, games: [{ ...game, opponent: DATA.teams[0]!.id, second: true }] }
+            : { ...team, games: [] },
+      ),
+    }
+    const [a, b] = data.teams
+    expect(teamSchedule(data, b!).find((l) => l.key === 'h1')!.what).toBe(`against ${a!.name}`)
+    expect(tablePages(data, 'r1').map((p) => p.teams.map((t) => t.name))).toEqual([
+      [`${a!.name} vs ${b!.name}`],
     ])
   })
 
@@ -286,5 +306,137 @@ describe('custom print template', () => {
     const doc = wrapper.get('iframe[data-record=a]').attributes('srcdoc')!
     expect(doc).toContain('<p class="x">Alpha / Table 1, Table 2</p>')
     expect(wrapper.find('[data-testid=print-template-remove]').exists()).toBe(true)
+  })
+})
+
+describe('RoboSports game sheets (M12-17)', () => {
+  const sports: PrintData = {
+    ...DATA,
+    categories: [
+      {
+        id: 'rmj',
+        name: 'RoboSports',
+        code: 'RS',
+        format: 'head_to_head',
+        head_to_head: {
+          matches: 3,
+          balls: [
+            { id: 'orange', label: 'Orange', value: 1 },
+            { id: 'purple', label: 'Purple', value: -2 },
+          ],
+        },
+      },
+      {
+        id: 'rme',
+        name: 'RoboMission Elementary',
+        code: 'RME',
+        format: 'runs',
+        head_to_head: null,
+      },
+    ],
+    teams: DATA.teams.map((team, i) => {
+      const game = { round: 'r1', attempt: 1, table: 't1' }
+      if (i === 0) {
+        return {
+          ...team,
+          games: [
+            { ...game, id: 'g2', sequence: 2, opponent: 'b', second: false },
+            { ...game, id: 'g1', sequence: 1, opponent: 'b', second: true, table: 't2' },
+          ],
+        }
+      }
+      if (i === 1) {
+        return {
+          ...team,
+          games: [
+            { ...game, id: 'g2', sequence: 2, opponent: 'a', second: true },
+            { ...game, id: 'g1', sequence: 1, opponent: 'a', second: false, table: 't2' },
+          ],
+        }
+      }
+      return team
+    }),
+  }
+
+  it('builds one sheet per game, in playing order, with the category’s matches and balls', () => {
+    const pages = gameSheetPages(sports, 'r1')
+    expect(pages.map((p) => [p.game, p.teamA.name, p.teamB.name, p.table])).toEqual([
+      ['g1', 'Bravo', 'Alpha', 'Table 2'],
+      ['g2', 'Alpha', 'Bravo', 'Table 1'],
+    ])
+    expect(pages[0]!.matches).toBe(3)
+    expect(gameSheetPages(sports, 'e1')).toEqual([])
+  })
+
+  it('prints the sheets with both teams’ signature lines; only offered with head to head', async () => {
+    mocked.getPrintData.mockResolvedValue(sports)
+    const { wrapper } = await mountPrint('?kind=gamesheets')
+    expect(pages(wrapper)).toEqual(['g1', 'g2'])
+    const sheet = wrapper.get('[data-page=gamesheet]')
+    expect(sheet.text()).toContain('Bravo vs Alpha')
+    expect(sheet.findAll('[data-testid=game-sheet-matches] tbody tr')).toHaveLength(3)
+    expect(sheet.get('[data-testid=game-sheet-matches] thead').text()).toContain('Purple (-2)')
+    const signatures = sheet.get('[data-testid=game-sheet-signatures]').text()
+    expect(signatures).toContain('A · Bravo')
+    expect(signatures).toContain('B · Alpha')
+    expect(signatures).toContain('Judge')
+
+    document.body.replaceChildren()
+    mocked.getPrintData.mockResolvedValue(DATA)
+    const runs = await mountPrint()
+    expect(runs.wrapper.find('[data-kind=gamesheets]').exists()).toBe(false)
+  })
+})
+
+describe('certificates (M13-14)', () => {
+  const judged: PrintData = {
+    ...DATA,
+    categories: [
+      {
+        id: 'rmj',
+        name: 'Future Innovators Junior',
+        code: 'FIJ',
+        format: 'judged',
+        certificates: {
+          thresholds: { gold: 25, silver: 50 },
+          teams: [
+            { team: 'b', rank: 1, certificate: 'gold' },
+            { team: 'a', rank: 2, certificate: 'silver' },
+          ],
+        },
+      },
+      {
+        id: 'rme',
+        name: 'RoboMission Elementary',
+        code: 'RME',
+        format: 'runs',
+        certificates: null,
+      },
+    ],
+  }
+
+  it('prints one certificate per ranked team, by rank', async () => {
+    mocked.getPrintData.mockResolvedValue(judged)
+    const { wrapper } = await mountPrint('?kind=certificates')
+    expect(pages(wrapper)).toEqual(['b', 'a'])
+    const first = wrapper.get('[data-page=certificate]')
+    expect(first.get('[data-certificate]').attributes('data-certificate')).toBe('gold')
+    expect(first.text()).toContain('Gold certificate')
+    expect(first.text()).toContain('Bravo')
+  })
+
+  it('says so before the ranking is published; not offered without a judged category', async () => {
+    mocked.getPrintData.mockResolvedValue({
+      ...judged,
+      categories: judged.categories.map((c) => ({ ...c, certificates: null })),
+    })
+    const { wrapper } = await mountPrint('?kind=certificates')
+    expect(pages(wrapper)).toEqual([])
+    expect(wrapper.text()).toContain('Certificates are printed once')
+
+    document.body.replaceChildren()
+    mocked.getPrintData.mockResolvedValue(DATA)
+    const runs = await mountPrint()
+    expect(runs.wrapper.find('[data-kind=certificates]').exists()).toBe(false)
   })
 })

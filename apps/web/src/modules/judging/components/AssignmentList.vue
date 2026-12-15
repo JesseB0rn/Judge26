@@ -33,6 +33,11 @@ const props = defineProps<{
 const entries = computed(() => buildTimeline(props.rows, props.checks ?? []))
 
 function result(row: Assignment) {
+  // M12: a head-to-head game shows its game points once approved.
+  if (row.opponent) {
+    const points = row.result?.points
+    return points && points.a !== null ? `${points.a} : ${points.b}` : ''
+  }
   const sheet = row.sheet
   const status = sheet?.outcome ?? row.status
   if (status === 'absent') return t('scheduling.gameStatus.absent')
@@ -70,7 +75,13 @@ function time(row: Assignment) {
               class="flex min-h-16 items-center gap-3 px-3 py-2 hover:bg-muted/60 focus-visible:bg-muted focus-visible:outline-none"
               :class="{ 'bg-info-surface/70': row.id === highlight }"
               :data-game="row.id"
-              :aria-label="t('judging.list.score', { team: row.team.name })"
+              :aria-label="
+                t('judging.list.score', {
+                  team: row.opponent
+                    ? t('headToHead.vs', { a: row.team.name, b: row.opponent.name })
+                    : row.team.name,
+                })
+              "
             >
               <span
                 class="flex size-11 shrink-0 items-center justify-center rounded-lg bg-muted text-lg font-bold tabular-nums"
@@ -82,6 +93,11 @@ function time(row: Assignment) {
                       })
                     : t('judging.list.position', { position: row.sequence })
                 "
+                :aria-label="
+                  row.category.format === 'judged'
+                    ? t('judged.words.session', { n: row.sequence })
+                    : undefined
+                "
               >
                 {{ row.sequence || '–' }}
               </span>
@@ -90,13 +106,17 @@ function time(row: Assignment) {
                 <span class="min-w-0 sm:flex-1">
                   <!-- M10-04: the whole name; it wraps instead of being cut off. -->
                   <span class="block text-base font-semibold break-words hyphens-auto">{{
-                    row.team.name
+                    row.opponent
+                      ? t('headToHead.vs', { a: row.team.name, b: row.opponent.name })
+                      : row.team.name
                   }}</span>
                   <span class="block truncate text-sm text-muted-foreground">
                     <template v-if="showTable"
                       >{{ row.table?.name ?? t('judging.noTable') }} · </template
                     >{{ row.round.name
-                    }}<template v-if="row.attempt > 1">
+                    }}<template v-if="row.category.format === 'judged'">
+                      · {{ t('judged.words.visit', { n: row.attempt || 1 }) }}</template
+                    ><template v-else-if="row.attempt > 1">
                       · {{ t('judging.attempt', { attempt: row.attempt }) }}</template
                     >
                   </span>

@@ -7,7 +7,9 @@
     "workplace": "Fiches de poste de travail",
     "tables": "Attributions des tables",
     "custom": "Modèle personnalisé",
-    "qr": "Affiche avec code QR"
+    "qr": "Affiche avec code QR",
+    "gamesheets": "Feuilles de score (jeux)",
+    "certificates": "Certificats"
   },
   "category": "Catégorie",
   "day": "Jour",
@@ -82,5 +84,31 @@
       "team_tables": "Tables de jeu de l’équipe",
       "team_judges": "Juges à ces tables"
     }
+  },
+  "gameSheet": {
+    "heading": "Feuille de score",
+    "game": "Jeu {n}",
+    "match": "Match",
+    "case": "Cas décisif",
+    "winner": "Gagnant",
+    "score": "Score de balles",
+    "scoreHint": "Comptez les balles restées sur chaque moitié à la fin du match ; le score de balles le plus bas gagne. Un cas décisif peut terminer un match plus tôt.",
+    "result": "Points du jeu",
+    "violations": "Infractions",
+    "robotCheck": "Contrôle des robots réussi",
+    "referee": "Juge",
+    "signature": "Signature",
+    "none": "Aucun jeu en face-à-face dans cette manche."
+  },
+  "certificate": {
+    "title": {
+      "gold": "Certificat or",
+      "silver": "Certificat argent",
+      "bronze": "Certificat bronze"
+    },
+    "awardedTo": "décerné à",
+    "headJudge": "Juge principal·e",
+    "organizer": "Organisateur",
+    "none": "Les certificats s’impriment une fois le classement officiel d’une catégorie évaluée publié."
   }
 }

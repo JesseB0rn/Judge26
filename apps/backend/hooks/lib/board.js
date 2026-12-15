@@ -103,6 +103,7 @@ function load(app, eventId) {
       id: c.id,
       name: c.getString('name'),
       code: c.getString('code'),
+      format: require(`${__hooks}/lib/head_to_head.js`).formatOf(c),
       judges_per_table: c.getInt('judges_per_table') || schedule.DEFAULT_JUDGES_PER_TABLE,
     }))
   const rounds = eventRounds(app, eventId).map((r) => ({
@@ -135,6 +136,7 @@ function load(app, eventId) {
     id: g.id,
     round: g.getString('round'),
     team: g.getString('team'),
+    opponent: g.getString('opponent'),
     table: g.getString('table'),
     sequence: g.getInt('sequence'),
     status: g.getString('status'),
@@ -295,6 +297,19 @@ function moveContext(app, eventId, body) {
     badRequest('team_not_approved', 'Only active teams can be placed.')
   }
   const categoryId = team.getString('category')
+  // M12-07, M13-07: head-to-head games and judged visits are generated, not placed by team.
+  const format = require(`${__hooks}/lib/head_to_head.js`).formatOf(
+    findIn(app, 'categories', categoryId),
+  )
+  if (format === 'head_to_head') {
+    badRequest(
+      'head_to_head',
+      'Teams of head-to-head categories are placed by generating the round’s games.',
+    )
+  }
+  if (format === 'judged') {
+    badRequest('judged', 'Teams of judged categories are placed by generating the visits.')
+  }
   const categoryRounds = eventRounds(app, eventId).filter(
     (r) => r.getString('category') === categoryId,
   )

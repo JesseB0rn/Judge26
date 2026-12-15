@@ -16,7 +16,7 @@ export default defineConfig((env) =>
           // Generated shadcn-vue primitives are vendored and not tested directly.
           exclude: ['src/components/ui/**', 'src/main.ts', 'src/test/**', '**/__tests__/**'],
           reporter: ['text', 'html', 'json-summary'],
-          // Minimum for frontend code per ROADMAP §10.
+          // Minimum for frontend code per ROADMAP.md, quality requirements.
           thresholds: { lines: 70 },
         },
       },

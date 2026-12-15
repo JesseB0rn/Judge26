@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-// D1-T03 (docs/design-review/ROADMAP.md, ANI-03): the theme tokens meet the contrast minimums
+// D1-T03 (docs/design-review/design-review.md, ANI-03): the theme tokens meet the contrast minimums
 // of HIG accessibility.md › Vision (4.5:1 for text up to 17 pt) and WCAG 1.4.11 (3:1 for field
 // outlines and focus indicators), in the light and the dark appearance.
 

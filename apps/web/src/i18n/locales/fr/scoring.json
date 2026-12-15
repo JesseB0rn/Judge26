@@ -6,7 +6,8 @@
     "sum": "Somme",
     "max": "Maximum",
     "min": "Minimum",
-    "distribute": "Répartition"
+    "distribute": "Répartition",
+    "grade": "Note 0–10"
   },
   "new": {
     "task": "Nouvelle tâche",
@@ -16,7 +17,8 @@
     "full": "Complet",
     "group": "Nouveau groupe",
     "distribution": "Nouvelle répartition",
-    "partial": "Partiel"
+    "partial": "Partiel",
+    "grade": "Critère"
   },
   "summary": {
     "boolean": "{points} pts si oui",
@@ -24,7 +26,8 @@
     "options": "aucune option | une option | {count} options",
     "sum": "Somme",
     "max": "Le plus élevé",
-    "min": "Le plus bas"
+    "min": "Le plus bas",
+    "grade": "0 – {scale} → max. {points} pts"
   },
   "badge": {
     "required": "OBL",
@@ -62,7 +65,8 @@
     "inactive": "Non disponible : condition non remplie.",
     "deduction": "déduction",
     "objects": "{n} objets",
-    "notCounted": "Non comptés"
+    "notCounted": "Non comptés",
+    "gradeOf": "sur 10 → max. {points} points"
   },
   "editor": {
     "json": "Définition du règlement (JSON)",
@@ -74,7 +78,15 @@
     "description": "Chaque jeu a sa propre feuille de score et ses versions. Les tours choisissent le jeu qu’ils jouent.",
     "namePlaceholder": "p. ex. Parcours d’obstacles",
     "keyHint": "Identifiant court, unique dans la catégorie.",
-    "create": "Créer le jeu"
+    "create": "Créer le jeu",
+    "publicPreview": "Aperçu public de la feuille de score",
+    "publicPreviewHint": "Toute personne disposant du lien peut essayer la feuille de score active de ce jeu. Rien n’est enregistré.",
+    "previewLink": "Lien de l’aperçu",
+    "copyPreviewLink": "Copier le lien",
+    "previewCopied": "Lien copié.",
+    "previewCopyFailed": "Le lien n’a pas pu être copié. Sélectionnez-le et copiez-le à la main.",
+    "previewAfterSave": "Le lien fonctionne après l’enregistrement.",
+    "previewLinkAfterCreate": "Le lien est disponible une fois le jeu créé."
   },
   "builder": {
     "noRoot": "La définition n’a pas de groupe racine que l’éditeur puisse afficher. Corrigez-la d’abord dans l’éditeur JSON.",
@@ -138,7 +150,9 @@
     "zeroPointsHint": "Une manche terminée avec 0 point est classée comme si elle avait duré ce temps ; le temps mesuré reste sur la feuille.",
     "objects": "Objets à répartir",
     "objectsHint": "Les enfants comptent les objets par résultat",
-    "remainder": "Les objets restants sont"
+    "remainder": "Les objets restants sont",
+    "gradeScale": "Note maximale",
+    "gradePoints": "Points de la note maximale"
   },
   "view": {
     "draftSaved": "Brouillon enregistré.",

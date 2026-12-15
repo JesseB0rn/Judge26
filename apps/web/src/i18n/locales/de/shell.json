@@ -48,5 +48,9 @@
     "title": "Administration",
     "description": "Anlassvorlagen, Kategorien, Benutzer, E-Mails und Systemzustand."
   },
-  "reviewWaiting": "{count} wartet | {count} warten"
+  "reviewWaiting": "{count} wartet | {count} warten",
+  "details": {
+    "title": "Meine Angaben",
+    "saved": "Angaben gespeichert."
+  }
 }

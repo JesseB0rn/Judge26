@@ -1,4 +1,5 @@
 import { t, translatedLabels } from '@/i18n'
+import type { HeadToHeadConfig } from '@judge26/match-engine'
 // Record shapes of the PocketBase collections (see apps/backend/migrations).
 
 export interface BaseRecord {
@@ -20,6 +21,9 @@ export interface UserRecord extends BaseRecord {
   avatar: string
   /** UI and email language (en, de, fr, it); empty until the user has used the app. */
   language?: string
+  /** M13-08: school or institution and country, so judges do not judge their own teams. */
+  organization?: string
+  country?: string
 }
 
 export interface EventRecord extends BaseRecord {
@@ -96,7 +100,18 @@ export interface CategoryRecord extends BaseRecord {
   settings: unknown
   /** Ranking configuration (see @judge26/ranking-engine). */
   ranking: unknown
+  /**
+   * How the category plays (M12-04): runs (one team per game), head to head (two teams per
+   * game, RoboSports) or judged (judging groups visit teams, M13). Empty means runs.
+   */
+  format?: CategoryFormat
+  /** Head-to-head configuration (see @judge26/match-engine), or null for the WRO default. */
+  head_to_head?: HeadToHeadConfig | null
   source: string
+  /** M13-10: when the Future Innovators report and video are due, or "". */
+  documents_due?: string
+  /** M13-16: the special awards of a judged category. */
+  awards?: { key: string; name: string }[] | null
   /** M6-10: the public sees the live (provisional) ranking. */
   public_live?: boolean
   /** M6-10: id of the ranking snapshot published as the official ranking, or "". */
@@ -106,6 +121,8 @@ export interface CategoryRecord extends BaseRecord {
   results_published_by?: string
   expand?: { event?: EventRecord }
 }
+
+export type CategoryFormat = 'runs' | 'head_to_head' | 'judged'
 
 export interface TeamMember {
   first_name: string
@@ -125,6 +142,8 @@ export interface TeamRecord extends BaseRecord {
   coach_name: string
   coach_email: string
   members: TeamMember[] | null
+  /** M13-15: the team's own scoring sheet (game rule) in a mixed judged category; empty: the round's. */
+  game_rule?: string
   /** Active (`approved`) or `withdrawn`; the others only occur on teams registered before M8-A. */
   status: TeamStatus
   review_note: string
@@ -141,6 +160,18 @@ export interface TeamDocumentRecord extends BaseRecord {
   /** Stored file name; download it with a file token (see teams/documents.ts). */
   file: string
   uploaded_by: string
+  /** M13-10: the Future Innovators project report or video; "" or "other" otherwise. */
+  kind?: '' | 'other' | 'report' | 'video'
+}
+
+/** M13-12: correction points of the deliberation, with the reason. */
+export interface CorrectionRecord extends BaseRecord {
+  category: string
+  round: string
+  team: string
+  points: number
+  reason: string
+  created_by: string
 }
 
 export const ROLE_LABELS = translatedLabels<Role>(
@@ -157,6 +188,8 @@ export interface GameRuleRecord extends BaseRecord {
   name: string
   description: string
   position: number
+  /** The public may try the active score sheet on the live pages (off by default). */
+  public_preview?: boolean
 }
 
 export interface RulesetRecord extends BaseRecord {
@@ -189,11 +222,56 @@ export interface RoundRecord extends BaseRecord {
   game_rule?: string
   /** Robot check before scoring (M10-08, M10-09); new rounds default to synchronous. */
   check_mode?: 'off' | 'synchronous' | 'asynchronous'
+  /** M12-07: how a head-to-head round's games were generated, or null. */
+  pairing?: RoundPairing | null
   /** When the head judge released a synchronous round for scoring (M10-11). */
   released_at?: string
 }
 
 export type GameStatus = 'scheduled' | 'completed' | 'disqualified' | 'absent'
+
+export interface RoundPairing {
+  seed: number
+  games_per_team: number
+  rest: number
+  tables: string[]
+  teams: number
+  rotations: number
+  slots: number
+  generated_at?: string
+  /** M12-18: knock-out rounds do not count for the standings. M13-07: judged visits. */
+  kind?: 'round_robin' | 'knockout' | 'tiebreak' | 'swiss' | 'visits'
+  /** M13-07: visits per team, and sessions in which a judging group waits. */
+  visits_per_team?: number
+  gaps?: { table: string; name: string; session: number }[]
+  /** Knock-out rounds: the places of the bracket and the round they follow ("" = standings). */
+  size?: number
+  from_round?: string
+}
+
+/** The server-computed result of a head-to-head game (`games.result`, M12-05). */
+export interface HeadToHeadResult {
+  complete: boolean
+  winner: 'a' | 'b' | null
+  points: { a: number | null; b: number | null }
+  wins: { a: number; b: number }
+  ties: number
+  violations: { a: number; b: number }
+  ballScore: { a: number; b: number }
+  forfeit: { case: string; team: 'a' | 'b' } | null
+  /** M12-18: knock-out games, how the winner was decided. */
+  knockout?: {
+    winner: 'a' | 'b'
+    decidedBy: 'matches' | 'violations' | 'ballScore' | 'extra'
+  } | null
+  matches: {
+    score: { a: number | null; b: number | null }
+    winner: 'a' | 'b' | null
+    case: string | null
+    violation: 'a' | 'b' | null
+    formula: string
+  }[]
+}
 
 export interface GameRecord extends BaseRecord {
   round: string
@@ -211,7 +289,11 @@ export interface GameRecord extends BaseRecord {
   table: string
   /** Position in the per-round sequence at the assigned table; 0 means unassigned. */
   sequence: number
-  expand?: { round?: RoundRecord; team?: TeamRecord; table?: TableRecord }
+  /** M12: the second team of a head-to-head game, or "". */
+  opponent?: string
+  /** M12: the result of a completed head-to-head game, computed by the server. */
+  result?: HeadToHeadResult | null
+  expand?: { round?: RoundRecord; team?: TeamRecord; opponent?: TeamRecord; table?: TableRecord }
 }
 
 export interface TableRecord extends BaseRecord {
@@ -232,9 +314,12 @@ export interface RankingSnapshotRecord extends BaseRecord {
   config: unknown
   config_fingerprint: string
   inputs: unknown
+  /** A ranking; for `kind` "standings" (M12-16) the match engine's standings. */
   result: import('@judge26/ranking-engine').Ranking
   fingerprint: string
   created_by: string
+  /** M12-16: "standings" for head-to-head categories; "ranking" (or empty) otherwise. */
+  kind?: 'ranking' | 'standings'
 }
 
 /** Configurable email of a notification (M7-02). Keys are fixed by the server. */

@@ -134,6 +134,8 @@ function serializeDays(app, eventId) {
 }
 
 function hasRanking(category) {
+  // M12: head-to-head standings need no configuration.
+  if (require(`${__hooks}/lib/head_to_head.js`).isHeadToHead(category)) return true
   const raw = category.getString('ranking')
   return !!raw && raw !== 'null'
 }
@@ -142,7 +144,11 @@ function hasRanking(category) {
 function publication(app, category) {
   const snapshot = findById(app, 'ranking_snapshots', category.getString('published_snapshot'))
   return {
-    live: category.getBool('public_live') && hasRanking(category),
+    // M13-13: a judged category's ranking stays private until the head judge publishes it.
+    live:
+      category.getBool('public_live') &&
+      hasRanking(category) &&
+      require(`${__hooks}/lib/head_to_head.js`).formatOf(category) !== 'judged',
     official: snapshot
       ? {
           id: snapshot.id,
@@ -161,6 +167,38 @@ function gameState(game, sheet) {
   if (status === 'submitted') return 'in_review'
   if (status === 'draft' || status === 'rejected') return 'scoring'
   return 'upcoming'
+}
+
+/**
+ * M12-15: the complete matches of a head-to-head game still being scored (draft or in review):
+ * each match's ball scores and winner, and the wins so far. Null when nothing is complete yet or
+ * the category's live results are not public.
+ */
+function liveMatches(category, round, sheet, showsLive) {
+  if (!category || !sheet || !showsLive(category.id)) return null
+  const status = sheet.getString('status')
+  if (status !== 'draft' && status !== 'submitted' && status !== 'rejected') return null
+  let values
+  try {
+    values = JSON.parse(sheet.getString('values') || 'null')
+  } catch (_) {
+    return null
+  }
+  if (!values || typeof values !== 'object') return null
+  const h2h = require(`${__hooks}/lib/head_to_head.js`)
+  let result
+  try {
+    result = h2h.evaluate(category, round, values, 'draft')
+  } catch (_) {
+    return null
+  }
+  // A tie-break game (M12-19) has additional matches only.
+  const played = h2h.isTiebreak(round) ? result.extra || [] : result.matches
+  if (!played.some((m) => m.complete)) return null
+  return {
+    matches: played.map((m) => (m.complete ? { score: m.score, winner: m.winner } : null)),
+    wins: result.wins,
+  }
 }
 
 function teamInfo(team) {
@@ -226,20 +264,49 @@ function eventPayload(app, eventId) {
     .findRecordsByFilter('score_sheets', 'game.team.event = {:e}', '', 0, 0, params)
     .forEach((s) => (sheetByGame[s.getString('game')] = s))
 
+  // M12-15: the match-by-match score of a head-to-head game in play, where live results are public.
+  const categoryById = {}
+  categories.forEach((c) => (categoryById[c.id] = c))
+  const liveShown = {}
+  const h2h = require(`${__hooks}/lib/head_to_head.js`)
+  const showsLive = (categoryId) => {
+    if (!(categoryId in liveShown)) {
+      const c = categoryById[categoryId]
+      liveShown[categoryId] = !!c && h2h.isHeadToHead(c) && publication(app, c).live
+    }
+    return liveShown[categoryId]
+  }
+
   const games = []
   app.findRecordsByFilter('games', 'team.event = {:e}', '', 0, 0, params).forEach((game) => {
     const team = teamById[game.getString('team')]
     const round = roundById[game.getString('round')]
     if (!team || !round) return
+    const opponent = teamById[game.getString('opponent')]
     games.push({
       id: game.id,
       category: round.getString('category'),
       round: round.id,
       team: teamInfo(team),
+      // M12: the second team of a head-to-head game, and its result once final.
+      opponent: opponent ? teamInfo(opponent) : null,
+      result:
+        opponent && game.getString('status') === 'completed'
+          ? JSON.parse(game.getString('result') || 'null')
+          : null,
       table: game.getString('table'),
       sequence: game.getInt('sequence'),
       attempt: game.getInt('attempt') || 1,
       state: gameState(game, sheetByGame[game.id]),
+      live:
+        opponent && game.getString('status') === 'scheduled'
+          ? liveMatches(
+              categoryById[round.getString('category')],
+              round,
+              sheetByGame[game.id],
+              showsLive,
+            )
+          : null,
     })
   })
 
@@ -251,6 +318,7 @@ function eventPayload(app, eventId) {
       id: c.id,
       name: c.getString('name'),
       code: c.getString('code'),
+      format: require(`${__hooks}/lib/head_to_head.js`).formatOf(c),
       ...publication(app, c),
     })),
     tables: tables.map((t) => ({ id: t.id, name: t.getString('name') })),
@@ -288,6 +356,7 @@ function rankingPayload(app, categoryId) {
     const snapshot = app.findRecordById('ranking_snapshots', pub.official.id)
     official = {
       ...pub.official,
+      kind: snapshot.getString('kind') || 'ranking',
       fingerprint: snapshot.getString('fingerprint'),
       config: JSON.parse(snapshot.getString('config')),
       result: JSON.parse(snapshot.getString('result')),
@@ -316,8 +385,13 @@ function rankingPayload(app, categoryId) {
       if (state === 'in_review') progress.in_review++
     })
 
+  const h2h = require(`${__hooks}/lib/head_to_head.js`)
   let live = null
-  if (pub.live) {
+  if (pub.live && h2h.isHeadToHead(category)) {
+    // M12-14: standings; only the result is public, not the sheets.
+    const s = h2h.standings(app, category)
+    live = { config: s.config, result: s.result }
+  } else if (pub.live) {
     const engine = require(`${__hooks}/lib/ranking-engine.js`)
     const ranking = require(`${__hooks}/lib/ranking.js`)
     // With the event's time precision (M10-20), which the shown times follow too.
@@ -343,11 +417,73 @@ function rankingPayload(app, categoryId) {
       name: category.getString('name'),
       code: category.getString('code'),
       event: eventId,
+      format: h2h.formatOf(category),
     },
     official,
     live,
     progress,
     teams,
+    // M12-14: the results grid of a head-to-head category.
+    games: h2h.isHeadToHead(category) ? h2h.gameRows(app, category.id).map(publicGameRow) : [],
+  }
+}
+
+/** A head-to-head game for the public: who played, when, and the result once final. */
+function publicGameRow(row) {
+  return {
+    id: row.id,
+    round: row.round,
+    team: row.team,
+    opponent: row.opponent,
+    table: row.table,
+    sequence: row.sequence,
+    state:
+      row.status !== 'scheduled'
+        ? 'done'
+        : row.sheet === 'submitted'
+          ? 'in_review'
+          : row.sheet
+            ? 'scoring'
+            : 'upcoming',
+    result: row.status === 'completed' ? row.result : null,
+  }
+}
+
+/**
+ * GET /api/public/game-rules/{id}/preview: the active score sheet of a game rule whose public
+ * preview is on, shared by link. Not bound to an event: template categories have it too, and the
+ * switch alone decides. Only the definition: no scores or teams. The event is named only while
+ * it is public.
+ */
+function previewPayload(app, ruleId) {
+  const notFound = () =>
+    new NotFoundError('The score sheet preview was not found.', {
+      _error: new ValidationError('preview_not_found', 'The score sheet preview was not found.'),
+    })
+  const rule = findById(app, 'game_rules', ruleId)
+  if (!rule || !rule.getBool('public_preview')) throw notFound()
+  const category = findById(app, 'categories', rule.getString('category'))
+  if (!category) throw notFound()
+  const event = findById(app, 'events', category.getString('event'))
+  const eventPublic = !!event && PUBLIC_EVENT_STATUSES.indexOf(event.getString('status')) >= 0
+  const ruleset = require(`${__hooks}/lib/rulesets.js`).activeRuleset(app, rule.id)
+  if (!ruleset) throw notFound()
+  return {
+    event: eventPublic ? serializeEvent(event) : null,
+    category: {
+      id: category.id,
+      name: category.getString('name'),
+      code: category.getString('code'),
+    },
+    game_rule: {
+      id: rule.id,
+      name: rule.getString('name'),
+      description: rule.getString('description'),
+    },
+    ruleset: {
+      version: ruleset.getInt('version'),
+      definition: JSON.parse(ruleset.getString('definition')),
+    },
   }
 }
 
@@ -397,6 +533,7 @@ module.exports = {
   listEvents,
   eventPayload,
   rankingPayload,
+  previewPayload,
   validatePublication,
   stampPublication,
 }

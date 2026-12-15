@@ -6,7 +6,8 @@
     "sum": "Somma",
     "max": "Massimo",
     "min": "Minimo",
-    "distribute": "Distribuzione"
+    "distribute": "Distribuzione",
+    "grade": "Voto 0–10"
   },
   "new": {
     "task": "Nuovo compito",
@@ -16,7 +17,8 @@
     "full": "Completo",
     "group": "Nuovo gruppo",
     "distribution": "Nuova distribuzione",
-    "partial": "Parziale"
+    "partial": "Parziale",
+    "grade": "Criterio"
   },
   "summary": {
     "boolean": "{points} pt se sì",
@@ -24,7 +26,8 @@
     "options": "nessuna opzione | un’opzione | {count} opzioni",
     "sum": "Somma",
     "max": "Il più alto",
-    "min": "Il più basso"
+    "min": "Il più basso",
+    "grade": "0 – {scale} → max. {points} pt"
   },
   "badge": {
     "required": "OBB",
@@ -62,7 +65,8 @@
     "inactive": "Non disponibile: condizione non soddisfatta.",
     "deduction": "detrazione",
     "objects": "{n} oggetti",
-    "notCounted": "Non contati"
+    "notCounted": "Non contati",
+    "gradeOf": "su 10 → max. {points} punti"
   },
   "editor": {
     "json": "Definizione del regolamento (JSON)",
@@ -74,7 +78,15 @@
     "description": "Ogni gioco ha il proprio foglio di punteggio e le proprie versioni. I turni scelgono il gioco che giocano.",
     "namePlaceholder": "p. es. Percorso a ostacoli",
     "keyHint": "Identificativo breve, unico nella categoria.",
-    "create": "Crea il gioco"
+    "create": "Crea il gioco",
+    "publicPreview": "Anteprima pubblica del foglio di punteggio",
+    "publicPreviewHint": "Chiunque abbia il link può provare il foglio di punteggio attivo di questo gioco. Nulla viene salvato.",
+    "previewLink": "Link all’anteprima",
+    "copyPreviewLink": "Copia link",
+    "previewCopied": "Link copiato.",
+    "previewCopyFailed": "Impossibile copiare il link. Lo selezioni e lo copi a mano.",
+    "previewAfterSave": "Il link funziona dopo il salvataggio.",
+    "previewLinkAfterCreate": "Il link è disponibile dopo la creazione del gioco."
   },
   "builder": {
     "noRoot": "La definizione non ha un gruppo radice che l’editor possa mostrare. La corregga prima nell’editor JSON.",
@@ -138,7 +150,9 @@
     "zeroPointsHint": "Una manche completata con 0 punti viene classificata come se fosse durata così; il tempo misurato resta sul foglio.",
     "objects": "Oggetti da distribuire",
     "objectsHint": "I figli contano gli oggetti per risultato",
-    "remainder": "Gli oggetti rimanenti sono"
+    "remainder": "Gli oggetti rimanenti sono",
+    "gradeScale": "Voto massimo",
+    "gradePoints": "Punti del voto massimo"
   },
   "view": {
     "draftSaved": "Bozza salvata.",

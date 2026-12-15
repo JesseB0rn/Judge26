@@ -26,7 +26,7 @@ const label = computed(() => {
   return time.value ? t('live.indicator.liveAt', { time: time.value }) : t('live.indicator.live')
 })
 /**
- * E2-01 (ANI-73 in docs/design-review/POLISH-ROADMAP.md): while the data is live, a quiet dot
+ * E2-01 (ANI-73 in docs/design-review/polish-review.md): while the data is live, a quiet dot
  * and one word; the last check time (it ticks with every poll, not with every change) is in the
  * tooltip and for screen readers. Only a problem gets the loud pill.
  */

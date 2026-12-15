@@ -6,6 +6,12 @@ import {
   type CompiledRuleset,
   type ScoreValues,
 } from '@judge26/scoring-engine'
+import {
+  evaluateGame,
+  evaluateTiebreak,
+  type GameInput,
+  type GameResult,
+} from '@judge26/match-engine'
 import { AppError, toAppError } from '@/shared/api/errors'
 import * as api from './api'
 import {
@@ -74,6 +80,24 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
     }
   })
 
+  /** M12: the head-to-head rules, when the sheet is a game of two teams. */
+  const headToHead = computed(() => payload.value?.head_to_head ?? null)
+  /** Live result of a head-to-head game (draft mode). */
+  /** By the round: a regular or knock-out game, or a tie-break game (M12-19). */
+  function evaluateHeadToHead(mode: 'draft' | 'final'): GameResult | null {
+    const h = headToHead.value
+    if (!h) return null
+    const values = input.value.values as unknown as GameInput
+    if (h.tiebreak) return evaluateTiebreak(h.config, values, mode)
+    return evaluateGame(h.config, values, mode, {
+      requireChecks: mode === 'final',
+      knockout: !!h.knockout,
+    })
+  }
+  const game = computed<GameResult | null>(() => evaluateHeadToHead('draft'))
+  /** What the server checks on submission: every match, and both robot checks (M12-11). */
+  const finalGame = computed<GameResult | null>(() => evaluateHeadToHead('final'))
+
   const status = computed(() => payload.value?.sheet?.status ?? null)
   /** Why scoring is locked (M10-B): until the release, the team's check or the parts check. */
   const gate = computed<ScoringGate>(() => payload.value?.gate ?? '')
@@ -101,7 +125,7 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
   )
 
   const total = computed<number | null>(() => {
-    if (input.value.outcome !== 'completed') return null
+    if (input.value.outcome !== 'completed' || headToHead.value) return null
     if (ruleset.value) return result.value?.total ?? 0
     return input.value.points
   })
@@ -109,6 +133,13 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
   /** Criteria still missing or invalid, in sheet order. */
   const problems = computed(() => {
     if (input.value.outcome !== 'completed') return []
+    if (finalGame.value) {
+      // Issues of the same match or check are one item for the judge.
+      const seen = new Set<string>()
+      return finalGame.value.issues
+        .map((i) => ({ nodeId: issueGroup(i.path), message: i.message, code: i.code }))
+        .filter((i) => !seen.has(i.nodeId) && !!seen.add(i.nodeId))
+    }
     if (!ruleset.value) {
       return input.value.points === null
         ? [{ nodeId: 'points', message: t('judging.sheet.enterPoints'), code: 'required' }]
@@ -128,7 +159,9 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
         outcome: sheet.outcome,
         values: sheet.values ?? {},
         time_ms: sheet.time_ms,
-        points: p.ruleset ? null : sheet.points,
+        points: p.ruleset || p.head_to_head ? null : sheet.points,
+        ...(sheet.comment ? { comment: sheet.comment } : {}),
+        ...(sheet.nominations?.length ? { nominations: sheet.nominations } : {}),
       } satisfies SheetInput
     }
     if (p.game.status !== 'scheduled') {
@@ -137,7 +170,7 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
         outcome: p.game.status as Outcome,
         values: {},
         time_ms: p.game.time_ms,
-        points: p.ruleset ? null : p.game.points,
+        points: p.ruleset || p.head_to_head ? null : p.game.points,
       } satisfies SheetInput
     }
     return emptyInput()
@@ -325,6 +358,22 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
     if (!correcting.value) persist()
   }
 
+  /** M13-06: the judges' note for the deliberation. */
+  function setComment(comment: string) {
+    if (!editable.value) return
+    input.value = { ...input.value, comment }
+    if (!correcting.value) persist()
+  }
+
+  /** M13-16: nominates the team for a special award, or takes the nomination back. */
+  function toggleNomination(key: string) {
+    if (!editable.value) return
+    const current = input.value.nominations ?? []
+    const nominations = current.includes(key) ? current.filter((k) => k !== key) : [...current, key]
+    input.value = { ...input.value, nominations }
+    if (!correcting.value) persist()
+  }
+
   function setPoints(points: number | null) {
     if (!editable.value) return
     input.value = { ...input.value, points }
@@ -444,6 +493,8 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
     fromCache,
     notice,
     ruleset,
+    headToHead,
+    game,
     status,
     gate,
     locked,
@@ -467,6 +518,8 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
     setOutcome,
     setTime,
     setPoints,
+    setComment,
+    toggleNomination,
     startWatch,
     pauseWatch,
     stopWatch,
@@ -482,3 +535,17 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
 }
 
 export type ScoreSheetState = ReturnType<typeof useScoreSheet>
+
+/**
+ * The part of the head-to-head sheet an issue belongs to: "checks", "forfeit" or "match-<n>"
+ * (M12-09). The sheet marks and scrolls to these.
+ */
+export function issueGroup(path: string): string {
+  const match = /^matches\[(\d+)\]/.exec(path)
+  if (match) return `match-${Number(match[1]) + 1}`
+  const extra = /^extra(?:\[(\d+)\])?/.exec(path)
+  if (extra) return `extra-${Number(extra[1] ?? 0) + 1}`
+  if (path.startsWith('checks')) return 'checks'
+  if (path.startsWith('forfeit')) return 'forfeit'
+  return path || 'game'
+}

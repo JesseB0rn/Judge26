@@ -101,5 +101,17 @@
   "follow": {
     "title": "Following",
     "toggle": "Follow {team}"
-  }
+  },
+  "preview": {
+    "back": "Back to the event",
+    "notice": "Try the score sheet as a judge sees it. Nothing is saved.",
+    "finish": "Finish scoring",
+    "reset": "Reset",
+    "keep": "Keep viewing",
+    "missing": "{count} criterion still missing. | {count} criteria still missing.",
+    "complete": "Scoring complete",
+    "resetTitle": "Scoring complete",
+    "resetDescription": "The total is {total} points. Reset the score sheet to try again?"
+  },
+  "match": "Match {n} {score}"
 }

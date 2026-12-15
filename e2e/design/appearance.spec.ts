@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-// D1-T04 (docs/design-review/ROADMAP.md, ANI-04): the app follows the system appearance
+// D1-T04 (docs/design-review/design-review.md, ANI-04): the app follows the system appearance
 // (HIG dark-mode.md › Best practices) on screen; printouts stay dark text on white paper.
 
 const background = (page: import('@playwright/test').Page) =>

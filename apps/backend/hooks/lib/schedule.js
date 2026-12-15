@@ -146,10 +146,22 @@ function generate(app, eventId, dryRun) {
     0,
     { event: eventId },
   )
+  // M12, M13: head-to-head and judged rounds have their own generator
+  // (POST /api/rounds/{id}/pairing); their games are left as they are.
+  const h2h = require(`${__hooks}/lib/head_to_head.js`)
+  const headToHead = {}
+  app
+    .findRecordsByFilter('categories', 'event = {:event}', '', 0, 0, { event: eventId })
+    .forEach((c) => {
+      if (h2h.formatOf(c) !== 'runs') headToHead[c.id] = true
+    })
+  const roundCategory = {}
+  rounds.forEach((r) => (roundCategory[r.id] = r.getString('category')))
+  const runGames = gameRecords.filter((g) => !headToHead[roundCategory[g.getString('round')]])
   const gamesByKey = new Set(
-    gameRecords.map((game) => gameKey(game.getString('round'), game.getString('team'))),
+    runGames.map((game) => gameKey(game.getString('round'), game.getString('team'))),
   )
-  const plans = gameRecords.map((record) => ({
+  const plans = runGames.map((record) => ({
     id: record.id,
     record,
     roundId: record.getString('round'),
@@ -164,6 +176,7 @@ function generate(app, eventId, dryRun) {
   let nextId = 0
   for (const round of rounds) {
     const categoryId = round.getString('category')
+    if (headToHead[categoryId]) continue
     for (const team of teams) {
       if (team.getString('category') !== categoryId) continue
       if (gamesByKey.has(gameKey(round.id, team.id))) continue
@@ -343,6 +356,12 @@ function validateEvent(app, eventId) {
     { event: eventId },
   )
   const issues = []
+  // M13-08: a judged visit by a group with a judge of the team's organization or country.
+  const judged = require(`${__hooks}/lib/judged.js`)
+  const judgedCategory = {}
+  app
+    .findRecordsByFilter('categories', 'event = {:event}', '', 0, 0, { event: eventId })
+    .forEach((c) => (judgedCategory[c.id] = judged.isJudged(c)))
   for (const game of games) {
     if (!game.getString('table')) {
       issues.push({
@@ -356,6 +375,22 @@ function validateEvent(app, eventId) {
     const round = app.findRecordById('rounds', game.getString('round'))
     for (const issue of placementIssues(app, game, round)) {
       issues.push({ ...issue, gameId: game.id })
+    }
+    if (judgedCategory[round.getString('category')]) {
+      const names = judged.conflictingJudges(
+        app,
+        app.findRecordById('teams', game.getString('team')),
+        app.findRecordById('tables', game.getString('table')),
+      )
+      if (names.length) {
+        issues.push({
+          code: 'conflict_of_interest',
+          field: 'table',
+          gameId: game.id,
+          judges: names,
+          message: `A judge of this judging group shares the team's organization or country: ${names.join(', ')}.`,
+        })
+      }
     }
   }
   return issues

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { pageTitle } from '../composables/useDocumentTitle'
 
-// D1-08 (docs/design-review/ROADMAP.md, ANI-07): every page has its own document title.
+// D1-08 (docs/design-review/design-review.md, ANI-07): every page has its own document title.
 
 function dom(html: string) {
   const root = document.createElement('div')

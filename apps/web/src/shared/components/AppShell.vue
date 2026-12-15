@@ -18,6 +18,7 @@ import LanguageSwitcher from './LanguageSwitcher.vue'
 import ViewAsBanner from './ViewAsBanner.vue'
 import ViewAsDialog from './ViewAsDialog.vue'
 import AccountMenu from './AccountMenu.vue'
+import MyDetailsDialog from './MyDetailsDialog.vue'
 import AppTabBar from './AppTabBar.vue'
 import { useRouteFocus } from '@/shared/composables/useRouteFocus'
 import { adminPages, currentPlace, places } from '@/shared/navigation'
@@ -30,6 +31,8 @@ const route = useRoute()
 // Admin "view as" (M8-13, M8-15): the header button or Alt+Shift+V opens the switch; while
 // switched, the same keys return to admin.
 const viewAsOpen = ref(false)
+/** M13-08: organization and country of the signed-in user. */
+const detailsOpen = ref(false)
 // D1-07: after navigating, focus goes to the new page's heading.
 const main = ref<HTMLElement>()
 useRouteFocus(() => main.value)
@@ -172,15 +175,26 @@ const currentClass = 'bg-primary/10 font-medium !text-primary hover:bg-primary/1
                 @click="viewAsOpen = true"
                 ><EyeIcon /> {{ t('shell.viewAs.open') }}</Button
               >
-              <span class="text-sm text-muted-foreground" data-testid="current-user">
+              <Button
+                variant="ghost"
+                size="sm"
+                class="text-muted-foreground"
+                data-testid="current-user"
+                :title="t('shell.details.title')"
+                @click="detailsOpen = true"
+              >
                 {{ session.user?.name || session.user?.email }}
-              </span>
+              </Button>
               <Button variant="ghost" size="sm" @click="logout"
                 ><LogOutIcon /> {{ t('shell.signOut') }}</Button
               >
             </div>
             <div class="lg:hidden">
-              <AccountMenu @view-as="viewAsOpen = true" @sign-out="logout" />
+              <AccountMenu
+                @view-as="viewAsOpen = true"
+                @sign-out="logout"
+                @details="detailsOpen = true"
+              />
             </div>
           </template>
           <template v-else>
@@ -206,6 +220,7 @@ const currentClass = 'bg-primary/10 font-medium !text-primary hover:bg-primary/1
       <slot />
     </main>
     <ViewAsDialog v-if="session.canViewAs" v-model:open="viewAsOpen" :event-id="currentEvent" />
+    <MyDetailsDialog v-if="session.isAuthenticated" v-model:open="detailsOpen" />
     <AppTabBar v-if="tabBar" :places="nav" :current="current" :badges="badges" />
     <!-- Toasts stay above the tab bar on phones. -->
     <Toaster

@@ -105,7 +105,9 @@
     "delete": "Supprimer l’équipe",
     "confirmDelete": "Supprimer {team} avec ses manches et documents ?",
     "saveDraft": "Enregistrer le brouillon",
-    "deleteDraft": "Supprimer le brouillon"
+    "deleteDraft": "Supprimer le brouillon",
+    "sheet": "Grille d’évaluation",
+    "sheetDefault": "Grille de la manche"
   },
   "contact": "Contact",
   "contactEmail": "E-mail du contact",

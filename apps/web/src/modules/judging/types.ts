@@ -1,5 +1,6 @@
 import type { RulesetDefinition, ScoreValues } from '@judge26/scoring-engine'
-import type { GameStatus } from '@/shared/types/records'
+import type { DecisiveCase, HeadToHeadConfig } from '@judge26/match-engine'
+import type { CategoryFormat, GameStatus, HeadToHeadResult } from '@/shared/types/records'
 
 // Payloads of the judging endpoints (apps/backend/hooks/judging.pb.js).
 
@@ -83,10 +84,14 @@ export interface Assignment extends CheckFields {
   /** Program the team plans to run, recorded at the robot check (M9-B). */
   program_name?: string
   team: NamedRef
+  /** M12: the second team of a head-to-head game. */
+  opponent?: NamedRef | null
+  /** M12: the result of a head-to-head game, once approved. */
+  result?: HeadToHeadResult | null
   round: RoundRef
   /** The round's robot check, or null/absent if it has none (M5-15). */
   check?: RoundCheck | null
-  category: { id: string; name: string; code: string }
+  category: { id: string; name: string; code: string; format?: CategoryFormat }
   /** `time_decimals`: decimals of run times (M10-19). */
   event: {
     id: string
@@ -109,8 +114,18 @@ export interface Assignment extends CheckFields {
   } | null
 }
 
+/** M13-16: a special award of a judged category (Future Innovators 9.2). */
+export interface Award {
+  key: string
+  name: string
+}
+
 export interface ScoreSheet {
   id: string
+  /** M13-06: the judges' note for the deliberation (staff only). */
+  comment?: string
+  /** M13-16: the special awards the group nominates the team for. */
+  nominations?: string[]
   status: SheetStatus
   outcome: Outcome
   ruleset: string
@@ -133,6 +148,10 @@ export interface ScoreSheet {
   team_confirmed_at?: string
   team_refused_at?: string
   team_refusal_reason?: string
+  /** M12-12: the opponent's sign-off of a head-to-head game. */
+  opponent_confirmed_at?: string
+  opponent_refused_at?: string
+  opponent_refusal_reason?: string
   mulligan_by: NamedRef
   updated: string
 }
@@ -169,10 +188,30 @@ export interface SheetPayload extends CheckFields {
     /** Program the team plans to run, recorded at the robot check (M9-B). */
     program_name?: string
     updated: string
+    /** M12: the result of a head-to-head game, once approved. */
+    result?: HeadToHeadResult | null
   }
   team: NamedRef & { organization: string; country: string }
+  /** M12: team b of a head-to-head game; `team` is team a. */
+  opponent?: (NamedRef & { organization: string; country: string }) | null
   round: RoundRef & { testing_minutes: number; scoring_minutes: number }
-  category: { id: string; name: string; code: string }
+  category: {
+    id: string
+    name: string
+    code: string
+    format?: CategoryFormat
+    /** M13-16: the special awards judges can nominate the team for. */
+    awards?: Award[]
+  }
+  /** M12-09: the head-to-head configuration and the decisive cases, instead of a ruleset. */
+  head_to_head?: {
+    config: HeadToHeadConfig
+    cases: DecisiveCase[]
+    /** M12-18: a knock-out game needs a winner; additional matches may decide it. */
+    knockout?: boolean
+    /** M12-19: a tie-break game: additional matches only, until one team has two more wins. */
+    tiebreak?: boolean
+  } | null
   /** `time_decimals`: decimals of run times (M10-19). */
   event: {
     id: string
@@ -211,11 +250,22 @@ export interface SheetInput {
   time_ms: number
   /** Only used when the category has no published ruleset. */
   points: number | null
+  /** M13-06: the judges' note for the deliberation; left out, the stored one stays. */
+  comment?: string
+  /** M13-16: award keys the group nominates the team for; left out, the stored ones stay. */
+  nominations?: string[]
 }
 
 /** The team's sign-off of the verdict, sent with a submission (M10-06). */
-export type TeamSignOff =
+export type TeamSignOff = (
   { team_confirmation: 'confirmed' } | { team_confirmation: 'refused'; refusal_reason: string }
+) &
+  /** M12-12: head to head, the opponent signs too. */
+  (
+    | { opponent_confirmation?: undefined }
+    | { opponent_confirmation: 'confirmed' }
+    | { opponent_confirmation: 'refused'; opponent_refusal_reason: string }
+  )
 
 /** A table a head judge can step in at (M10-07). */
 export interface HeadJudgeTable {

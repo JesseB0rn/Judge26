@@ -8,9 +8,10 @@ export function reasonLabel(reason: string): string {
 }
 
 /** A schedule issue in the current language; the server's English text for unknown codes. */
-export function issueMessage(issue: { code: string; message: string }): string {
+export function issueMessage(issue: { code: string; message: string; judges?: string[] }): string {
   const key = `scheduling.issues.${issue.code}`
-  return te(key) ? t(key) : issue.message
+  // M13-08: a conflict of interest names the judges.
+  return te(key) ? t(key, { judges: issue.judges?.join(', ') ?? '' }) : issue.message
 }
 
 /**
@@ -59,7 +60,7 @@ export interface CardIssues {
 }
 
 /** Codes about a team that has no table; every other code with a table concerns that table. */
-const TEAM_CODES = new Set(['missing_table', 'table_required'])
+const TEAM_CODES = new Set(['missing_table', 'table_required', 'conflict_of_interest'])
 
 /** Where each conflict shows on the board: on the team's card or on the table's. */
 export function issuesByCard(

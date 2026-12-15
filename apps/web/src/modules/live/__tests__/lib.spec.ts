@@ -200,7 +200,7 @@ describe('TV sizing (D1-06)', () => {
     expect(tvRowsPerPage(300)).toBe(3)
   })
 
-  // E2-02 (POLISH-ROADMAP.md, ANI-72): a short page fills the screen.
+  // E2-02 (polish-review.md, ANI-72): a short page fills the screen.
   it('grows the type of a short ranking page, up to 1.5 × the base', () => {
     for (const height of [720, 800, 1080, 2160]) {
       const base = tvBaseFontPx(height)
@@ -240,5 +240,55 @@ describe('podium (E2-04)', () => {
     expect(newlyOfficial(seen, { rmj: published })).toEqual([])
     // A screen that opens after the publication shows the ranking, without the reveal.
     expect(newlyOfficial(new Map(), { rmj: published })).toEqual([])
+  })
+})
+
+describe('live match score (M12-15)', () => {
+  it('shows the wins and every complete match of a head-to-head game in play', async () => {
+    const { liveScore } = await import('../lib')
+    expect(liveScore({ live: null })).toBeNull()
+    expect(
+      liveScore({
+        live: {
+          matches: [
+            { score: { a: 0, b: 4 }, winner: 'a' },
+            { score: { a: 2, b: 2 }, winner: null },
+            null,
+          ],
+          wins: { a: 1, b: 0 },
+        },
+      }),
+    ).toEqual({
+      wins: '1 : 0',
+      matches: [
+        { n: 1, text: '0 : 4', winner: 'a' },
+        { n: 2, text: '2 : 2', winner: null },
+      ],
+    })
+  })
+
+  it('appears on the field’s card of the public schedule', async () => {
+    const { mount } = await import('@vue/test-utils')
+    const { default: ScheduleBoard } = await import('../components/ScheduleBoard.vue')
+    const { makePublicEvent, game } = await import('./fixtures')
+    const event = makePublicEvent({
+      games: [
+        game({
+          id: 'h1',
+          table: 'tA',
+          state: 'scoring',
+          team: { id: 'a', name: 'Alpha', organization: '', country: '' },
+          opponent: { id: 'b', name: 'Bravo', organization: '', country: '' },
+          live: {
+            matches: [{ score: { a: 0, b: 4 }, winner: 'a' }, null, null],
+            wins: { a: 1, b: 0 },
+          },
+        }),
+      ],
+    })
+    const wrapper = mount(ScheduleBoard, { props: { event, filters: { category: '', day: '' } } })
+    const score = wrapper.get('[data-testid=table-live-score]').text()
+    expect(score).toContain('1 : 0')
+    expect(score).toContain('Match 1 0 : 4')
   })
 })

@@ -16,7 +16,7 @@ vi.mock('@/modules/live/useLiveUpdates', () => ({
   useLiveUpdates: vi.fn<() => unknown>(() => ({ status: ref('live'), lastChecked: ref() })),
 }))
 
-// D6-04 (docs/design-review/ROADMAP.md, ANI-61) and E3-01 (POLISH-ROADMAP.md, ANI-78): the
+// D6-04 (docs/design-review/design-review.md, ANI-61) and E3-01 (polish-review.md, ANI-78): the
 // home page says what needs the user now.
 
 const today = () => {

@@ -231,7 +231,9 @@ const context = (row: Assignment) =>
     row.category.code,
     row.round.name,
     row.round.starts_at ? t('teams.mine.from', { time: row.round.starts_at }) : '',
-    `#${row.sequence}`,
+    row.category.format === 'judged'
+      ? t('judged.words.session', { n: row.sequence })
+      : `#${row.sequence}`,
   ]
     .filter(Boolean)
     .join(' · ')
@@ -367,7 +369,11 @@ const context = (row: Assignment) =>
         <span
           class="block text-xl font-bold break-words hyphens-auto sm:text-2xl"
           data-testid="up-next-name"
-          >{{ nextGame.team.name }}</span
+          >{{
+            nextGame.opponent
+              ? t('headToHead.vs', { a: nextGame.team.name, b: nextGame.opponent.name })
+              : nextGame.team.name
+          }}</span
         >
         <span class="block text-muted-foreground">{{ context(nextGame) }}</span>
         <span

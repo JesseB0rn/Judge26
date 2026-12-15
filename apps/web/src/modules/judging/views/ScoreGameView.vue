@@ -40,8 +40,11 @@ import SaveIndicator from '../components/SaveIndicator.vue'
 import ScoreHistory from '../components/ScoreHistory.vue'
 import ScoreStateBadge from '../components/ScoreStateBadge.vue'
 import StopwatchPanel from '../components/StopwatchPanel.vue'
+import PresentationTimer from '@/modules/judged/components/PresentationTimer.vue'
+import { Textarea } from '@/components/ui/textarea'
 import SubmitDialog from '../components/SubmitDialog.vue'
 import SubmittedMoment from '../components/SubmittedMoment.vue'
+import HeadToHeadSheet from '../components/HeadToHeadSheet.vue'
 import StepSheet from '../components/StepSheet.vue'
 import type { TeamSignOff } from '../types'
 
@@ -55,6 +58,8 @@ const s = useScoreSheet(props.id)
 // E4-01 (ANI-81): the screen stays on while a run is timed.
 useWakeLock(() => s.watchPhase.value === 'running')
 const p = computed(() => s.payload.value)
+/** M13-16: the special awards the group can nominate the team for. */
+const awards = computed(() => (judged.value ? (p.value?.category.awards ?? []) : []))
 /** Decimals of the event's run times (M10-19). */
 const decimals = computed(() => p.value?.event.time_decimals ?? 0)
 const secondsOnly = computed(() => !!p.value?.event.time_seconds_only)
@@ -67,6 +72,21 @@ const countedMs = computed(() => {
 })
 const route = useRoute()
 const router = useRouter()
+
+// M12: a head-to-head game has two teams and is scored match by match.
+const h2h = computed(() => p.value?.head_to_head ?? null)
+const sides = computed(() => ({ a: p.value?.team.name ?? '', b: p.value?.opponent?.name ?? '' }))
+/** Game points of both teams, "3 : 0", or "–" while incomplete. */
+const h2hScore = computed(() => {
+  const points = s.game.value?.points
+  return points && points.a !== null && points.b !== null ? `${points.a} : ${points.b}` : '–'
+})
+// M13: a judging group's visit to a team's booth: no program, no stopwatch, no sign-off.
+const judged = computed(() => p.value?.category.format === 'judged')
+
+const title = computed(() =>
+  h2h.value ? t('headToHead.vs', sides.value) : (p.value?.team.name ?? ''),
+)
 
 // List or step-by-step view (M10-05), remembered on this device.
 const VIEW_KEY = 'judge26.judging.sheetView'
@@ -158,6 +178,16 @@ const checkLink = computed(() =>
 const context = computed(() => {
   if (!p.value) return ''
   const { category, round, game, ruleset } = p.value
+  if (judged.value) {
+    return [
+      category.code,
+      round.name,
+      game.sequence > 0 ? t('judged.words.session', { n: game.sequence }) : '',
+      t('judged.words.visit', { n: game.attempt || 1 }),
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  }
   return [
     category.code,
     round.name,
@@ -184,9 +214,16 @@ const values = computed({
 
 const missingIds = computed(() => s.problems.value.map((i) => i.nodeId!).filter(Boolean))
 const missingLabels = computed(() =>
-  [...new Set(missingIds.value)].map(
-    (id) => s.ruleset.value?.nodes.get(id)?.label ?? t('scheduling.export.points'),
-  ),
+  [...new Set(missingIds.value)].map((id) => {
+    if (h2h.value) {
+      const match = /^match-(\d+)$/.exec(id)
+      if (match) return t('headToHead.sheet.match', { n: Number(match[1]) })
+      const extra = /^extra-(\d+)$/.exec(id)
+      if (extra) return t('headToHead.knockout.extra', { n: Number(extra[1]) })
+      return id === 'checks' ? t('headToHead.sheet.checks') : t('headToHead.sheet.forfeit')
+    }
+    return s.ruleset.value?.nodes.get(id)?.label ?? t('scheduling.export.points')
+  }),
 )
 
 function scrollToMissing() {
@@ -206,7 +243,7 @@ async function confirmSubmit(signOff: TeamSignOff | undefined) {
     submitOpen.value = false
     showMissing.value = false
     // E2-04 (ANI-82): the "Submitted" moment, then on to the list (SubmittedMoment, momentDone).
-    moment.value = { team: p.value?.team.name ?? '', total: s.total.value ?? null }
+    moment.value = { team: title.value, total: s.total.value ?? null }
   } else submitOpen.value = false
 }
 
@@ -315,7 +352,7 @@ function setManualPoints(raw: string | number) {
               class="text-2xl leading-tight font-bold tracking-tight break-words hyphens-auto sm:text-3xl"
               data-testid="team-name"
             >
-              {{ p.team.name }}
+              {{ title }}
             </h1>
             <p class="text-base text-muted-foreground" data-testid="game-context">
               {{ context }}<template v-if="day"> · {{ day }}</template>
@@ -324,7 +361,7 @@ function setManualPoints(raw: string | number) {
           <div class="flex items-start gap-2 sm:gap-4">
             <!-- M10-03: the recorded run time next to the points, in the event's precision. -->
             <div
-              v-if="s.input.value.outcome === 'completed' && s.input.value.time_ms > 0"
+              v-if="!h2h && s.input.value.outcome === 'completed' && s.input.value.time_ms > 0"
               class="flex flex-col items-end rounded-xl border-2 border-foreground/30 px-3 py-1.5"
             >
               <span class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">{{
@@ -350,7 +387,7 @@ function setManualPoints(raw: string | number) {
                 class="display-number text-5xl font-bold"
                 data-testid="live-total"
                 aria-live="polite"
-                >{{ s.total.value ?? '–' }}</span
+                >{{ h2h ? h2hScore : (s.total.value ?? '–') }}</span
               >
             </div>
           </div>
@@ -379,6 +416,7 @@ function setManualPoints(raw: string | number) {
 
       <!-- M9-B: verify the program before the start, above the stopwatch. -->
       <ProgramNameField
+        v-if="!h2h && !judged"
         :game-id="p.game.id"
         :model-value="p.game.program_name ?? ''"
         mode="sheet"
@@ -484,18 +522,36 @@ function setManualPoints(raw: string | number) {
       <Alert v-if="p.event.status === 'archived'">
         <AlertDescription>{{ t('judging.sheet.archived') }}</AlertDescription>
       </Alert>
-      <Alert v-if="!p.ruleset && s.input.value.outcome === 'completed'">
+      <Alert v-if="!p.ruleset && !h2h && s.input.value.outcome === 'completed'">
         <AlertDescription>{{ t('judging.sheet.noRuleset') }}</AlertDescription>
       </Alert>
 
+      <!-- M12-09: head to head, the matches and both robot checks; no outcome or run time. -->
+      <HeadToHeadSheet
+        v-if="h2h"
+        v-model="values"
+        :config="h2h.config"
+        :cases="h2h.cases"
+        :teams="sides"
+        :knockout="!!h2h.knockout"
+        :tiebreak="!!h2h.tiebreak"
+        :result="s.game.value"
+        :disabled="!s.editable.value"
+        :missing="showMissing ? missingIds : []"
+      />
       <OutcomePicker
+        v-if="!h2h"
         :model-value="s.input.value.outcome"
         :disabled="!s.editable.value"
         @update:model-value="s.setOutcome"
       />
 
-      <template v-if="s.input.value.outcome === 'completed'">
+      <template v-if="h2h" />
+      <template v-else-if="s.input.value.outcome === 'completed'">
+        <!-- M13-05: a judging session is timed, not a run. -->
+        <PresentationTimer v-if="judged && s.editable.value" />
         <StopwatchPanel
+          v-if="!judged"
           :phase="s.watchPhase.value"
           :elapsed-ms="s.watchElapsed.value"
           :time-ms="s.input.value.time_ms"
@@ -573,6 +629,40 @@ function setManualPoints(raw: string | number) {
             @update:model-value="setManualPoints"
           />
         </div>
+        <!-- M13-06: a note for the deliberation; reviewers see it, the team and public do not. -->
+        <div v-if="judged" class="flex flex-col gap-2">
+          <label for="sheet-comment" class="font-medium">{{ t('judged.comment.label') }}</label>
+          <Textarea
+            id="sheet-comment"
+            rows="3"
+            maxlength="2000"
+            :placeholder="t('judged.comment.placeholder')"
+            :disabled="!s.editable.value"
+            :model-value="s.input.value.comment ?? ''"
+            data-testid="sheet-comment"
+            @update:model-value="(v) => s.setComment(String(v))"
+          />
+          <p class="text-sm text-muted-foreground">{{ t('judged.comment.hint') }}</p>
+        </div>
+        <!-- M13-16: the group nominates the team for special awards; head judges decide. -->
+        <fieldset v-if="awards.length" class="flex flex-col gap-2" data-testid="nominations">
+          <legend class="mb-2 font-medium">{{ t('judged.awards.nominate') }}</legend>
+          <div class="flex flex-wrap gap-2">
+            <button
+              v-for="award in awards"
+              :key="award.key"
+              type="button"
+              class="min-h-11 rounded-full border px-4 text-sm font-medium aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground disabled:opacity-50"
+              :aria-pressed="(s.input.value.nominations ?? []).includes(award.key)"
+              :disabled="!s.editable.value"
+              :data-award="award.key"
+              @click="s.toggleNomination(award.key)"
+            >
+              {{ award.name }}
+            </button>
+          </div>
+          <p class="text-sm text-muted-foreground">{{ t('judged.awards.nominateHint') }}</p>
+        </fieldset>
       </template>
       <p v-else class="rounded-lg border border-dashed p-4 text-center text-muted-foreground">
         {{
@@ -694,7 +784,8 @@ function setManualPoints(raw: string | number) {
               </Button>
             </template>
             <template v-else-if="p.permissions.canCorrect">
-              <span class="flex-1 text-sm text-muted-foreground"
+              <span v-if="h2h" class="flex-1 text-sm text-muted-foreground">{{ h2hScore }}</span>
+              <span v-else class="flex-1 text-sm text-muted-foreground"
                 >{{ formatTime(countedMs ?? s.input.value.time_ms, decimals, secondsOnly) }} ·
                 {{ t('judging.sheet.points', { points: s.total.value ?? '–' }) }}</span
               >
@@ -718,6 +809,8 @@ function setManualPoints(raw: string | number) {
       <SubmitDialog
         v-model:open="submitOpen"
         :team="p.team.name"
+        :opponent="p.opponent?.name"
+        :score="h2h ? h2hScore : undefined"
         :context="context"
         :outcome="s.input.value.outcome"
         :total="s.total.value"
@@ -726,6 +819,7 @@ function setManualPoints(raw: string | number) {
         :seconds-only="secondsOnly"
         :counted-ms="countedMs"
         :allow-refusal="!!p.event.allow_team_refusal"
+        :no-sign-off="judged"
         :busy="s.busy.value"
         @confirm="confirmSubmit"
       />

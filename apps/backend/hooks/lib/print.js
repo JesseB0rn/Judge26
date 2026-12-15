@@ -72,13 +72,20 @@ function printData(app, auth, eventId) {
   const games = {}
   list('games', 'team.event = {:e}', 'attempt,sequence').forEach((g) => {
     const team = g.getString('team')
-    ;(games[team] = games[team] || []).push({
+    const opponent = g.getString('opponent')
+    const entry = (other, second) => ({
       id: g.id,
       round: g.getString('round'),
       attempt: g.getInt('attempt'),
       table: g.getString('table'),
       sequence: g.getInt('sequence'),
+      // M12-08: head to head, the other team of the game ("" for runs).
+      opponent: other,
+      second,
     })
+    ;(games[team] = games[team] || []).push(entry(opponent, false))
+    // A head-to-head game is also on the opponent's schedule.
+    if (opponent) (games[opponent] = games[opponent] || []).push(entry(team, true))
   })
 
   return {
@@ -97,11 +104,27 @@ function printData(app, auth, eventId) {
       date: d.getString('date'),
       label: d.getString('label'),
     })),
-    categories: list('categories', 'event = {:e}', 'code,name').map((c) => ({
-      id: c.id,
-      name: c.getString('name'),
-      code: c.getString('code'),
-    })),
+    categories: list('categories', 'event = {:e}', 'code,name').map((c) => {
+      const h2h = require(`${__hooks}/lib/head_to_head.js`)
+      const headToHead = h2h.isHeadToHead(c)
+      const config = headToHead ? h2h.configOf(c) : null
+      return {
+        id: c.id,
+        name: c.getString('name'),
+        code: c.getString('code'),
+        format: h2h.formatOf(c),
+        // M13-14: certificates (gold, silver, bronze) from the published official ranking of a
+        // judged category; null before publication.
+        certificates: certificatesOf(app, c),
+        // M12-17: what a printed game sheet asks for: the matches and the ball kinds.
+        head_to_head: config
+          ? {
+              matches: config.matchesPerGame,
+              balls: config.balls.map((b) => ({ id: b.id, label: b.label, value: b.value })),
+            }
+          : null,
+      }
+    }),
     rounds: list('rounds', 'category.event = {:e}', 'position,key').map((r) => ({
       id: r.id,
       category: r.getString('category'),
@@ -181,6 +204,33 @@ function setTemplate(e, eventId, content) {
     ip: audit.requestIp(e),
   })
   return { template: content }
+}
+
+/**
+ * M13-14: each ranked team's certificate from the category's published official ranking (rule
+ * 9.3), with the thresholds; null for other categories or before the ranking is published.
+ */
+function certificatesOf(app, category) {
+  const judged = require(`${__hooks}/lib/judged.js`)
+  if (!judged.isJudged(category) || !category.getString('results_published_at')) return null
+  const id = category.getString('published_snapshot')
+  if (!id) return null
+  let result
+  try {
+    result = JSON.parse(app.findRecordById('ranking_snapshots', id).getString('result'))
+  } catch (_) {
+    return null
+  }
+  const ranked = ((result && result.entries) || []).filter((e) => e.rank !== null)
+  const thresholds = judged.certificateThresholds(category)
+  return {
+    thresholds,
+    teams: ranked.map((e) => ({
+      team: e.team,
+      rank: e.rank,
+      certificate: judged.certificateFor(e.rank, ranked.length, thresholds),
+    })),
+  }
 }
 
 module.exports = { printData, canPrint, setTemplate, MAX_TEMPLATE }

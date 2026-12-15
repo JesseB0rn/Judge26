@@ -30,7 +30,7 @@ export type ValidationResult =
   { ok: true; config: CompiledRankingConfig; issues: [] } | { ok: false; issues: Issue[] }
 
 const ID_PATTERN = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/
-const OPS = ['ADD', 'MAX', 'MIN', 'DIFFERENCE', 'BEST_BY', 'WORST_BY', 'SUM_BEST_N']
+const OPS = ['ADD', 'MAX', 'MIN', 'DIFFERENCE', 'BEST_BY', 'WORST_BY', 'SUM_BEST_N', 'AVG']
 const ORDERED_OPS = ['BEST_BY', 'WORST_BY', 'SUM_BEST_N']
 
 type Json = Record<string, unknown>

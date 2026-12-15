@@ -4,7 +4,13 @@ import { computed } from 'vue'
 import { MinusIcon, PlusIcon } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import type { Explanation, ScoreValue, ScoreValues, ScoringNode } from '@judge26/scoring-engine'
+import {
+  DEFAULT_GRADE_SCALE,
+  type Explanation,
+  type ScoreValue,
+  type ScoreValues,
+  type ScoringNode,
+} from '@judge26/scoring-engine'
 
 /** One node of a generated score sheet (recursive for groups). */
 const props = defineProps<{
@@ -71,6 +77,13 @@ function step(delta: number) {
   if (props.node.max !== undefined) next = Math.min(props.node.max, next)
   emit('set', props.node.id, next)
 }
+
+/** M13-01: the grades a judge can give, 0 – scale. */
+const gradeSteps = computed(() =>
+  props.node.type === 'grade'
+    ? Array.from({ length: (props.node.scale ?? DEFAULT_GRADE_SCALE) + 1 }, (_, i) => i)
+    : [],
+)
 
 const pointsLabel = (p: number) => (p > 0 ? `+${p}` : String(p))
 </script>
@@ -230,6 +243,33 @@ const pointsLabel = (p: number) => (p > 0 ? `+${p}` : String(p))
         <span class="text-sm text-muted-foreground">
           {{ node.unit ?? '' }} × {{ node.pointsPerUnit }}
         </span>
+      </div>
+
+      <!-- M13-01: a grade 0 – scale, one button per grade; the points follow from the maximum. -->
+      <div
+        v-else-if="node.type === 'grade'"
+        role="radiogroup"
+        :aria-labelledby="`${fieldId}-label`"
+        class="col-span-2 row-start-2 flex flex-wrap items-center gap-1 sm:col-span-1 sm:col-start-2 sm:row-start-1"
+        data-testid="grade"
+      >
+        <Button
+          v-for="grade in gradeSteps"
+          :key="grade"
+          type="button"
+          :size="touch ? 'icon-touch' : 'icon-lg'"
+          role="radio"
+          :aria-checked="value === grade"
+          :variant="value === grade ? 'default' : 'outline'"
+          :disabled="locked"
+          class="tabular-nums"
+          @click="emit('set', node.id, value === grade ? undefined : grade)"
+        >
+          {{ grade }}
+        </Button>
+        <span class="text-sm text-muted-foreground">{{
+          t('scoring.field.gradeOf', { points: node.points })
+        }}</span>
       </div>
 
       <div

@@ -105,7 +105,9 @@
     "delete": "Delete team",
     "confirmDelete": "Delete {team} with its games and documents?",
     "saveDraft": "Save draft",
-    "deleteDraft": "Delete draft"
+    "deleteDraft": "Delete draft",
+    "sheet": "Scoring sheet",
+    "sheetDefault": "The round’s sheet"
   },
   "contact": "Contact",
   "contactEmail": "Contact email",

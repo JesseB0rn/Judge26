@@ -16,6 +16,15 @@ export const liveRoutes: RouteRecordRaw[] = [
     meta: { public: true },
   },
   {
+    // Public score sheet preview: try a game's score sheet; shared by link, nothing is saved.
+    // Not bound to an event (template categories have it too).
+    path: '/preview/:rule',
+    name: 'score-preview',
+    component: () => import('./views/PreviewSheetView.vue'),
+    props: true,
+    meta: { public: true },
+  },
+  {
     // Full-screen display without the application shell (M6-05, M6-T07).
     path: '/live/:id/tv',
     name: 'live-tv',

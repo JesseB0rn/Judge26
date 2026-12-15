@@ -113,7 +113,8 @@
       "required": "Choisissez le jour de cette phase."
     },
     "game_rule": {
-      "required": "Choisissez le jeu."
+      "required": "Choisissez le jeu.",
+      "invalid_sheet": "Choisissez une grille d’évaluation de la catégorie de l’équipe."
     },
     "message": {
       "required": "Un message est obligatoire."
@@ -193,5 +194,26 @@
   "invalid_time": "Indiquez les heures au format HH:MM.",
   "print_template_not_allowed": "Seuls les responsables de l’événement et les admins peuvent modifier le modèle d’impression.",
   "print_template_invalid": "Le modèle d’impression doit être du texte.",
-  "print_template_too_large": "Le modèle d’impression est trop volumineux."
+  "print_template_too_large": "Le modèle d’impression est trop volumineux.",
+  "games_scored": "Des parties de cette manche sont déjà évaluées ; elles ne sont plus générées à nouveau.",
+  "no_tables": "La catégorie n’a aucune table active. Ajoutez d’abord des tables à l’événement.",
+  "team_in_slot": "L’une des équipes joue déjà une autre partie dans ce créneau.",
+  "format_locked": "Le format ne peut plus changer dès que la catégorie a des parties.",
+  "head_to_head_outcome": "Une partie en face à face a toujours lieu ; enregistrez plutôt un forfait sur la feuille.",
+  "invalid_head_to_head_config": "La configuration du face à face est invalide.",
+  "same_team": "Une équipe ne peut pas jouer contre elle-même.",
+  "not_head_to_head": "Seules les manches face à face et jugées ont des matchs générés.",
+  "head_to_head": "Les équipes des catégories en face à face sont placées en générant les parties de la manche.",
+  "not_final": "Certaines parties ne sont pas encore définitives.",
+  "not_enough_groups": "Trop peu de groupes de jury peuvent visiter chaque équipe (organisation ou pays). Ajoutez des groupes ou réduisez les visites par équipe.",
+  "reduction_limit": "Les corrections peuvent réduire le score d’une équipe de 50 % au plus.",
+  "not_judged": "Ne s’applique qu’aux catégories jugées.",
+  "judged": "Les équipes des catégories jugées sont placées en générant les visites.",
+  "reviewers_only": "Seuls les juges principaux et les gestionnaires de l’événement peuvent le faire.",
+  "invalid_kind": "Ce fichier ne correspond pas au type de document (rapport : PDF ; vidéo : .mp4, .mov, .webm, .avi).",
+  "invalid_award": "Nominez pour un prix de cette catégorie.",
+  "invalid_awards": "Vérifiez la liste des prix : chaque prix a besoin d’un nom, et chaque nom ne peut figurer qu’une fois.",
+  "no_ties": "Aucune équipe ne partage un rang au classement.",
+  "not_enough_teams": "Une ronde au système suisse nécessite au moins deux équipes.",
+  "invalid_certificates": "L’or doit avoir une part plus petite que l’argent, les deux en pourcentages entiers jusqu’à 100."
 }

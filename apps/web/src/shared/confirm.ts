@@ -2,7 +2,7 @@ import { t } from '@/i18n'
 
 /**
  * Asking before an action that cannot be undone (D4-01, ANI-30 in
- * docs/design-review/ROADMAP.md). HIG alerts.md: a title that says what happens, a button
+ * docs/design-review/design-review.md). HIG alerts.md: a title that says what happens, a button
  * named for the action ("Delete round", never "OK"), and Cancel as the safe default.
  */
 export interface ConfirmOptions {

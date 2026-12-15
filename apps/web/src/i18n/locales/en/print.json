@@ -7,7 +7,9 @@
     "workplace": "Workplace sheets",
     "tables": "Table assignments",
     "custom": "Custom template",
-    "qr": "QR code poster"
+    "qr": "QR code poster",
+    "gamesheets": "Game sheets",
+    "certificates": "Certificates"
   },
   "category": "Category",
   "day": "Day",
@@ -82,5 +84,31 @@
       "team_tables": "The team's game tables",
       "team_judges": "Judges at those tables"
     }
+  },
+  "gameSheet": {
+    "heading": "Game sheet",
+    "game": "Game {n}",
+    "match": "Match",
+    "case": "Decisive case",
+    "winner": "Winner",
+    "score": "Ball score",
+    "scoreHint": "Count the balls left on each half when the match ends; the lower ball score wins. A decisive case can end a match early.",
+    "result": "Game points",
+    "violations": "Violations",
+    "robotCheck": "Robot check passed",
+    "referee": "Judge",
+    "signature": "Signature",
+    "none": "No head-to-head games in this round."
+  },
+  "certificate": {
+    "title": {
+      "gold": "Gold certificate",
+      "silver": "Silver certificate",
+      "bronze": "Bronze certificate"
+    },
+    "awardedTo": "awarded to",
+    "headJudge": "Head judge",
+    "organizer": "Organizer",
+    "none": "Certificates are printed once a judged category’s official ranking is published."
   }
 }

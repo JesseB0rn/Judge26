@@ -16,7 +16,23 @@ export interface PrintData {
   /** Whether the person may upload or remove the template (event managers, admins). */
   can_edit_template: boolean
   days: { id: string; date: string; label: string }[]
-  categories: { id: string; name: string; code: string }[]
+  categories: {
+    id: string
+    name: string
+    code: string
+    /** M12-17: absent before M12. */
+    format?: 'runs' | 'head_to_head' | 'judged'
+    /** M13-14: certificates from the published official ranking of a judged category. */
+    certificates?: {
+      thresholds: { gold: number; silver: number }
+      teams: { team: string; rank: number; certificate: 'gold' | 'silver' | 'bronze' }[]
+    } | null
+    /** M12-17: what a printed game sheet asks for, for head-to-head categories. */
+    head_to_head?: {
+      matches: number
+      balls: { id: string; label: string; value: number }[]
+    } | null
+  }[]
   rounds: {
     id: string
     category: string
@@ -41,7 +57,17 @@ export interface PrintData {
     organization: string
     country: string
     category: string
-    games: { id: string; round: string; attempt: number; table: string; sequence: number }[]
+    games: {
+      id: string
+      round: string
+      attempt: number
+      table: string
+      sequence: number
+      /** M12-08: the other team of a head-to-head game, or "" (absent before M12). */
+      opponent?: string
+      /** M12-08: this is the opponent's copy of a head-to-head game. */
+      second?: boolean
+    }[]
   }[]
 }
 
@@ -50,7 +76,8 @@ export type PrintTable = PrintData['tables'][number]
 export type PrintRound = PrintData['rounds'][number]
 
 /** The printouts of the print center (M10-32 – M10-35); custom: the event's own template. */
-export type PrintoutKind = 'parking' | 'workplace' | 'tables' | 'custom' | 'qr'
+export type PrintoutKind =
+  'parking' | 'workplace' | 'tables' | 'gamesheets' | 'certificates' | 'custom' | 'qr'
 
 /** What a table assignment page lists (M10-34). */
 export type TableVariant = 'teams' | 'judges' | 'both'

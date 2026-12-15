@@ -14,12 +14,14 @@ import {
 import * as api from '../api'
 import * as eventsApi from '@/modules/events/api'
 import * as categoriesApi from '@/modules/categories/api'
+import * as scoringApi from '@/modules/scoring/api'
 import EventTeamsTab from '../components/EventTeamsTab.vue'
 import TeamFormView from '../views/TeamFormView.vue'
 
 vi.mock('../api')
 vi.mock('@/modules/events/api')
 vi.mock('@/modules/categories/api')
+vi.mock('@/modules/scoring/api')
 // Team documents (M1-13) are covered in documents.spec.ts; keep them off the network here.
 vi.mock('../documents', async (original) => ({
   ...(await original<typeof import('../documents')>()),
@@ -122,6 +124,41 @@ describe('team views', () => {
         'team1',
         expect.not.objectContaining({ status: expect.anything() }),
       )
+    })
+
+    it('M13-15: offers the sheets of a mixed judged category and saves the team’s own', async () => {
+      const judged = makeCategory({ format: 'judged' })
+      vi.mocked(categoriesApi.listEventCategories).mockResolvedValue([judged])
+      vi.mocked(scoringApi.listGameRules).mockResolvedValue([
+        { id: 'rJ', name: 'Junior sheet' },
+        { id: 'rS', name: 'Senior sheet' },
+      ] as never)
+      mocked.getTeam.mockResolvedValue(makeTeam({ expand: { category: judged } }))
+      mocked.updateTeam.mockResolvedValue(makeTeam())
+      await mountView(TeamFormView, { props: { id: 'team1' }, session: manager })
+      await flushPromises()
+      const select = document.querySelector<HTMLSelectElement>('[data-testid=team-sheet]')!
+      expect([...select.options].map((o) => o.text.trim())).toEqual([
+        'The round’s sheet',
+        'Junior sheet',
+        'Senior sheet',
+      ])
+      select.value = 'rS'
+      select.dispatchEvent(new Event('change'))
+      await flushPromises()
+      await click(buttonByText('Save'))
+      expect(mocked.updateTeam).toHaveBeenCalledWith(
+        'team1',
+        expect.objectContaining({ game_rule: 'rS' }),
+      )
+    })
+
+    it('shows no sheet choice for a category that is not judged', async () => {
+      mocked.getTeam.mockResolvedValue(makeTeam())
+      await mountView(TeamFormView, { props: { id: 'team1' }, session: manager })
+      await flushPromises()
+      expect(document.querySelector('[data-testid=team-sheet]')).toBeNull()
+      expect(scoringApi.listGameRules).not.toHaveBeenCalled()
     })
 
     it('withdraws an active team, even when it is incomplete', async () => {

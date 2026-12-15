@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { EyeIcon, LanguagesIcon, LogOutIcon } from '@lucide/vue'
+import { EyeIcon, IdCardIcon, LanguagesIcon, LogOutIcon } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -22,7 +22,7 @@ import { useSessionStore } from '@/shared/auth/session'
  * Language, View as and Sign out in one menu (D2-02, ANI-10), so the header is a single row on
  * phones and tablets. Wide screens show them as separate header buttons instead.
  */
-const emit = defineEmits<{ viewAs: []; signOut: [] }>()
+const emit = defineEmits<{ viewAs: []; signOut: []; details: [] }>()
 const session = useSessionStore()
 
 const name = computed(() => session.user?.name || session.user?.email || '')
@@ -89,6 +89,10 @@ function choose(value: unknown) {
       >
         <EyeIcon />
         {{ t('shell.viewAs.open') }}
+      </DropdownMenuItem>
+      <DropdownMenuItem data-testid="my-details-open" @select="emit('details')">
+        <IdCardIcon />
+        {{ t('shell.details.title') }}
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem @select="emit('signOut')">

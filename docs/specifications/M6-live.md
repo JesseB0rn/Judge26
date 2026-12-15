@@ -24,11 +24,12 @@ Per category, event managers (and admins) decide what the public sees:
 
 ## Public pages (no sign-in)
 
-| Route              | Content                                                                                                |
-| ------------------ | ------------------------------------------------------------------------------------------------------ |
-| `/live`            | Public events                                                                                          |
-| `/live/{event}`    | Tabs **Rankings**, **Schedule**, **Timetable**, **Progress**; category (M6-06) and day (M6-07) filters |
-| `/live/{event}/tv` | TV mode (M6-05)                                                                                        |
+| Route                  | Content                                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------------------ |
+| `/live`                | Public events                                                                                          |
+| `/live/{event}`        | Tabs **Rankings**, **Schedule**, **Timetable**, **Progress**; category (M6-06) and day (M6-07) filters |
+| `/live/{event}/tv`     | TV mode (M6-05)                                                                                        |
+| `/preview/{game rule}` | Score sheet preview (below; reached by link only)                                                      |
 
 - **Rankings**: the official ranking if published, else the live one; a toggle when both exist. Live
   rankings show progress and a _provisional_ notice while games are not final; teams missing round
@@ -41,6 +42,17 @@ Per category, event managers (and admins) decide what the public sees:
 - **Progress** (M6-08): done / in review / remaining games, overall and per category, per day.
 - The selection is kept in the URL (`tab`, `category`, `day`, `source`), so a refresh or a shared
   link shows the same view (M6-T09).
+
+### Score sheet preview
+
+Per game rule, managers can switch on **Public score sheet preview** (`game_rules.public_preview`,
+off by default) in the game's dialog on the category's scoring page, also in template categories.
+The dialog shows the preview's address to copy and share; the preview is reached by this link only.
+It works as soon as the switch is on and the game has a published version, whatever the event's
+status (the event is named only while it is public). The preview
+shows the latest published version, as a judge sees it; nothing is saved.
+**Finish scoring** marks missing criteria, or, once the sheet is complete, plays the signature
+moment with the total and then asks whether to reset the sheet for another try.
 
 ### TV mode (M6-05)
 
@@ -85,11 +97,12 @@ to the next day by changing the round's day.
 
 ## API
 
-| Method | Path                                  | Result                                                                                         |
-| ------ | ------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| GET    | `/api/public/events`                  | Published and archived events with days                                                        |
-| GET    | `/api/public/events/{id}`             | `revision`, event, days, categories (`live`, `official`), active tables, rounds, games + state |
-| GET    | `/api/public/categories/{id}/ranking` | `revision`, `official` (snapshot result + config), `live`, `progress`, team organizations      |
+| Method | Path                                  | Result                                                                                                                                         |
+| ------ | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/api/public/events`                  | Published and archived events with days                                                                                                        |
+| GET    | `/api/public/events/{id}`             | `revision`, event, days, categories (`live`, `official`, active tables, rounds, games + state                                                  |
+| GET    | `/api/public/categories/{id}/ranking` | `revision`, `official` (snapshot result + config), `live`, `progress`, team organizations                                                      |
+| GET    | `/api/public/game-rules/{id}/preview` | `event` (null unless public), category, game rule and the active ruleset definition; `404` unless the preview is on and a version is published |
 
 The public payloads contain team names, organizations and countries only: no team contacts, members,
 score values, points of unpublished results or snapshot inputs. `live_revisions` is readable by

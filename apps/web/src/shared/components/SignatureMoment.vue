@@ -3,7 +3,7 @@ import { haptic } from '@/shared/device'
 import { onBeforeUnmount, ref } from 'vue'
 
 /**
- * The shell of a signature moment (E2-04, ANI-82 in docs/design-review/POLISH-ROADMAP.md): a
+ * The shell of a signature moment (E2-04, ANI-82 in docs/design-review/polish-review.md): a
  * full-screen Scoreboard Yellow card, one of the few places the app spends effort. A short
  * haptic tick on show; it hands over by itself after `holdMs`, or at once on a tap or a key.
  * `done` says whether the person acted (a tap or Enter) or let it pass (time out or Escape).

@@ -8,7 +8,7 @@ import {
   type RankedEntry,
 } from '../changes'
 
-// E2-03 (docs/design-review/POLISH-ROADMAP.md, ANI-72 / ANI-85): what changed since the viewer
+// E2-03 (docs/design-review/polish-review.md, ANI-72 / ANI-85): what changed since the viewer
 // last looked.
 
 const e = (team: string, rank: number | null, best: number): RankedEntry => ({

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { t } from '@/i18n'
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -11,6 +11,7 @@ import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { listEventCategories } from '@/modules/categories/api'
 import { getEvent } from '@/modules/events/api'
+import { listGameRules } from '@/modules/scoring/api'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
 import FormField from '@/shared/components/FormField.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
@@ -54,6 +55,7 @@ const form = reactive<TeamInput & { members: TeamMember[] }>({
   coach_name: '',
   coach_email: '',
   members: [],
+  game_rule: '',
 })
 
 const isManager = computed(() => !!event.value && session.canManageEvent(event.value.id))
@@ -62,6 +64,27 @@ const editable = computed(
 )
 const active = computed(() => !team.value || team.value.status === 'approved')
 const category = computed(() => categories.value.find((c) => c.id === form.category))
+
+/** M13-15: the scoring sheets of a judged category; a choice only when there are several. */
+const sheets = ref<{ id: string; name: string }[]>([])
+watch(
+  () => `${form.category}:${category.value?.format ?? ''}`,
+  async () => {
+    const id = form.category
+    sheets.value = []
+    if (!id || category.value?.format !== 'judged') return
+    let rules
+    try {
+      rules = await listGameRules(id)
+    } catch {
+      return
+    }
+    if (form.category !== id) return
+    sheets.value = rules.map((r) => ({ id: r.id, name: r.name }))
+    // A sheet of another category cannot stay (the server refuses it).
+    if (form.game_rule && !sheets.value.some((s) => s.id === form.game_rule)) form.game_rule = ''
+  },
+)
 
 async function load() {
   loading.value = true
@@ -77,6 +100,7 @@ async function load() {
         coach_name: team.value.coach_name,
         coach_email: team.value.coach_email,
         members: (team.value.members ?? []).map((m) => ({ ...m })),
+        game_rule: team.value.game_rule ?? '',
       })
     } else if (props.eventId) {
       event.value = await getEvent(props.eventId)
@@ -199,6 +223,27 @@ onMounted(load)
                   </NativeSelect>
                 </FormField>
                 <FormField
+                  v-if="sheets.length > 1"
+                  v-slot="{ id }"
+                  :label="t('teams.form.sheet')"
+                  name="game_rule"
+                  :errors="save.fieldErrors.value"
+                >
+                  <NativeSelect
+                    :id="id"
+                    v-model="form.game_rule"
+                    class="w-full"
+                    data-testid="team-sheet"
+                  >
+                    <NativeSelectOption value="">{{
+                      t('teams.form.sheetDefault')
+                    }}</NativeSelectOption>
+                    <NativeSelectOption v-for="s in sheets" :key="s.id" :value="s.id">
+                      {{ s.name }}
+                    </NativeSelectOption>
+                  </NativeSelect>
+                </FormField>
+                <FormField
                   v-slot="{ id }"
                   :label="t('teams.form.organization')"
                   name="organization"
@@ -306,6 +351,8 @@ onMounted(load)
       v-if="team"
       :team-id="team.id"
       :editable="isManager && event.status !== 'archived'"
+      :judged="category?.format === 'judged'"
+      :due="category?.documents_due"
       class="mt-6"
     />
   </template>

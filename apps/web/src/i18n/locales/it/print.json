@@ -7,7 +7,9 @@
     "workplace": "Schede della postazione",
     "tables": "Assegnazioni dei tavoli",
     "custom": "Modello personalizzato",
-    "qr": "Manifesto con codice QR"
+    "qr": "Manifesto con codice QR",
+    "gamesheets": "Fogli di punteggio (giochi)",
+    "certificates": "Certificati"
   },
   "category": "Categoria",
   "day": "Giorno",
@@ -82,5 +84,31 @@
       "team_tables": "Tavoli di gioco della squadra",
       "team_judges": "Giudici a quei tavoli"
     }
+  },
+  "gameSheet": {
+    "heading": "Foglio di punteggio",
+    "game": "Gioco {n}",
+    "match": "Match",
+    "case": "Caso decisivo",
+    "winner": "Vincitore",
+    "score": "Punteggio palline",
+    "scoreHint": "Conta le palline rimaste su ogni metà alla fine del match; vince il punteggio di palline più basso. Un caso decisivo può terminare un match prima.",
+    "result": "Punti del gioco",
+    "violations": "Infrazioni",
+    "robotCheck": "Controllo dei robot superato",
+    "referee": "Giudice",
+    "signature": "Firma",
+    "none": "Nessun gioco testa a testa in questo turno."
+  },
+  "certificate": {
+    "title": {
+      "gold": "Certificato d’oro",
+      "silver": "Certificato d’argento",
+      "bronze": "Certificato di bronzo"
+    },
+    "awardedTo": "conferito a",
+    "headJudge": "Giudice capo",
+    "organizer": "Organizzatore",
+    "none": "I certificati si stampano quando la classifica ufficiale di una categoria valutata è pubblicata."
   }
 }

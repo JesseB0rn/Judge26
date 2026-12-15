@@ -1,8 +1,8 @@
 # Judge26
 
 Competition management platform for the World Robot Olympiad: events, categories, teams,
-configurable scoring, rankings, scheduling, judging and live public results. See [ROADMAP.md](ROADMAP.md) for the
-full requirements and milestones.
+configurable scoring, rankings, scheduling, judging and live public results. See [ROADMAP.md](ROADMAP.md) for
+status, open items and the next milestones.
 
 **Stack:** Vue 3 · TypeScript · Vite · Tailwind CSS · shadcn-vue · PocketBase · Vitest · Playwright
 
@@ -60,7 +60,7 @@ Before the first E2E run, install the browser: `pnpm --filter @judge26/e2e insta
 apps/
   web/        Vue 3 SPA (feature modules in src/modules, shared code in src/shared)
   backend/    PocketBase configuration: migrations/, hooks/, integration tests
-packages/     Framework-independent domain logic (scoring-engine, ranking-engine)
+packages/     Framework-independent domain logic (scoring, ranking, scheduling, match engines)
 e2e/          Playwright end-to-end tests
 docs/         Architecture, API notes, specifications and test plans
 ```
@@ -81,7 +81,8 @@ docs/         Architecture, API notes, specifications and test plans
   [M7 exports](docs/specifications/M7-exports.md),
   [M7 audit, backups and security](docs/specifications/M7-audit-backup-security.md),
   [M7 deployment](docs/specifications/M7-deployment.md),
-  [M7 monitoring](docs/specifications/M7-monitoring.md)
+  [M7 monitoring](docs/specifications/M7-monitoring.md),
+  [M12 RoboSports](docs/specifications/M12-robosports.md)
 - Test plans: [M0 foundation](docs/test-plans/M0-foundation.md),
   [M1 identity and events](docs/test-plans/M1-identity-events.md),
   [M2 scoring engine](docs/test-plans/M2-scoring-engine.md),

@@ -1,0 +1,149 @@
+{
+  "words": {
+    "session": "Session {n}",
+    "sessionLabel": "Session",
+    "visit": "Visit {n}",
+    "group": "Judging group",
+    "booth": "Booth"
+  },
+  "timer": {
+    "title": "Judging session",
+    "split": "{presentation} min presentation, {questions} min questions",
+    "phase": {
+      "ready": "Ready",
+      "presentation": "Presentation",
+      "questions": "Questions",
+      "over": "Time is up"
+    },
+    "start": "Start",
+    "resume": "Continue",
+    "pause": "Pause",
+    "toQuestions": "To the questions",
+    "reset": "Reset the timer"
+  },
+  "comment": {
+    "label": "Comment for the deliberation",
+    "placeholder": "Strengths, doubts, questions for the other judges …",
+    "hint": "Head judges see the comment in the deliberation; the team and the public do not."
+  },
+  "generate": {
+    "title": "Visits for {round}",
+    "description": "Every team is visited by different judging groups, never twice in a session and never by a group with a judge from its organization or country.",
+    "visitsPerTeam": "Visits per team",
+    "visitsHint": "Each by a different judging group (rule 8.3).",
+    "replaces": "The round’s visits are replaced. Not possible once a visit is scored.",
+    "summary": "{visits} visits of {teams} teams in {sessions} sessions.",
+    "gaps": "Judging groups waiting in a session: {gaps}",
+    "create": "Create {count} visits",
+    "done": "Visits created."
+  },
+  "visits": {
+    "title": "Visits",
+    "conflicts": "{n} visit by a judging group with a conflict of interest. | {n} visits by judging groups with a conflict of interest.",
+    "conflict": "Conflict: {judges}",
+    "pairing": "Seed {seed} · {visits} visits per team · {sessions} sessions",
+    "regenerate": "Generate again",
+    "generate": "Generate visits",
+    "none": "No visits yet.",
+    "otherRounds": "Rounds without visits:",
+    "generateFor": "Visits for {round}",
+    "status": {
+      "completed": "Scored",
+      "absent": "Absent",
+      "disqualified": "Disqualified",
+      "scheduled": "Open"
+    }
+  },
+  "deliberation": {
+    "title": "Deliberation",
+    "progress": "{scored} of {planned} visits scored",
+    "certificates": "Certificates: best 25 % gold, next 25 % silver, others bronze",
+    "noTeams": "The category has no active teams.",
+    "rank": "Rank",
+    "team": "Team",
+    "average": "Average",
+    "corrections": "Corrections",
+    "total": "Total",
+    "certificate": "Certificate",
+    "provisional": "{n} visit open | {n} visits open",
+    "details": "Grades of {team}",
+    "criterion": "Criterion"
+  },
+  "corrections": {
+    "title": "Correction points",
+    "added": "Correction saved.",
+    "removed": "Correction removed.",
+    "noRound": "Corrections are entered in a round without visits, e.g. “Deliberation”. Add one under Rounds.",
+    "remove": "Remove the correction",
+    "none": "No corrections.",
+    "points": "Points (e.g. −10 or 5)",
+    "reason": "Reason (required)",
+    "add": "Add",
+    "hint": "Corrections place teams as the deliberation decided (8.5.3). Together they reduce a team’s average by at most 50 % (3.5.1)."
+  },
+  "certificate": {
+    "gold": "Gold",
+    "silver": "Silver",
+    "bronze": "Bronze"
+  },
+  "publication": {
+    "private": "Judged: results stay private until the official ranking is published.",
+    "beingJudged": "This category is being judged. The results are published after the deliberation."
+  },
+  "documents": {
+    "kind": "Kind",
+    "kinds": {
+      "other": "Other document",
+      "report": "Project report (PDF, max. 15 MB)",
+      "video": "Video (max. 100 MB)"
+    },
+    "due": "Report and video due: {date}",
+    "late": "late",
+    "dueLabel": "Report and video due",
+    "dueHint": "Future Innovators teams hand in their project report and video by then (rule 6.3); later uploads are marked late."
+  },
+  "profile": {
+    "organization": "School or organization",
+    "country": "Country",
+    "hint": "Judging groups do not visit teams of their judges’ organization or country (Future Innovators)."
+  },
+  "export": {
+    "grades": "Grades",
+    "title": "Deliberation {category}"
+  },
+  "booth": {
+    "title": "Booth check",
+    "rules": {
+      "size": "The booth is 2 × 2 × 2 m (5.4.1).",
+      "inside": "The robotic solution and all decorations fit inside the booth, otherwise the team cannot be judged (5.4.1).",
+      "furniture": "A table, if used, stands inside the booth; at most 3 chairs (5.7.1).",
+      "safety": "No fire or mist; at most 1 litre of clear water (5.8)."
+    }
+  },
+  "awards": {
+    "title": "Special awards",
+    "hint": "Decided by the judges, independently of the ranking (9.2). The judging groups nominate teams on their sheets.",
+    "nominate": "Nominate for a special award",
+    "nominateHint": "Head judges decide the awards in the deliberation.",
+    "nominations": "Nominations",
+    "noNominations": "No nominations yet.",
+    "count": "no visit | 1 visit | {n} visits",
+    "choose": "Choose as winner",
+    "clear": "Undo",
+    "open": "Not decided yet.",
+    "decidedBy": "decided by {name}",
+    "otherTeam": "Another team",
+    "award": "Award",
+    "winner": "Winner",
+    "list": "Special awards",
+    "add": "Add award",
+    "namePlaceholder": "Award name",
+    "remove": "Remove {name}"
+  },
+  "certificates": {
+    "gold": "Gold certificate (best %)",
+    "goldHint": "Share of the ranked teams, from the top.",
+    "silver": "Silver certificate (up to %)",
+    "silverHint": "Teams after gold up to this share; the rest get bronze (rule 9.3)."
+  }
+}

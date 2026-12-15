@@ -24,9 +24,11 @@
   with PocketBase API rules; the frontend never relies on hiding UI for security.
 - **Domain packages** (`packages/`): framework-independent TypeScript with their own unit and
   property-based tests. `packages/scoring-engine` (M2) validates and evaluates scoring
-  rulesets; `packages/ranking-engine` (M3) aggregates round results and ranks teams. Both are
-  used directly by the frontend and bundled into the PocketBase hooks (`hooks/lib/*-engine.js`,
-  generated). The scheduling engine follows in M4.
+  rulesets; `packages/ranking-engine` (M3) aggregates round results and ranks teams;
+  `packages/scheduling-engine` (M4) places games on tables and finds conflicts;
+  `packages/match-engine` (M12) scores head-to-head games, ranks standings and pairs round
+  robins ([M12](../specifications/M12-robosports.md)). They are used directly by the frontend and
+  bundled into the PocketBase hooks (`hooks/lib/*-engine.js`, generated).
 
 ## Frontend structure
 

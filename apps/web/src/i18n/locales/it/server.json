@@ -113,7 +113,8 @@
       "required": "Scelga il giorno di questa fase."
     },
     "game_rule": {
-      "required": "Scelga il gioco."
+      "required": "Scelga il gioco.",
+      "invalid_sheet": "Scegli una scheda di valutazione della categoria della squadra."
     },
     "message": {
       "required": "È richiesto un messaggio."
@@ -193,5 +194,26 @@
   "invalid_time": "Indichi gli orari nel formato HH:MM.",
   "print_template_not_allowed": "Solo i responsabili dell’evento e gli admin possono modificare il modello di stampa.",
   "print_template_invalid": "Il modello di stampa deve essere testo.",
-  "print_template_too_large": "Il modello di stampa è troppo grande."
+  "print_template_too_large": "Il modello di stampa è troppo grande.",
+  "games_scored": "Partite di questo turno sono già state valutate; non vengono più rigenerate.",
+  "no_tables": "La categoria non ha tavoli attivi. Aggiungi prima dei tavoli all’evento.",
+  "team_in_slot": "Una delle squadre gioca già un’altra partita in questa fascia oraria.",
+  "format_locked": "Il formato non può più cambiare quando la categoria ha delle partite.",
+  "head_to_head_outcome": "Una partita testa a testa si gioca sempre; registra invece una sconfitta a tavolino sul foglio.",
+  "invalid_head_to_head_config": "La configurazione testa a testa non è valida.",
+  "same_team": "Una squadra non può giocare contro sé stessa.",
+  "not_head_to_head": "Solo i turni testa a testa e valutati hanno partite generate.",
+  "head_to_head": "Le squadre delle categorie testa a testa vengono assegnate generando le partite del turno.",
+  "not_final": "Alcune partite non sono ancora definitive.",
+  "not_enough_groups": "Troppo pochi gruppi di giuria possono visitare ogni squadra (organizzazione o paese). Aggiungi gruppi o riduci le visite per squadra.",
+  "reduction_limit": "Le correzioni possono ridurre il punteggio di una squadra al massimo del 50 %.",
+  "not_judged": "Vale solo per le categorie valutate da una giuria.",
+  "judged": "Le squadre delle categorie valutate si assegnano generando le visite.",
+  "reviewers_only": "Solo i giudici capo e i responsabili dell’evento possono farlo.",
+  "invalid_kind": "Il file non corrisponde al tipo di documento (relazione: PDF; video: .mp4, .mov, .webm, .avi).",
+  "invalid_award": "Nomina per un premio di questa categoria.",
+  "invalid_awards": "Controlla l’elenco dei premi: ogni premio ha bisogno di un nome e ogni nome può comparire una sola volta.",
+  "no_ties": "Nessuna squadra condivide un posto in classifica.",
+  "not_enough_teams": "Un turno con il sistema svizzero richiede almeno due squadre.",
+  "invalid_certificates": "L’oro richiede una quota inferiore all’argento, entrambi percentuali intere fino a 100."
 }

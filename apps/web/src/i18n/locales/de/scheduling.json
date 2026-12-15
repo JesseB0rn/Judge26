@@ -32,7 +32,8 @@
     "missing_table_judge": "Weisen Sie dem Tisch einen Schiedsrichter zu, bevor Sie dort Läufe planen.",
     "sequence_required": "Die Reihenfolge muss eine positive Zahl sein.",
     "sequence_in_use": "Diese Reihenfolgenummer ist an diesem Tisch in dieser Runde bereits vergeben.",
-    "missing_table": "Weisen Sie dieses Team einem Tisch zu."
+    "missing_table": "Weisen Sie dieses Team einem Tisch zu.",
+    "conflict_of_interest": "Ein Juror dieser Jurygruppe teilt die Organisation oder das Land des Teams: {judges}."
   },
   "generate": {
     "title": "Zeitplan prüfen und erstellen",

@@ -28,6 +28,8 @@ import {
   tvSlides,
   newlyOfficial,
   PODIUM_HOLD_MS,
+  gameTeams,
+  liveScore,
 } from '../lib'
 import type { PublicRanking, RankingSource } from '../types'
 import { useLiveResource } from '../useLiveResource'
@@ -391,10 +393,26 @@ const title = computed(() => {
           data-testid="tv-table"
         >
           <h2 class="text-[0.8em] font-semibold text-slate-400">{{ q.table.name }}</h2>
-          <p v-if="q.current" class="mt-2 text-[1.3em] font-bold">{{ q.current.team.name }}</p>
+          <p v-if="q.current" class="mt-2 text-[1.3em] font-bold">{{ gameTeams(q.current) }}</p>
+          <!-- M12-15: the game in play, match by match. -->
+          <div
+            v-if="q.current && liveScore(q.current)"
+            class="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1"
+            data-testid="tv-live-score"
+          >
+            <span class="text-[1.6em] font-bold tabular-nums">{{
+              liveScore(q.current)!.wins
+            }}</span>
+            <span
+              v-for="m in liveScore(q.current)!.matches"
+              :key="m.n"
+              class="text-[0.85em] text-slate-300 tabular-nums"
+              >{{ t('live.match', { n: m.n, score: m.text }) }}</span
+            >
+          </div>
           <p v-else class="mt-2 text-slate-500">{{ t('live.tv.doneForToday') }}</p>
           <p v-for="g in q.next" :key="g.id" class="mt-1 text-[0.85em] text-slate-300">
-            <span class="text-slate-500">{{ t('live.schedule.next') }}</span> {{ g.team.name }}
+            <span class="text-slate-500">{{ t('live.schedule.next') }}</span> {{ gameTeams(g) }}
           </p>
         </section>
       </div>

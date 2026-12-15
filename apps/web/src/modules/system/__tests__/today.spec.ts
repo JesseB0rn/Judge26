@@ -3,7 +3,7 @@ import { makeAssignment } from '@/modules/judging/__tests__/fixtures'
 import type { EventCheckProgress, RoundProgress } from '@/modules/judging/types'
 import { floorTables, nextGate, roundDrift, todayRounds } from '../today'
 
-// E3-01 (docs/design-review/POLISH-ROADMAP.md, ANI-78): the state of a competition day.
+// E3-01 (docs/design-review/polish-review.md, ANI-78): the state of a competition day.
 
 const sat = { id: 'sat', date: '2026-06-13 00:00:00.000Z', label: 'Saturday' }
 const sun = { id: 'sun', date: '2026-06-14 00:00:00.000Z', label: 'Sunday' }

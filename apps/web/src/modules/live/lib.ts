@@ -1,5 +1,6 @@
 import { t } from '@/i18n'
-import type { RankingEntry } from '@judge26/ranking-engine'
+import type { Ranking, RankingEntry } from '@judge26/ranking-engine'
+import type { Standings } from '@judge26/match-engine'
 import type {
   PublicCategory,
   PublicDay,
@@ -277,7 +278,7 @@ export function tvRowsPerPage(height: number): number {
 }
 
 /**
- * E2-02 (ANI-72 in docs/design-review/POLISH-ROADMAP.md): the base font for a ranking page of
+ * E2-02 (ANI-72 in docs/design-review/polish-review.md): the base font for a ranking page of
  * `rows` rows. A page with fewer rows than fit gets larger type, so the ranking fills the screen
  * instead of its top third; up to 1.5 × the base, so long team names still fit beside the
  * values. Same row model as tvRowsPerPage, solved for the font size.
@@ -399,3 +400,89 @@ export function newlyOfficial(
 
 /** How long a podium that revealed itself stays before the rotation resumes. */
 export const PODIUM_HOLD_MS = 30_000
+
+// ---------------------------------------------------------------------------
+// Head-to-head standings (M12-14)
+// ---------------------------------------------------------------------------
+
+/**
+ * RoboSports standings in the shape of a ranking, for the views shared with runs (TV, podium,
+ * share cards): points, violations and the opponents' ball score are its keys.
+ */
+export function standingsAsRanking(standings: Standings): Ranking {
+  // M12-19: tie-break games are a fourth key, shown only once they decided something.
+  const tiebreaks = standings.entries.some((e) => e.decidedBy === 'additionalMatches')
+  const KEYS = ['points', 'violations', 'opponentBallScore', 'additionalMatches'] as const
+  return {
+    keys: [
+      { label: t('headToHead.standings.keys.points'), field: 'points', order: 'desc' },
+      { label: t('headToHead.standings.keys.violations'), field: 'points', order: 'asc' },
+      { label: t('headToHead.standings.keys.opponentBallScore'), field: 'points', order: 'desc' },
+      ...(tiebreaks
+        ? [
+            {
+              label: t('headToHead.standings.keys.additionalMatches'),
+              field: 'points' as const,
+              order: 'desc' as const,
+            },
+          ]
+        : []),
+    ],
+    entries: standings.entries.map((e) => ({
+      team: e.team,
+      name: e.name,
+      rank: e.rank,
+      shared: e.shared,
+      provisional: e.provisional,
+      values: [
+        e.points,
+        e.violations,
+        e.opponentBallScore,
+        ...(tiebreaks ? [e.tiebreakWins ?? 0] : []),
+      ],
+      decidedBy: e.decidedBy === null ? null : KEYS.indexOf(e.decidedBy),
+      results: {},
+    })),
+    issues: standings.issues,
+  }
+}
+
+/** A public ranking of a head-to-head category, with its standings also shown as a ranking. */
+export function withStandings(ranking: PublicRanking): PublicRanking {
+  if (ranking.category.format !== 'head_to_head') return ranking
+  const asStandings = (r: { result: unknown } | null) =>
+    r ? (r.result as unknown as Standings) : null
+  const official = asStandings(ranking.official)
+  const live = asStandings(ranking.live)
+  return {
+    ...ranking,
+    standings: { official, live },
+    official:
+      ranking.official && official
+        ? { ...ranking.official, result: standingsAsRanking(official) }
+        : null,
+    live: ranking.live && live ? { ...ranking.live, result: standingsAsRanking(live) } : null,
+  }
+}
+
+/** Who plays a public game: the team, or both teams of a head-to-head game (M12-08). */
+export function gameTeams(game: Pick<PublicGame, 'team' | 'opponent'>): string {
+  return game.opponent
+    ? t('headToHead.vs', { a: game.team.name, b: game.opponent.name })
+    : game.team.name
+}
+
+/** M12-15: the live score of a head-to-head game in play, for the field cards; null without one. */
+export function liveScore(game: Pick<PublicGame, 'live'>): {
+  wins: string
+  matches: { n: number; text: string; winner: 'a' | 'b' | null }[]
+} | null {
+  const live = game.live
+  if (!live) return null
+  return {
+    wins: `${live.wins.a} : ${live.wins.b}`,
+    matches: live.matches.flatMap((m, i) =>
+      m ? [{ n: i + 1, text: `${m.score.a ?? '–'} : ${m.score.b ?? '–'}`, winner: m.winner }] : [],
+    ),
+  }
+}

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { createEvent, createRound, createUser } from '../support/backend'
 import { login, logout } from '../support/pages'
 
-// D2 (docs/design-review/ROADMAP.md, ANI-10 – ANI-13): phones navigate with a tab bar, the header
+// D2 (docs/design-review/design-review.md, ANI-10 – ANI-13): phones navigate with a tab bar, the header
 // is one row, sub-pages keep their place current and the event sections are one button away.
 
 test.describe('D2 phone navigation', () => {

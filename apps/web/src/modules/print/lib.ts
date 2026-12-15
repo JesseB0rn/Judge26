@@ -95,8 +95,11 @@ export function teamSchedule(data: PrintData, team: PrintTeam): ScheduleLine[] {
       lines.push({
         key: game.id,
         round: title,
-        what:
-          game.attempt > 1
+        what: game.opponent
+          ? t('headToHead.standings.against', {
+              team: data.teams.find((x) => x.id === game.opponent)?.name ?? '',
+            })
+          : game.attempt > 1
             ? `${t('planner.phase.scoring')} · ${t('judging.attempt', { attempt: game.attempt })}`
             : t('planner.phase.scoring'),
         day: dayLabel(data, scoring?.day || round.day),
@@ -128,12 +131,18 @@ export function tablePages(data: PrintData, roundId: string): TablePage[] {
       teams: data.teams
         .flatMap((team) =>
           team.games
-            .filter((g) => g.round === roundId && g.table === table.id)
+            // A head-to-head game is listed once, under its first team, with both names.
+            .filter((g) => g.round === roundId && g.table === table.id && !g.second)
             .map((g) => ({
               game: g.id,
               sequence: g.sequence,
-              name: team.name,
-              organization: team.organization,
+              name: g.opponent
+                ? t('headToHead.vs', {
+                    a: team.name,
+                    b: data.teams.find((x) => x.id === g.opponent)?.name ?? '',
+                  })
+                : team.name,
+              organization: g.opponent ? '' : team.organization,
               attempt: g.attempt,
             })),
         )
@@ -174,4 +183,66 @@ export function categoryPages(data: PrintData, key: string, filter: PrintFilter)
     }))
     .filter((page) => page.category && page.tables.length > 0)
     .sort((a, b) => a.category.code.localeCompare(b.category.code))
+}
+
+/** M12-17: a printable head-to-head game sheet, one per game. */
+export interface GameSheetPage {
+  game: string
+  round: PrintRound
+  table: string
+  sequence: number
+  teamA: PrintTeam
+  teamB: PrintTeam
+  matches: number
+  balls: { id: string; label: string; value: number }[]
+}
+
+/** M12-17: the game sheets of a head-to-head round, in playing order. */
+export function gameSheetPages(data: PrintData, roundId: string): GameSheetPage[] {
+  const round = roundOf(data, roundId)
+  const config = round ? categoryOf(data, round.category)?.head_to_head : null
+  if (!round || !config) return []
+  const tableName = (id: string) => data.tables.find((x) => x.id === id)?.name ?? ''
+  const order = (id: string) => data.tables.findIndex((x) => x.id === id)
+  return data.teams
+    .flatMap((team) =>
+      team.games
+        .filter((g) => g.round === roundId && g.opponent && !g.second)
+        .map((g) => ({ team, g, b: data.teams.find((x) => x.id === g.opponent) })),
+    )
+    .filter((x): x is typeof x & { b: PrintTeam } => !!x.b)
+    .sort((x, y) => x.g.sequence - y.g.sequence || order(x.g.table) - order(y.g.table))
+    .map(({ team, g, b }) => ({
+      game: g.id,
+      round,
+      table: tableName(g.table),
+      sequence: g.sequence,
+      teamA: team,
+      teamB: b,
+      matches: config.matches,
+      balls: config.balls,
+    }))
+}
+
+/** M12-17: rounds with head-to-head games, for the game sheet printout. */
+export function headToHeadRounds(data: PrintData, filter: PrintFilter): PrintRound[] {
+  return roundOptions(data, filter).filter((r) => !!categoryOf(data, r.category)?.head_to_head)
+}
+
+/** M13-14: one certificate page per ranked team of a published judged ranking. */
+export interface CertificatePage {
+  team: PrintTeam
+  rank: number
+  certificate: 'gold' | 'silver' | 'bronze'
+}
+
+/** M13-14: the certificates of the filtered teams, by category and rank. */
+export function certificatePages(data: PrintData, filter: PrintFilter): CertificatePage[] {
+  const teams = new Map(filterTeams(data, filter).map((team) => [team.id, team]))
+  return data.categories.flatMap((c) =>
+    (c.certificates?.teams ?? []).flatMap((x) => {
+      const team = teams.get(x.team)
+      return team ? [{ team, rank: x.rank, certificate: x.certificate }] : []
+    }),
+  )
 }
