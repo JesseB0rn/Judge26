@@ -78,6 +78,13 @@ function validateCategory(app, record) {
 
 /** A JSON-safe copy of the engine's game result for `games.result`. */
 function storedResult(result) {
+  const match = (m) => ({
+    score: m.score,
+    winner: m.winner,
+    case: m.case || null,
+    violation: m.violation,
+    formula: m.formula,
+  })
   return {
     complete: result.complete,
     winner: result.winner,
@@ -87,13 +94,11 @@ function storedResult(result) {
     violations: result.violations,
     ballScore: result.ballScore,
     forfeit: result.forfeit || null,
-    matches: result.matches.map((m) => ({
-      score: m.score,
-      winner: m.winner,
-      case: m.case || null,
-      violation: m.violation,
-      formula: m.formula,
-    })),
+    matches: result.matches.map(match),
+    // M12-18: knock-out games, the additional matches and how the winner was decided.
+    ...(result.knockout !== undefined
+      ? { extra: (result.extra || []).map(match), knockout: result.knockout }
+      : {}),
   }
 }
 
@@ -168,7 +173,9 @@ function prepareGame(app, game, round) {
     return true
   }
   const values = parseJson(game.getString('values'), null)
-  const result = engine().evaluateGame(configOf(category), values, 'final')
+  const result = engine().evaluateGame(configOf(category), values, 'final', {
+    knockout: isKnockout(round),
+  })
   if (!result.valid) {
     fieldError(
       'values',
@@ -275,6 +282,39 @@ function generateRound(app, auth, roundId, body) {
   }
 
   const m = engine()
+  const names = {}
+  teams.forEach((t) => (names[t.id] = t.getString('name')))
+  if (body.kind === 'knockout') {
+    const ko = knockoutPairs(app, category, round, body)
+    const games = ko.pairs.map((pair, i) => ({
+      team: { id: pair.a, name: names[pair.a] },
+      opponent: { id: pair.b, name: names[pair.b] },
+      table: {
+        id: tables[i % tables.length].id,
+        name: tables[i % tables.length].getString('name'),
+      },
+      sequence: Math.floor(i / tables.length) + 1,
+      rotation: 1,
+    }))
+    const summary = {
+      kind: 'knockout',
+      seed: null,
+      size: ko.size,
+      from_round: ko.from,
+      bracket: ko.pairs,
+      games_per_team: 1,
+      rest: 0,
+      tables: tables.map((t) => t.id),
+      teams: ko.size,
+      rotations: 1,
+      slots: Math.ceil(games.length / tables.length),
+      byes: [],
+    }
+    if (body.dry_run) return { ...summary, games, dry_run: true }
+    replaceGames(app, round, games, summary)
+    auditPairing(app, auth, round, eventId, games.length)
+    return { ...summary, games, dry_run: false }
+  }
   const pairing = m.roundRobin(
     teams.map((t) => t.id),
     { seed, gamesPerTeam },
@@ -285,8 +325,6 @@ function generateRound(app, auth, roundId, body) {
     fieldError(field, issue.code, issue.message)
   }
   const placed = m.placeOnTables(pairing.rotations, tables.length, { rest })
-  const names = {}
-  teams.forEach((t) => (names[t.id] = t.getString('name')))
   const games = placed.map((g) => ({
     team: { id: g.a, name: names[g.a] },
     opponent: { id: g.b, name: names[g.b] },
@@ -295,6 +333,7 @@ function generateRound(app, auth, roundId, body) {
     rotation: g.rotation + 1,
   }))
   const summary = {
+    kind: 'round_robin',
     seed,
     games_per_team: pairing.gamesPerTeam,
     rest,
@@ -310,7 +349,13 @@ function generateRound(app, auth, roundId, body) {
     byes: pairing.rotations.map((r) => r.byes.map((id) => ({ id, name: names[id] }))),
   }
   if (body.dry_run) return { ...summary, games, dry_run: true }
+  replaceGames(app, round, games, summary)
+  auditPairing(app, auth, round, eventId, games.length)
+  return { ...summary, games, dry_run: false }
+}
 
+/** Replaces a round's games with generated ones, unless one of them was scored (M12-07). */
+function replaceGames(app, round, games, summary) {
   app.runInTransaction((tx) => {
     const existing = tx.findRecordsByFilter('games', 'round = {:r}', '', 0, 0, { r: round.id })
     const judging = require(`${__hooks}/lib/judging.js`)
@@ -341,16 +386,92 @@ function generateRound(app, auth, roundId, body) {
     fresh.set('check_mode', 'off')
     tx.save(fresh)
   })
-  const audit = require(`${__hooks}/lib/audit.js`)
-  audit.log(app, {
+}
+
+function auditPairing(app, auth, round, eventId, count) {
+  require(`${__hooks}/lib/audit.js`).log(app, {
     auth,
     action: 'round.pairing',
     collection: 'rounds',
     record: round.id,
     event: eventId,
-    summary: `Generated ${games.length} games for ${round.getString('name')}`,
+    summary: `Generated ${count} games for ${round.getString('name')}`,
   })
-  return { ...summary, games, dry_run: false }
+}
+
+/** A knock-out round (M12-18): generated as one, its games need a winner. */
+function isKnockout(round) {
+  const pairing = parseJson(round.getString('pairing'), null)
+  return !!pairing && pairing.kind === 'knockout'
+}
+
+/**
+ * The pairs of a knock-out round (M12-18): from the standings (`size` best teams, bracket
+ * order), or the winners of the previous knock-out round (`from_round`), in bracket order.
+ */
+function knockoutPairs(app, category, round, body) {
+  const m = engine()
+  if (body.from_round) {
+    let previous = null
+    try {
+      previous = app.findRecordById('rounds', String(body.from_round))
+    } catch (_) {
+      // Reported below.
+    }
+    if (
+      !previous ||
+      previous.id === round.id ||
+      previous.getString('category') !== category.id ||
+      !isKnockout(previous)
+    ) {
+      fieldError(
+        'from_round',
+        'invalid_round',
+        'Choose an earlier knock-out round of this category.',
+      )
+    }
+    const bracket = parseJson(previous.getString('pairing'), {}).bracket || []
+    const games = app.findRecordsByFilter('games', 'round = {:r}', '', 0, 0, { r: previous.id })
+    const winners = bracket.map((pair) => {
+      const game = games.filter(
+        (g) => g.getString('team') === pair.a && g.getString('opponent') === pair.b,
+      )[0]
+      const result =
+        game && game.getString('status') === 'completed'
+          ? parseJson(game.getString('result'), null)
+          : null
+      const decision = result && result.knockout
+      if (!decision) {
+        badRequestError('not_final', 'Every game of the previous round needs a final winner.')
+      }
+      return decision.winner === 'a' ? pair.a : pair.b
+    })
+    if (winners.length < 2) {
+      badRequestError('not_final', 'The previous round has no games left to follow.')
+    }
+    return { pairs: m.nextKnockoutRound(winners), size: winners.length, from: previous.id }
+  }
+  const size = Number(body.size)
+  const { result } = standings(app, category)
+  if (
+    !Number.isInteger(size) ||
+    size < 2 ||
+    (size & (size - 1)) !== 0 ||
+    size > result.entries.length
+  ) {
+    fieldError('size', 'range', 'Choose 2, 4, 8, … teams, at most the number of ranked teams.')
+  }
+  if (!body.force && result.entries.some((e) => e.provisional)) {
+    badRequestError('not_final', 'The standings are provisional: some games are not final yet.')
+  }
+  return {
+    pairs: m.knockoutRound(
+      result.entries.map((e) => e.team),
+      size,
+    ),
+    size,
+    from: '',
+  }
 }
 
 /** Rounds whose games count for the standings: all but knock-out rounds (M12-18). */
@@ -441,7 +562,13 @@ function gameRows(app, categoryId) {
         const sheet = require(`${__hooks}/lib/judging.js`).sheetFor(app, g.id)
         rows.push({
           id: g.id,
-          round: { id: round.id, key: round.getString('key'), name: round.getString('name') },
+          round: {
+            id: round.id,
+            key: round.getString('key'),
+            name: round.getString('name'),
+            // M12-18: knock-out games are not part of the standings or the results grid.
+            knockout: isKnockout(round),
+          },
           team: g.getString('team'),
           opponent: g.getString('opponent'),
           table: g.getString('table'),
@@ -456,6 +583,7 @@ function gameRows(app, categoryId) {
 }
 
 module.exports = {
+  isKnockout,
   standingsRounds,
   loadStandingsInputs,
   standings,

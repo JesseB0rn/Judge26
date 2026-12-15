@@ -202,5 +202,6 @@
   "invalid_head_to_head_config": "The head-to-head configuration is invalid.",
   "same_team": "A team cannot play against itself.",
   "not_head_to_head": "This only applies to head-to-head categories.",
-  "head_to_head": "Teams of head-to-head categories are placed by generating the round’s games."
+  "head_to_head": "Teams of head-to-head categories are placed by generating the round’s games.",
+  "not_final": "Some games are not final yet."
 }

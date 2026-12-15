@@ -73,12 +73,21 @@ function openGenerator(round: RoundRecord) {
     >
       <header class="flex flex-wrap items-center gap-2">
         <h2 class="text-lg font-semibold">{{ round.name }}</h2>
-        <span v-if="round.pairing" class="text-sm text-muted-foreground">{{
-          t('headToHead.games.pairing', {
-            seed: round.pairing.seed,
-            games: round.pairing.games_per_team,
-          })
-        }}</span>
+        <span
+          v-if="round.pairing?.kind === 'knockout'"
+          class="rounded-full border px-2 py-0.5 text-xs font-medium"
+          >{{ t('headToHead.generate.knockout') }}</span
+        >
+        <span
+          v-if="round.pairing && round.pairing.kind !== 'knockout'"
+          class="text-sm text-muted-foreground"
+          >{{
+            t('headToHead.games.pairing', {
+              seed: round.pairing.seed,
+              games: round.pairing.games_per_team,
+            })
+          }}</span
+        >
         <Button
           v-if="editable"
           class="ml-auto"
@@ -138,6 +147,7 @@ function openGenerator(round: RoundRecord) {
       v-model:open="dialogOpen"
       :round="dialogRound"
       :team-count="teams.length"
+      :rounds="rounds"
       :has-games="games.some((g) => g.round.id === dialogRound!.id)"
       @generated="emit('changed')"
     />

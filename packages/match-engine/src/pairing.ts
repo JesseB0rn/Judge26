@@ -207,3 +207,44 @@ export function placeOnTables(
   }
   return placed
 }
+
+/**
+ * Seed order of a knock-out bracket of `size` places (a power of two): 1, 8, 4, 5, 2, 7, 3, 6
+ * for eight. Seeds 1 and 2 can only meet in the final.
+ */
+export function bracketOrder(size: number): number[] {
+  if (!Number.isInteger(size) || size < 2 || (size & (size - 1)) !== 0) {
+    throw new RangeError('A knock-out bracket has 2, 4, 8, … places')
+  }
+  let order = [1, 2]
+  while (order.length < size) {
+    const n = order.length * 2 + 1
+    order = order.flatMap((seed) => [seed, n - seed])
+  }
+  return order
+}
+
+/**
+ * The first knock-out round (M12-18): the best `size` teams of the standings, in ranking order,
+ * paired 1 – n, n/2 – n/2+1, … in bracket order, so that the winners of consecutive games meet
+ * in the next round (see nextKnockoutRound).
+ */
+export function knockoutRound(ranked: readonly string[], size: number): Pairing[] {
+  if (ranked.length < size) throw new RangeError(`${size} teams are needed, ${ranked.length} given`)
+  const order = bracketOrder(size)
+  const games: Pairing[] = []
+  for (let i = 0; i < order.length; i += 2) {
+    games.push({ a: ranked[order[i]! - 1]!, b: ranked[order[i + 1]! - 1]! })
+  }
+  return games
+}
+
+/** The next knock-out round: the winners of games 1 and 2 meet, then of 3 and 4, and so on. */
+export function nextKnockoutRound(winners: readonly string[]): Pairing[] {
+  if (winners.length < 2 || winners.length % 2 !== 0) {
+    throw new RangeError('The previous round must have an even number of games, at least two')
+  }
+  const games: Pairing[] = []
+  for (let i = 0; i < winners.length; i += 2) games.push({ a: winners[i]!, b: winners[i + 1]! })
+  return games
+}

@@ -202,5 +202,6 @@
   "invalid_head_to_head_config": "La configuration du face à face est invalide.",
   "same_team": "Une équipe ne peut pas jouer contre elle-même.",
   "not_head_to_head": "Ceci ne s’applique qu’aux catégories en face à face.",
-  "head_to_head": "Les équipes des catégories en face à face sont placées en générant les parties de la manche."
+  "head_to_head": "Les équipes des catégories en face à face sont placées en générant les parties de la manche.",
+  "not_final": "Certaines parties ne sont pas encore définitives."
 }

@@ -40,6 +40,10 @@ const props = defineProps<{
   missing?: boolean
   /** The game was forfeited: no match is played. */
   forfeited?: boolean
+  /** Heading instead of "Match n", e.g. for an additional match (M12-18). */
+  title?: string
+  /** Where the sheet scrolls to: "match-<n>" or "extra-<n>". */
+  node?: string
 }>()
 const emit = defineEmits<{ update: [match: MatchInput | null] }>()
 
@@ -104,11 +108,13 @@ const winnerText = computed(() => {
   <section
     class="flex flex-col gap-3 rounded-lg border-2 p-3"
     :class="missing ? 'border-destructive' : 'border-border'"
-    :data-node="`match-${index + 1}`"
+    :data-node="node ?? `match-${index + 1}`"
     data-testid="match-panel"
   >
     <header class="flex flex-wrap items-center gap-2">
-      <h2 class="text-lg font-semibold">{{ t('headToHead.sheet.match', { n: index + 1 }) }}</h2>
+      <h2 class="text-lg font-semibold">
+        {{ title ?? t('headToHead.sheet.match', { n: index + 1 }) }}
+      </h2>
       <span class="ml-auto text-sm font-medium" data-testid="match-result"
         >{{ formatScore(result?.score.a) }} : {{ formatScore(result?.score.b) }} ·
         {{ winnerText }}</span

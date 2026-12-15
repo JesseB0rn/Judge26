@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dialog'
 import { FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
 import FormField from '@/shared/components/FormField.vue'
 import { useSubmit } from '@/shared/composables/useSubmit'
@@ -24,10 +25,28 @@ import { generatePairing, type PairingPreview } from '../api'
  * pairing with a seed (rule 6.3), spread over the category's tables with a rest between a
  * team's games. Regenerating replaces the round's games until one of them is scored.
  */
-const props = defineProps<{ round: RoundRecord; teamCount: number; hasGames: boolean }>()
+const props = defineProps<{
+  round: RoundRecord
+  teamCount: number
+  hasGames: boolean
+  /** The category's other rounds: a knock-out round can follow one of them (M12-18). */
+  rounds: RoundRecord[]
+}>()
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ generated: [] }>()
 
+const kind = ref<'round_robin' | 'knockout'>('round_robin')
+/** Knock-out: the number of places from the standings, or the round whose winners follow. */
+const size = ref(4)
+const fromRound = ref('')
+const knockoutRounds = computed(() =>
+  props.rounds.filter((r) => r.id !== props.round.id && r.pairing?.kind === 'knockout'),
+)
+const sizes = computed(() => {
+  const list: number[] = []
+  for (let n = 2; n <= props.teamCount; n *= 2) list.push(n)
+  return list
+})
 const gamesPerTeam = ref(0)
 const rest = ref(1)
 const seed = ref<number | ''>('')
@@ -35,6 +54,9 @@ const preview = ref<PairingPreview>()
 
 watch(open, (isOpen) => {
   if (!isOpen) return
+  kind.value = props.round.pairing?.kind ?? 'round_robin'
+  size.value = props.round.pairing?.size ?? sizes.value[sizes.value.length - 1] ?? 2
+  fromRound.value = props.round.pairing?.from_round ?? ''
   gamesPerTeam.value = props.round.pairing?.games_per_team ?? Math.max(1, props.teamCount - 1)
   rest.value = props.round.pairing?.rest ?? 1
   seed.value = ''
@@ -43,16 +65,22 @@ watch(open, (isOpen) => {
   generateRun.reset()
 })
 
-const body = () => ({
-  games_per_team: gamesPerTeam.value,
-  rest: rest.value,
-  ...(seed.value === '' ? {} : { seed: Number(seed.value) }),
-})
+const body = () =>
+  kind.value === 'knockout'
+    ? {
+        kind: 'knockout' as const,
+        ...(fromRound.value ? { from_round: fromRound.value } : { size: size.value }),
+      }
+    : {
+        games_per_team: gamesPerTeam.value,
+        rest: rest.value,
+        ...(seed.value === '' ? {} : { seed: Number(seed.value) }),
+      }
 
 const previewRun = useSubmit(async () => {
   preview.value = await generatePairing(props.round.id, { ...body(), dry_run: true })
   // The preview's seed is kept, so the games created are the ones shown.
-  seed.value = preview.value.seed
+  if (preview.value.seed !== null) seed.value = preview.value.seed
 })
 const generateRun = useSubmit(
   async () => {
@@ -82,7 +110,53 @@ const slots = computed(() => {
       </DialogHeader>
       <form id="generate-form" class="flex flex-col gap-4" @submit.prevent="previewRun.run()">
         <FieldGroup>
-          <div class="grid grid-cols-3 gap-3">
+          <label class="flex flex-col gap-1 text-sm font-medium">
+            {{ t('headToHead.generate.kind') }}
+            <NativeSelect
+              v-model="kind"
+              data-testid="pairing-kind"
+              @update:model-value="preview = undefined"
+            >
+              <NativeSelectOption value="round_robin">{{
+                t('headToHead.generate.roundRobin')
+              }}</NativeSelectOption>
+              <NativeSelectOption value="knockout">{{
+                t('headToHead.generate.knockout')
+              }}</NativeSelectOption>
+            </NativeSelect>
+          </label>
+          <div v-if="kind === 'knockout'" class="grid grid-cols-2 gap-3">
+            <label class="flex flex-col gap-1 text-sm font-medium">
+              {{ t('headToHead.generate.from') }}
+              <NativeSelect v-model="fromRound" @update:model-value="preview = undefined">
+                <NativeSelectOption value="">{{
+                  t('headToHead.generate.fromStandings')
+                }}</NativeSelectOption>
+                <NativeSelectOption v-for="r in knockoutRounds" :key="r.id" :value="r.id">{{
+                  t('headToHead.generate.winnersOf', { round: r.name })
+                }}</NativeSelectOption>
+              </NativeSelect>
+            </label>
+            <FormField
+              v-if="!fromRound"
+              v-slot="{ id }"
+              :label="t('headToHead.generate.size')"
+              name="size"
+              :errors="previewRun.fieldErrors.value"
+              :description="t('headToHead.generate.sizeHint')"
+            >
+              <NativeSelect
+                :id="id"
+                v-model.number="size"
+                @update:model-value="preview = undefined"
+              >
+                <NativeSelectOption v-for="n in sizes" :key="n" :value="n">{{
+                  n
+                }}</NativeSelectOption>
+              </NativeSelect>
+            </FormField>
+          </div>
+          <div v-else class="grid grid-cols-3 gap-3">
             <FormField
               v-slot="{ id }"
               :label="t('headToHead.generate.gamesPerTeam')"
@@ -141,11 +215,16 @@ const slots = computed(() => {
       <section v-if="preview" class="flex flex-col gap-2" data-testid="pairing-preview">
         <p class="text-sm">
           {{
-            t('headToHead.generate.summary', {
-              games: preview.games.length,
-              slots: preview.slots,
-              tables: preview.tables.map((x) => x.name).join(', '),
-            })
+            t(
+              kind === 'knockout'
+                ? 'headToHead.generate.summaryKnockout'
+                : 'headToHead.generate.summary',
+              {
+                games: preview.games.length,
+                slots: preview.slots,
+                tables: preview.tables.map((x) => x.name).join(', '),
+              },
+            )
           }}
         </p>
         <ol class="flex flex-col gap-1 text-sm">

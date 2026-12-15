@@ -11,7 +11,10 @@
       "judged": "Judging groups visit the teams and grade them with a rubric."
     }
   },
-  "balls": { "orange": "Orange", "purple": "Purple" },
+  "balls": {
+    "orange": "Orange",
+    "purple": "Purple"
+  },
   "cases": {
     "ethics": "Violation of the Ethics Code or unfair behavior",
     "robot_check": "A robot did not pass the robot check",
@@ -136,7 +139,16 @@
     "summary": "{games} games in {slots} time slots on {tables}.",
     "preview": "Preview",
     "create": "Create {count} games",
-    "done": "Games generated."
+    "done": "Games generated.",
+    "kind": "Kind of round",
+    "roundRobin": "Round robin (counts for the standings)",
+    "knockout": "Knock-out",
+    "from": "Teams",
+    "fromStandings": "Best teams of the standings",
+    "winnersOf": "Winners of {round}",
+    "size": "Places",
+    "sizeHint": "Seeded 1 against the last, 2 against the second last, …",
+    "summaryKnockout": "{games} games in {slots} time slots on {tables}."
   },
   "grid": {
     "title": "Results grid",
@@ -147,7 +159,11 @@
     "matchesPerGame": "Matches per game",
     "minSeconds": "Shortest match (s)",
     "maxSeconds": "Longest match (s)",
-    "points": { "win": "Points for a win", "tie": "Points for a tie", "loss": "Points for a loss" },
+    "points": {
+      "win": "Points for a win",
+      "tie": "Points for a tie",
+      "loss": "Points for a loss"
+    },
     "balls": "Balls",
     "ballsHint": "Value per ball left on a team's half (lower ball score wins), and how many are in play.",
     "ballId": "Key",
@@ -173,5 +189,15 @@
     "matchesWonB": "Matches won B",
     "violationsA": "Violations A",
     "violationsB": "Violations B"
+  },
+  "knockout": {
+    "extra": "Additional match {n}",
+    "undecided": "The teams are still equal after the matches, the violations and the ball scores: play an additional match (rule 7.10).",
+    "decided": {
+      "matches": "{team} goes through.",
+      "violations": "{team} goes through: fewer violations (rule 7.10).",
+      "ballScore": "{team} goes through: higher ball score of the opponent (rule 7.10).",
+      "extra": "{team} goes through by winning an additional match (rule 7.10)."
+    }
   }
 }

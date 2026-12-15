@@ -104,7 +104,7 @@ export interface PublishedRanking {
 /** A head-to-head game of the public results grid (M12-14). */
 export interface PublicHeadToHeadGame {
   id: string
-  round: { id: string; key: string; name: string }
+  round: { id: string; key: string; name: string; knockout?: boolean }
   team: string
   opponent: string
   table: string

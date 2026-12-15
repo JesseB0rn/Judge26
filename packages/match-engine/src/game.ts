@@ -8,6 +8,7 @@ import type {
   GameResult,
   HeadToHeadConfig,
   Issue,
+  KnockoutDecision,
   MatchInput,
   MatchResult,
   Side,
@@ -99,8 +100,10 @@ function evaluateMatch(
   index: number,
   mode: EvaluationMode,
   issues: Issue[],
+  /** "extra" for the additional matches of a knock-out game (rule 7.10). */
+  list: 'matches' | 'extra' = 'matches',
 ): MatchResult {
-  const base = `matches[${index}]`
+  const base = `${list}[${index}]`
   const issue = (path: string, code: string, message: string) =>
     issues.push({ path, code, message })
 
@@ -271,8 +274,8 @@ export function evaluateGame(
         ? { a: win, b: loss }
         : { a: loss, b: win }
 
-  return {
-    valid: issues.length === 0 && (mode === 'draft' || complete),
+  const result: GameResult = {
+    valid: false,
     issues,
     complete,
     matches,
@@ -284,6 +287,47 @@ export function evaluateGame(
     ballScore,
     ...(forfeit ? { forfeit } : {}),
   }
+
+  const extraInputs = Array.isArray(input?.extra) ? input.extra : []
+  if (options.knockout) {
+    // Rule 7.10: the game needs a winner; additional matches decide when all else is equal.
+    let decision = knockoutWinner(result)
+    const extra: MatchResult[] = []
+    if (complete && !decision) {
+      for (let i = 0; i < extraInputs.length; i++) {
+        const m = evaluateMatch(config, extraInputs[i], i, mode, issues, 'extra')
+        extra.push(m)
+        if (m.complete && m.winner) {
+          decision = { winner: m.winner, decidedBy: 'extra' }
+          break
+        }
+      }
+      if (!decision && mode === 'final') {
+        issues.push({
+          path: `extra[${extra.length}]`,
+          code: 'knockout_undecided',
+          message: 'The teams are still equal: play an additional match',
+        })
+      }
+    } else if (extraInputs.some((m) => m)) {
+      issues.push({
+        path: 'extra',
+        code: 'extra_not_needed',
+        message: 'Additional matches are only played while the teams are equal',
+      })
+    }
+    result.extra = extra
+    result.knockout = decision
+  } else if (extraInputs.some((m) => m)) {
+    issues.push({
+      path: 'extra',
+      code: 'extra_not_allowed',
+      message: 'Additional matches are only played in knock-out rounds',
+    })
+  }
+
+  result.valid = issues.length === 0 && (mode === 'draft' || complete)
+  return result
 }
 
 /**
@@ -291,9 +335,7 @@ export function evaluateGame(
  * violations in this game, else the team whose opponent was left with the higher ball score.
  * `null` means the teams are still equal and additional matches decide.
  */
-export function knockoutWinner(
-  result: GameResult,
-): { winner: Side; decidedBy: 'matches' | 'violations' | 'ballScore' } | null {
+export function knockoutWinner(result: GameResult): KnockoutDecision | null {
   if (!result.complete) return null
   if (result.winner) return { winner: result.winner, decidedBy: 'matches' }
   if (result.violations.a !== result.violations.b) {

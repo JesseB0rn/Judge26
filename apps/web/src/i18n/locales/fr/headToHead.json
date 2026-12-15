@@ -11,7 +11,10 @@
       "judged": "Des groupes de juges visitent les équipes et les évaluent avec une grille."
     }
   },
-  "balls": { "orange": "Orange", "purple": "Violette" },
+  "balls": {
+    "orange": "Orange",
+    "purple": "Violette"
+  },
   "cases": {
     "ethics": "Violation du code d’éthique ou comportement déloyal",
     "robot_check": "Un robot n’a pas passé le contrôle",
@@ -136,7 +139,16 @@
     "summary": "{games} parties en {slots} créneaux sur {tables}.",
     "preview": "Aperçu",
     "create": "Créer {count} parties",
-    "done": "Parties générées."
+    "done": "Parties générées.",
+    "kind": "Type de manche",
+    "roundRobin": "Tous contre tous (compte pour le classement)",
+    "knockout": "Élimination directe",
+    "from": "Équipes",
+    "fromStandings": "Meilleures équipes du classement",
+    "winnersOf": "Vainqueurs de {round}",
+    "size": "Places",
+    "sizeHint": "Tête de série 1 contre la dernière, 2 contre l’avant-dernière, …",
+    "summaryKnockout": "{games} parties en {slots} créneaux sur {tables}."
   },
   "grid": {
     "title": "Grille des résultats",
@@ -177,5 +189,15 @@
     "matchesWonB": "Matchs gagnés B",
     "violationsA": "Infractions A",
     "violationsB": "Infractions B"
+  },
+  "knockout": {
+    "extra": "Match supplémentaire {n}",
+    "undecided": "Les équipes sont encore à égalité après les matchs, les infractions et les scores de balles : jouez un match supplémentaire (règle 7.10).",
+    "decided": {
+      "matches": "{team} se qualifie.",
+      "violations": "{team} se qualifie : moins d’infractions (règle 7.10).",
+      "ballScore": "{team} se qualifie : score de balles adverse plus élevé (règle 7.10).",
+      "extra": "{team} se qualifie en gagnant un match supplémentaire (règle 7.10)."
+    }
   }
 }

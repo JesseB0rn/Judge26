@@ -83,11 +83,24 @@ export interface GameInput {
    * absent not checked yet. A failed check needs the `robot_check` forfeit of that team.
    */
   checks?: { a?: boolean | null; b?: boolean | null } | null
+  /**
+   * Knock-out rounds only (rule 7.10): additional matches played while the teams are still
+   * equal after the matches, violations and ball scores. The first one won decides the game.
+   */
+  extra?: (MatchInput | null | undefined)[]
 }
 
 export interface EvaluateOptions {
   /** Final mode only: both robot checks must have passed, unless the game was forfeited. */
   requireChecks?: boolean
+  /** A knock-out game (rule 7.10): it must have a winner; additional matches are allowed. */
+  knockout?: boolean
+}
+
+/** How a knock-out game was decided (rule 7.10). */
+export interface KnockoutDecision {
+  winner: Side
+  decidedBy: 'matches' | 'violations' | 'ballScore' | 'extra'
 }
 
 export type EvaluationMode = 'draft' | 'final'
@@ -132,6 +145,10 @@ export interface GameResult {
   ballScore: { a: number; b: number }
   /** The game-level case, if the game was forfeited. */
   forfeit?: { case: string; team: Side }
+  /** Knock-out games: the additional matches evaluated (rule 7.10). */
+  extra?: MatchResult[]
+  /** Knock-out games: the winner and how it was decided; null while undecided. */
+  knockout?: KnockoutDecision | null
 }
 
 // --- Standings ---

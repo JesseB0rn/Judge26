@@ -26,8 +26,10 @@ const props = defineProps<{
   teams: { a: string; b: string }
   result: GameResult | null
   disabled?: boolean
-  /** Parts with problems: "checks", "forfeit", "match-<n>". */
+  /** Parts with problems: "checks", "forfeit", "match-<n>", "extra-<n>". */
   missing?: string[]
+  /** M12-18: a knock-out game needs a winner (rule 7.10). */
+  knockout?: boolean
 }>()
 const values = defineModel<Record<string, unknown>>({ required: true })
 
@@ -55,9 +57,23 @@ function setForfeitTeam(team: Side) {
   if (forfeit.value) set({ ...game.value, forfeit: { ...forfeit.value, team } })
 }
 
-function setMatch(index: number, match: MatchInput | null) {
-  set(withMatch(game.value, index, match))
+function setMatch(index: number, match: MatchInput | null, list: 'matches' | 'extra' = 'matches') {
+  set(withMatch(game.value, index, match, list))
 }
+
+// M12-18: equal after matches, violations and ball scores, additional matches decide.
+const extraPanels = computed(() => {
+  const r = props.result
+  if (!props.knockout || !r?.complete) return 0
+  const played = r.extra ?? []
+  if (r.knockout) return r.knockout.decidedBy === 'extra' ? played.length : 0
+  const last = played[played.length - 1]
+  return last && !last.complete ? played.length : played.length + 1
+})
+const decision = computed(() => {
+  const k = props.result?.knockout
+  return k ? t(`headToHead.knockout.decided.${k.decidedBy}`, { team: props.teams[k.winner] }) : ''
+})
 </script>
 
 <template>
@@ -149,5 +165,33 @@ function setMatch(index: number, match: MatchInput | null) {
       :forfeited="!!forfeit"
       @update="setMatch(index - 1, $event)"
     />
+
+    <template v-if="knockout && result?.complete">
+      <p
+        v-if="decision"
+        class="rounded-lg border-2 border-success-edge bg-success-surface p-3 font-semibold text-success-ink"
+        data-testid="knockout-decision"
+      >
+        {{ decision }}
+      </p>
+      <p v-else class="text-sm font-medium text-warning" data-testid="knockout-undecided">
+        {{ t('headToHead.knockout.undecided') }}
+      </p>
+      <MatchPanel
+        v-for="index in extraPanels"
+        :key="`extra-${index}`"
+        :index="index - 1"
+        :title="t('headToHead.knockout.extra', { n: index })"
+        :node="`extra-${index}`"
+        :config="config"
+        :cases="cases"
+        :teams="teams"
+        :match="game.extra?.[index - 1]"
+        :result="result?.extra?.[index - 1]"
+        :disabled="disabled"
+        :missing="missing?.includes(`extra-${index}`)"
+        @update="setMatch(index - 1, $event, 'extra')"
+      />
+    </template>
   </div>
 </template>

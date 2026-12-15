@@ -202,5 +202,6 @@
   "invalid_head_to_head_config": "Die Konfiguration für Team gegen Team ist ungültig.",
   "same_team": "Ein Team kann nicht gegen sich selbst spielen.",
   "not_head_to_head": "Das gilt nur für Kategorien Team gegen Team.",
-  "head_to_head": "Teams von Kategorien Team gegen Team werden durch das Erzeugen der Spiele einer Runde eingeteilt."
+  "head_to_head": "Teams von Kategorien Team gegen Team werden durch das Erzeugen der Spiele einer Runde eingeteilt.",
+  "not_final": "Einige Spiele sind noch nicht definitiv."
 }

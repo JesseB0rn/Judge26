@@ -201,6 +201,8 @@ const missingLabels = computed(() =>
     if (h2h.value) {
       const match = /^match-(\d+)$/.exec(id)
       if (match) return t('headToHead.sheet.match', { n: Number(match[1]) })
+      const extra = /^extra-(\d+)$/.exec(id)
+      if (extra) return t('headToHead.knockout.extra', { n: Number(extra[1]) })
       return id === 'checks' ? t('headToHead.sheet.checks') : t('headToHead.sheet.forfeit')
     }
     return s.ruleset.value?.nodes.get(id)?.label ?? t('scheduling.export.points')
@@ -514,6 +516,7 @@ function setManualPoints(raw: string | number) {
         :config="h2h.config"
         :cases="h2h.cases"
         :teams="sides"
+        :knockout="!!h2h.knockout"
         :result="s.game.value"
         :disabled="!s.editable.value"
         :missing="showMissing ? missingIds : []"

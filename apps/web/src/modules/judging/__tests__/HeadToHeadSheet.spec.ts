@@ -73,12 +73,12 @@ describe('head-to-head helpers (M12-09, M12-10)', () => {
 })
 
 describe('head-to-head score sheet (M12-09, M12-12)', () => {
-  const payload = (values: Record<string, unknown> = {}) =>
+  const payload = (values: Record<string, unknown> = {}, knockout = false) =>
     makePayload({
       ruleset: null,
       opponent: { id: 'team2', name: 'Ball Busters', organization: '', country: '' },
       category: { id: 'cat1', name: 'RoboSports', code: 'RS', format: 'head_to_head' },
-      head_to_head: { config: WRO_2026_ROBOSPORTS, cases: [...DECISIVE_CASES] },
+      head_to_head: { config: WRO_2026_ROBOSPORTS, cases: [...DECISIVE_CASES], knockout },
       sheet: makeSheet({ ruleset: '', values }),
     })
 
@@ -98,8 +98,8 @@ describe('head-to-head score sheet (M12-09, M12-12)', () => {
     document.body.replaceChildren()
   })
 
-  const mount = async (values?: Record<string, unknown>) => {
-    mocked.getSheet.mockResolvedValue(payload(values))
+  const mount = async (values?: Record<string, unknown>, knockout = false) => {
+    mocked.getSheet.mockResolvedValue(payload(values, knockout))
     const view = await mountView(ScoreGameView, { props: { id: 'game1' }, session: judge })
     await flushPromises()
     return view.wrapper
@@ -166,5 +166,20 @@ describe('head-to-head score sheet (M12-09, M12-12)', () => {
     await wrapper.get('[data-testid=check-a-passed]').trigger('click')
     expect(wrapper.text()).toContain('Ball Busters did not pass the robot check')
     expect(wrapper.get('[data-testid=live-total]').text()).toBe('3 : 0')
+  })
+
+  it('M12-18: an equal knock-out game asks for an additional match until one is won', async () => {
+    const B_WINS = { balls: { a: { orange: 5, purple: 0 }, b: { orange: 0, purple: 1 } } }
+    const even = { checks: { a: true, b: true }, matches: [A_WINS, B_WINS, TIE] }
+    const wrapper = await mount(even, true)
+    expect(wrapper.find('[data-testid=knockout-undecided]').exists()).toBe(true)
+    expect(wrapper.findAll('[data-testid=match-panel]')).toHaveLength(4)
+    expect(wrapper.get('[data-testid=missing]').text()).toContain('Additional match 1')
+
+    const decided = await mount({ ...even, extra: [TIE, A_WINS] }, true)
+    expect(decided.get('[data-testid=knockout-decision]').text()).toBe(
+      'Robo Rangers goes through by winning an additional match (rule 7.10).',
+    )
+    expect(decided.findAll('[data-testid=match-panel]')).toHaveLength(5)
   })
 })

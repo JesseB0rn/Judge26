@@ -80,7 +80,9 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
   /** Live result of a head-to-head game (draft mode). */
   const game = computed<GameResult | null>(() =>
     headToHead.value
-      ? evaluateGame(headToHead.value.config, input.value.values as unknown as GameInput, 'draft')
+      ? evaluateGame(headToHead.value.config, input.value.values as unknown as GameInput, 'draft', {
+          knockout: !!headToHead.value.knockout,
+        })
       : null,
   )
   /** What the server checks on submission: every match, and both robot checks (M12-11). */
@@ -88,6 +90,7 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
     headToHead.value
       ? evaluateGame(headToHead.value.config, input.value.values as unknown as GameInput, 'final', {
           requireChecks: true,
+          knockout: !!headToHead.value.knockout,
         })
       : null,
   )
@@ -517,6 +520,8 @@ export type ScoreSheetState = ReturnType<typeof useScoreSheet>
 export function issueGroup(path: string): string {
   const match = /^matches\[(\d+)\]/.exec(path)
   if (match) return `match-${Number(match[1]) + 1}`
+  const extra = /^extra(?:\[(\d+)\])?/.exec(path)
+  if (extra) return `extra-${Number(extra[1] ?? 0) + 1}`
   if (path.startsWith('checks')) return 'checks'
   if (path.startsWith('forfeit')) return 'forfeit'
   return path || 'game'

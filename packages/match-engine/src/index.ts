@@ -10,7 +10,15 @@ export {
 export type { ConfigValidation } from './config'
 export { evaluateGame, knockoutWinner, matchWinner } from './game'
 export { STANDINGS_KEYS, computeStandings } from './standings'
-export { placeOnTables, random, roundRobin, shuffle } from './pairing'
+export {
+  bracketOrder,
+  knockoutRound,
+  nextKnockoutRound,
+  placeOnTables,
+  random,
+  roundRobin,
+  shuffle,
+} from './pairing'
 export type {
   Pairing,
   PlaceOptions,

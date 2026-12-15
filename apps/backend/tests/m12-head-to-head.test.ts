@@ -443,4 +443,86 @@ describe('M12 RoboSports head to head', () => {
     const category = template.categories.find((c: { code: string }) => c.code === ctx.category.code)
     expect(category.format).toBe('head_to_head')
   })
+
+  it('M12-18: a knock-out stage is seeded from the standings and needs a winner', async () => {
+    const ctx = await setup(4, 2)
+    await generate(ctx, { seed: 3 })
+    const games = await ctx.manager.pb
+      .collection('games')
+      .getFullList({ filter: `round="${ctx.round.id}"` })
+    for (const g of games) await play(ctx, g.id, { checks: CHECKED, matches: [A_WINS, TIE, TIE] })
+    const { result } = await ctx.manager.pb.send<{
+      result: { entries: { team: string }[] }
+    }>(`/api/categories/${ctx.category.id}/standings`, {})
+    const ranked = result.entries.map((e) => e.team)
+
+    const semi = await ctx.manager.pb.collection('rounds').create({
+      category: ctx.category.id,
+      key: 'SF',
+      name: 'Semi-finals',
+      position: 2,
+      check_mode: 'off',
+    })
+    const pair = (round: RecordModel, body: Record<string, unknown>) =>
+      ctx.manager.pb.send<{ games: { team: { id: string }; opponent: { id: string } }[] }>(
+        `/api/rounds/${round.id}/pairing`,
+        { method: 'POST', body: { kind: 'knockout', ...body } },
+      )
+    await expectFieldError(pair(semi, { size: 3 }), 'size')
+    const generated = await pair(semi, { size: 4 })
+    expect(generated.games.map((g) => [g.team.id, g.opponent.id])).toEqual([
+      [ranked[0], ranked[3]],
+      [ranked[1], ranked[2]],
+    ])
+
+    // In bracket order: the winners of games 1 and 2 meet in the final.
+    const semiRecords = await ctx.manager.pb
+      .collection('games')
+      .getFullList({ filter: `round="${semi.id}"` })
+    const semis = generated.games.map((g) => semiRecords.find((r) => r.team === g.team.id)!)
+    // Equal after matches, violations and ball scores: an additional match is needed.
+    const EVEN = [
+      A_WINS,
+      { balls: { a: { orange: 5, purple: 0 }, b: { orange: 0, purple: 1 } } },
+      TIE,
+    ]
+    await expectFieldError(
+      sheet(
+        ctx.judge,
+        semis[0]!.id,
+        'POST',
+        {
+          values: { checks: CHECKED, matches: EVEN },
+          team_confirmation: 'confirmed',
+          opponent_confirmation: 'confirmed',
+        },
+        '/submit',
+      ),
+      'values',
+    )
+    await play(ctx, semis[0]!.id, { checks: CHECKED, matches: EVEN, extra: [TIE, A_WINS] })
+    const decided = await ctx.manager.pb.collection('games').getOne(semis[0]!.id)
+    expect(decided.result.knockout).toEqual({ winner: 'a', decidedBy: 'extra' })
+
+    const final = await ctx.manager.pb.collection('rounds').create({
+      category: ctx.category.id,
+      key: 'F',
+      name: 'Final',
+      position: 3,
+      check_mode: 'off',
+    })
+    await expectError(pair(final, { from_round: semi.id }), 400, 'not_final')
+    await play(ctx, semis[1]!.id, { checks: CHECKED, matches: [TIE, A_WINS, TIE] })
+    const finalGames = await pair(final, { from_round: semi.id })
+    expect(finalGames.games.map((g) => [g.team.id, g.opponent.id])).toEqual([
+      [semis[0]!.team, semis[1]!.team],
+    ])
+
+    // Knock-out games do not change the standings.
+    const after = await ctx.manager.pb.send<{ result: { entries: { team: string }[] } }>(
+      `/api/categories/${ctx.category.id}/standings`,
+      {},
+    )
+    expect(after.result.entries.map((e) => e.team)).toEqual(ranked)
+  })
 })

@@ -220,6 +220,9 @@ export interface RoundPairing {
   generated_at?: string
   /** M12-18: knock-out rounds do not count for the standings. */
   kind?: 'round_robin' | 'knockout'
+  /** Knock-out rounds: the places of the bracket and the round they follow ("" = standings). */
+  size?: number
+  from_round?: string
 }
 
 /** The server-computed result of a head-to-head game (`games.result`, M12-05). */
@@ -232,6 +235,11 @@ export interface HeadToHeadResult {
   violations: { a: number; b: number }
   ballScore: { a: number; b: number }
   forfeit: { case: string; team: 'a' | 'b' } | null
+  /** M12-18: knock-out games, how the winner was decided. */
+  knockout?: {
+    winner: 'a' | 'b'
+    decidedBy: 'matches' | 'violations' | 'ballScore' | 'extra'
+  } | null
   matches: {
     score: { a: number | null; b: number | null }
     winner: 'a' | 'b' | null

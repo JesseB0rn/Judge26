@@ -187,7 +187,12 @@ export interface SheetPayload extends CheckFields {
   round: RoundRef & { testing_minutes: number; scoring_minutes: number }
   category: { id: string; name: string; code: string; format?: CategoryFormat }
   /** M12-09: the head-to-head configuration and the decisive cases, instead of a ruleset. */
-  head_to_head?: { config: HeadToHeadConfig; cases: DecisiveCase[] } | null
+  head_to_head?: {
+    config: HeadToHeadConfig
+    cases: DecisiveCase[]
+    /** M12-18: a knock-out game needs a winner; additional matches may decide it. */
+    knockout?: boolean
+  } | null
   /** `time_decimals`: decimals of run times (M10-19). */
   event: {
     id: string

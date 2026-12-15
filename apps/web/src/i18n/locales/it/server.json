@@ -202,5 +202,6 @@
   "invalid_head_to_head_config": "La configurazione testa a testa non è valida.",
   "same_team": "Una squadra non può giocare contro sé stessa.",
   "not_head_to_head": "Vale solo per le categorie testa a testa.",
-  "head_to_head": "Le squadre delle categorie testa a testa vengono assegnate generando le partite del turno."
+  "head_to_head": "Le squadre delle categorie testa a testa vengono assegnate generando le partite del turno.",
+  "not_final": "Alcune partite non sono ancora definitive."
 }

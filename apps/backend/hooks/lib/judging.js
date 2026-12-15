@@ -304,6 +304,8 @@ function sheetPayload(app, auth, gameId) {
       ? {
           config: h2h().configOf(ctx.category),
           cases: require(`${__hooks}/lib/match-engine.js`).DECISIVE_CASES,
+          // M12-18: a knock-out game needs a winner; additional matches may decide it.
+          knockout: h2h().isKnockout(ctx.round),
         }
       : null,
     // M10-B: robot check state, why scoring is locked, and the round file once it is shown.
@@ -432,6 +434,7 @@ function scoreHeadToHead(ctx, input, mode) {
   const engine = require(`${__hooks}/lib/match-engine.js`)
   const result = engine.evaluateGame(h2h().configOf(ctx.category), input.values, mode, {
     requireChecks: true,
+    knockout: h2h().isKnockout(ctx.round),
   })
   if (mode === 'final' && !result.valid) {
     badRequest(

@@ -11,7 +11,10 @@
       "judged": "Jurygruppen besuchen die Teams und bewerten sie mit einem Bewertungsraster."
     }
   },
-  "balls": { "orange": "Orange", "purple": "Violett" },
+  "balls": {
+    "orange": "Orange",
+    "purple": "Violett"
+  },
   "cases": {
     "ethics": "Verstoss gegen den Ethik-Kodex oder unfaires Verhalten",
     "robot_check": "Ein Roboter hat die Roboterkontrolle nicht bestanden",
@@ -136,7 +139,16 @@
     "summary": "{games} Spiele in {slots} Zeitfenstern auf {tables}.",
     "preview": "Vorschau",
     "create": "{count} Spiele erstellen",
-    "done": "Spiele erzeugt."
+    "done": "Spiele erzeugt.",
+    "kind": "Art der Runde",
+    "roundRobin": "Jeder gegen jeden (zählt für die Tabelle)",
+    "knockout": "K.-o.-Runde",
+    "from": "Teams",
+    "fromStandings": "Beste Teams der Tabelle",
+    "winnersOf": "Sieger von {round}",
+    "size": "Plätze",
+    "sizeHint": "Gesetzt 1 gegen den Letzten, 2 gegen den Zweitletzten, …",
+    "summaryKnockout": "{games} Spiele in {slots} Zeitfenstern auf {tables}."
   },
   "grid": {
     "title": "Resultattabelle",
@@ -177,5 +189,15 @@
     "matchesWonB": "Gewonnene Matches B",
     "violationsA": "Regelverstösse A",
     "violationsB": "Regelverstösse B"
+  },
+  "knockout": {
+    "extra": "Zusätzliches Match {n}",
+    "undecided": "Die Teams sind nach den Matches, den Regelverstössen und den Ballwerten noch gleich: spielt ein zusätzliches Match (Regel 7.10).",
+    "decided": {
+      "matches": "{team} kommt weiter.",
+      "violations": "{team} kommt weiter: weniger Regelverstösse (Regel 7.10).",
+      "ballScore": "{team} kommt weiter: höherer Ballwert des Gegners (Regel 7.10).",
+      "extra": "{team} kommt weiter durch den Sieg in einem zusätzlichen Match (Regel 7.10)."
+    }
   }
 }

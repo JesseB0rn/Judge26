@@ -61,13 +61,23 @@ export function asGame(values: unknown): GameInput {
   return { ...v, matches: Array.isArray(v.matches) ? v.matches : [] }
 }
 
-/** A copy of the game with match `index` replaced (null removes it). */
-export function withMatch(game: GameInput, index: number, match: MatchInput | null): GameInput {
-  const matches = [...game.matches]
+/**
+ * A copy of the game with match `index` replaced (null removes it); `list` "extra" edits the
+ * additional matches of a knock-out game (M12-18).
+ */
+export function withMatch(
+  game: GameInput,
+  index: number,
+  match: MatchInput | null,
+  list: 'matches' | 'extra' = 'matches',
+): GameInput {
+  const matches = [...(game[list] ?? [])]
   while (matches.length <= index) matches.push(null)
   matches[index] = match
   while (matches.length && !matches[matches.length - 1]) matches.pop()
-  return { ...game, matches }
+  const next = { ...game, [list]: matches }
+  if (list === 'extra' && !matches.length) delete next.extra
+  return next
 }
 
 /** A copy of a match with one ball count of one side set (null clears it). */

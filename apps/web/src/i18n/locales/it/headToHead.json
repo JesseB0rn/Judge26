@@ -11,7 +11,10 @@
       "judged": "Gruppi di giudici visitano le squadre e le valutano con una griglia."
     }
   },
-  "balls": { "orange": "Arancione", "purple": "Viola" },
+  "balls": {
+    "orange": "Arancione",
+    "purple": "Viola"
+  },
   "cases": {
     "ethics": "Violazione del codice etico o comportamento sleale",
     "robot_check": "Un robot non ha superato il controllo",
@@ -136,7 +139,16 @@
     "summary": "{games} partite in {slots} fasce su {tables}.",
     "preview": "Anteprima",
     "create": "Crea {count} partite",
-    "done": "Partite generate."
+    "done": "Partite generate.",
+    "kind": "Tipo di turno",
+    "roundRobin": "Tutti contro tutti (conta per la classifica)",
+    "knockout": "Eliminazione diretta",
+    "from": "Squadre",
+    "fromStandings": "Migliori squadre della classifica",
+    "winnersOf": "Vincitori di {round}",
+    "size": "Posti",
+    "sizeHint": "Testa di serie 1 contro l’ultima, 2 contro la penultima, …",
+    "summaryKnockout": "{games} partite in {slots} fasce su {tables}."
   },
   "grid": {
     "title": "Tabella dei risultati",
@@ -177,5 +189,15 @@
     "matchesWonB": "Incontri vinti B",
     "violationsA": "Infrazioni A",
     "violationsB": "Infrazioni B"
+  },
+  "knockout": {
+    "extra": "Incontro supplementare {n}",
+    "undecided": "Le squadre sono ancora pari dopo gli incontri, le infrazioni e i punteggi palline: giocate un incontro supplementare (regola 7.10).",
+    "decided": {
+      "matches": "{team} passa il turno.",
+      "violations": "{team} passa il turno: meno infrazioni (regola 7.10).",
+      "ballScore": "{team} passa il turno: punteggio palline avversario più alto (regola 7.10).",
+      "extra": "{team} passa il turno vincendo un incontro supplementare (regola 7.10)."
+    }
   }
 }
