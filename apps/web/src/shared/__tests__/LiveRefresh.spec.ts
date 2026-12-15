@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import LiveRefresh from '../components/LiveRefresh.vue'
 
-// E2-01 (docs/design-review/POLISH-ROADMAP.md, ANI-73): one quiet live state; a reload only
+// E2-01 (docs/design-review/polish-review.md, ANI-73): one quiet live state; a reload only
 // when the live connection is lost.
 
 const at = new Date(2026, 5, 13, 9, 41, 7)

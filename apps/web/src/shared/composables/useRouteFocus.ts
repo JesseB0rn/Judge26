@@ -6,7 +6,7 @@ const MAX_FRAMES = 120
 
 /**
  * After navigating to another page, moves keyboard and screen-reader focus to its heading, the
- * way a new page load would start at the top (D1-07, ANI-06 in docs/design-review/ROADMAP.md;
+ * way a new page load would start at the top (D1-07, ANI-06 in docs/design-review/design-review.md;
  * HIG accessibility.md: "Let people use the keyboard alone to navigate"). A change of query
  * only (e.g. an event tab) keeps focus where it is, as does a page that focused a field itself.
  */

@@ -980,7 +980,7 @@ function eventGames(app, auth, eventId) {
 }
 
 /**
- * Score sheets waiting for review (D2-04 in docs/design-review/ROADMAP.md): the count behind
+ * Score sheets waiting for review (D2-04 in docs/design-review/design-review.md): the count behind
  * the Review badge in the navigation. Only the user's own review events (head judge or event
  * manager; every event for admins), archived events left out. One query per event and no game
  * summaries, so the header can ask on every page.

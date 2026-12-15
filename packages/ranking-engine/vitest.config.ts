@@ -7,7 +7,7 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.ts'],
       reporter: ['text', 'html', 'json-summary'],
-      // ROADMAP §10: ranking engine ≥ 95% line coverage; branches are checked too.
+      // ROADMAP.md, quality requirements: ranking engine ≥ 95% line coverage; branches are checked too.
       thresholds: { lines: 95, branches: 90 },
     },
   },

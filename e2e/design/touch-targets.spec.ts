@@ -8,7 +8,7 @@ import {
 } from '../support/backend'
 import { login } from '../support/pages'
 
-// D1-T01 (docs/design-review/ROADMAP.md, ANI-01): on a touch screen every control is at least
+// D1-T01 (docs/design-review/design-review.md, ANI-01): on a touch screen every control is at least
 // 44 × 44 px (HIG accessibility.md › Mobility). Inline text links inside running text are
 // exempt; a checkbox or radio counts with its label. The planner's time grid is covered by D1-02.
 

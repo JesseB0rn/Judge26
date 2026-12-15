@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import fc from 'fast-check'
 import { compileRankingConfig, EXAMPLE_RANKING_CONFIG, rank, type TeamInput } from '../src'
 
-// Property-based tests (ROADMAP §10: critical calculations).
+// Property-based tests (ROADMAP.md, quality requirements: critical calculations).
 
 const roundResult = fc.oneof(
   fc.record({

@@ -200,7 +200,7 @@ describe('TV sizing (D1-06)', () => {
     expect(tvRowsPerPage(300)).toBe(3)
   })
 
-  // E2-02 (POLISH-ROADMAP.md, ANI-72): a short page fills the screen.
+  // E2-02 (polish-review.md, ANI-72): a short page fills the screen.
   it('grows the type of a short ranking page, up to 1.5 × the base', () => {
     for (const height of [720, 800, 1080, 2160]) {
       const base = tvBaseFontPx(height)

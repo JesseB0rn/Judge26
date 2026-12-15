@@ -1,4 +1,4 @@
-// Design review capture (docs/design-review/ROADMAP.md): screenshots of every route for each
+// Design review capture (docs/design-review/design-review.md): screenshots of every route for each
 // role at desktop, tablet and phone width, plus in-page probes (small targets, tiny text,
 // unnamed controls, overflow, dark scheme, focus style).
 //

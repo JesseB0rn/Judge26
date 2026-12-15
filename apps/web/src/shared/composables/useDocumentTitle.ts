@@ -1,7 +1,7 @@
 import { onBeforeUnmount, onMounted } from 'vue'
 
 /**
- * The document title of a page (D1-08, ANI-07 in docs/design-review/ROADMAP.md): the current
+ * The document title of a page (D1-08, ANI-07 in docs/design-review/design-review.md): the current
  * place in the event navigation, the page heading and the app name, e.g.
  * "Planner · WRO Demo Final 2026 · Judge26". Taken from what the page shows, so it follows the
  * language and needs no per-route configuration. Browser tabs, history and screen readers can

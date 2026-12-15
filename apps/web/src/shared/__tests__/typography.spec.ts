@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-// E1-T03 (docs/design-review/POLISH-ROADMAP.md, ANI-75): one typeface. Monospace is kept for
+// E1-T03 (docs/design-review/polish-review.md, ANI-75): one typeface. Monospace is kept for
 // text people read or edit as code, and for fingerprints; times, totals, category codes and
 // program names use Inter (`numeral`, `display-number`, `code-label` in main.css).
 const MONO_ALLOWED = [

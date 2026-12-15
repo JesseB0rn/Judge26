@@ -6,7 +6,7 @@ const R = ['R1', 'R2', 'R3']
 const result = (cfg: ReturnType<typeof config>, t: ReturnType<typeof team>, id: string) =>
   explainTeam(cfg, t).results[id]!
 
-// Mandatory ranking fixtures from ROADMAP §5.
+// Mandatory ranking fixtures from docs/archive/requirements-m0-m11.md §5.
 describe('M3 mandatory fixtures', () => {
   it('M3-F01: addition (50 + 30 + 20 = 100)', () => {
     const cfg = config(R, [calc('total', 'ADD', R)], 'total')

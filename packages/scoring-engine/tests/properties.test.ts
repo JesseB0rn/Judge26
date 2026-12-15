@@ -9,7 +9,7 @@ import {
   type ScoringNode,
 } from '../src'
 
-// Property-based tests (ROADMAP §10: critical calculations).
+// Property-based tests (ROADMAP.md, quality requirements: critical calculations).
 
 const points = fc.integer({ min: 0, max: 10_000 }).map((n) => n / 100) // up to 2 decimals
 const id = (prefix: string, i: number) => `${prefix}${i}`

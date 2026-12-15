@@ -4,7 +4,7 @@ import { nextTick } from 'vue'
 import ConfirmHost from '../components/ConfirmHost.vue'
 import { confirmAction } from '../confirm'
 
-// D4-01 (docs/design-review/ROADMAP.md, ANI-30): one confirmation dialog for actions that
+// D4-01 (docs/design-review/design-review.md, ANI-30): one confirmation dialog for actions that
 // cannot be undone, with the action's own verb and Cancel as the safe default.
 
 describe('ConfirmHost', () => {

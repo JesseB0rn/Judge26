@@ -29,7 +29,7 @@ function shrink(elements: HTMLElement[], max: number, min: number): HTMLElement[
 
 /**
  * The smallest font the planner uses: the HIG minimum for text (accessibility.md › Vision:
- * 11 pt on iOS/iPadOS; D1-02, ANI-02 in docs/design-review/ROADMAP.md).
+ * 11 pt on iOS/iPadOS; D1-02, ANI-02 in docs/design-review/design-review.md).
  */
 export const MIN_FONT_PX = 11
 

@@ -76,7 +76,7 @@
 }
 
 /*
- * E1-02 (ANI-71 in docs/design-review/POLISH-ROADMAP.md): motion. Two easings as Tailwind
+ * E1-02 (ANI-71 in docs/design-review/polish-review.md): motion. Two easings as Tailwind
  * utilities (`ease-standard`, `ease-spring`) and three durations as properties below. Use the
  * `j-*` transition classes at the end of this file rather than inventing timings per screen.
  */
@@ -102,7 +102,7 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
   /*
-   * Colors with a meaning (D2, ANI-11 / ANI-60 in docs/design-review/ROADMAP.md):
+   * Colors with a meaning (D2, ANI-11 / ANI-60 in docs/design-review/design-review.md):
    * - primary, "Field Blue": you can act here, you are here. Primary actions, the current tab
    *   and section. White on it 6.6:1, as text on white 6.6:1.
    * - highlight, "Scoreboard Yellow": what is happening now. The score total, the table you
@@ -131,7 +131,7 @@
    * <tone> for colored text and strong outlines on the page (≥ 4.5:1 on background).
    * `note` (violet) marks neutral but distinct information: the program, the draw, a pending
    * check. It was called `accent` and overwrote shadcn's hover/focus `--accent` above, so
-   * focused menu items turned violet (E1-01, ANI-70 in docs/design-review/POLISH-ROADMAP.md).
+   * focused menu items turned violet (E1-01, ANI-70 in docs/design-review/polish-review.md).
    */
   --warning: var(--color-amber-700);
   --warning-surface: var(--color-amber-50);
@@ -260,7 +260,7 @@
 }
 
 /*
- * E1-03 (ANI-75 in docs/design-review/POLISH-ROADMAP.md): one typeface. Times, totals and
+ * E1-03 (ANI-75 in docs/design-review/polish-review.md): one typeface. Times, totals and
  * codes are set in Inter, not a monospace fallback; mono is only for text people edit as code
  * (JSON, expressions, templates) and for fingerprints.
  * - numeral: figures of equal width, so times and scores align in columns and do not jitter.

@@ -277,7 +277,7 @@ export function tvRowsPerPage(height: number): number {
 }
 
 /**
- * E2-02 (ANI-72 in docs/design-review/POLISH-ROADMAP.md): the base font for a ranking page of
+ * E2-02 (ANI-72 in docs/design-review/polish-review.md): the base font for a ranking page of
  * `rows` rows. A page with fewer rows than fit gets larger type, so the ranking fills the screen
  * instead of its top third; up to 1.5 × the base, so long team names still fit beside the
  * values. Same row model as tvRowsPerPage, solved for the font size.

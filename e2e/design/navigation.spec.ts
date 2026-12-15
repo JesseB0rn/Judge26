@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { createEvent, createUser } from '../support/backend'
 import { login, section } from '../support/pages'
 
-// D1-T05 and D1-T06 (docs/design-review/ROADMAP.md, ANI-06 and ANI-07): keyboard users can skip
+// D1-T05 and D1-T06 (docs/design-review/design-review.md, ANI-06 and ANI-07): keyboard users can skip
 // the navigation, focus starts on the new page after navigating, and every page has its own title.
 
 test('D1-T05: skip link and focus on the new page', async ({ page }) => {

@@ -7,7 +7,7 @@ import { podiumOf, type PodiumStep } from '../lib'
 import type { PublicTeam, PublishedRanking } from '../types'
 
 /**
- * The podium (E2-04, ANI-82 in docs/design-review/POLISH-ROADMAP.md): the official top three
+ * The podium (E2-04, ANI-82 in docs/design-review/polish-review.md): the official top three
  * of a category, revealed third, second, first, the way an award ceremony reads them out.
  * Second stands left, first in the middle in Scoreboard Yellow, third right.
  */

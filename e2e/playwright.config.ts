@@ -32,7 +32,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    // Judges use tablets (ROADMAP M5 usability criteria: 768 × 1024).
+    // Judges use tablets (docs/archive/requirements-m0-m11.md, M5 usability criteria: 768 × 1024).
     {
       name: 'tablet',
       use: { ...devices['Desktop Chrome'], viewport: { width: 768, height: 1024 }, hasTouch: true },

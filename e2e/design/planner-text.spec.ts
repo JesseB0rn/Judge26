@@ -11,7 +11,7 @@ import {
 } from '../support/backend'
 import { login } from '../support/pages'
 
-// D1-T02 (docs/design-review/ROADMAP.md, ANI-02): no planner text is smaller than 11 px, the HIG
+// D1-T02 (docs/design-review/design-review.md, ANI-02): no planner text is smaller than 11 px, the HIG
 // minimum (accessibility.md › Vision), even in short or narrow cells. Cells that cannot show all
 // their text clamp it to whole lines and keep it in their title.
 

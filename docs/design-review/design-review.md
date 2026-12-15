@@ -1,4 +1,8 @@
-# Design & UX improvement roadmap
+# Design & UX review (D1 – D6)
+
+> **Archived.** All milestones here are done. Status, open gates and follow-ups are tracked in the
+> central [ROADMAP.md](../../ROADMAP.md); this file keeps the findings (ANI-01 – ANI-61), their
+> evidence and the D-series acceptance criteria that tests and code comments cite.
 
 **Document type:** Improvement roadmap from a design review\
 **Reviewed:** `main` at `70f9aa3` (after M11), 2026-12-01\
@@ -8,10 +12,10 @@ event manager and administrator
 
 This roadmap lists the **areas in need of improvement (ANI)** found in the review, with
 screenshots, measurements and the guideline each one breaks. They are grouped into six
-milestones, **D1 – D6**, in the same format as [`ROADMAP.md`](../../ROADMAP.md): every task
+milestones, **D1 – D6**, in the same format as the [requirements archive](../archive/requirements-m0-m11.md): every task
 has an ID, acceptance criteria and a test.
 
-**Continued in** [`POLISH-ROADMAP.md`](POLISH-ROADMAP.md): crafted interactions and an
+**Continued in** [`polish-review.md`](polish-review.md): crafted interactions and an
 "expensive" feel (ANI-70 onward, milestones E1 – E4).
 
 ## 1. How the review was done

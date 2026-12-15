@@ -11,7 +11,7 @@ import {
 } from '../support/backend'
 import { login } from '../support/pages'
 
-// D3 (docs/design-review/ROADMAP.md, ANI-20 – ANI-24): the competition-floor screens on a phone.
+// D3 (docs/design-review/design-review.md, ANI-20 – ANI-24): the competition-floor screens on a phone.
 // D3-T02 (a release unlocks an open sheet) is M10-T15 in judging/checks-m10.spec.ts.
 
 const RULESET = {

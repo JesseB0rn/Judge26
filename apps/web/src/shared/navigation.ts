@@ -11,7 +11,7 @@ import { devMailboxEnabled } from '@/modules/communication/devMailbox'
 import { t } from '@/i18n'
 
 /**
- * The app's top-level places (D2, docs/design-review/ROADMAP.md): the work queues of the
+ * The app's top-level places (D2, docs/design-review/design-review.md): the work queues of the
  * signed-in role, then browsing, then administration. The header navigation and the phone tab
  * bar show the same places with the same current one, so they cannot disagree.
  */

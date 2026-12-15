@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-// E1-T02 (docs/design-review/POLISH-ROADMAP.md, ANI-71): one motion system, and Reduce Motion
+// E1-T02 (docs/design-review/polish-review.md, ANI-71): one motion system, and Reduce Motion
 // turns its movement off.
 
 // Vitest runs from the package root (apps/web), see vitest.config.ts `root`.
