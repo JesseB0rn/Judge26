@@ -1,0 +1,140 @@
+# M13 – Future Innovators judging
+
+Source: WRO 2026 Future Innovators General Rules (§3.5, §5 – §9, Part 2). Roadmap: `ROADMAP.md` §5.
+
+## The judging in brief
+
+Teams of 2 – 3 students present a project at their booth. Judging groups of 2 – 3 judges visit
+the booths in 10-minute sessions (5 minutes presentation, 5 minutes questions, rule 7.2). Each
+group grades every criterion of the age group's sheet from 0 to 10; a grade g on a criterion
+worth P points gives g ÷ 10 × P points. Every sheet totals 200 points. Each team is visited by
+several groups (8.3); its score is the average of its visits (8.4.1). In the deliberation the
+head judges discuss the ranking and may give correction points so teams end up where the judges
+decided (8.5.3). A team that broke the rules may lose up to 50 % of its score (3.5.1). The ranking
+is published after the event (8.6).
+
+## Model: the run model with other words
+
+A judged category (`categories.format = "judged"`) reuses the records of runs:
+
+| Future Innovators | Stored as                                                        |
+| ----------------- | ---------------------------------------------------------------- |
+| judging group     | a table; its judges are the table's judges                       |
+| visit             | a game of the team, `attempt` = the team's visit number (1, 2 …) |
+| session           | the game's `sequence` (time slot)                                |
+| scoring sheet     | the round's game rule and ruleset of grade criteria              |
+| deliberation      | a round without visits that holds the corrections                |
+
+The run scheduler (M4) and the board's team moves leave judged categories alone: their visits
+are generated (code `judged` on a board move).
+
+## Grade criterion (M13-01)
+
+`{ "type": "grade", "scale": 10, "points": 30 }`: grades are whole numbers from 0 to `scale`
+(default 10, allowed 1 – 100); points = grade ÷ scale × points, rounded to the ruleset's
+precision. A grade outside the scale or with decimals is the issue `invalid_grade`. Conditions
+compare grades like numbers. The builder palette has "Grade 0–10"; the sheet shows one button per
+grade and "of 10 → max. 30 points".
+
+## Average (M13-02)
+
+The ranking engine's `AVG` operator (rounds' attempts and calculations) is the mean of the
+included results, rounded to the precision. With `policies.missing` and `absent` set to `exclude`,
+a visit that did not take place is left out, not counted as zero (M13-T05). Visits still to come
+are not in the ranking's inputs; the deliberation marks such teams provisional.
+
+## Rubrics and template (M13-03)
+
+`packages/scoring-engine/src/rubrics.ts` holds `FI_2026_ELEMENTARY`, `FI_2026_JUNIOR` and
+`FI_2026_SENIOR` (three sections each: Project & Innovation, Robotic Solution, Presentation & Team
+Spirit). [`templates/wro-2026-future-innovators.json`](../../templates/wro-2026-future-innovators.json)
+is generated from them: categories FIE (8 – 12), FIJ (11 – 15) and FIS (14 – 19), each with the
+game rule "Scoring sheet", rounds `V` (Judging) and `D` (Deliberation), and four judging groups.
+Its ranking configuration:
+
+```json
+{
+  "rounds": [
+    { "key": "V", "label": "Visits", "attempts": { "op": "AVG" } },
+    { "key": "D", "label": "Corrections", "attempts": { "op": "ADD" } }
+  ],
+  "calculations": [
+    {
+      "id": "total",
+      "label": "Total",
+      "op": "ADD",
+      "operands": [{ "round": "V" }, { "round": "D" }]
+    }
+  ],
+  "policies": { "missing": "exclude", "absent": "exclude", "disqualified": "zero" },
+  "ranking": { "keys": [{ "source": { "calc": "total" } }, { "source": { "round": "V" } }] }
+}
+```
+
+## Visits (M13-07, M13-08)
+
+`POST /api/rounds/{id}/pairing` on a round of a judged category generates visits:
+`{ visits_per_team? (default 2, 1 – 20), seed?, dry_run? }`. The match engine's `planVisits`:
+
+1. assigns each team `visits_per_team` different groups, the most constrained teams first, each
+   to the least busy groups it may see; a group may not see a team whose organization or country
+   one of its judges shares (compared trimmed, case-insensitive; rule 7.9);
+2. fills sessions: in every session each group takes one free waiting team, the team with the
+   most visits left first. No team or group is in two visits of a session.
+
+Groups usually visit back to back; sessions in which a group waits are returned as `gaps`. Too
+few allowed groups for a team is the error `not_enough_groups`. The round's `pairing` stores
+`{ kind: "visits", seed, visits_per_team, slots, gaps … }`; regenerating replaces the visits until
+one is scored. Judges keep their `organization` and `country` on their user record ("My details"
+in the account menu). A visit whose group has a conflicting judge (for example after a judge
+changed their country) is flagged in the visits and deliberation tabs.
+
+## Sheets (M13-04 – M13-06)
+
+A visit's sheet says "Session n · Visit n", has no program name and no stopwatch but the
+presentation timer (5 + 5 minutes, skip to the questions, nothing recorded), and a comment for
+the deliberation (`score_sheets.comment`, at most 2000 characters, staff only; drafts keep it).
+Teams do not sign judged sheets: they do not see their grades.
+
+## Deliberation (M13-11, M13-12, M13-14)
+
+`GET /api/categories/{id}/deliberation` (head judges, event managers, admins) returns every
+team with its visits (group, session, status, points, grades, comment, judge, conflicts), the
+planned and scored visits, the average, corrections and the live ranking, and the rubrics used.
+
+Corrections are records of `corrections` (`category`, `round`, `team`, `points`, `reason`,
+`created_by`), written by head judges, event managers and admins and kept in the audit log. Each
+correction is one attempt of its round in the ranking. The reason is required; all corrections of
+a team together may reduce its visit average by at most 50 % (`reduction_limit`).
+
+Certificates (7.11): of the ranked teams the best 25 % get gold, the next 25 % silver, the rest
+bronze; shown on the deliberation tab.
+
+## Documents (M13-10)
+
+`team_documents.kind`: `report` (PDF, at most 15 MB), `video` (.mp4, .mov, .webm, .avi, at most
+100 MB) or `other` (20 MB as before). `categories.documents_due` is when they are due; later
+uploads are marked late. Managers upload them (teams have no accounts); the event's judges read
+them before the event (7.8).
+
+## Publication (M13-13)
+
+A judged category never shows a live public ranking, whatever `public_live` says; public pages
+say that the category is being judged until the official ranking is published. Sheets and
+comments are never public.
+
+## API
+
+| Method | Path                                | Who                    |
+| ------ | ----------------------------------- | ---------------------- |
+| POST   | `/api/rounds/{id}/pairing`          | event managers, admins |
+| GET    | `/api/categories/{id}/deliberation` | head judges, managers  |
+| CRUD   | `/api/collections/corrections`      | head judges, managers  |
+
+## Not yet built
+
+- M13-08 partly: conflicts are flagged in the visits and deliberation tabs, not on the board or
+  in the schedule planner.
+- M13-09 booth check, M13-15 mixed age groups, M13-16 special awards (P2/P3).
+- M13-14 partly: certificates are not yet in exports or printouts, and the thresholds are fixed.
+- Head judges cannot publish the official ranking themselves; event managers do (M6-10).

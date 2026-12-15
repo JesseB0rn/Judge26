@@ -40,7 +40,7 @@ Detail lives elsewhere and is linked, not repeated:
 | RoboMission       | Runs: one team per game, score sheet, time, rounds aggregated | **Supported**                |
 | Future Engineers  | Runs, judged the same way as RoboMission                      | **Supported** (see FE below) |
 | RoboSports        | Head to head: two teams per game, three matches, standings    | **M12, P0 and P1 done**      |
-| Future Innovators | Judging rounds: judging groups visit booths, rubric, average  | **M13, planned**             |
+| Future Innovators | Judging rounds: judging groups visit booths, rubric, average  | **M13, P0 and P1 done**      |
 
 **Future Engineers** needs no new mode: its rounds, score sheets, times and rankings are
 expressed with the existing rulesets (M2) and ranking configurations (M3), and it is judged at
@@ -204,7 +204,7 @@ grades every criterion 0 – 10 on the age group's sheet (maximum 200 points), a
 the average of its visits, and the head judges' deliberation can add correction points.
 Source: WRO 2026 Future Innovators General Rules (§5 – §9, Part 2).
 
-**Design, to be specified in `docs/specifications/M13-future-innovators.md` before building.**
+**Design: [`docs/specifications/M13-future-innovators.md`](docs/specifications/M13-future-innovators.md).**
 The `judged` format reuses the run model with different words: a **judging group** is a table
 whose judges move, a **visit** is a game (one team, one group, an attempt per visit), a
 **session** is a time slot. Rubric sheets are rulesets; the average is a ranking aggregation;
@@ -234,6 +234,16 @@ average operator, a grade criterion, the visit scheduler and the format's words 
 
 Order: M13-01 – M13-03 (engines and templates; a manual event can already run on them) →
 M13-07, M13-11 → the rest.
+
+### Status (2026-12-15)
+
+| Done                             | Partly done                                                                                                                                                       | Open                             |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| M13-01 – M13-07, M13-10 – M13-13 | M13-08 (conflicts flagged in the visits and deliberation tabs, not on the board or planner), M13-14 (certificates on the deliberation tab only, fixed thresholds) | M13-09, M13-15 (P2), M13-16 (P3) |
+
+Tests: M13-T01 – M13-T10 pass (engine tests, `apps/backend/tests/m13-future-innovators.test.ts`
+with the template from visits to ranking = average + corrections, and the web tests in
+`apps/web/src/modules/judged/__tests__`).
 
 ### Tests
 
