@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { t } from '@/i18n'
 import { reactive, ref, watch } from 'vue'
+import { PlusIcon, XIcon } from '@lucide/vue'
+import { awardsToSave } from '@/modules/judged/lib'
 import { fromDateTimeLocal, toDateTimeLocal } from '@/shared/format'
 import { Button } from '@/components/ui/button'
 import {
@@ -41,10 +43,17 @@ const empty = (): CategoryInput => ({
 const FORMATS = ['runs', 'head_to_head', 'judged'] as const
 const form = reactive<CategoryInput>(empty())
 const dueLocal = ref('')
+/** M13-16: the special awards being edited; new rows have no key yet. */
+const awardRows = ref<{ key: string; name: string }[]>([])
 
 const { run, pending, error, fieldErrors, reset } = useSubmit(async () => {
   // M13-10: the due date of the report and video, entered in local time.
-  const data = { ...form, documents_due: dueLocal.value ? fromDateTimeLocal(dueLocal.value) : '' }
+  const data = {
+    ...form,
+    documents_due: dueLocal.value ? fromDateTimeLocal(dueLocal.value) : '',
+    // M13-16: only judged categories have special awards.
+    awards: form.format === 'judged' ? awardsToSave(awardRows.value) : [],
+  }
   const saved = props.category
     ? await updateCategory(props.category.id, data)
     : await createCategory(props.eventId, data)
@@ -74,6 +83,7 @@ watch(open, (isOpen) => {
       : empty(),
   )
   dueLocal.value = toDateTimeLocal(form.documents_due)
+  awardRows.value = (c?.awards ?? []).map((a) => ({ ...a }))
 })
 </script>
 
@@ -129,6 +139,43 @@ watch(open, (isOpen) => {
             :description="t('judged.documents.dueHint')"
           >
             <Input :id="id" v-model="dueLocal" type="datetime-local" data-testid="documents-due" />
+          </FormField>
+          <FormField
+            v-if="form.format === 'judged'"
+            :label="t('judged.awards.list')"
+            name="awards"
+            :errors="fieldErrors"
+            :description="t('judged.awards.hint')"
+          >
+            <ul class="flex flex-col gap-2" data-testid="award-rows">
+              <li v-for="(row, i) in awardRows" :key="i" class="flex items-center gap-2">
+                <Input
+                  v-model="row.name"
+                  maxlength="100"
+                  :placeholder="t('judged.awards.namePlaceholder')"
+                  :aria-label="t('judged.awards.namePlaceholder')"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  :aria-label="t('judged.awards.remove', { name: row.name })"
+                  @click="awardRows.splice(i, 1)"
+                >
+                  <XIcon />
+                </Button>
+              </li>
+            </ul>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              class="self-start"
+              data-testid="add-award"
+              @click="awardRows.push({ key: '', name: '' })"
+            >
+              <PlusIcon /> {{ t('judged.awards.add') }}
+            </Button>
           </FormField>
           <FormField
             v-slot="{ id }"

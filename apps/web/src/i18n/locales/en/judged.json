@@ -119,5 +119,25 @@
       "furniture": "A table, if used, stands inside the booth; at most 3 chairs (5.7.1).",
       "safety": "No fire or mist; at most 1 litre of clear water (5.8)."
     }
+  },
+  "awards": {
+    "title": "Special awards",
+    "hint": "Decided by the judges, independently of the ranking (9.2). The judging groups nominate teams on their sheets.",
+    "nominate": "Nominate for a special award",
+    "nominateHint": "Head judges decide the awards in the deliberation.",
+    "nominations": "Nominations",
+    "noNominations": "No nominations yet.",
+    "count": "no visit | 1 visit | {n} visits",
+    "choose": "Choose as winner",
+    "clear": "Undo",
+    "open": "Not decided yet.",
+    "decidedBy": "decided by {name}",
+    "otherTeam": "Another team",
+    "award": "Award",
+    "winner": "Winner",
+    "list": "Special awards",
+    "add": "Add award",
+    "namePlaceholder": "Award name",
+    "remove": "Remove {name}"
   }
 }

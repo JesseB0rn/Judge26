@@ -74,3 +74,21 @@ export function gradesTable(data: DeliberationPayload): ExportTable {
     ),
   }
 }
+
+/** M13-16: each special award with its winner and the nominated teams. */
+export function awardsTable(data: DeliberationPayload): ExportTable {
+  const name = new Map(data.teams.map((x) => [x.id, x.name]))
+  return {
+    name: t('judged.awards.title'),
+    columns: [
+      { header: t('judged.awards.award') },
+      { header: t('judged.awards.winner') },
+      { header: t('judged.awards.nominations') },
+    ],
+    rows: (data.awards ?? []).map((a) => [
+      a.name,
+      a.winner ? (name.get(a.winner.team) ?? '') : '',
+      a.nominations.map((n) => `${name.get(n.team) ?? '?'} (${n.count})`).join(', '),
+    ]),
+  }
+}

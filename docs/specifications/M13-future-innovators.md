@@ -136,6 +136,26 @@ own age group's sheet, with one ranking (the sheets are built to be comparable: 
 - The category's age limits stay the manager's choice: a mixed category needs limits wide enough
   for all its teams.
 
+## Special awards (M13-16)
+
+Rule 9.2: awards the judges decide independently of the ranking.
+
+- `categories.awards` lists a judged category's awards (`[{ key, name }]`, at most 20, keys of
+  lowercase letters, digits and underscores, each once: `invalid_awards`; only judged categories:
+  `not_judged`). Managers edit the names in the category form; new awards get a key from the
+  name, existing keys stay. The template gives Elementary the Team Spirit Award, Junior the
+  Technical Solution Award, Senior the Start-Up Idea Award and every age group the Team Award.
+  Event templates carry the list.
+- On the sheet, the visiting group nominates the team for any of them
+  (`score_sheets.nominations`, award keys; `invalid_award` otherwise). Drafts keep them; like the
+  comment they are for staff only.
+- The deliberation lists each award with the nominated teams (by number of nominating visits)
+  and the winner. Head judges, event managers and admins choose the winner among the nominated
+  teams or any team of the category (the Team Award comes from the teams' vote, so it has no
+  nominations): `award_decisions` (`category`, `award`, `team`, `decided_by`), one per award,
+  kept in the audit log. Undo deletes the decision. The awards are a third sheet of the
+  deliberation export.
+
 ## Documents (M13-10)
 
 `team_documents.kind`: `report` (PDF, at most 15 MB), `video` (.mp4, .mov, .webm, .avi, at most
@@ -156,9 +176,9 @@ comments are never public.
 | POST   | `/api/rounds/{id}/pairing`          | event managers, admins |
 | GET    | `/api/categories/{id}/deliberation` | head judges, managers  |
 | CRUD   | `/api/collections/corrections`      | head judges, managers  |
+| CRUD   | `/api/collections/award_decisions`  | head judges, managers  |
 
 ## Not yet built
 
-- M13-16 special awards (P3).
 - M13-14 partly: certificates are not printed, and the thresholds are fixed.
 - Head judges cannot publish the official ranking themselves; event managers do (M6-10).

@@ -10,7 +10,7 @@
 //                 allow_team_refusal?, print_template? },
 //     days:       [{ offset, label, starts_at, ends_at }]           offset = days after the first day
 //     categories: [{ code, name, description, min_age, max_age, min_team_size, max_team_size,
-//                    max_teams, judges_per_table, settings, ranking, format?, head_to_head?,
+//                    max_teams, judges_per_table, settings, ranking, format?, head_to_head?, awards?,
 //                    game_rules: [{ key, name, description, position, ruleset: { definition, notes } | null }],
 //                    rounds:     [{ key, name, position, game_rule, testing_minutes, scoring_minutes,
 //                                   check_mode, phases: [{ phase, day, starts_at, duration_minutes }] }] }],
@@ -188,6 +188,8 @@ function exportEvent(app, eventId, meta) {
         // M12: how the category plays (runs, head to head, judged) and its head-to-head rules.
         format: c.getString('format') || 'runs',
         head_to_head: json(c, 'head_to_head'),
+        // M13-16: the special awards of a judged category.
+        awards: json(c, 'awards'),
         game_rules: gameRules,
         rounds: rounds.map((r) => ({
           key: r.getString('key'),
@@ -388,6 +390,7 @@ function validate(data) {
       ranking: c.ranking === undefined ? null : c.ranking,
       format: c.format === undefined || c.format === '' ? 'runs' : c.format,
       head_to_head: c.head_to_head === undefined ? null : c.head_to_head,
+      awards: c.awards === undefined ? null : c.awards,
       game_rules: [],
       rounds: [],
     }
@@ -399,6 +402,9 @@ function validate(data) {
     }
     if (['runs', 'head_to_head', 'judged'].indexOf(category.format) === -1) {
       throw invalid(`${path}.format`, 'must be runs, head_to_head or judged')
+    }
+    if (category.awards !== null && !Array.isArray(category.awards)) {
+      throw invalid(`${path}.awards`, 'must be a list')
     }
     if (category.head_to_head !== null && !isObject(category.head_to_head)) {
       throw invalid(`${path}.head_to_head`, 'must be an object')
@@ -635,6 +641,7 @@ function createEvent(tx, template, input, auth) {
       'ranking',
       'format',
       'head_to_head',
+      'awards',
     ]) {
       category.set(field, c[field])
     }

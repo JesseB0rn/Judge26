@@ -158,6 +158,7 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
         time_ms: sheet.time_ms,
         points: p.ruleset || p.head_to_head ? null : sheet.points,
         ...(sheet.comment ? { comment: sheet.comment } : {}),
+        ...(sheet.nominations?.length ? { nominations: sheet.nominations } : {}),
       } satisfies SheetInput
     }
     if (p.game.status !== 'scheduled') {
@@ -361,6 +362,15 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
     if (!correcting.value) persist()
   }
 
+  /** M13-16: nominates the team for a special award, or takes the nomination back. */
+  function toggleNomination(key: string) {
+    if (!editable.value) return
+    const current = input.value.nominations ?? []
+    const nominations = current.includes(key) ? current.filter((k) => k !== key) : [...current, key]
+    input.value = { ...input.value, nominations }
+    if (!correcting.value) persist()
+  }
+
   function setPoints(points: number | null) {
     if (!editable.value) return
     input.value = { ...input.value, points }
@@ -506,6 +516,7 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
     setTime,
     setPoints,
     setComment,
+    toggleNomination,
     startWatch,
     pauseWatch,
     stopWatch,

@@ -26,6 +26,7 @@ const AUDITED = [
   'mail_templates',
   'event_templates',
   'corrections',
+  'award_decisions',
 ]
 
 /** Never stored. */
@@ -68,6 +69,7 @@ function eventOf(app, collection, record) {
     case 'game_rules':
     case 'ranking_snapshots':
     case 'corrections':
+    case 'award_decisions':
       return categoryEvent(app, record.getString('category'))
     case 'round_phases': {
       const round = findById(app, 'rounds', record.getString('round'))
@@ -85,7 +87,7 @@ function eventOf(app, collection, record) {
 
 /** A short, human name for a record. */
 function nameOf(record) {
-  for (const field of ['name', 'title', 'key', 'label', 'date', 'reason']) {
+  for (const field of ['name', 'title', 'key', 'label', 'date', 'reason', 'award']) {
     const value = record.getString(field)
     if (value) return value
   }

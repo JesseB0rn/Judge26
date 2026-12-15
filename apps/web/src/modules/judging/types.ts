@@ -114,10 +114,18 @@ export interface Assignment extends CheckFields {
   } | null
 }
 
+/** M13-16: a special award of a judged category (Future Innovators 9.2). */
+export interface Award {
+  key: string
+  name: string
+}
+
 export interface ScoreSheet {
   id: string
   /** M13-06: the judges' note for the deliberation (staff only). */
   comment?: string
+  /** M13-16: the special awards the group nominates the team for. */
+  nominations?: string[]
   status: SheetStatus
   outcome: Outcome
   ruleset: string
@@ -187,7 +195,14 @@ export interface SheetPayload extends CheckFields {
   /** M12: team b of a head-to-head game; `team` is team a. */
   opponent?: (NamedRef & { organization: string; country: string }) | null
   round: RoundRef & { testing_minutes: number; scoring_minutes: number }
-  category: { id: string; name: string; code: string; format?: CategoryFormat }
+  category: {
+    id: string
+    name: string
+    code: string
+    format?: CategoryFormat
+    /** M13-16: the special awards judges can nominate the team for. */
+    awards?: Award[]
+  }
   /** M12-09: the head-to-head configuration and the decisive cases, instead of a ruleset. */
   head_to_head?: {
     config: HeadToHeadConfig
@@ -235,6 +250,8 @@ export interface SheetInput {
   points: number | null
   /** M13-06: the judges' note for the deliberation; left out, the stored one stays. */
   comment?: string
+  /** M13-16: award keys the group nominates the team for; left out, the stored ones stay. */
+  nominations?: string[]
 }
 
 /** The team's sign-off of the verdict, sent with a submission (M10-06). */

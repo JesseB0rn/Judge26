@@ -194,6 +194,8 @@ function serializeSheet(app, sheet) {
     opponent_refusal_reason: sheet.getString('opponent_refusal_reason'),
     // M13-06: the judges' note for the deliberation (staff only).
     comment: sheet.getString('comment'),
+    // M13-16: the special awards the group nominates the team for.
+    nominations: parseJson(sheet.getString('nominations'), null) || [],
     updated: sheet.getString('updated'),
   }
 }
@@ -281,6 +283,8 @@ function serializeContext(ctx) {
       name: category.getString('name'),
       code: category.getString('code'),
       format: h2h().formatOf(category),
+      // M13-16: the special awards judges can nominate the team for.
+      awards: ctx.judged ? require(`${__hooks}/lib/judged.js`).awardsOf(category) : [],
     },
     event: {
       id: event.id,
@@ -338,7 +342,7 @@ function sheetPayload(app, auth, gameId) {
 }
 
 /** Reads and normalizes the scored fields of a request body. */
-function readInput(body) {
+function readInput(body, ctx) {
   const outcome = body.outcome === undefined ? 'completed' : body.outcome
   if (!OUTCOMES.includes(outcome)) {
     badRequest('outcome', 'invalid_outcome', 'Choose completed, disqualified or absent.')
@@ -385,6 +389,7 @@ function readInput(body) {
   if (comment !== null && comment.length > 2000) {
     badRequest('comment', 'too_long', 'The comment can have at most 2000 characters.')
   }
+  const nominations = readNominations(body.nominations, ctx)
   const savedAt = Number(body.client_saved_at || 0)
   const mulligans =
     body.mulligans === undefined || body.mulligans === null ? null : Number(body.mulligans)
@@ -403,7 +408,35 @@ function readInput(body) {
     client_saved_at: Number.isFinite(savedAt) && savedAt > 0 ? Math.round(savedAt) : 0,
     // M13-06: null keeps the stored comment.
     comment,
+    // M13-16: null keeps the stored nominations.
+    nominations,
   }
+}
+
+/**
+ * M13-16: the special awards the visiting group nominates the team for: keys of the category's
+ * awards, each once. Undefined or null keeps the stored nominations.
+ */
+function readNominations(raw, ctx) {
+  if (raw === undefined || raw === null) return null
+  if (!Array.isArray(raw) || raw.some((k) => typeof k !== 'string')) {
+    badRequest('nominations', 'invalid_type', 'Nominations are a list of award keys.')
+  }
+  if (!ctx || !ctx.judged) {
+    if (!raw.length) return null
+    badRequest('nominations', 'not_judged', 'Only judged categories have special awards.')
+  }
+  const keys = require(`${__hooks}/lib/judged.js`)
+    .awardsOf(ctx.category)
+    .map((a) => a.key)
+  const unique = []
+  raw.forEach((k) => {
+    if (!keys.includes(k)) {
+      badRequest('nominations', 'invalid_award', 'Nominate for an award of this category.')
+    }
+    if (!unique.includes(k)) unique.push(k)
+  })
+  return unique
 }
 
 /**
@@ -474,6 +507,7 @@ function applyInput(sheet, ruleset, input, scored, auth) {
   sheet.set('points', scored.points)
   if (input.client_saved_at) sheet.set('client_saved_at', input.client_saved_at)
   if (input.comment !== null) sheet.set('comment', input.comment)
+  if (input.nominations !== null) sheet.set('nominations', input.nominations)
   if (auth && !auth.isSuperuser()) sheet.set('judge', auth.id)
 }
 
@@ -509,7 +543,7 @@ function saveDraft(app, auth, gameId, body) {
     throw new BadRequestError('Archived events are read-only.', {
       _error: new ValidationError('event_archived', 'Archived events are read-only.'),
     })
-  const input = readInput(body)
+  const input = readInput(body, ctx)
   let sheet = sheetFor(app, gameId)
   if (sheet && !EDITABLE.includes(sheet.getString('status'))) {
     // An outdated offline draft never overwrites a submitted or finalized score (M5-T15).
@@ -607,7 +641,7 @@ function submit(app, auth, gameId, body) {
     throw new BadRequestError('Archived events are read-only.', {
       _error: new ValidationError('event_archived', 'Archived events are read-only.'),
     })
-  const input = readInput(body)
+  const input = readInput(body, ctx)
   let result = null
   app.runInTransaction((tx) => {
     let sheet = sheetFor(tx, gameId)
@@ -740,7 +774,7 @@ function correct(app, auth, gameId, body) {
     })
   }
   const reason = requireReason(body)
-  const input = readInput(body)
+  const input = readInput(body, ctx)
   let result = null
   app.runInTransaction((tx) => {
     const sheet = sheetFor(tx, gameId)

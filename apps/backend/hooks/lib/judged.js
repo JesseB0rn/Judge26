@@ -349,6 +349,7 @@ function deliberation(app, auth, categoryId) {
             ruleset: rulesetId,
             values: h2h().parseJson(sheet.getString('values'), {}),
             comment: sheet.getString('comment'),
+            nominations: h2h().parseJson(sheet.getString('nominations'), null) || [],
             judge: userName(sheet.getString('judge')),
           }
         : null,
@@ -376,6 +377,38 @@ function deliberation(app, auth, categoryId) {
     row.average = done.length ? done.reduce((s, v) => s + v.points, 0) / done.length : null
     // M13-T05: visits still to come make the team's average provisional.
     row.provisional = row.visits.some((v) => v.status === 'scheduled')
+  })
+
+  // M13-16: the special awards, with the groups' nominations and the decided winner.
+  const decisions = {}
+  app
+    .findRecordsByFilter('award_decisions', 'category = {:c}', '', 0, 0, { c: category.id })
+    .forEach((d) => (decisions[d.getString('award')] = d))
+  const awards = awardsOf(category).map((a) => {
+    const nominated = {}
+    rows.forEach((row) =>
+      row.visits.forEach((v) => {
+        if (v.sheet && v.sheet.nominations.includes(a.key)) {
+          nominated[row.id] = (nominated[row.id] || 0) + 1
+        }
+      }),
+    )
+    const d = decisions[a.key]
+    return {
+      key: a.key,
+      name: a.name,
+      nominations: Object.keys(nominated)
+        .map((team) => ({ team, count: nominated[team] }))
+        .sort((x, y) => y.count - x.count),
+      winner: d
+        ? {
+            id: d.id,
+            team: d.getString('team'),
+            decided_by: userName(d.getString('decided_by')),
+            updated: d.getString('updated'),
+          }
+        : null,
+    }
   })
 
   let ranking = null
@@ -411,11 +444,61 @@ function deliberation(app, auth, categoryId) {
     })),
     rulesets,
     teams: rows,
+    awards,
     ranking,
   }
 }
 
+const AWARD_KEY = /^[a-z0-9_]{1,50}$/
+
+/** M13-16: a category's special awards, [{ key, name }]; malformed entries are left out. */
+function awardsOf(category) {
+  const raw = h2h().parseJson(category.getString('awards'), null)
+  if (!Array.isArray(raw)) return []
+  return raw.filter(
+    (a) => a && typeof a.key === 'string' && AWARD_KEY.test(a.key) && typeof a.name === 'string',
+  )
+}
+
+/** M13-16: the category's award list must be well formed: unique keys, names of 1–100 chars. */
+function validateAwards(category) {
+  const raw = h2h().parseJson(category.getString('awards'), null)
+  if (raw === null) return
+  const bad = (message) => fieldError('awards', 'invalid_awards', message)
+  if (!Array.isArray(raw) || raw.length > 20) bad('Give at most 20 awards.')
+  const keys = []
+  raw.forEach((a) => {
+    if (!a || typeof a.key !== 'string' || !AWARD_KEY.test(a.key)) {
+      bad('Each award needs a key of lowercase letters, digits and underscores.')
+    }
+    if (typeof a.name !== 'string' || !a.name.trim() || a.name.length > 100) {
+      bad('Each award needs a name of at most 100 characters.')
+    }
+    if (keys.includes(a.key)) bad('Each award can only be listed once.')
+    keys.push(a.key)
+  })
+  if (raw.length && !isJudged(category)) {
+    fieldError('awards', 'not_judged', 'Only judged categories have special awards.')
+  }
+}
+
+/** M13-16: a winner is a team of the category, for one of its awards. */
+function validateAwardDecision(app, record) {
+  const category = findById(app, 'categories', record.getString('category'))
+  if (!category) return
+  if (!awardsOf(category).some((a) => a.key === record.getString('award'))) {
+    fieldError('award', 'invalid_award', 'Choose an award of this category.')
+  }
+  const team = findById(app, 'teams', record.getString('team'))
+  if (!team || team.getString('category') !== category.id) {
+    fieldError('team', 'invalid_team', 'Choose a team of this category.')
+  }
+}
+
 module.exports = {
+  awardsOf,
+  validateAwards,
+  validateAwardDecision,
   isJudged,
   visitRound,
   conflictingJudges,

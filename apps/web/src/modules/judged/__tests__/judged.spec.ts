@@ -9,7 +9,8 @@ import * as api from '../api'
 import type { DeliberationPayload } from '../api'
 import DeliberationPanel from '../components/DeliberationPanel.vue'
 import PresentationTimer from '../components/PresentationTimer.vue'
-import { certificate, criteria } from '../lib'
+import { awardKey, awardsToSave, certificate, criteria } from '../lib'
+import AwardsPanel from '../components/AwardsPanel.vue'
 
 vi.mock('@/modules/judging/api')
 vi.mock('../api')
@@ -305,6 +306,39 @@ describe('judged visit sheet (M13-04 – M13-06)', () => {
     expect(wrapper.findAll('[data-testid=grade]')).toHaveLength(11)
   })
 
+  it('M13-16: nominates the team for the category’s special awards', async () => {
+    judgingMocked.getSheet.mockResolvedValue(
+      makePayload({
+        category: {
+          id: 'cat1',
+          name: 'FI Elementary',
+          code: 'FIE',
+          format: 'judged',
+          awards: [
+            { key: 'team_spirit', name: 'Team Spirit Award' },
+            { key: 'team_award', name: 'Team Award' },
+          ],
+        },
+        ruleset: { id: 'rs1', version: 1, definition: FI_2026_RUBRICS.elementary },
+        sheet: makeSheet({ ruleset: 'rs1', values: {} }),
+      }),
+    )
+    const { wrapper } = await mountView(ScoreGameView, { props: { id: 'game1' }, session: judge })
+    await flushPromises()
+    const spirit = wrapper.get('[data-award=team_spirit]')
+    expect(spirit.attributes('aria-pressed')).toBe('false')
+    await spirit.trigger('click')
+    expect(spirit.attributes('aria-pressed')).toBe('true')
+    await vi.waitFor(() =>
+      expect(judgingMocked.saveDraft).toHaveBeenCalledWith(
+        'game1',
+        expect.objectContaining({ nominations: ['team_spirit'] }),
+        expect.anything(),
+        expect.anything(),
+      ),
+    )
+  })
+
   it('saves the comment and submits without the team signing', async () => {
     const wrapper = await open(allGrades(5))
     expect(wrapper.get('[data-testid=live-total]').text()).toBe('100')
@@ -353,5 +387,89 @@ describe('deliberation exports (M13-14)', () => {
     expect(grades.rows[2]).toEqual(
       expect.arrayContaining(['Ants', 'Group 2', 1, 8, 7, 150, 'Great booth']),
     )
+  })
+})
+
+describe('special awards (M13-16)', () => {
+  const withAwards = (): DeliberationPayload => ({
+    ...deliberation(),
+    awards: [
+      {
+        key: 'team_spirit',
+        name: 'Team Spirit Award',
+        nominations: [
+          { team: 'a', count: 2 },
+          { team: 'b', count: 1 },
+        ],
+        winner: { id: 'd1', team: 'a', decided_by: 'Head', updated: '' },
+      },
+      { key: 'team_award', name: 'Team Award', nominations: [], winner: null },
+    ],
+  })
+  beforeEach(() => vi.resetAllMocks())
+
+  it('makes stable unique keys for new awards', () => {
+    expect(awardKey('Team Spirit Award', [])).toBe('team_spirit_award')
+    expect(awardKey('Prix spécial', [])).toBe('prix_special')
+    expect(awardKey('Team', ['team'])).toBe('team_2')
+    expect(awardKey('!!!', [])).toBe('award')
+    expect(
+      awardsToSave([
+        { key: 'team', name: ' Team Award ' },
+        { key: '', name: 'Team' },
+        { key: '', name: '   ' },
+      ]),
+    ).toEqual([
+      { key: 'team', name: 'Team Award' },
+      { key: 'team_2', name: 'Team' },
+    ])
+  })
+
+  it('shows nominations and winners; head judges choose or change the winner', async () => {
+    vi.mocked(api.decideAward).mockResolvedValue({})
+    const wrapper = mount(AwardsPanel, { props: { data: withAwards(), editable: true } })
+    const spirit = wrapper.get('[data-award=team_spirit]')
+    expect(spirit.get('[data-testid=award-winner]').text()).toContain('Ants')
+    const rows = spirit.findAll('[data-testid=nomination]')
+    expect(rows.map((r) => r.text())).toEqual([
+      expect.stringContaining('2 visits'),
+      expect.stringContaining('1 visit'),
+    ])
+    // The current winner has no "choose" button; Bees has.
+    expect(rows[0]!.find('button').exists()).toBe(false)
+    await rows[1]!.get('button').trigger('click')
+    await flushPromises()
+    expect(api.decideAward).toHaveBeenCalledWith(
+      'cat1',
+      expect.objectContaining({ key: 'team_spirit' }),
+      'b',
+    )
+    expect(wrapper.emitted('changed')).toHaveLength(1)
+
+    // An award without nominations (the teams' vote): any team.
+    const team = wrapper.get('[data-award=team_award]')
+    expect(team.text()).toContain('No nominations yet.')
+    await team.get('select').setValue('b')
+    await team.get('form').trigger('submit')
+    await flushPromises()
+    expect(api.decideAward).toHaveBeenLastCalledWith(
+      'cat1',
+      expect.objectContaining({ key: 'team_award' }),
+      'b',
+    )
+  })
+
+  it('is read-only without the right to decide', () => {
+    const wrapper = mount(AwardsPanel, { props: { data: withAwards(), editable: false } })
+    expect(wrapper.findAll('button')).toHaveLength(0)
+    expect(wrapper.find('form').exists()).toBe(false)
+  })
+
+  it('exports each award with its winner and nominations', async () => {
+    const { awardsTable } = await import('../export')
+    expect(awardsTable(withAwards()).rows).toEqual([
+      ['Team Spirit Award', 'Ants', 'Ants (2), Bees (1)'],
+      ['Team Award', '', ''],
+    ])
   })
 })

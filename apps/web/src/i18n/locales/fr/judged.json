@@ -119,5 +119,25 @@
       "furniture": "Une table, si elle est utilisée, se trouve dans le stand ; 3 chaises au plus (5.7.1).",
       "safety": "Ni feu ni brume ; au plus 1 litre d’eau claire (5.8)."
     }
+  },
+  "awards": {
+    "title": "Prix spéciaux",
+    "hint": "Décidés par les juges, indépendamment du classement (9.2). Les groupes de jury nominent des équipes sur leurs grilles.",
+    "nominate": "Nominer pour un prix spécial",
+    "nominateHint": "Les juges en chef décident des prix lors de la délibération.",
+    "nominations": "Nominations",
+    "noNominations": "Pas encore de nominations.",
+    "count": "aucune visite | 1 visite | {n} visites",
+    "choose": "Choisir comme gagnante",
+    "clear": "Annuler",
+    "open": "Pas encore décidé.",
+    "decidedBy": "décidé par {name}",
+    "otherTeam": "Autre équipe",
+    "award": "Prix",
+    "winner": "Gagnante",
+    "list": "Prix spéciaux",
+    "add": "Ajouter un prix",
+    "namePlaceholder": "Nom du prix",
+    "remove": "Retirer {name}"
   }
 }

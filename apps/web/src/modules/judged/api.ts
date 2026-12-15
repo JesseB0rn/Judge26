@@ -21,8 +21,19 @@ export interface DeliberationVisit {
     ruleset: string
     values: ScoreValues
     comment: string
+    /** M13-16: the special awards the group nominated the team for. */
+    nominations?: string[]
     judge: string
   } | null
+}
+
+/** M13-16: a special award with the groups' nominations and the decided winner. */
+export interface DeliberationAward {
+  key: string
+  name: string
+  /** Teams by number of nominating visits, most first. */
+  nominations: { team: string; count: number }[]
+  winner: { id: string; team: string; decided_by: string; updated: string } | null
 }
 
 export interface DeliberationCorrection {
@@ -62,6 +73,8 @@ export interface DeliberationPayload {
   /** Rubrics by ruleset id, as the visits' sheets used them. */
   rulesets: Record<string, RulesetDefinition | null>
   teams: DeliberationTeam[]
+  /** M13-16: the category's special awards. */
+  awards?: DeliberationAward[]
   ranking: Ranking | null
 }
 
@@ -113,4 +126,21 @@ export function addCorrection(input: {
 
 export function deleteCorrection(id: string) {
   return corrections().delete(id)
+}
+
+const decisions = () => pb.collection('award_decisions')
+
+/** M13-16: the team that wins the award; replaces an earlier decision. */
+export function decideAward(
+  categoryId: string,
+  award: DeliberationAward,
+  team: string,
+): Promise<unknown> {
+  if (award.winner) return decisions().update(award.winner.id, { team })
+  return decisions().create({ category: categoryId, award: award.key, team })
+}
+
+/** M13-16: takes the decision back. */
+export function clearAward(award: DeliberationAward): Promise<unknown> {
+  return award.winner ? decisions().delete(award.winner.id) : Promise.resolve()
 }

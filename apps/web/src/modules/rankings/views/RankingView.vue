@@ -68,8 +68,9 @@ import ResultsGrid from '@/modules/headToHead/components/ResultsGrid.vue'
 import StandingsTable from '@/modules/headToHead/components/StandingsTable.vue'
 import type { TableRecord } from '@/shared/types/records'
 import { getDeliberation, type DeliberationPayload } from '@/modules/judged/api'
+import AwardsPanel from '@/modules/judged/components/AwardsPanel.vue'
 import DeliberationPanel from '@/modules/judged/components/DeliberationPanel.vue'
-import { deliberationTable, gradesTable } from '@/modules/judged/export'
+import { awardsTable, deliberationTable, gradesTable } from '@/modules/judged/export'
 import VisitsPanel from '@/modules/judged/components/VisitsPanel.vue'
 
 /** Rounds, results, ranking configuration, live ranking and snapshots of a category (M3). */
@@ -500,11 +501,24 @@ onMounted(load)
         <div v-if="deliberation" class="mb-3 flex justify-end">
           <ExportButtons
             :title="t('judged.export.title', { category: category.name })"
-            :tables="() => [deliberationTable(deliberation!), gradesTable(deliberation!)]"
+            :tables="
+              () => [
+                deliberationTable(deliberation!),
+                gradesTable(deliberation!),
+                ...(deliberation!.awards?.length ? [awardsTable(deliberation!)] : []),
+              ]
+            "
           />
         </div>
         <DeliberationPanel
           v-if="deliberation"
+          :data="deliberation"
+          :editable="canDeliberate && event?.status !== 'archived'"
+          @changed="loadResults"
+        />
+        <AwardsPanel
+          v-if="deliberation"
+          class="mt-8"
           :data="deliberation"
           :editable="canDeliberate && event?.status !== 'archived'"
           @changed="loadResults"

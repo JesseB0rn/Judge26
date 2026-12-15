@@ -239,6 +239,16 @@
           "check_mode": "off",
           "phases": []
         }
+      ],
+      "awards": [
+        {
+          "key": "team_spirit",
+          "name": "Team Spirit Award"
+        },
+        {
+          "key": "team_award",
+          "name": "Team Award"
+        }
       ]
     },
     {
@@ -465,6 +475,16 @@
           "scoring_minutes": 60,
           "check_mode": "off",
           "phases": []
+        }
+      ],
+      "awards": [
+        {
+          "key": "technical_solution",
+          "name": "Technical Solution Award"
+        },
+        {
+          "key": "team_award",
+          "name": "Team Award"
         }
       ]
     },
@@ -699,6 +719,16 @@
           "scoring_minutes": 60,
           "check_mode": "off",
           "phases": []
+        }
+      ],
+      "awards": [
+        {
+          "key": "start_up_idea",
+          "name": "Start-Up Idea Award"
+        },
+        {
+          "key": "team_award",
+          "name": "Team Award"
         }
       ]
     }

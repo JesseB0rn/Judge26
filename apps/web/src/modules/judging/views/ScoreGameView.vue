@@ -58,6 +58,8 @@ const s = useScoreSheet(props.id)
 // E4-01 (ANI-81): the screen stays on while a run is timed.
 useWakeLock(() => s.watchPhase.value === 'running')
 const p = computed(() => s.payload.value)
+/** M13-16: the special awards the group can nominate the team for. */
+const awards = computed(() => (judged.value ? (p.value?.category.awards ?? []) : []))
 /** Decimals of the event's run times (M10-19). */
 const decimals = computed(() => p.value?.event.time_decimals ?? 0)
 const secondsOnly = computed(() => !!p.value?.event.time_seconds_only)
@@ -641,6 +643,25 @@ function setManualPoints(raw: string | number) {
           />
           <p class="text-sm text-muted-foreground">{{ t('judged.comment.hint') }}</p>
         </div>
+        <!-- M13-16: the group nominates the team for special awards; head judges decide. -->
+        <fieldset v-if="awards.length" class="flex flex-col gap-2" data-testid="nominations">
+          <legend class="mb-2 font-medium">{{ t('judged.awards.nominate') }}</legend>
+          <div class="flex flex-wrap gap-2">
+            <button
+              v-for="award in awards"
+              :key="award.key"
+              type="button"
+              class="min-h-11 rounded-full border px-4 text-sm font-medium aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground disabled:opacity-50"
+              :aria-pressed="(s.input.value.nominations ?? []).includes(award.key)"
+              :disabled="!s.editable.value"
+              :data-award="award.key"
+              @click="s.toggleNomination(award.key)"
+            >
+              {{ award.name }}
+            </button>
+          </div>
+          <p class="text-sm text-muted-foreground">{{ t('judged.awards.nominateHint') }}</p>
+        </fieldset>
       </template>
       <p v-else class="rounded-lg border border-dashed p-4 text-center text-muted-foreground">
         {{

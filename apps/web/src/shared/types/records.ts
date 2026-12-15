@@ -110,6 +110,8 @@ export interface CategoryRecord extends BaseRecord {
   source: string
   /** M13-10: when the Future Innovators report and video are due, or "". */
   documents_due?: string
+  /** M13-16: the special awards of a judged category. */
+  awards?: { key: string; name: string }[] | null
   /** M6-10: the public sees the live (provisional) ranking. */
   public_live?: boolean
   /** M6-10: id of the ranking snapshot published as the official ranking, or "". */

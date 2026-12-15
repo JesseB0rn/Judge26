@@ -27,6 +27,7 @@ onRecordCreateRequest(
   'mail_templates',
   'event_templates',
   'corrections',
+  'award_decisions',
 )
 
 onRecordUpdateRequest(
@@ -53,6 +54,7 @@ onRecordUpdateRequest(
   'mail_templates',
   'event_templates',
   'corrections',
+  'award_decisions',
 )
 
 onRecordDeleteRequest(
@@ -79,6 +81,7 @@ onRecordDeleteRequest(
   'mail_templates',
   'event_templates',
   'corrections',
+  'award_decisions',
 )
 
 // Backups: created by a superuser (API/dashboard) or by the automatic schedule (M7-09).

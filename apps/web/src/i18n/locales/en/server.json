@@ -210,5 +210,7 @@
   "not_judged": "This only applies to judged categories.",
   "judged": "Teams of judged categories are placed by generating the visits.",
   "reviewers_only": "Only head judges and event managers can do this.",
-  "invalid_kind": "This file does not fit the kind of document (report: PDF; video: .mp4, .mov, .webm, .avi)."
+  "invalid_kind": "This file does not fit the kind of document (report: PDF; video: .mp4, .mov, .webm, .avi).",
+  "invalid_award": "Nominate for an award of this category.",
+  "invalid_awards": "Check the award list: each award needs a name, and a name can only be listed once."
 }

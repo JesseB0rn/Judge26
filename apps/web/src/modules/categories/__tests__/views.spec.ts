@@ -111,6 +111,34 @@ describe('category views', () => {
     expect(mocked.copyCategory).toHaveBeenCalledWith('tpl', { event: 'event1', code: undefined })
   })
 
+  it('M13-16: edits the special awards of a judged category, keeping existing keys', async () => {
+    const judged = makeCategory({
+      id: 'tpl',
+      event: '',
+      code: 'FI-TPL',
+      format: 'judged',
+      awards: [{ key: 'team_spirit', name: 'Team Spirit Award' }],
+    })
+    mocked.listTemplates.mockResolvedValue([judged])
+    mocked.updateCategory.mockResolvedValue(judged)
+    const { wrapper } = await mountView(CategoryLibraryView)
+    await click(wrapper.get('button[aria-label="Edit FI-TPL"]').element as HTMLElement)
+    await click(document.querySelector<HTMLElement>('[data-testid=add-award]')!)
+    const inputs = document.querySelectorAll<HTMLInputElement>('[data-testid=award-rows] input')
+    expect(inputs).toHaveLength(2)
+    await fill('[data-testid=award-rows] li:nth-child(2) input', 'Start-Up Idea Award')
+    await click(buttonByText('Save'))
+    expect(mocked.updateCategory).toHaveBeenCalledWith(
+      'tpl',
+      expect.objectContaining({
+        awards: [
+          { key: 'team_spirit', name: 'Team Spirit Award' },
+          { key: 'start_up_idea_award', name: 'Start-Up Idea Award' },
+        ],
+      }),
+    )
+  })
+
   it('library edits templates', async () => {
     mocked.updateCategory.mockResolvedValue(template)
     const { wrapper } = await mountView(CategoryLibraryView)

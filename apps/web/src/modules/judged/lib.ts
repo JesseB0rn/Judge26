@@ -89,3 +89,33 @@ export function rankedTeams(data: DeliberationPayload): {
         a.team.name.localeCompare(b.team.name),
     )
 }
+
+/**
+ * M13-16: a stable key for a new award from its name ("Team Spirit Award" → "team_spirit_award"),
+ * made unique among `taken`.
+ */
+export function awardKey(name: string, taken: readonly string[]): string {
+  const base =
+    name
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 40) || 'award'
+  let key = base
+  for (let i = 2; taken.includes(key); i++) key = `${base}_${i}`
+  return key
+}
+
+/** M13-16: the award list to store: named rows only, new ones with a fresh key. */
+export function awardsToSave(rows: readonly { key: string; name: string }[]) {
+  const taken = rows.map((r) => r.key).filter(Boolean)
+  return rows
+    .filter((r) => r.name.trim())
+    .map((r) => {
+      const key = r.key || awardKey(r.name, taken)
+      if (!r.key) taken.push(key)
+      return { key, name: r.name.trim() }
+    })
+}

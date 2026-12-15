@@ -12,6 +12,29 @@ onRecordValidate((e) => {
   e.next()
 }, 'corrections')
 
+// M13-16: special awards. The category's list, and the winners head judges decide on.
+onRecordValidate((e) => {
+  require(`${__hooks}/lib/judged.js`).validateAwards(e.record)
+  e.next()
+}, 'categories')
+
+onRecordCreateRequest((e) => {
+  const auth = e.auth
+  e.record.set('decided_by', auth && !auth.isSuperuser() ? auth.id : '')
+  e.next()
+}, 'award_decisions')
+
+onRecordUpdateRequest((e) => {
+  const auth = e.auth
+  e.record.set('decided_by', auth && !auth.isSuperuser() ? auth.id : '')
+  e.next()
+}, 'award_decisions')
+
+onRecordValidate((e) => {
+  require(`${__hooks}/lib/judged.js`).validateAwardDecision(e.app, e.record)
+  e.next()
+}, 'award_decisions')
+
 // M13-15: a team's own sheet must be a game rule of its category.
 onRecordValidate((e) => {
   const rule = e.record.getString('game_rule')

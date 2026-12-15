@@ -375,6 +375,98 @@ describe('M13 Future Innovators', () => {
     expect(submitted.sheet.points).toBe(200)
   })
 
+  it('M13-16: judges nominate teams for special awards, head judges decide the winner', async () => {
+    const ctx = await setup(2, 2)
+    expect(ctx.category.awards).toEqual([
+      { key: 'team_spirit', name: 'Team Spirit Award' },
+      { key: 'team_award', name: 'Team Award' },
+    ])
+    await generate(ctx)
+    const games = await visitsOf(ctx)
+    const [a, b] = ctx.teams
+    const judgeOf = (g: RecordModel) => ctx.judges[ctx.groups.findIndex((t) => t.id === g.table)]!
+
+    // The sheet offers the category's awards; unknown awards are refused.
+    const first = games.find((g) => g.team === a!.id)!
+    const sheet = await judgeOf(first).pb.send<{ category: { awards: unknown[] } }>(
+      `/api/games/${first.id}/sheet`,
+      {},
+    )
+    expect(sheet.category.awards).toHaveLength(2)
+    await expectError(
+      judgeOf(first).pb.send(`/api/games/${first.id}/sheet/submit`, {
+        method: 'POST',
+        body: { values: graded(5), nominations: ['best_robot'] },
+      }),
+      400,
+      'invalid_award',
+    )
+    // Both groups nominate team A for team spirit; one nominates B.
+    for (const g of games) {
+      const nominations = g.team === a!.id ? ['team_spirit', 'team_spirit'] : []
+      if (g.team === b!.id && g.attempt === 1) nominations.push('team_spirit')
+      await judgeOf(g).pb.send(`/api/games/${g.id}/sheet/submit`, {
+        method: 'POST',
+        body: { values: graded(5), nominations },
+      })
+    }
+    const before = await ctx.headJudge.pb.send<{
+      awards: { key: string; nominations: { team: string; count: number }[]; winner: unknown }[]
+    }>(`/api/categories/${ctx.category.id}/deliberation`, {})
+    expect(before.awards[0]!.nominations).toEqual([
+      { team: a!.id, count: 2 },
+      { team: b!.id, count: 1 },
+    ])
+    expect(before.awards[1]!.nominations).toEqual([])
+    expect(before.awards[0]!.winner).toBeNull()
+
+    // Judges cannot decide; head judges can, once per award; only teams of the category.
+    await expectError(
+      ctx.judges[0]!.pb.collection('award_decisions').create({
+        category: ctx.category.id,
+        award: 'team_spirit',
+        team: a!.id,
+      }),
+      400,
+    )
+    const decided = await ctx.headJudge.pb
+      .collection('award_decisions')
+      .create({ category: ctx.category.id, award: 'team_spirit', team: a!.id })
+    expect(decided.decided_by).toBe(ctx.headJudge.id)
+    await expectError(
+      ctx.headJudge.pb
+        .collection('award_decisions')
+        .create({ category: ctx.category.id, award: 'team_spirit', team: b!.id }),
+      400,
+    )
+    await expectError(
+      ctx.headJudge.pb
+        .collection('award_decisions')
+        .create({ category: ctx.category.id, award: 'best_robot', team: b!.id }),
+      400,
+      'invalid_award',
+    )
+    const after = await ctx.headJudge.pb.send<{
+      awards: { winner: { team: string; decided_by: string } | null }[]
+    }>(`/api/categories/${ctx.category.id}/deliberation`, {})
+    expect(after.awards[0]!.winner).toMatchObject({ team: a!.id })
+
+    // A malformed award list is refused; a runs category has none.
+    await expectError(
+      ctx.admin.pb
+        .collection('categories')
+        .update(ctx.category.id, { awards: [{ key: 'Bad Key', name: 'x' }] }),
+      400,
+      'invalid_awards',
+    )
+    const runs = await fx.category(ctx.event.id)
+    await expectError(
+      ctx.admin.pb.collection('categories').update(runs.id, { awards: [{ key: 'x', name: 'X' }] }),
+      400,
+      'not_judged',
+    )
+  })
+
   it('M13-T05: missing visits are left out of the average and make it provisional', async () => {
     const ctx = await setup(2, 3)
     await generate(ctx, { visits_per_team: 3 })
