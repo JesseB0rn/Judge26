@@ -10,7 +10,7 @@ const props = defineProps<{
   teams: { id: string; name: string }[]
   games: {
     id: string
-    round?: { knockout?: boolean }
+    round?: { knockout?: boolean; tiebreak?: boolean }
     team: string
     opponent: string
     result: { points: { a: number | null; b: number | null } } | null
@@ -20,7 +20,8 @@ const props = defineProps<{
 const cells = computed(() => {
   const map = new Map<string, string>()
   // Knock-out games (M12-18) are not part of the round robin.
-  for (const g of props.games.filter((x) => !x.round?.knockout)) {
+  // Knock-out (M12-18) and tie-break games (M12-19) are not part of the round robin.
+  for (const g of props.games.filter((x) => !x.round?.knockout && !x.round?.tiebreak)) {
     const p = g.result?.points
     const done = p && p.a !== null && p.b !== null
     // Several games of the same pair (e.g. a knock-out): the last one is shown.

@@ -212,5 +212,6 @@
   "reviewers_only": "Solo i giudici capo e i responsabili dell’evento possono farlo.",
   "invalid_kind": "Il file non corrisponde al tipo di documento (relazione: PDF; video: .mp4, .mov, .webm, .avi).",
   "invalid_award": "Nomina per un premio di questa categoria.",
-  "invalid_awards": "Controlla l’elenco dei premi: ogni premio ha bisogno di un nome e ogni nome può comparire una sola volta."
+  "invalid_awards": "Controlla l’elenco dei premi: ogni premio ha bisogno di un nome e ogni nome può comparire una sola volta.",
+  "no_ties": "Nessuna squadra condivide un posto in classifica."
 }

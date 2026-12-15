@@ -74,12 +74,17 @@ describe('head-to-head helpers (M12-09, M12-10)', () => {
 })
 
 describe('head-to-head score sheet (M12-09, M12-12)', () => {
-  const payload = (values: Record<string, unknown> = {}, knockout = false) =>
+  const payload = (values: Record<string, unknown> = {}, knockout = false, tiebreak = false) =>
     makePayload({
       ruleset: null,
       opponent: { id: 'team2', name: 'Ball Busters', organization: '', country: '' },
       category: { id: 'cat1', name: 'RoboSports', code: 'RS', format: 'head_to_head' },
-      head_to_head: { config: WRO_2026_ROBOSPORTS, cases: [...DECISIVE_CASES], knockout },
+      head_to_head: {
+        config: WRO_2026_ROBOSPORTS,
+        cases: [...DECISIVE_CASES],
+        knockout,
+        tiebreak,
+      },
       // A head-to-head sheet stores the game input, not the ruleset's flat values.
       sheet: makeSheet({ ruleset: '', values: values as ScoreValues }),
     })
@@ -100,8 +105,8 @@ describe('head-to-head score sheet (M12-09, M12-12)', () => {
     document.body.replaceChildren()
   })
 
-  const mount = async (values?: Record<string, unknown>, knockout = false) => {
-    mocked.getSheet.mockResolvedValue(payload(values, knockout))
+  const mount = async (values?: Record<string, unknown>, knockout = false, tiebreak = false) => {
+    mocked.getSheet.mockResolvedValue(payload(values, knockout, tiebreak))
     const view = await mountView(ScoreGameView, { props: { id: 'game1' }, session: judge })
     await flushPromises()
     return view.wrapper
@@ -183,5 +188,27 @@ describe('head-to-head score sheet (M12-09, M12-12)', () => {
       'Robo Rangers goes through by winning an additional match (rule 7.10).',
     )
     expect(decided.findAll('[data-testid=match-panel]')).toHaveLength(5)
+  })
+
+  it('M12-19: a tie-break game has additional matches only, until one team has two more wins', async () => {
+    const B_WINS = { balls: { a: { orange: 5, purple: 0 }, b: { orange: 0, purple: 1 } } }
+    const fresh = await mount({ matches: [], extra: [] }, false, true)
+    expect(fresh.find('[data-node=checks]').exists()).toBe(false)
+    expect(fresh.findAll('[data-testid=match-panel]')).toHaveLength(1)
+    expect(fresh.get('[data-testid=tiebreak-status]').text()).toBe(
+      'Still open: 0 : 0 in matches won.',
+    )
+
+    const open = await mount({ matches: [], extra: [A_WINS, B_WINS, A_WINS] }, false, true)
+    expect(open.findAll('[data-testid=match-panel]')).toHaveLength(4)
+    expect(open.get('[data-testid=tiebreak-status]').text()).toBe(
+      'Still open: 2 : 1 in matches won.',
+    )
+
+    const done = await mount({ matches: [], extra: [A_WINS, A_WINS] }, false, true)
+    expect(done.findAll('[data-testid=match-panel]')).toHaveLength(2)
+    expect(done.get('[data-testid=tiebreak-status]').text()).toBe(
+      'Robo Rangers wins the tie-break.',
+    )
   })
 })

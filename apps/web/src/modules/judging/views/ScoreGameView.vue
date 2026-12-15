@@ -534,6 +534,7 @@ function setManualPoints(raw: string | number) {
         :cases="h2h.cases"
         :teams="sides"
         :knockout="!!h2h.knockout"
+        :tiebreak="!!h2h.tiebreak"
         :result="s.game.value"
         :disabled="!s.editable.value"
         :missing="showMissing ? missingIds : []"

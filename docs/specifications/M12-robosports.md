@@ -181,6 +181,16 @@ board after the event is created.
   the match result. Both teams confirm at the end.
 - **Standings:** rank, team, played, W / T / L, points, violations, opponents' ball score; an
   expandable row per team with its games; a results grid of all pairings.
+- **Tie-break (M12-19, rule 7.9.3):** teams still equal after points, violations and the
+  opponents' ball score can play additional matches. _Generate games_ of a new round with the
+  kind _Tie-break_ pairs every two teams that share a rank (`no_ties` when none do; `not_final`
+  while standings are provisional, unless `force`). The tie-break sheet has no robot check and no
+  regular matches: additional matches are added one by one until one team has won two more
+  (`evaluateTiebreak`; `tiebreak_undecided` before). A game-level case decides it for the other
+  team. It gives no points and changes no other key; in the standings the winner is placed
+  above the loser if they are still equal (`decidedBy: additionalMatches`, `tiebreakWins`).
+  Tie-break games are not in the results grid; the TV shows "Additional matches" as a fourth
+  key once a tie-break decided a rank.
 - **Live (M12-14, M12-15):** the public schedule and the TV's field view name both teams; while
   the category's live results are public, the game in play on each field shows its matches won
   and the ball scores of each complete match (`games[].live` of the public event: `matches`

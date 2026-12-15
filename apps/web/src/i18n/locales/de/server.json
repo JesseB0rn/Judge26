@@ -212,5 +212,6 @@
   "reviewers_only": "Nur Hauptschiedsrichter und Eventmanager können das.",
   "invalid_kind": "Die Datei passt nicht zur Art des Dokuments (Bericht: PDF; Video: .mp4, .mov, .webm, .avi).",
   "invalid_award": "Nominiere für einen Preis dieser Kategorie.",
-  "invalid_awards": "Prüfe die Preisliste: Jeder Preis braucht einen Namen, und jeder Name darf nur einmal vorkommen."
+  "invalid_awards": "Prüfe die Preisliste: Jeder Preis braucht einen Namen, und jeder Name darf nur einmal vorkommen.",
+  "no_ties": "Keine Teams teilen sich einen Rang in der Tabelle."
 }

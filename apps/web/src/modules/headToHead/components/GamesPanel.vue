@@ -74,12 +74,12 @@ function openGenerator(round: RoundRecord) {
       <header class="flex flex-wrap items-center gap-2">
         <h2 class="text-lg font-semibold">{{ round.name }}</h2>
         <span
-          v-if="round.pairing?.kind === 'knockout'"
+          v-if="round.pairing?.kind === 'knockout' || round.pairing?.kind === 'tiebreak'"
           class="rounded-full border px-2 py-0.5 text-xs font-medium"
-          >{{ t('headToHead.generate.knockout') }}</span
+          >{{ t(`headToHead.generate.${round.pairing.kind}`) }}</span
         >
         <span
-          v-if="round.pairing && round.pairing.kind !== 'knockout'"
+          v-if="round.pairing?.kind === 'round_robin' || (round.pairing && !round.pairing.kind)"
           class="text-sm text-muted-foreground"
           >{{
             t('headToHead.games.pairing', {

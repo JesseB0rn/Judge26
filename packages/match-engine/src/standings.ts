@@ -1,4 +1,4 @@
-import { evaluateGame } from './game'
+import { evaluateGame, evaluateTiebreak } from './game'
 import type {
   HeadToHeadConfig,
   Issue,
@@ -25,13 +25,15 @@ function compareOn(a: StandingsEntry, b: StandingsEntry, key: StandingsKey, orde
 /**
  * Standings of a head-to-head tournament from its games (rule 7.9). Only finalized games
  * count; a team with games still scheduled is provisional. Teams that are equal on every key
- * share a rank (standard competition ranking: 1, 2, 2, 4) and are listed by name; additional
- * matches (7.9.3) are decided outside the standings.
+ * share a rank (standard competition ranking: 1, 2, 2, 4) and are listed by name, unless
+ * finalized tie-break games (7.9.3, M12-19) between them order them: by tie-break games won
+ * against teams of the same group. Tie-break games give no points and change no other key.
  */
 export function computeStandings(
   config: HeadToHeadConfig,
   teams: readonly StandingsTeam[],
   games: readonly StandingsGame[],
+  tiebreaks: readonly StandingsGame[] = [],
 ): Standings {
   const issues: Issue[] = []
   const entries = new Map<string, StandingsEntry>()
@@ -59,6 +61,7 @@ export function computeStandings(
       ballScore: 0,
       opponentBallScore: 0,
       decidedBy: null,
+      tiebreakWins: 0,
       games: [],
     })
   }
@@ -131,12 +134,42 @@ export function computeStandings(
     }
   }
 
+  const equal = (x: StandingsEntry, y: StandingsEntry) =>
+    STANDINGS_KEYS.every(({ key, order }) => compareOn(x, y, key, order) === 0)
+
+  // M12-19: decided tie-break games count for the winner, if the two are still equal.
+  for (const g of tiebreaks) {
+    const path = `tiebreaks.${g.id}`
+    const ea = entries.get(g.a)
+    const eb = entries.get(g.b)
+    if (!ea || !eb || g.a === g.b) {
+      issues.push({ path, code: 'unknown_team', message: `Tie-break ${g.id} has an unknown team` })
+      continue
+    }
+    if (g.status !== 'finalized') continue
+    const result = evaluateTiebreak(config, g.input, 'final')
+    if (!result.valid || !result.tiebreak) {
+      issues.push({
+        path,
+        code: 'invalid_game',
+        message: `Tie-break ${g.id} is not a complete, valid sheet`,
+      })
+      continue
+    }
+    if (!equal(ea, eb)) continue
+    ;(result.tiebreak.winner === 'a' ? ea : eb).tiebreakWins += 1
+  }
+
   const list = [...entries.values()].sort((x, y) => {
     for (const { key, order } of STANDINGS_KEYS) {
       const c = compareOn(x, y, key, order)
       if (c !== 0) return c
     }
-    return x.name.localeCompare(y.name) || x.team.localeCompare(y.team)
+    return (
+      y.tiebreakWins - x.tiebreakWins ||
+      x.name.localeCompare(y.name) ||
+      x.team.localeCompare(y.team)
+    )
   })
 
   list.forEach((entry, i) => {
@@ -151,6 +184,9 @@ export function computeStandings(
     if (decider) {
       entry.rank = i + 1
       entry.decidedBy = decider.key
+    } else if (prev.tiebreakWins !== entry.tiebreakWins) {
+      entry.rank = i + 1
+      entry.decidedBy = 'additionalMatches'
     } else {
       entry.rank = prev.rank
       entry.shared = true

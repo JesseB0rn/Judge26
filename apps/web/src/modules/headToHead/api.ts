@@ -7,7 +7,7 @@ import type { CategoryRecord, GameStatus, HeadToHeadResult } from '@/shared/type
 /** A head-to-head game with its state, as the standings endpoints list them. */
 export interface HeadToHeadGameRow {
   id: string
-  round: { id: string; key: string; name: string; knockout?: boolean }
+  round: { id: string; key: string; name: string; knockout?: boolean; tiebreak?: boolean }
   team: string
   opponent: string
   table: string
@@ -31,7 +31,7 @@ export function getStandings(categoryId: string) {
 
 export interface PairingRequest {
   /** M12-18: a knock-out round from the standings (`size`) or a previous round (`from_round`). */
-  kind?: 'round_robin' | 'knockout'
+  kind?: 'round_robin' | 'knockout' | 'tiebreak'
   size?: number
   from_round?: string
   seed?: number
@@ -43,7 +43,7 @@ export interface PairingRequest {
 
 export interface PairingPreview {
   dry_run: boolean
-  kind?: 'round_robin' | 'knockout'
+  kind?: 'round_robin' | 'knockout' | 'tiebreak'
   seed: number | null
   games_per_team: number
   rest: number

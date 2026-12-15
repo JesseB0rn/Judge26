@@ -318,6 +318,8 @@ function sheetPayload(app, auth, gameId) {
           cases: require(`${__hooks}/lib/match-engine.js`).DECISIVE_CASES,
           // M12-18: a knock-out game needs a winner; additional matches may decide it.
           knockout: h2h().isKnockout(ctx.round),
+          // M12-19: a tie-break game: additional matches until one team has two more wins.
+          tiebreak: h2h().isTiebreak(ctx.round),
         }
       : null,
     // M10-B: robot check state, why scoring is locked, and the round file once it is shown.
@@ -481,10 +483,9 @@ function scoreHeadToHead(ctx, input, mode) {
       'Record a forfeit (e.g. no-show or failed robot check) on the score sheet instead.',
     )
   }
-  const engine = require(`${__hooks}/lib/match-engine.js`)
-  const result = engine.evaluateGame(h2h().configOf(ctx.category), input.values, mode, {
+  // By the round: a regular, knock-out (M12-18) or tie-break game (M12-19, no robot check).
+  const result = h2h().evaluate(ctx.category, ctx.round, input.values, mode, {
     requireChecks: true,
-    knockout: h2h().isKnockout(ctx.round),
   })
   if (mode === 'final' && !result.valid) {
     badRequest(

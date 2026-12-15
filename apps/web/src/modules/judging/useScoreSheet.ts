@@ -6,7 +6,12 @@ import {
   type CompiledRuleset,
   type ScoreValues,
 } from '@judge26/scoring-engine'
-import { evaluateGame, type GameInput, type GameResult } from '@judge26/match-engine'
+import {
+  evaluateGame,
+  evaluateTiebreak,
+  type GameInput,
+  type GameResult,
+} from '@judge26/match-engine'
 import { AppError, toAppError } from '@/shared/api/errors'
 import * as api from './api'
 import {
@@ -78,22 +83,20 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
   /** M12: the head-to-head rules, when the sheet is a game of two teams. */
   const headToHead = computed(() => payload.value?.head_to_head ?? null)
   /** Live result of a head-to-head game (draft mode). */
-  const game = computed<GameResult | null>(() =>
-    headToHead.value
-      ? evaluateGame(headToHead.value.config, input.value.values as unknown as GameInput, 'draft', {
-          knockout: !!headToHead.value.knockout,
-        })
-      : null,
-  )
+  /** By the round: a regular or knock-out game, or a tie-break game (M12-19). */
+  function evaluateHeadToHead(mode: 'draft' | 'final'): GameResult | null {
+    const h = headToHead.value
+    if (!h) return null
+    const values = input.value.values as unknown as GameInput
+    if (h.tiebreak) return evaluateTiebreak(h.config, values, mode)
+    return evaluateGame(h.config, values, mode, {
+      requireChecks: mode === 'final',
+      knockout: !!h.knockout,
+    })
+  }
+  const game = computed<GameResult | null>(() => evaluateHeadToHead('draft'))
   /** What the server checks on submission: every match, and both robot checks (M12-11). */
-  const finalGame = computed<GameResult | null>(() =>
-    headToHead.value
-      ? evaluateGame(headToHead.value.config, input.value.values as unknown as GameInput, 'final', {
-          requireChecks: true,
-          knockout: !!headToHead.value.knockout,
-        })
-      : null,
-  )
+  const finalGame = computed<GameResult | null>(() => evaluateHeadToHead('final'))
 
   const status = computed(() => payload.value?.sheet?.status ?? null)
   /** Why scoring is locked (M10-B): until the release, the team's check or the parts check. */

@@ -95,7 +95,8 @@
     "keys": {
       "points": "Punkte",
       "violations": "Regelverstösse",
-      "opponentBallScore": "Ballwert Gegner"
+      "opponentBallScore": "Ballwert Gegner",
+      "additionalMatches": "Zusätzliche Matches"
     },
     "opponentBallScoreLong": "Summe der Ballwerte, die den Gegnern des Teams blieben",
     "decidedBy": "Entschieden durch",
@@ -148,7 +149,9 @@
     "winnersOf": "Sieger von {round}",
     "size": "Plätze",
     "sizeHint": "Gesetzt 1 gegen den Letzten, 2 gegen den Zweitletzten, …",
-    "summaryKnockout": "{games} Spiele in {slots} Zeitfenstern auf {tables}."
+    "summaryKnockout": "{games} Spiele in {slots} Zeitfenstern auf {tables}.",
+    "tiebreak": "Stichspiel",
+    "tiebreakHint": "Für Teams, die nach Regelverstössen und Ballwert noch gleich sind (Regel 7.9.3): Jedes Paar mit gleichem Rang spielt zusätzliche Matches, bis ein Team zwei mehr gewonnen hat. Es gibt keine Punkte; es ordnet nur die Teams."
   },
   "grid": {
     "title": "Resultattabelle",
@@ -199,5 +202,11 @@
       "ballScore": "{team} kommt weiter: höherer Ballwert des Gegners (Regel 7.10).",
       "extra": "{team} kommt weiter durch den Sieg in einem zusätzlichen Match (Regel 7.10)."
     }
+  },
+  "tiebreak": {
+    "title": "Stichspiel: zusätzliche Matches, bis ein Team zwei mehr gewonnen hat (Regel 7.9.3)",
+    "undecided": "Noch offen: {a} : {b} gewonnene Matches.",
+    "decided": "{team} gewinnt das Stichspiel.",
+    "match": "Zusätzliches Match {n}"
   }
 }

@@ -30,6 +30,8 @@ const props = defineProps<{
   missing?: string[]
   /** M12-18: a knock-out game needs a winner (rule 7.10). */
   knockout?: boolean
+  /** M12-19: a tie-break game: additional matches until one team has two more wins (7.9.3). */
+  tiebreak?: boolean
 }>()
 const values = defineModel<Record<string, unknown>>({ required: true })
 
@@ -70,6 +72,22 @@ const extraPanels = computed(() => {
   const last = played[played.length - 1]
   return last && !last.complete ? played.length : played.length + 1
 })
+// M12-19: a tie-break game plays additional matches until it is decided; one more panel while
+// the last one is complete.
+const tiebreakPanels = computed(() => {
+  const r = props.result
+  const played = r?.extra ?? []
+  if (r?.tiebreak || r?.forfeit) return played.length
+  const last = played[played.length - 1]
+  return last && !last.complete ? played.length : played.length + 1
+})
+const tiebreakStatus = computed(() => {
+  const r = props.result
+  if (!r) return ''
+  return r.tiebreak
+    ? t('headToHead.tiebreak.decided', { team: props.teams[r.tiebreak.winner] })
+    : t('headToHead.tiebreak.undecided', { a: r.wins.a, b: r.wins.b })
+})
 const decision = computed(() => {
   const k = props.result?.knockout
   return k ? t(`headToHead.knockout.decided.${k.decidedBy}`, { team: props.teams[k.winner] }) : ''
@@ -78,8 +96,9 @@ const decision = computed(() => {
 
 <template>
   <div class="flex flex-col gap-4" data-testid="head-to-head-sheet">
-    <!-- M12-11: both robots are checked before every game (rule 6.1.2). -->
+    <!-- M12-11: both robots are checked before every game (rule 6.1.2); not before a tie-break. -->
     <section
+      v-if="!tiebreak"
       class="flex flex-col gap-2 rounded-lg border-2 p-3"
       :class="missing?.includes('checks') ? 'border-destructive' : 'border-border'"
       data-node="checks"
@@ -151,8 +170,39 @@ const decision = computed(() => {
       </p>
     </section>
 
+    <!-- M12-19: tie-break, additional matches only. -->
+    <template v-if="tiebreak">
+      <p class="text-sm text-muted-foreground">{{ t('headToHead.tiebreak.title') }}</p>
+      <p
+        class="rounded-lg border-2 p-3 font-semibold"
+        :class="
+          result?.tiebreak
+            ? 'border-success-edge bg-success-surface text-success-ink'
+            : 'border-border'
+        "
+        data-testid="tiebreak-status"
+      >
+        {{ tiebreakStatus }}
+      </p>
+      <MatchPanel
+        v-for="index in tiebreakPanels"
+        :key="`tiebreak-${index}`"
+        :index="index - 1"
+        :title="t('headToHead.tiebreak.match', { n: index })"
+        :node="`extra-${index}`"
+        :config="config"
+        :cases="cases"
+        :teams="teams"
+        :match="game.extra?.[index - 1]"
+        :result="result?.extra?.[index - 1]"
+        :disabled="disabled"
+        :missing="missing?.includes(`extra-${index}`)"
+        @update="setMatch(index - 1, $event, 'extra')"
+      />
+    </template>
+
     <MatchPanel
-      v-for="index in config.matchesPerGame"
+      v-for="index in tiebreak ? 0 : config.matchesPerGame"
       :key="index"
       :index="index - 1"
       :config="config"

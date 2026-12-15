@@ -95,7 +95,8 @@
     "keys": {
       "points": "Points",
       "violations": "Violations",
-      "opponentBallScore": "Opp. ball score"
+      "opponentBallScore": "Opp. ball score",
+      "additionalMatches": "Additional matches"
     },
     "opponentBallScoreLong": "Sum of the ball scores the team's opponents were left with",
     "decidedBy": "Decided by",
@@ -148,7 +149,9 @@
     "winnersOf": "Winners of {round}",
     "size": "Places",
     "sizeHint": "Seeded 1 against the last, 2 against the second last, …",
-    "summaryKnockout": "{games} games in {slots} time slots on {tables}."
+    "summaryKnockout": "{games} games in {slots} time slots on {tables}.",
+    "tiebreak": "Tie-break",
+    "tiebreakHint": "For teams still equal after violations and ball score (rule 7.9.3): every pair of teams that share a rank plays additional matches until one has won two more. It gives no points; it only orders them."
   },
   "grid": {
     "title": "Results grid",
@@ -199,5 +202,11 @@
       "ballScore": "{team} goes through: higher ball score of the opponent (rule 7.10).",
       "extra": "{team} goes through by winning an additional match (rule 7.10)."
     }
+  },
+  "tiebreak": {
+    "title": "Tie-break: additional matches until one team has won two more (rule 7.9.3)",
+    "undecided": "Still open: {a} : {b} in matches won.",
+    "decided": "{team} wins the tie-break.",
+    "match": "Additional match {n}"
   }
 }

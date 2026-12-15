@@ -174,7 +174,7 @@ function gameState(game, sheet) {
  * each match's ball scores and winner, and the wins so far. Null when nothing is complete yet or
  * the category's live results are not public.
  */
-function liveMatches(app, category, sheet, showsLive) {
+function liveMatches(category, round, sheet, showsLive) {
   if (!category || !sheet || !showsLive(category.id)) return null
   const status = sheet.getString('status')
   if (status !== 'draft' && status !== 'submitted' && status !== 'rejected') return null
@@ -184,21 +184,19 @@ function liveMatches(app, category, sheet, showsLive) {
   } catch (_) {
     return null
   }
-  if (!values || !Array.isArray(values.matches)) return null
+  if (!values || typeof values !== 'object') return null
   const h2h = require(`${__hooks}/lib/head_to_head.js`)
   let result
   try {
-    result = require(`${__hooks}/lib/match-engine.js`).evaluateGame(
-      h2h.configOf(category),
-      values,
-      'draft',
-    )
+    result = h2h.evaluate(category, round, values, 'draft')
   } catch (_) {
     return null
   }
-  if (!result.matches.some((m) => m.complete)) return null
+  // A tie-break game (M12-19) has additional matches only.
+  const played = h2h.isTiebreak(round) ? result.extra || [] : result.matches
+  if (!played.some((m) => m.complete)) return null
   return {
-    matches: result.matches.map((m) => (m.complete ? { score: m.score, winner: m.winner } : null)),
+    matches: played.map((m) => (m.complete ? { score: m.score, winner: m.winner } : null)),
     wins: result.wins,
   }
 }
@@ -303,8 +301,8 @@ function eventPayload(app, eventId) {
       live:
         opponent && game.getString('status') === 'scheduled'
           ? liveMatches(
-              app,
               categoryById[round.getString('category')],
+              round,
               sheetByGame[game.id],
               showsLive,
             )

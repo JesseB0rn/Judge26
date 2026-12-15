@@ -8,7 +8,7 @@ export {
   validateConfig,
 } from './config'
 export type { ConfigValidation } from './config'
-export { evaluateGame, knockoutWinner, matchWinner } from './game'
+export { TIEBREAK_LEAD, evaluateGame, evaluateTiebreak, knockoutWinner, matchWinner } from './game'
 export { STANDINGS_KEYS, computeStandings } from './standings'
 export {
   bracketOrder,

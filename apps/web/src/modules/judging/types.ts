@@ -209,6 +209,8 @@ export interface SheetPayload extends CheckFields {
     cases: DecisiveCase[]
     /** M12-18: a knock-out game needs a winner; additional matches may decide it. */
     knockout?: boolean
+    /** M12-19: a tie-break game: additional matches only, until one team has two more wins. */
+    tiebreak?: boolean
   } | null
   /** `time_decimals`: decimals of run times (M10-19). */
   event: {

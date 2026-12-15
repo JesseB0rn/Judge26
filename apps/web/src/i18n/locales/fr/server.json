@@ -212,5 +212,6 @@
   "reviewers_only": "Seuls les juges principaux et les gestionnaires de l’événement peuvent le faire.",
   "invalid_kind": "Ce fichier ne correspond pas au type de document (rapport : PDF ; vidéo : .mp4, .mov, .webm, .avi).",
   "invalid_award": "Nominez pour un prix de cette catégorie.",
-  "invalid_awards": "Vérifiez la liste des prix : chaque prix a besoin d’un nom, et chaque nom ne peut figurer qu’une fois."
+  "invalid_awards": "Vérifiez la liste des prix : chaque prix a besoin d’un nom, et chaque nom ne peut figurer qu’une fois.",
+  "no_ties": "Aucune équipe ne partage un rang au classement."
 }

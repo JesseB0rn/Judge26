@@ -350,3 +350,96 @@ export function knockoutWinner(result: GameResult): KnockoutDecision | null {
   }
   return null
 }
+
+/** Wins ahead a team needs in additional matches to break a tie in the standings (7.9.3). */
+export const TIEBREAK_LEAD = 2
+
+/**
+ * A tie-break game (M12-19, rule 7.9.3): two teams still equal in the standings play
+ * additional matches (`extra`) until one has won two more than the other. It gives no game
+ * points; it only orders the two teams. A game-level decisive case (e.g. a no-show) decides it
+ * for the other team. In `final` mode it must be decided, with no match after the decision.
+ */
+export function evaluateTiebreak(
+  config: HeadToHeadConfig,
+  input: GameInput | null | undefined,
+  mode: EvaluationMode = 'final',
+): GameResult {
+  const issues: Issue[] = []
+  if (Array.isArray(input?.matches) && input.matches.some((m) => m)) {
+    issues.push({
+      path: 'matches',
+      code: 'matches_not_allowed',
+      message: 'A tie-break game has additional matches only',
+    })
+  }
+  const wins = { a: 0, b: 0 }
+  const violations = { a: 0, b: 0 }
+  const ballScore = { a: 0, b: 0 }
+  let ties = 0
+  let winner: Side | null = null
+  let forfeit: GameResult['forfeit']
+  const extra: MatchResult[] = []
+
+  const f = input?.forfeit
+  const fc = f ? decisiveCase(f.case) : undefined
+  if (f && fc && fc.levels.includes('game') && isSide(f.team)) {
+    forfeit = { case: fc.id, team: f.team }
+    winner = f.team === 'a' ? 'b' : 'a'
+    if (fc.violation) violations[f.team] += 1
+  } else if (f) {
+    issues.push({
+      path: 'forfeit',
+      code: 'unknown_case',
+      message: `"${f.case}" is not a decisive case of a game`,
+    })
+  }
+
+  const extraInputs = Array.isArray(input?.extra) ? input.extra : []
+  if (!forfeit) {
+    for (let i = 0; i < extraInputs.length; i++) {
+      if (winner) {
+        if (extraInputs[i]) {
+          issues.push({
+            path: `extra[${i}]`,
+            code: 'extra_not_needed',
+            message: 'The tie is broken: no more matches',
+          })
+        }
+        continue
+      }
+      const m = evaluateMatch(config, extraInputs[i], i, mode, issues, 'extra')
+      extra.push(m)
+      if (!m.complete) continue
+      if (m.winner) wins[m.winner] += 1
+      else ties += 1
+      if (m.violation) violations[m.violation] += 1
+      ballScore.a += m.score.a ?? 0
+      ballScore.b += m.score.b ?? 0
+      if (Math.abs(wins.a - wins.b) >= TIEBREAK_LEAD) winner = wins.a > wins.b ? 'a' : 'b'
+    }
+  }
+  if (!winner && mode === 'final') {
+    issues.push({
+      path: `extra[${extra.length}]`,
+      code: 'tiebreak_undecided',
+      message: `Play on until one team has won ${TIEBREAK_LEAD} more matches`,
+    })
+  }
+
+  return {
+    valid: issues.length === 0 && (mode === 'draft' || !!winner),
+    issues,
+    complete: !!winner,
+    matches: [],
+    wins,
+    ties,
+    winner,
+    points: { a: null, b: null },
+    violations,
+    ballScore,
+    ...(forfeit ? { forfeit } : {}),
+    extra,
+    tiebreak: winner ? { winner } : null,
+  }
+}

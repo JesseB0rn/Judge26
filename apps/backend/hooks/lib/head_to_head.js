@@ -99,6 +99,10 @@ function storedResult(result) {
     ...(result.knockout !== undefined
       ? { extra: (result.extra || []).map(match), knockout: result.knockout }
       : {}),
+    // M12-19: tie-break games, their matches and winner.
+    ...(result.tiebreak !== undefined
+      ? { extra: (result.extra || []).map(match), tiebreak: result.tiebreak }
+      : {}),
   }
 }
 
@@ -173,9 +177,7 @@ function prepareGame(app, game, round) {
     return true
   }
   const values = parseJson(game.getString('values'), null)
-  const result = engine().evaluateGame(configOf(category), values, 'final', {
-    knockout: isKnockout(round),
-  })
+  const result = evaluate(category, round, values, 'final')
   if (!result.valid) {
     fieldError(
       'values',
@@ -299,6 +301,35 @@ function generateRound(app, auth, roundId, body) {
   const m = engine()
   const names = {}
   teams.forEach((t) => (names[t.id] = t.getString('name')))
+  if (body.kind === 'tiebreak') {
+    // M12-19: additional matches for teams still equal after rule 7.9.2.
+    const pairs = tiebreakPairs(app, category, body)
+    const games = pairs.map((pair, i) => ({
+      team: { id: pair.a, name: names[pair.a] },
+      opponent: { id: pair.b, name: names[pair.b] },
+      table: {
+        id: tables[i % tables.length].id,
+        name: tables[i % tables.length].getString('name'),
+      },
+      sequence: Math.floor(i / tables.length) + 1,
+      rotation: 1,
+    }))
+    const summary = {
+      kind: 'tiebreak',
+      seed: null,
+      games_per_team: 1,
+      rest: 0,
+      tables: tables.map((t) => t.id),
+      teams: new Set(pairs.flatMap((p) => [p.a, p.b])).size,
+      rotations: 1,
+      slots: Math.ceil(games.length / tables.length),
+      byes: [],
+    }
+    if (body.dry_run) return { ...summary, games, dry_run: true }
+    replaceGames(app, round, games, summary)
+    auditPairing(app, auth, round, eventId, games.length)
+    return { ...summary, games, dry_run: false }
+  }
   if (body.kind === 'knockout') {
     const ko = knockoutPairs(app, category, round, body)
     const games = ko.pairs.map((pair, i) => ({
@@ -417,9 +448,62 @@ function auditPairing(app, auth, round, eventId, count) {
 }
 
 /** A knock-out round (M12-18): generated as one, its games need a winner. */
-function isKnockout(round) {
+function pairingKind(round) {
   const pairing = parseJson(round.getString('pairing'), null)
-  return !!pairing && pairing.kind === 'knockout'
+  return pairing ? pairing.kind : ''
+}
+
+function isKnockout(round) {
+  return pairingKind(round) === 'knockout'
+}
+
+/** M12-19: a round of tie-break games (additional matches, rule 7.9.3). */
+function isTiebreak(round) {
+  return pairingKind(round) === 'tiebreak'
+}
+
+/**
+ * Evaluates a head-to-head sheet by its round: a tie-break game (M12-19), a knock-out game
+ * (M12-18) or a regular game.
+ */
+function evaluate(category, round, values, mode, options) {
+  const config = configOf(category)
+  if (isTiebreak(round)) return engine().evaluateTiebreak(config, values, mode)
+  return engine().evaluateGame(
+    config,
+    values,
+    mode,
+    Object.assign({}, options || {}, { knockout: isKnockout(round) }),
+  )
+}
+
+/**
+ * M12-19: tie-break pairs: every pair of teams that share a rank in the standings, unless a
+ * finalized tie-break game already decided between them.
+ */
+function tiebreakPairs(app, category, body) {
+  const { result } = standings(app, category)
+  if (!body.force && result.entries.some((e) => e.provisional)) {
+    badRequestError('not_final', 'The standings are provisional: some games are not final yet.')
+  }
+  const groups = {}
+  result.entries
+    .filter((e) => e.shared)
+    .forEach((e) => (groups[e.rank] = (groups[e.rank] || []).concat([e.team])))
+  const pairs = []
+  Object.keys(groups)
+    .map(Number)
+    .sort((x, y) => x - y)
+    .forEach((rank) => {
+      const group = groups[rank]
+      for (let i = 0; i < group.length; i++) {
+        for (let j = i + 1; j < group.length; j++) pairs.push({ a: group[i], b: group[j] })
+      }
+    })
+  if (!pairs.length) {
+    badRequestError('no_ties', 'No teams share a rank in the standings.')
+  }
+  return pairs
 }
 
 /**
@@ -491,14 +575,14 @@ function knockoutPairs(app, category, round, body) {
   }
 }
 
-/** Rounds whose games count for the standings: all but knock-out rounds (M12-18). */
+/**
+ * Rounds whose games count for the standings: all but knock-out rounds (M12-18); tie-break
+ * rounds (M12-19) count only as tie-breaks.
+ */
 function standingsRounds(app, categoryId) {
   return app
     .findRecordsByFilter('rounds', 'category = {:c}', 'position,key', 0, 0, { c: categoryId })
-    .filter((r) => {
-      const pairing = parseJson(r.getString('pairing'), null)
-      return !pairing || pairing.kind !== 'knockout'
-    })
+    .filter((r) => !isKnockout(r))
 }
 
 /**
@@ -514,7 +598,9 @@ function loadStandingsInputs(app, category) {
   const approved = {}
   teams.forEach((t) => (approved[t.id] = true))
   const games = []
+  const tiebreaks = []
   standingsRounds(app, category.id).forEach((round) => {
+    const list = isTiebreak(round) ? tiebreaks : games
     app
       .findRecordsByFilter('games', 'round = {:r} && opponent != ""', 'sequence,created', 0, 0, {
         r: round.id,
@@ -524,7 +610,7 @@ function loadStandingsInputs(app, category) {
         const b = g.getString('opponent')
         if (!approved[a] || !approved[b]) return
         const done = g.getString('status') === 'completed'
-        games.push({
+        list.push({
           id: g.id,
           a,
           b,
@@ -533,14 +619,18 @@ function loadStandingsInputs(app, category) {
         })
       })
   })
-  return { teams, games }
+  return { teams, games, tiebreaks }
 }
 
 /** The category's live standings: configuration, inputs and result. */
 function standings(app, category) {
   const config = configOf(category)
   const inputs = loadStandingsInputs(app, category)
-  return { config, inputs, result: engine().computeStandings(config, inputs.teams, inputs.games) }
+  return {
+    config,
+    inputs,
+    result: engine().computeStandings(config, inputs.teams, inputs.games, inputs.tiebreaks),
+  }
 }
 
 /**
@@ -585,6 +675,8 @@ function gameRows(app, categoryId) {
             name: round.getString('name'),
             // M12-18: knock-out games are not part of the standings or the results grid.
             knockout: isKnockout(round),
+            // M12-19: tie-break games only order teams that are otherwise equal.
+            tiebreak: isTiebreak(round),
           },
           team: g.getString('team'),
           opponent: g.getString('opponent'),
@@ -601,6 +693,8 @@ function gameRows(app, categoryId) {
 
 module.exports = {
   isKnockout,
+  isTiebreak,
+  evaluate,
   standingsRounds,
   loadStandingsInputs,
   standings,

@@ -149,6 +149,8 @@ export interface GameResult {
   extra?: MatchResult[]
   /** Knock-out games: the winner and how it was decided; null while undecided. */
   knockout?: KnockoutDecision | null
+  /** M12-19: a tie-break game's winner, once one team has two more wins (7.9.3). */
+  tiebreak?: { winner: Side } | null
 }
 
 // --- Standings ---
@@ -188,8 +190,13 @@ export interface StandingsEntry {
   ballScore: number
   /** Sum of the ball scores the team's opponents were left with (tie-breaker 7.9.2). */
   opponentBallScore: number
-  /** Key that placed the team below the previous entry; null for the first or a shared rank. */
-  decidedBy: StandingsKey | null
+  /**
+   * Key that placed the team below the previous entry; `additionalMatches` when tie-break games
+   * decided it (7.9.3); null for the first or a shared rank.
+   */
+  decidedBy: StandingsKey | 'additionalMatches' | null
+  /** M12-19: tie-break games won against teams it was equal with on every key. */
+  tiebreakWins: number
   /** Per game: opponent, points and ball scores, in input order. */
   games: {
     game: string

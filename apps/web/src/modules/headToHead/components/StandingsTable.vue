@@ -34,7 +34,7 @@ function toggle(team: string) {
 }
 
 const names = () => new Map(props.standings.entries.map((e) => [e.team, e.name]))
-const decided = (key: StandingsKey | null, rank: number) =>
+const decided = (key: StandingsKey | 'additionalMatches' | null, rank: number) =>
   key === null
     ? rank === 1
       ? t('rankings.table.leader')

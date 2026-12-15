@@ -474,6 +474,66 @@ describe('M12 RoboSports head to head', () => {
     expect(category.format).toBe('head_to_head')
   })
 
+  it('M12-19: tie-break games for teams still equal order them without points', async () => {
+    const ctx = await setup(2, 1)
+    await generate(ctx, { seed: 3 })
+    const [game] = await ctx.manager.pb
+      .collection('games')
+      .getFullList({ filter: `round="${ctx.round.id}"` })
+    await play(ctx, game!.id, { checks: CHECKED, matches: [TIE, TIE, TIE] })
+    type Entry = { team: string; rank: number; points: number; decidedBy: string | null }
+    const table = async () =>
+      (
+        await ctx.manager.pb.send<{ result: { entries: Entry[] } }>(
+          `/api/categories/${ctx.category.id}/standings`,
+          {},
+        )
+      ).result.entries
+    expect((await table()).map((e) => e.rank)).toEqual([1, 1])
+
+    const extra = await ctx.manager.pb.collection('rounds').create({
+      category: ctx.category.id,
+      key: 'TB',
+      name: 'Tie-break',
+      position: 2,
+      check_mode: 'off',
+    })
+    const pair = () =>
+      ctx.manager.pb.send<{ kind: string; games: { team: { id: string } }[] }>(
+        `/api/rounds/${extra.id}/pairing`,
+        { method: 'POST', body: { kind: 'tiebreak' } },
+      )
+    const generated = await pair()
+    expect(generated.kind).toBe('tiebreak')
+    expect(generated.games).toHaveLength(1)
+    const [tiebreak] = await ctx.manager.pb
+      .collection('games')
+      .getFullList({ filter: `round="${extra.id}"` })
+
+    // One match ahead is not enough; the sheet asks for additional matches only.
+    const sheetOf = await sheet(ctx.judge, tiebreak!.id)
+    expect(sheetOf.head_to_head.tiebreak).toBe(true)
+    await expectFieldError(
+      sheet(
+        ctx.judge,
+        tiebreak!.id,
+        'POST',
+        { values: { matches: [], extra: [A_WINS] } },
+        '/submit',
+      ),
+      'values',
+    )
+    await play(ctx, tiebreak!.id, { matches: [], extra: [A_WINS, TIE, A_WINS] })
+
+    const entries = await table()
+    expect(entries.map((e) => [e.team, e.rank, e.points, e.decidedBy])).toEqual([
+      [tiebreak!.team, 1, 1, null],
+      [tiebreak!.opponent, 2, 1, 'additionalMatches'],
+    ])
+    // Nothing left to break.
+    await expectError(pair(), 400, 'no_ties')
+  })
+
   it('M12-18: a knock-out stage is seeded from the standings and needs a winner', async () => {
     const ctx = await setup(4, 2)
     await generate(ctx, { seed: 3 })

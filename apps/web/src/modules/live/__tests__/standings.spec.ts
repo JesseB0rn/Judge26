@@ -40,3 +40,38 @@ describe('public standings (M12-14)', () => {
     expect(h2h.live?.result.keys).toHaveLength(3)
   })
 })
+
+describe('tie-breaks in the public standings (M12-19)', () => {
+  it('adds the additional matches as a key once they decided a rank', () => {
+    const tied = computeStandings(
+      WRO_2026_ROBOSPORTS,
+      [
+        { id: 't1', name: 'Alpha' },
+        { id: 't2', name: 'Beta' },
+      ],
+      [{ id: 'g1', a: 't1', b: 't2', status: 'finalized', input: { matches: [TIE, TIE, TIE] } }],
+      [
+        {
+          id: 'tb',
+          a: 't2',
+          b: 't1',
+          status: 'finalized',
+          input: { matches: [], extra: [A_WINS, A_WINS] },
+        },
+      ],
+    )
+    const ranking = standingsAsRanking(tied)
+    expect(ranking.keys.map((k) => k.label)).toEqual([
+      'Points',
+      'Violations',
+      'Opp. ball score',
+      'Additional matches',
+    ])
+    expect(ranking.entries.map((e) => [e.name, e.rank, e.values[3], e.decidedBy])).toEqual([
+      ['Beta', 1, 1, null],
+      ['Alpha', 2, 0, 3],
+    ])
+    // Without a decision the key stays hidden.
+    expect(standingsAsRanking(standings).keys).toHaveLength(3)
+  })
+})

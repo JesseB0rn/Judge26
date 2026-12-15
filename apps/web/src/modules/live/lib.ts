@@ -410,11 +410,23 @@ export const PODIUM_HOLD_MS = 30_000
  * share cards): points, violations and the opponents' ball score are its keys.
  */
 export function standingsAsRanking(standings: Standings): Ranking {
+  // M12-19: tie-break games are a fourth key, shown only once they decided something.
+  const tiebreaks = standings.entries.some((e) => e.decidedBy === 'additionalMatches')
+  const KEYS = ['points', 'violations', 'opponentBallScore', 'additionalMatches'] as const
   return {
     keys: [
       { label: t('headToHead.standings.keys.points'), field: 'points', order: 'desc' },
       { label: t('headToHead.standings.keys.violations'), field: 'points', order: 'asc' },
       { label: t('headToHead.standings.keys.opponentBallScore'), field: 'points', order: 'desc' },
+      ...(tiebreaks
+        ? [
+            {
+              label: t('headToHead.standings.keys.additionalMatches'),
+              field: 'points' as const,
+              order: 'desc' as const,
+            },
+          ]
+        : []),
     ],
     entries: standings.entries.map((e) => ({
       team: e.team,
@@ -422,11 +434,13 @@ export function standingsAsRanking(standings: Standings): Ranking {
       rank: e.rank,
       shared: e.shared,
       provisional: e.provisional,
-      values: [e.points, e.violations, e.opponentBallScore],
-      decidedBy:
-        e.decidedBy === null
-          ? null
-          : (['points', 'violations', 'opponentBallScore'] as const).indexOf(e.decidedBy),
+      values: [
+        e.points,
+        e.violations,
+        e.opponentBallScore,
+        ...(tiebreaks ? [e.tiebreakWins ?? 0] : []),
+      ],
+      decidedBy: e.decidedBy === null ? null : KEYS.indexOf(e.decidedBy),
       results: {},
     })),
     issues: standings.issues,

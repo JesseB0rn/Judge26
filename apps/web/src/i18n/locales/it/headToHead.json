@@ -95,7 +95,8 @@
     "keys": {
       "points": "Punti",
       "violations": "Infrazioni",
-      "opponentBallScore": "Punt. palline avv."
+      "opponentBallScore": "Punt. palline avv.",
+      "additionalMatches": "Match supplementari"
     },
     "opponentBallScoreLong": "Somma dei punteggi palline lasciati agli avversari della squadra",
     "decidedBy": "Deciso da",
@@ -148,7 +149,9 @@
     "winnersOf": "Vincitori di {round}",
     "size": "Posti",
     "sizeHint": "Testa di serie 1 contro l’ultima, 2 contro la penultima, …",
-    "summaryKnockout": "{games} partite in {slots} fasce su {tables}."
+    "summaryKnockout": "{games} partite in {slots} fasce su {tables}.",
+    "tiebreak": "Spareggio",
+    "tiebreakHint": "Per le squadre ancora pari dopo infrazioni e punteggio palline (regola 7.9.3): ogni coppia allo stesso posto gioca match supplementari finché una squadra ne ha vinti due in più. Non dà punti; serve solo a ordinarle."
   },
   "grid": {
     "title": "Tabella dei risultati",
@@ -199,5 +202,11 @@
       "ballScore": "{team} passa il turno: punteggio palline avversario più alto (regola 7.10).",
       "extra": "{team} passa il turno vincendo un incontro supplementare (regola 7.10)."
     }
+  },
+  "tiebreak": {
+    "title": "Spareggio: match supplementari finché una squadra ne ha vinti due in più (regola 7.9.3)",
+    "undecided": "Ancora aperto: {a} : {b} match vinti.",
+    "decided": "{team} vince lo spareggio.",
+    "match": "Match supplementare {n}"
   }
 }

@@ -95,7 +95,8 @@
     "keys": {
       "points": "Points",
       "violations": "Infractions",
-      "opponentBallScore": "Score balles adv."
+      "opponentBallScore": "Score balles adv.",
+      "additionalMatches": "Matchs supplémentaires"
     },
     "opponentBallScoreLong": "Somme des scores de balles laissés aux adversaires de l’équipe",
     "decidedBy": "Départagé par",
@@ -148,7 +149,9 @@
     "winnersOf": "Vainqueurs de {round}",
     "size": "Places",
     "sizeHint": "Tête de série 1 contre la dernière, 2 contre l’avant-dernière, …",
-    "summaryKnockout": "{games} parties en {slots} créneaux sur {tables}."
+    "summaryKnockout": "{games} parties en {slots} créneaux sur {tables}.",
+    "tiebreak": "Départage",
+    "tiebreakHint": "Pour les équipes encore à égalité après les infractions et le score des balles (règle 7.9.3) : chaque paire au même rang joue des matchs supplémentaires jusqu’à ce qu’une équipe en ait gagné deux de plus. Cela ne donne aucun point ; cela ne fait que les départager."
   },
   "grid": {
     "title": "Grille des résultats",
@@ -199,5 +202,11 @@
       "ballScore": "{team} se qualifie : score de balles adverse plus élevé (règle 7.10).",
       "extra": "{team} se qualifie en gagnant un match supplémentaire (règle 7.10)."
     }
+  },
+  "tiebreak": {
+    "title": "Départage : matchs supplémentaires jusqu’à ce qu’une équipe en ait gagné deux de plus (règle 7.9.3)",
+    "undecided": "Encore ouvert : {a} : {b} matchs gagnés.",
+    "decided": "{team} remporte le départage.",
+    "match": "Match supplémentaire {n}"
   }
 }
