@@ -110,5 +110,14 @@
   "export": {
     "grades": "Noten",
     "title": "Beratung {category}"
+  },
+  "booth": {
+    "title": "Standkontrolle",
+    "rules": {
+      "size": "Der Stand misst 2 × 2 × 2 m (5.4.1).",
+      "inside": "Die Roboterlösung und alle Dekorationen passen in den Stand, sonst kann das Team nicht bewertet werden (5.4.1).",
+      "furniture": "Ein Tisch, falls benutzt, steht im Stand; höchstens 3 Stühle (5.7.1).",
+      "safety": "Kein Feuer oder Nebel; höchstens 1 Liter klares Wasser (5.8)."
+    }
   }
 }

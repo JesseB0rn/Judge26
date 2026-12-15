@@ -110,5 +110,14 @@
   "export": {
     "grades": "Notes",
     "title": "Délibération {category}"
+  },
+  "booth": {
+    "title": "Contrôle du stand",
+    "rules": {
+      "size": "Le stand mesure 2 × 2 × 2 m (5.4.1).",
+      "inside": "La solution robotique et toute la décoration tiennent dans le stand, sinon l’équipe ne peut pas être évaluée (5.4.1).",
+      "furniture": "Une table, si elle est utilisée, se trouve dans le stand ; 3 chaises au plus (5.7.1).",
+      "safety": "Ni feu ni brume ; au plus 1 litre d’eau claire (5.8)."
+    }
   }
 }

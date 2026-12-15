@@ -110,5 +110,14 @@
   "export": {
     "grades": "Voti",
     "title": "Deliberazione {category}"
+  },
+  "booth": {
+    "title": "Controllo dello stand",
+    "rules": {
+      "size": "Lo stand misura 2 × 2 × 2 m (5.4.1).",
+      "inside": "La soluzione robotica e tutte le decorazioni stanno nello stand, altrimenti la squadra non può essere valutata (5.4.1).",
+      "furniture": "Un tavolo, se usato, sta nello stand; al massimo 3 sedie (5.7.1).",
+      "safety": "Niente fuoco né nebbia; al massimo 1 litro di acqua limpida (5.8)."
+    }
   }
 }

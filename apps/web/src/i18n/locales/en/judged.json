@@ -110,5 +110,14 @@
   "export": {
     "grades": "Grades",
     "title": "Deliberation {category}"
+  },
+  "booth": {
+    "title": "Booth check",
+    "rules": {
+      "size": "The booth is 2 × 2 × 2 m (5.4.1).",
+      "inside": "The robotic solution and all decorations fit inside the booth, otherwise the team cannot be judged (5.4.1).",
+      "furniture": "A table, if used, stands inside the booth; at most 3 chairs (5.7.1).",
+      "safety": "No fire or mist; at most 1 litre of clear water (5.8)."
+    }
   }
 }

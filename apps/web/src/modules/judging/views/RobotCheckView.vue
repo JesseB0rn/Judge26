@@ -49,6 +49,8 @@ import {
 import { isCheckDone, robotChecks, timeRange, type RobotCheckBlock } from '../lib'
 import type { Assignment, TableCheckState } from '../types'
 import ProgramNameField from '../components/ProgramNameField.vue'
+
+const BOOTH_RULES = ['size', 'inside', 'furniture', 'safety'] as const
 import RoundFilePanel from '../components/RoundFilePanel.vue'
 import MarqueeText from '@/shared/components/MarqueeText.vue'
 import { confirmAction } from '@/shared/confirm'
@@ -67,6 +69,8 @@ const session = useSessionStore()
 const { token } = useFileToken()
 
 const block = ref<RobotCheckBlock>()
+/** M13-09: in a judged category the check is the booth check (Future Innovators 5.4, 5.7, 7.1.2). */
+const booth = computed(() => block.value?.category.format === 'judged')
 const documents = ref<TeamDocumentRecord[]>([])
 const loading = ref(true)
 const error = ref<AppError | null>(null)
@@ -350,7 +354,7 @@ onBeforeUnmount(() => {
     <template v-if="block">
       <header>
         <p class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          {{ t('judging.check.title') }}
+          {{ booth ? t('judged.booth.title') : t('judging.check.title') }}
         </p>
         <h1 class="text-2xl font-semibold tracking-tight">
           {{ block.round.name }} · {{ block.category.code }}
@@ -521,7 +525,15 @@ onBeforeUnmount(() => {
           </span>
         </div>
 
+        <ul
+          v-if="booth"
+          class="flex list-disc flex-col gap-1 rounded-lg border p-3 pl-8 text-sm"
+          data-testid="booth-rules"
+        >
+          <li v-for="rule in BOOTH_RULES" :key="rule">{{ t(`judged.booth.rules.${rule}`) }}</li>
+        </ul>
         <ProgramNameField
+          v-else
           :key="current.game"
           :game-id="current.game"
           :model-value="current.program_name"

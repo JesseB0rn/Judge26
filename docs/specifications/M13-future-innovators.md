@@ -112,6 +112,15 @@ Certificates (7.11): of the ranked teams the best 25 % get gold, the next 25 % s
 bronze; shown on the deliberation tab and in its CSV/Excel export (ranking with certificates, and
 every visit's grades and comment).
 
+## Booth check (M13-09)
+
+The robot check of M10-B is the booth check in a judged category: managers turn it on in the
+judging round's settings (`check_mode`, usually asynchronous); generating visits keeps it. The
+check page says "Booth check" and lists the rules (2 × 2 × 2 m, everything inside, a table inside
+and at most 3 chairs, no fire, mist or more than 1 litre of water: 5.4.1, 5.7.1, 5.8) instead of
+the program name. A team is checked once per round: the first group to visit it checks the booth,
+and the check counts for every group. In asynchronous mode a visit cannot be scored before.
+
 ## Documents (M13-10)
 
 `team_documents.kind`: `report` (PDF, at most 15 MB), `video` (.mp4, .mov, .webm, .avi, at most
@@ -135,6 +144,6 @@ comments are never public.
 
 ## Not yet built
 
-- M13-09 booth check, M13-15 mixed age groups, M13-16 special awards (P2/P3).
+- M13-15 mixed age groups, M13-16 special awards (P2/P3).
 - M13-14 partly: certificates are not printed, and the thresholds are fixed.
 - Head judges cannot publish the official ranking themselves; event managers do (M6-10).

@@ -298,6 +298,32 @@ describe('M13 Future Innovators', () => {
     expect(await pub.text()).not.toContain('weak demo')
   })
 
+  it('M13-09: a booth check stays on the generated round and gates scoring until done', async () => {
+    const ctx = await setup(2, 2)
+    await fx.su.collection('rounds').update(ctx.visitsRound.id, { check_mode: 'asynchronous' })
+    await generate(ctx)
+    expect((await fx.su.collection('rounds').getOne(ctx.visitsRound.id)).check_mode).toBe(
+      'asynchronous',
+    )
+    const [game] = await visitsOf(ctx)
+    const judge = ctx.judges[ctx.groups.findIndex((t) => t.id === game!.table)]!
+    await expectError(
+      judge.pb.send(`/api/games/${game!.id}/sheet/submit`, {
+        method: 'POST',
+        body: { values: graded(5) },
+      }),
+      409,
+    )
+    await judge.pb.send(`/api/rounds/${ctx.visitsRound.id}/checks`, {
+      method: 'PUT',
+      body: { team: game!.team, checked: true, client_saved_at: Date.now() },
+    })
+    await grade(ctx, game!, 5)
+    // The team's booth check counts for every judging group of the round.
+    const other = (await visitsOf(ctx)).find((g) => g.team === game!.team && g.id !== game!.id)!
+    await grade(ctx, other, 6)
+  })
+
   it('M13-T05: missing visits are left out of the average and make it provisional', async () => {
     const ctx = await setup(2, 3)
     await generate(ctx, { visits_per_team: 3 })

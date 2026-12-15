@@ -436,6 +436,19 @@ describe('RobotCheckView (M5-15)', () => {
     expect(current.get('a[href*=g2]').text()).toContain('Score')
   })
 
+  it('M13-09: in a judged category it is the booth check, with the booth rules', async () => {
+    mocked.listAssignments.mockResolvedValue(
+      rows.map((r) => ({
+        ...r,
+        category: { ...r.category, format: 'judged' as const },
+      })),
+    )
+    const { wrapper } = await mountCheck()
+    expect(wrapper.text()).toContain('Booth check')
+    expect(wrapper.get('[data-testid=booth-rules]').findAll('li')).toHaveLength(4)
+    expect(wrapper.find('[data-testid=program-name]').exists()).toBe(false)
+  })
+
   it('says so when the round has no robot check at the judge’s table', async () => {
     const { wrapper } = await mountView(RobotCheckView, {
       session: judge,

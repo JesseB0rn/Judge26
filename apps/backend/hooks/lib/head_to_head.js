@@ -398,8 +398,9 @@ function replaceGames(app, round, games, summary) {
     })
     const fresh = tx.findRecordById('rounds', round.id)
     fresh.set('pairing', Object.assign({}, summary, { generated_at: new Date().toISOString() }))
-    // The robot check is part of every game's sheet (6.1.2), not a round-wide gate.
-    fresh.set('check_mode', 'off')
+    // Head to head, the robot check is part of every game's sheet (6.1.2), not a round-wide
+    // gate. M13-09: a judged round keeps its booth check.
+    if (summary.kind !== 'visits') fresh.set('check_mode', 'off')
     tx.save(fresh)
   })
 }
