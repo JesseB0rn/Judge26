@@ -1,6 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
-import { makeEvent, makeGame, makeRole, makeRound, makeTable, mountView } from '@/test/utils'
+import {
+  makeCategory,
+  makeEvent,
+  makeGame,
+  makeRole,
+  makeRound,
+  makeTable,
+  mountView,
+} from '@/test/utils'
 import * as api from '../api'
 import EventScheduleTab from '../components/EventScheduleTab.vue'
 
@@ -38,10 +46,14 @@ const waiting = makeGame({
 
 beforeEach(() => {
   vi.resetAllMocks()
-  mocked.listTables.mockResolvedValue([
-    makeTable({ id: 't1', name: 'Table 1', expand: { judges: [{ name: 'Grace' } as never] } }),
+  mocked.listTables.mockResolvedValue([makeTable({ id: 't1', name: 'Table 1', judges: ['grace'] })])
+  mocked.listEventCategories.mockResolvedValue([makeCategory()])
+  mocked.listEventRounds.mockResolvedValue([round])
+  mocked.listEventJudges.mockResolvedValue([
+    { id: 'grace', name: 'Grace' },
+    { id: 'hugo', name: 'Hugo' },
   ])
-  mocked.listEventCategories.mockResolvedValue([])
+  mocked.countTeams.mockResolvedValue({ cat1: 2 })
   mocked.listScheduleGames.mockResolvedValue([placed, waiting])
   mocked.listScheduleIssues.mockResolvedValue([])
 })
@@ -56,7 +68,8 @@ describe('EventScheduleTab', () => {
   it('shows placed and unplaced games and reports no conflicts', async () => {
     const { wrapper } = await mountTab()
     expect(wrapper.get('[data-testid=schedule-summary]').text()).toBe('1 assigned · 1 unassigned')
-    expect(wrapper.get('[data-game=g1]').text()).toContain('Table 1')
+    expect(wrapper.get('[data-tree-table="Table 1"] [data-game=g1]').text()).toContain('Grace')
+    expect(wrapper.get('[data-tree-table=""] [data-game=g2]').text()).toContain('No judge')
     expect(wrapper.get('[data-testid=schedule-issues]').text()).toContain('No conflicts')
   })
 
@@ -109,10 +122,10 @@ describe('EventScheduleTab', () => {
 
     expect(mocked.generateSchedule).toHaveBeenCalledWith('event1', true)
     expect(wrapper.get('[data-testid=generation-summary]').text()).toContain(
-      'Some teams could not be assigned to an active table with a judge.',
+      'Some teams have no active table in their category.',
     )
     expect(wrapper.get('[data-testid=unplaced]').text()).toContain(
-      'Bravo (Round 1): No active, assigned-judge table accepts this category.',
+      'No active table accepts this category. Add one on the board. (Bravo (Round 1))',
     )
   })
 
@@ -139,5 +152,92 @@ describe('EventScheduleTab', () => {
     const { wrapper } = await mountTab()
     expect(wrapper.find('[data-testid=event-board]').exists()).toBe(true)
     expect(wrapper.find('[data-testid=assignment-board]').exists()).toBe(true)
+  })
+
+  // --- M14: judges on the games -----------------------------------------------------------
+
+  const menuItem = (name: string) =>
+    [...document.querySelectorAll<HTMLElement>('[role=menuitemcheckbox]')]
+      .reverse()
+      .find((el) => el.dataset.judge === name)!
+  const openMenu = async (button: { trigger: (e: string) => Promise<void> }) => {
+    await button.trigger('click')
+    await flushPromises()
+  }
+
+  it('M14: a judge is added to one game, then taken off again', async () => {
+    mocked.changeGameJudges.mockResolvedValue([{ id: 'g2', judges: ['hugo'], updated: 'v2' }])
+    const { wrapper } = await mountTab()
+    expect(wrapper.get('[data-testid=schedule-without-judge]').text()).toContain('1 without')
+    await openMenu(wrapper.get('[data-game=g2] [data-testid=judge-menu]'))
+    menuItem('Hugo').click()
+    await flushPromises()
+    const [event, games, change] = mocked.changeGameJudges.mock.calls[0]!
+    expect([event, games.map((g) => g.id), change]).toEqual(['event1', ['g2'], { add: ['hugo'] }])
+    expect(wrapper.get('[data-game=g2]').text()).toContain('Hugo')
+    expect(wrapper.find('[data-testid=schedule-without-judge]').exists()).toBe(false)
+
+    mocked.changeGameJudges.mockResolvedValue([{ id: 'g2', judges: [], updated: 'v3' }])
+    await wrapper.get('[aria-label="Remove Hugo from Bravo"]').trigger('click')
+    await flushPromises()
+    // The version the first change returned is the one the second is based on.
+    const last = mocked.changeGameJudges.mock.calls[1]!
+    expect(last[1][0]!.updated).toBe('v2')
+    expect(last[2]).toEqual({ remove: ['hugo'] })
+    expect(wrapper.get('[data-game=g2]').text()).toContain('No judge')
+  })
+
+  it('M14: a whole round gets a judge; judges of the table are fixed', async () => {
+    mocked.changeGameJudges.mockResolvedValue([])
+    const { wrapper } = await mountTab()
+    await openMenu(wrapper.get('[data-tree-round=R1] [data-testid=judge-menu]'))
+    menuItem('Hugo').click()
+    await flushPromises()
+    expect(mocked.changeGameJudges.mock.calls[0]![1].map((g) => g.id)).toEqual(['g1', 'g2'])
+    document.body.replaceChildren()
+
+    const second = await mountTab()
+    await openMenu(second.wrapper.get('[data-game=g1] [data-testid=judge-menu]'))
+    expect(menuItem('Grace').getAttribute('aria-disabled')).toBe('true')
+  })
+
+  it('M14: creates the missing games of one category, or says why it cannot', async () => {
+    mocked.generateSchedule.mockResolvedValue({
+      status: 'infeasible',
+      message: '',
+      placedCount: 0,
+      unplaced: [{ gameId: '', label: 'Bravo', category: 'RM-J', reasons: ['no_active_table'] }],
+    })
+    const { wrapper } = await mountTab()
+    const button = wrapper.get('[data-testid=create-runs]')
+    expect(button.text()).toBe('Schedule 1 game')
+    await button.trigger('click')
+    await flushPromises()
+    expect(mocked.generateSchedule).toHaveBeenCalledWith('event1', false, 'cat1')
+    expect(wrapper.get('[data-testid=create-runs-failed]').text()).toContain('(Bravo)')
+  })
+
+  it('M14: a head-to-head round offers to generate its games', async () => {
+    mocked.listEventCategories.mockResolvedValue([makeCategory({ format: 'head_to_head' })])
+    mocked.listScheduleGames.mockResolvedValue([])
+    const { wrapper } = await mountTab()
+    expect(wrapper.find('[data-testid=create-runs]').exists()).toBe(false)
+    await wrapper.get('[data-testid=create-round-games]').trigger('click')
+    await flushPromises()
+    const dialog = document.querySelector('[role=dialog]')!
+    // Filled in on the first opening: every team against every other.
+    expect([...dialog.querySelectorAll('input')].map((i) => i.value)).toContain('1')
+    expect(dialog.querySelector<HTMLButtonElement>('[data-testid=generate-games]')!.disabled).toBe(
+      false,
+    )
+  })
+
+  it('M14: staff without manager access see the judges but cannot change them', async () => {
+    const { wrapper } = await mountView(EventScheduleTab, {
+      props: { event: makeEvent(), canManage: false },
+      session: { roles: [makeRole('judge', 'event1')] },
+    })
+    expect(wrapper.get('[data-game=g1]').text()).toContain('Grace')
+    expect(wrapper.find('[data-testid=judge-menu]').exists()).toBe(false)
   })
 })

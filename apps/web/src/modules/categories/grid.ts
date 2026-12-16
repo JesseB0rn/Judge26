@@ -90,6 +90,8 @@ export function buildGrid(input: GridInput): Grid {
         .filter((g) => g.category === category.id)
         .sort((a, b) => a.position - b.position || a.key.localeCompare(b.key))
       const rulesets = input.rulesets.filter((r) => r.category === category.id)
+      // Head-to-head games are scored by the match rules, not by a ruleset (M12).
+      const noRuleset = category.format === 'head_to_head'
       const rounds = input.rounds
         .filter((r) => r.category === category.id)
         .sort((a, b) => a.position - b.position || a.key.localeCompare(b.key))
@@ -107,7 +109,7 @@ export function buildGrid(input: GridInput): Grid {
           startsAt: phase?.day && phase.starts_at ? phase.starts_at : '',
           scoringPhase: phase,
           checkMode: mode === DEFAULT_CHECK_MODE ? undefined : mode,
-          rulesState: gameRulesState(gameId, rulesets),
+          rulesState: noRuleset ? 'published' : gameRulesState(gameId, rulesets),
         }
       })
       return {
@@ -115,7 +117,7 @@ export function buildGrid(input: GridInput): Grid {
         rounds,
         cells,
         gameRules,
-        rulesState: categoryRulesState(gameRules, rulesets),
+        rulesState: noRuleset ? 'published' : categoryRulesState(gameRules, rulesets),
       }
     })
   return { rows, columns: Math.max(0, ...rows.map((r) => r.cells.length)) }

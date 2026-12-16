@@ -800,10 +800,16 @@ function setupStatus(app, eventId) {
   let rounds = 0
   let timed = 0
   let expectedGames = 0
+  let placed = 0
+  const h2h = require(`${__hooks}/lib/head_to_head.js`)
   const tables = list(app, 'tables', 'event = {:e} && active = true', '', params)
   categories.forEach((c) => {
+    const format = h2h.formatOf(c)
     const rules = rulesets.gameRules(app, c.id)
-    if (!rules.length || rules.some((r) => !rulesets.activeRuleset(app, r.id))) {
+    // M12: head-to-head games are scored by the match engine, not by a ruleset.
+    if (format === 'head_to_head') {
+      // nothing to publish
+    } else if (!rules.length || rules.some((r) => !rulesets.activeRuleset(app, r.id))) {
       withoutRuleset.push(c.getString('code'))
     }
     const own = list(app, 'rounds', 'category = {:c}', '', { c: c.id })
@@ -825,25 +831,37 @@ function setupStatus(app, eventId) {
       withoutTables.push(c.getString('code'))
     }
     const teams = count('teams', 'category = {:c} && status = "approved"', { c: c.id })
-    expectedGames += teams * own.length
+    const games = list(app, 'games', 'round.category = {:c} && team.status = "approved"', '', {
+      c: c.id,
+    })
+    const isPlaced = (g) => !!g.getString('table')
+    if (format === 'runs') {
+      expectedGames += teams * own.length
+      placed += games.filter((g) => isPlaced(g) && g.getInt('attempt') <= 1).length
+    } else if (teams > 0 && own.length) {
+      // M12, M13: these games are generated round by round, and later rounds (knock-out,
+      // tie-break, deliberation) only follow from earlier ones. Set up = the games that exist
+      // are placed, and there are some.
+      expectedGames += Math.max(1, games.length)
+      placed += games.filter(isPlaced).length
+    }
   })
   const teams = count('teams', 'event = {:e} && status = "approved"')
   const judges = count(
     'role_assignments',
     'event = {:e} && (role = "judge" || role = "head_judge") && user.preview_of = ""',
   )
-  // M11-09: name the tables still without a judge (a template copies tables, not judges).
+  // M11-09: name the tables still without a judge (a template copies tables, not judges). A table
+  // whose games all have their own judges (M14) is fine too.
+  const schedule = require(`${__hooks}/lib/schedule.js`)
+  const gamesJudged = (table) => {
+    const games = list(app, 'games', 'table = {:t}', '', { t: table.id })
+    return games.length > 0 && games.every((g) => schedule.gameJudges(app, g, table).length > 0)
+  }
   const tablesWithoutJudges = tables
-    .filter((t) => !t.getStringSlice('judges').length)
+    .filter((t) => !t.getStringSlice('judges').length && !gamesJudged(t))
     .sort((a, b) => a.getInt('position') - b.getInt('position'))
     .map((t) => t.getString('name'))
-  const placed = list(
-    app,
-    'games',
-    'round.category.event = {:e} && team.status = "approved" && table != "" && attempt <= 1',
-    '',
-    params,
-  ).length
   const hasCategories = categories.length > 0
 
   const steps = [

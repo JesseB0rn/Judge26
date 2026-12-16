@@ -19,6 +19,8 @@ export type AppErrorKind =
 export class AppError extends Error {
   readonly kind: AppErrorKind
   readonly status: number
+  /** The server's code of the general error (`data._error`), to offer a way to solve it. */
+  readonly code: string
   /** Field-level validation messages keyed by field name. */
   readonly fieldErrors: Record<string, string>
   readonly cause: unknown
@@ -26,15 +28,30 @@ export class AppError extends Error {
   constructor(
     kind: AppErrorKind,
     message: string,
-    options: { status?: number; fieldErrors?: Record<string, string>; cause?: unknown } = {},
+    options: {
+      status?: number
+      code?: string
+      fieldErrors?: Record<string, string>
+      cause?: unknown
+    } = {},
   ) {
     super(message)
     this.name = 'AppError'
     this.kind = kind
     this.status = options.status ?? 0
+    this.code = options.code ?? ''
     this.fieldErrors = options.fieldErrors ?? {}
     this.cause = options.cause
   }
+}
+
+/**
+ * Messages of fields the form does not show itself, each once: without them "Some values are
+ * invalid." would be all the user sees.
+ */
+export function errorDetails(error: AppError, shown: string[] = []): string[] {
+  const hidden = Object.entries(error.fieldErrors).filter(([field]) => !shown.includes(field))
+  return [...new Set(hidden.map(([, message]) => message))]
 }
 
 /** Friendly message for each kind, in the current language. */
@@ -127,6 +144,11 @@ function apiMessage(response: Record<string, unknown> | undefined): string {
   return core ? t(core) : message
 }
 
+function generalCode(data: unknown): string {
+  const general = (data as Record<string, CodedError> | undefined)?.[GENERAL_ERROR]
+  return typeof general?.code === 'string' ? general.code : ''
+}
+
 export function toAppError(error: unknown): AppError {
   if (error instanceof AppError) return error
 
@@ -139,7 +161,12 @@ export function toAppError(error: unknown): AppError {
     const fromApi = apiMessage(error.response)
     const message =
       kind === 'network' || kind === 'server' || !fromApi ? defaultMessage(kind) : fromApi
-    return new AppError(kind, message, { status: error.status, fieldErrors, cause: error })
+    return new AppError(kind, message, {
+      status: error.status,
+      code: generalCode(error.response?.data),
+      fieldErrors,
+      cause: error,
+    })
   }
 
   return new AppError('unknown', defaultMessage('unknown'), { cause: error })

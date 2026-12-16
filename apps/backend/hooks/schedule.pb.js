@@ -40,7 +40,7 @@ onRecordDelete((e) => {
   e.next()
 }, 'tables')
 
-// POST /api/events/{id}/schedule/generate  { dry_run? } -> table sequences (200) or a report (409)
+// POST /api/events/{id}/schedule/generate  { dry_run?, category? } -> table sequences (200) or a report (409)
 routerAdd(
   'POST',
   '/api/events/{id}/schedule/generate',
@@ -62,8 +62,10 @@ routerAdd(
         _error: new ValidationError('event_archived', 'Archived events cannot be scheduled.'),
       })
     }
-    const dryRun = !!e.requestInfo().body.dry_run
-    const result = schedule.generate(e.app, eventId, dryRun)
+    const body = e.requestInfo().body || {}
+    const dryRun = !!body.dry_run
+    const category = typeof body.category === 'string' ? body.category : ''
+    const result = schedule.generate(e.app, eventId, dryRun, category)
     if (!dryRun && result.status === 'complete') {
       const audit = require(`${__hooks}/lib/audit.js`)
       audit.log(e.app, {
@@ -78,6 +80,34 @@ routerAdd(
     }
     if (result.status === 'complete') return e.json(200, { ...result, dry_run: dryRun })
     return e.json(409, result)
+  },
+  $apis.requireAuth('users', '_superusers'),
+)
+
+// POST /api/events/{id}/schedule/judges { games, add?, remove?, expected } -> { games } (M14)
+routerAdd(
+  'POST',
+  '/api/events/{id}/schedule/judges',
+  (e) => {
+    const eventId = require(`${__hooks}/lib/board.js`).requireManager(e, true)
+    const schedule = require(`${__hooks}/lib/schedule.js`)
+    const body = e.requestInfo().body || {}
+    let games
+    e.app.runInTransaction((tx) => {
+      games = schedule.setGameJudges(tx, eventId, body)
+    })
+    const audit = require(`${__hooks}/lib/audit.js`)
+    audit.log(e.app, {
+      auth: e.auth,
+      action: 'schedule.judges',
+      collection: 'games',
+      record: games[0].id,
+      event: eventId,
+      summary: `Changed the judges of ${games.length} ${games.length === 1 ? 'game' : 'games'}`,
+      changes: { games: games.map((g) => g.id), add: body.add || [], remove: body.remove || [] },
+      ip: audit.requestIp(e),
+    })
+    return e.json(200, { games })
   },
   $apis.requireAuth('users', '_superusers'),
 )

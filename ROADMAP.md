@@ -263,7 +263,26 @@ with the template from visits to ranking = average + corrections, and the web te
 **Exit criteria:** all P0 and P1 steps and M13 tests pass; a head judge runs a judging day of
 one age group from generated visits to a published ranking.
 
-## 6. Quality requirements
+## 6. M14 — Games and judges in one tree
+
+**Priority:** P0\
+**Objective:** A manager completes an event's games in one place: create the missing games of every
+category, see them per round and table, and assign judges to single games.
+
+**Design: [`docs/specifications/M14-match-judges.md`](docs/specifications/M14-match-judges.md).**
+
+| ID     | Step                      | Pri | Acceptance criteria                                                                                                                                          |
+| ------ | ------------------------- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| M14-01 | Judges per game           | P0  | `games.judges` adds to the table's judges; a judge of a game sees and scores that game, not the table's others                                               |
+| M14-02 | Games without judges      | P0  | Games are generated on tables without judges; the schedule check lists games nobody judges and judges needed twice                                           |
+| M14-03 | Game tree                 | P0  | Category → round → table → game with judges; assign one game or a whole table, round or category; filter the uncovered                                       |
+| M14-04 | Create games in place     | P0  | Each round or category creates its missing games from the tree; one category without a table does not block the others                                       |
+| M14-05 | Board for generated games | P1  | Head-to-head and judged tables list their games; their teams do not wait in the tray                                                                         |
+| M14-06 | Explained refusals        | P0  | When games cannot be created, the app names the cause with its numbers and offers the step that solves it; a preview never promises what saving then refuses |
+
+**Status (2026-12-16):** M14-01 – M14-06 done.
+
+## 7. Quality requirements
 
 These apply to every milestone.
 

@@ -4,10 +4,10 @@ import {
   cardSelector,
   gameLabel,
   groupIssues,
+  groupUnplaced,
   isPlaced,
   issuesByCard,
   reasonLabel,
-  sortForSchedule,
 } from '../lib'
 
 describe('scheduling lib', () => {
@@ -16,19 +16,27 @@ describe('scheduling lib', () => {
     expect(reasonLabel('something_new')).toBe('something_new')
   })
 
-  it('sorts assigned games by table and sequence, then puts unassigned games last', () => {
-    const games = [
-      makeGame({ id: 'none' }),
-      makeGame({ id: 'later', sequence: 2, table: 't1' }),
-      makeGame({ id: 'second-table', sequence: 1, table: 't2' }),
-      makeGame({ id: 'first', sequence: 1, table: 't1' }),
-    ]
-    expect(sortForSchedule(games).map((g) => g.id)).toEqual([
-      'first',
-      'later',
-      'second-table',
-      'none',
+  it('groups teams without a place by category and reason (M14)', () => {
+    const reasons = ['no_compatible_table']
+    expect(
+      groupUnplaced(
+        [
+          { gameId: 'a1', label: 'Alpha', category: 'RMJ', reasons },
+          { gameId: 'a2', label: 'Alpha', category: 'RMJ', reasons },
+          { gameId: 'b1', label: 'Bravo', category: 'RMJ', reasons },
+          { gameId: 'c1', label: 'Charlie', category: 'RME', reasons },
+        ],
+        {},
+      ).map((g) => [g.category, g.teams]),
+    ).toEqual([
+      ['RMJ', ['Alpha', 'Bravo']],
+      ['RME', ['Charlie']],
     ])
+  })
+
+  it('names both teams of a head-to-head game (M14)', () => {
+    const expand = { team: { name: 'Aces' } as never, opponent: { name: 'Volley' } as never }
+    expect(gameLabel(makeGame({ opponent: 'o', expand }))).toBe('Aces vs Volley')
   })
 
   it('knows whether a game has a placement', () => {
@@ -88,7 +96,7 @@ describe('conflicts on board cards (E3-04)', () => {
   it('puts a team without a table on its card, other conflicts on the table, each reason once', () => {
     expect(issuesByCard(issues, games)).toEqual({
       teams: { alpha: ['Assign this team to a table.'] },
-      tables: { tA: ['Assign a judge to the table before scheduling games there.'] },
+      tables: { tA: ['A game has no judge yet. Assign one to it or to its table.'] },
     })
   })
 

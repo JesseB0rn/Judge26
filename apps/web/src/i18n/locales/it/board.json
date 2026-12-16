@@ -9,7 +9,7 @@
   "confirmCategory": "Su {tables} tavolo/i ci sono {count} partita/e di un’altra categoria; verranno tolte dal tavolo. Spostare in {category}?",
   "renamePrompt": "Nome del tavolo",
   "unassignedTeams": "Squadre non assegnate ({count})",
-  "unassignedJudges": "Giudici non assegnati ({count})",
+  "unassignedJudges": "Giudici senza tavolo ({count})",
   "category": "Categoria",
   "teamActions": "Azioni per la squadra {team}",
   "judgeActions": "Azioni per {judge}",
@@ -19,7 +19,7 @@
   "assignTo": "Assegna al tavolo",
   "noTable": "Nessun tavolo di questa categoria",
   "allPlaced": "Tutte le squadre sono assegnate.",
-  "allJudgesPlaced": "Tutti i giudici sono assegnati.",
+  "allJudgesPlaced": "Tutti i giudici hanno un tavolo.",
   "unsorted": "Senza categoria",
   "unsortedHint": "Assegni questo tavolo a una categoria dal suo menu.",
   "addTable": "Aggiungi tavolo",
@@ -59,5 +59,6 @@
     "letter": "A, B, …"
   },
   "conflict": "Conflitto: {reasons}",
-  "noTables": "Ancora nessun tavolo"
+  "noTables": "Ancora nessun tavolo",
+  "generatedHint": "Ancora nessuna partita. Creale qui sotto in «Partite e giudici»."
 }

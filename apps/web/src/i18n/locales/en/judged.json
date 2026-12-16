@@ -31,7 +31,7 @@
     "description": "Every team is visited by different judging groups, never twice in a session and never by a group with a judge from its organization or country.",
     "visitsPerTeam": "Visits per team",
     "visitsHint": "Each by a different judging group (rule 8.3).",
-    "replaces": "The round’s visits are replaced. Not possible once a visit is scored.",
+    "replaces": "The round’s visits are replaced, with the judges assigned to them. Not possible once a visit is scored.",
     "summary": "{visits} visits of {teams} teams in {sessions} sessions.",
     "gaps": "Judging groups waiting in a session: {gaps}",
     "create": "Create {count} visits",

@@ -136,7 +136,7 @@
     "restHint": "Créneaux qu’une équipe attend",
     "seed": "Graine",
     "seedHint": "Vide : tirée au hasard",
-    "replaces": "Les parties de la manche sont remplacées. Ce n’est plus possible dès qu’une partie est évaluée.",
+    "replaces": "Les parties de la manche sont remplacées, avec les juges attribués. Ce n’est plus possible dès qu’une partie est évaluée.",
     "summary": "{games} parties en {slots} créneaux sur {tables}.",
     "preview": "Aperçu",
     "create": "Créer {count} parties",

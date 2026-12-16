@@ -24,6 +24,7 @@ import GenerateVisitsDialog from './GenerateVisitsDialog.vue'
  * round has no visits and is not listed.
  */
 const props = defineProps<{
+  eventId: string
   rounds: RoundRecord[]
   data: DeliberationPayload | undefined
   editable: boolean
@@ -175,6 +176,7 @@ function openGenerator(round: RoundRecord) {
 
     <GenerateVisitsDialog
       v-if="dialogRound"
+      :event-id="eventId"
       v-model:open="dialogOpen"
       :round="dialogRound"
       :has-games="visits.some((v) => v.round === dialogRound!.id)"

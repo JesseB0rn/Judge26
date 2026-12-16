@@ -46,11 +46,11 @@ describe('games export (M7-05)', () => {
       .trimEnd()
       .split('\r\n')
     expect(lines).toEqual([
-      'Category,Round,Attempt,Day,Table,Position,Team,Status,Points,Time (s)',
-      'RoboMission Junior,Round 1,2,Saturday,A,1,Bravo,Completed,120,',
-      'RoboMission Junior,Round 1,1,Saturday,A,2,Alpha,Absent,,',
-      'RoboMission Junior,Round 1,1,Saturday,B,1,Bravo,Completed,95,61.230',
-      'RoboMission Junior,Round 2,1,,,,Alpha,Scheduled,,',
+      'Category,Round,Attempt,Day,Table,Position,Team,Judges,Status,Points,Time (s)',
+      'RoboMission Junior,Round 1,2,Saturday,A,1,Bravo,,Completed,120,',
+      'RoboMission Junior,Round 1,1,Saturday,A,2,Alpha,,Absent,,',
+      'RoboMission Junior,Round 1,1,Saturday,B,1,Bravo,,Completed,95,61.230',
+      'RoboMission Junior,Round 2,1,,,,Alpha,,Scheduled,,',
     ])
   })
 })

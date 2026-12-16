@@ -17,9 +17,8 @@
     "title": "manches {event}"
   },
   "reasons": {
-    "no_compatible_table": "Aucune table active avec un juge attribué n’accepte cette catégorie.",
-    "no_active_table": "Aucune table active n’est disponible.",
-    "missing_table_judge": "Attribuez un juge à la table avant d’y planifier des manches.",
+    "no_compatible_table": "Aucune table active n’accepte cette catégorie. Ajoutez-en une sur le tableau.",
+    "no_active_table": "Il n’y a pas encore de table active. Ajoutez-en une sur le tableau.",
     "table_inactive": "La table attribuée est désactivée.",
     "incompatible_category": "La table n’est pas disponible pour cette catégorie.",
     "sequence_in_use": "Ce numéro d’ordre est déjà utilisé sur cette table pour ce tour."
@@ -29,17 +28,18 @@
     "invalid_table": "La table appartient à un autre événement.",
     "table_inactive": "La table est désactivée.",
     "incompatible_category": "La table n’est pas disponible pour cette catégorie.",
-    "missing_table_judge": "Attribuez un juge à la table avant d’y planifier des manches.",
+    "missing_table_judge": "Une partie n’a pas encore de juge. Attribuez-en un à la partie ou à sa table.",
     "sequence_required": "L’ordre de passage doit être un nombre positif.",
     "sequence_in_use": "Ce numéro d’ordre est déjà utilisé sur cette table pour ce tour.",
     "missing_table": "Attribuez cette équipe à une table.",
-    "conflict_of_interest": "Un juge de ce groupe de jury partage l’organisation ou le pays de l’équipe : {judges}."
+    "conflict_of_interest": "Un juge de ce groupe de jury partage l’organisation ou le pays de l’équipe : {judges}.",
+    "judge_double_booked": "Nécessaire à deux tables en même temps : {judges}."
   },
   "generate": {
     "title": "Contrôle et génération de l’horaire",
     "noConflicts": "Aucun conflit dans l’horaire actuel.",
     "conflicts": "Aucun conflit dans l’horaire actuel | Un conflit dans l’horaire actuel | {count} conflits dans l’horaire actuel",
-    "explanation": "La génération crée les manches manquantes des équipes acceptées et attribue chaque manche à une table compatible dotée d’un juge. L’ordre de passage est propre à chaque tour et à chaque table. Rien ne change tant que toutes les manches ne peuvent pas être attribuées.",
+    "explanation": "Crée les manches manquantes de toutes les catégories à manches et donne une table à chacune ; les juges peuvent suivre plus tard. Rien ne change tant que chaque manche n’a pas de table. Les parties en face-à-face et les visites se créent ci-dessus, dans leur manche.",
     "previewButton": "Aperçu",
     "generate": "Générer l’horaire",
     "permission": "Seuls les responsables d’événement et les admins peuvent créer des manches ou générer des horaires.",
@@ -48,9 +48,12 @@
     "preview": "Aperçu : {count} attributions de manches sont prêtes.",
     "nothingSaved": "Rien n’a été enregistré.",
     "saved": "Horaire enregistré : {count} attributions de manches mises à jour.",
-    "infeasible": "Certaines équipes n’ont pu être attribuées à aucune table active dotée d’un juge.",
+    "infeasible": "Certaines équipes n’ont pas de table active dans leur catégorie.",
     "affects": "{games} | {games} | {count} manches : {games}",
-    "showOnBoard": "Afficher sur le tableau"
+    "showOnBoard": "Afficher",
+    "nothingToDo": "Rien à créer : toutes les manches des catégories à manches existent et ont une table.",
+    "openRounds": "Ces manches n’ont pas encore de parties. Elles se créent manche par manche :",
+    "openRound": "Générer les parties de {round}"
   },
   "sequence": {
     "title": "Planifier la manche",
@@ -59,12 +62,47 @@
     "sequence": "Ordre de passage sur cette table"
   },
   "games": {
-    "title": "Manches",
     "summary": "{assigned} attribuée(s) · {unassigned} non attribuée(s)",
     "setSequence": "Fixer l’ordre de passage de {team}",
     "empty": "Aucune manche pour l’instant. Générez l’horaire une fois les tours, les équipes acceptées et les tables créés."
   },
   "tables": {
     "deactivated": "désactivée"
+  },
+  "tree": {
+    "title": "Parties et juges",
+    "description": "Attribuez des juges à une seule partie, ou à toutes celles d’une table, d’une manche ou d’une catégorie. Les juges d’une table (tableau ci-dessus) jugent toutes ses parties.",
+    "judges": "Juges",
+    "assign": "Attribuer des juges",
+    "assignTo": "Juges pour {target}",
+    "menuOne": "Juges de cette partie",
+    "menuMany": "Juges des {count} parties ouvertes",
+    "noJudges": "Cet événement n’a pas encore de juges. Ajoutez-les sous Équipe d’organisation.",
+    "viaTable": "Par la table",
+    "load": "Aucune partie | 1 partie | {n} parties",
+    "busy": "alors à une autre table",
+    "remove": "Retirer {judge} de {game}",
+    "noJudge": "Aucun juge",
+    "withoutJudge": "Toutes avec un juge | 1 sans juge | {n} sans juge",
+    "onlyMissing": "Seulement sans juge",
+    "allJudged": "Chaque partie ouverte a un juge.",
+    "expandAll": "Tout ouvrir",
+    "collapseAll": "Tout fermer",
+    "count": "Aucune partie | 1 partie | {n} parties",
+    "noRounds": "Pas encore de manches. Ajoutez-les sous Catégories.",
+    "noGames": "Pas encore de parties.",
+    "noTable": "Sans table",
+    "createRuns": "Rien à planifier | Planifier 1 manche | Planifier {n} manches",
+    "attempt": "Essai {n}",
+    "move": "Table et ordre",
+    "noTeams": "Pas encore d’équipe approuvée : il n’y a rien à jouer."
+  },
+  "fix": {
+    "table": "Ajouter une table",
+    "tableAndCreate": "Ajouter une table et planifier les manches",
+    "tableFor": "Ajouter une table pour {category}",
+    "teams": "Ouvrir les équipes",
+    "round": "Ouvrir les manches",
+    "review": "Ouvrir la vérification"
   }
 }

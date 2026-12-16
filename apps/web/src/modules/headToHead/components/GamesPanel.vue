@@ -22,6 +22,7 @@ import GenerateGamesDialog from './GenerateGamesDialog.vue'
  * state and game points, with the round robin generator for managers.
  */
 const props = defineProps<{
+  eventId: string
   rounds: RoundRecord[]
   teams: TeamRecord[]
   games: HeadToHeadGameRow[]
@@ -148,6 +149,7 @@ function openGenerator(round: RoundRecord) {
 
     <GenerateGamesDialog
       v-if="dialogRound"
+      :event-id="eventId"
       v-model:open="dialogOpen"
       :round="dialogRound"
       :team-count="teams.length"

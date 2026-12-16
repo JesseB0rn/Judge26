@@ -265,10 +265,11 @@ function overlaps(a, b) {
  * - phases: { id, round, phase, day, start, end } (placed only)
  * - blocks: { id, day, start, end, kind?, categories?, columns? }
  * - rounds: { id, category }
- * - roundTables: { [roundId]: tableId[] }, tableJudges: { [tableId]: judgeId }
+ * - roundTables: { [roundId]: tableId[] }, tableJudges: { [tableId]: judgeId[] }
+ * - matchJudges?: { [roundId]: { [tableId]: judgeId[] } }, judges of single games (M14)
  */
 function detectIssues(input) {
-  const { days, phases, blocks, rounds, roundTables, tableJudges } = input
+  const { days, phases, blocks, rounds, roundTables, tableJudges, matchJudges } = input
   const dayById = {}
   days.forEach((d) => (dayById[d.id] = d))
   const roundById = {}
@@ -364,12 +365,22 @@ function detectIssues(input) {
     }
   }
 
+  /**
+   * Judges a round needs at a table. Compared with another round, judges of single games count
+   * too; within one round they do not, as they may judge there one after the other (the
+   * schedule validation compares games slot by slot).
+   */
+  function judgesOf(phase, other, table) {
+    const own = phase.round === other.round ? {} : (matchJudges || {})[phase.round] || {}
+    return (tableJudges[table] || []).concat(own[table] || [])
+  }
+
   function sharesJudge(a, b) {
     for (const t1 of tablesOf(a.round)) {
       for (const t2 of tablesOf(b.round)) {
-        const a = tableJudges[t1] || []
-        const b = tableJudges[t2] || []
-        if (t1 !== t2 && a.some((judge) => b.indexOf(judge) !== -1)) return true
+        if (t1 !== t2 && judgesOf(a, b, t1).some((j) => judgesOf(b, a, t2).indexOf(j) !== -1)) {
+          return true
+        }
       }
     }
     return false
@@ -433,11 +444,15 @@ function eventIssues(app, eventId, records) {
   const dayIds = {}
   data.days.forEach((d) => (dayIds[d.id] = true))
   const roundTables = {}
+  const matchJudges = {}
   app
     .findRecordsByFilter('games', 'team.event = {:e} && table != ""', '', 0, 0, { e: eventId })
     .forEach((g) => {
       const list = (roundTables[g.getString('round')] = roundTables[g.getString('round')] || [])
       if (!list.includes(g.getString('table'))) list.push(g.getString('table'))
+      const round = (matchJudges[g.getString('round')] = matchJudges[g.getString('round')] || {})
+      const judges = (round[g.getString('table')] = round[g.getString('table')] || [])
+      g.getStringSlice('judges').forEach((id) => judges.push(id))
     })
   const tableJudges = {}
   app
@@ -476,6 +491,7 @@ function eventIssues(app, eventId, records) {
     rounds: data.rounds.map((r) => ({ id: r.id, category: r.getString('category') })),
     roundTables,
     tableJudges,
+    matchJudges,
   })
 }
 

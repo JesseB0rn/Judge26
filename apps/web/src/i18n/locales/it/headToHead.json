@@ -136,7 +136,7 @@
     "restHint": "Fasce che una squadra attende",
     "seed": "Seme",
     "seedHint": "Vuoto: estratto a caso",
-    "replaces": "Le partite del turno vengono sostituite. Non è più possibile quando una partita è valutata.",
+    "replaces": "Le partite del turno vengono sostituite, con i giudici assegnati. Non è più possibile quando una partita è valutata.",
     "summary": "{games} partite in {slots} fasce su {tables}.",
     "preview": "Anteprima",
     "create": "Crea {count} partite",

@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { buttonByText, click, makeRound } from '@/test/utils'
+import { ClientResponseError } from 'pocketbase'
+import { createTable } from '@/modules/board/api'
 import * as api from '../api'
 import GenerateGamesDialog from '../components/GenerateGamesDialog.vue'
 
 vi.mock('../api')
+vi.mock('@/modules/board/api', () => ({ createTable: vi.fn<() => Promise<void>>(async () => {}) }))
 const mocked = vi.mocked(api)
 
 const preview = (overrides: Partial<api.PairingPreview> = {}): api.PairingPreview => ({
@@ -38,7 +41,14 @@ describe('GenerateGamesDialog (M12-19, M12-21)', () => {
 
   const open = async () => {
     const wrapper = mount(GenerateGamesDialog, {
-      props: { round: makeRound('R2', 2), teamCount: 5, hasGames: false, rounds: [], open: false },
+      props: {
+        eventId: 'event1',
+        round: makeRound('R2', 2),
+        teamCount: 5,
+        hasGames: false,
+        rounds: [],
+        open: false,
+      },
       attachTo: document.body,
     })
     await wrapper.setProps({ open: true })
@@ -60,6 +70,8 @@ describe('GenerateGamesDialog (M12-19, M12-21)', () => {
     await click(buttonByText('Preview'))
     expect(mocked.generatePairing).toHaveBeenCalledWith('round-R2', {
       kind: 'swiss',
+      // Drawn by the plan shown on opening.
+      seed: 5,
       dry_run: true,
     })
     const notes = document.querySelector('[data-testid=swiss-notes]')!.textContent
@@ -77,5 +89,83 @@ describe('GenerateGamesDialog (M12-19, M12-21)', () => {
       kind: 'tiebreak',
       dry_run: true,
     })
+  })
+
+  const mountOpen = async () => {
+    const wrapper = mount(GenerateGamesDialog, {
+      props: {
+        eventId: 'event1',
+        round: makeRound('R1'),
+        teamCount: 5,
+        hasGames: false,
+        rounds: [],
+        open: true,
+      },
+      attachTo: document.body,
+      global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },
+    })
+    await flushPromises()
+    return wrapper
+  }
+  const refuse = (data: Record<string, unknown>) =>
+    new ClientResponseError({
+      status: 400,
+      response: { message: 'Something went wrong while processing your request.', data },
+    })
+  const problem = () => document.querySelector('[data-testid=generation-problem]')
+
+  it('M14: shows the plan when it opens, filled in, and creates it with one click', async () => {
+    mocked.generatePairing.mockResolvedValue(preview({ kind: 'round_robin' }))
+    await mountOpen()
+    expect(mocked.generatePairing).toHaveBeenCalledWith('round-R1', {
+      games_per_team: 4,
+      rest: 1,
+      dry_run: true,
+    })
+    expect(document.querySelector('[data-testid=pairing-preview]')).not.toBeNull()
+    expect(document.querySelector('[data-testid=pairing-preview]')!.textContent).toContain(
+      'on Field 1.',
+    )
+    await click(buttonByText('Create 1 games'))
+    expect(mocked.generatePairing).toHaveBeenLastCalledWith('round-R1', {
+      games_per_team: 4,
+      rest: 1,
+      seed: 5,
+    })
+  })
+
+  it('M14: without a table, adds one on the spot and plans again', async () => {
+    mocked.generatePairing.mockRejectedValueOnce(
+      refuse({ _error: { code: 'no_tables', message: 'No table.' } }),
+    )
+    mocked.generatePairing.mockResolvedValue(preview({ kind: 'round_robin' }))
+    const wrapper = await mountOpen()
+    expect(problem()!.textContent).toContain('no active table')
+    await click(buttonByText('Add a table'))
+    await flushPromises()
+    expect(createTable).toHaveBeenCalledWith('event1', 'cat1')
+    expect(wrapper.emitted('generated')).toHaveLength(1)
+    expect(problem()).toBeNull()
+    expect(document.querySelector('[data-testid=pairing-preview]')).not.toBeNull()
+  })
+
+  it('M14: names the numbers behind a refusal and links to where it is solved', async () => {
+    mocked.generatePairing.mockRejectedValue(
+      refuse({
+        _error: { code: 'too_few_teams', message: 'x', params: { approved: 1, waiting: 3 } },
+      }),
+    )
+    await mountOpen()
+    expect(problem()!.textContent).toContain('1 approved and 3 not approved')
+    expect(problem()!.querySelector('[data-testid=fix-link]')!.textContent).toBe('Open the teams')
+  })
+
+  it('M14: never hides the reason of an unexpected error', async () => {
+    mocked.generatePairing.mockRejectedValue(
+      refuse({ team: { code: 'validation_not_unique', message: 'Value must be unique.' } }),
+    )
+    await mountOpen()
+    expect(problem()!.textContent).toContain('This value is already in use.')
+    expect(problem()!.querySelector('[data-testid=fix-retry]')).not.toBeNull()
   })
 })

@@ -31,7 +31,7 @@
     "description": "Chaque équipe est visitée par des groupes de jury différents, jamais deux fois dans une session et jamais par un groupe comptant un juge de son organisation ou de son pays.",
     "visitsPerTeam": "Visites par équipe",
     "visitsHint": "Chacune par un autre groupe de jury (règle 8.3).",
-    "replaces": "Les visites de la manche sont remplacées. Impossible dès qu’une visite est évaluée.",
+    "replaces": "Les visites de la manche sont remplacées, avec les juges attribués. Impossible dès qu’une visite est évaluée.",
     "summary": "{visits} visites de {teams} équipes en {sessions} sessions.",
     "gaps": "Groupes de jury qui attendent pendant une session : {gaps}",
     "create": "Créer {count} visites",

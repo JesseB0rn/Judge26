@@ -29,7 +29,9 @@ import type { CardIssues } from '@/modules/scheduling/lib'
 import {
   dividerMove,
   endOf,
+  gamesOn,
   groupTables,
+  isGenerated,
   isLocked,
   judgeConflicts,
   judgeSlots,
@@ -84,6 +86,11 @@ const freeTeams = computed(() =>
   ),
 )
 const freeJudges = computed(() => unassignedJudges(props.board))
+/** Categories whose teams are placed on tables one by one. */
+const trayCategories = computed(() =>
+  props.board.categories.filter((c) => !isGenerated(props.board, c.id)),
+)
+const teamName = (id: string) => teamsById.value.get(id)?.name ?? '?'
 
 /** Tables a team may go to: active tables of its category, if the scope has a round there. */
 function tablesFor(teamId: string) {
@@ -324,11 +331,11 @@ function nextOf(groupIndex: number, tableIndex: number) {
           {{ t('board.selectHint') }}
         </p>
         <FilterChips
-          v-if="board.categories.length > 1"
+          v-if="trayCategories.length > 1"
           v-model="trayCategory"
           class="mb-2"
           :label="t('board.category')"
-          :options="board.categories.map((c) => ({ value: c.id, label: c.code || c.name }))"
+          :options="trayCategories.map((c) => ({ value: c.id, label: c.code || c.name }))"
         />
         <ul
           class="flex max-h-[50vh] flex-col gap-1 overflow-y-auto"
@@ -663,8 +670,34 @@ function nextOf(groupIndex: number, tableIndex: number) {
               </li>
             </ul>
 
+            <!-- M14: generated games (head to head, visits) are shown, not placed by hand. -->
+            <ol
+              v-if="table.category && isGenerated(board, table.category)"
+              class="flex min-h-16 flex-1 flex-col gap-1 p-1 text-sm"
+              :data-testid="`games-${table.name}`"
+            >
+              <li
+                v-for="game in gamesOn(board, table, scope)"
+                :key="game.id"
+                class="flex gap-1 rounded-md border px-2 py-1"
+              >
+                <span class="w-5 shrink-0 text-xs leading-5 text-muted-foreground tabular-nums">{{
+                  game.sequence
+                }}</span>
+                <span class="min-w-0 break-words">{{
+                  game.opponent
+                    ? t('headToHead.vs', { a: teamName(game.team), b: teamName(game.opponent) })
+                    : teamName(game.team)
+                }}</span>
+              </li>
+              <li v-if="!gamesOn(board, table, scope).length" class="text-xs text-muted-foreground">
+                {{ t('board.generatedHint') }}
+              </li>
+            </ol>
+
             <!-- Teams in sequence order (M8-28) -->
             <ol
+              v-else
               class="flex min-h-16 flex-1 flex-col gap-1 rounded-md p-1"
               data-drop="teams"
               :data-table="table.id"

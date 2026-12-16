@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { t } from '@/i18n'
 import { computed, ref } from 'vue'
-import { TriangleAlertIcon, WandSparklesIcon } from '@lucide/vue'
+import { PlusIcon, ShuffleIcon, TriangleAlertIcon, WandSparklesIcon } from '@lucide/vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
 import { useSubmit } from '@/shared/composables/useSubmit'
+import type { CategoryRecord, RoundRecord } from '@/shared/types/records'
+import { createTable } from '@/modules/board/api'
 import { generateSchedule, type GenerationOutcome, type ScheduleIssue } from '../api'
-import { groupIssues, issueMessage, reasonLabel } from '../lib'
+import { groupIssues, groupUnplaced, issueMessage, needsTable } from '../lib'
 
 const props = defineProps<{
   eventId: string
@@ -16,18 +18,39 @@ const props = defineProps<{
   /** Game id → readable label, for messages. */
   labels: Record<string, string>
   editable: boolean
+  categories: CategoryRecord[]
+  /** Head-to-head and judged rounds without games: their games are created per round. */
+  openRounds: { round: RoundRecord; label: string }[]
 }>()
-const emit = defineEmits<{ changed: []; locate: [issue: ScheduleIssue] }>()
+const emit = defineEmits<{
+  changed: []
+  locate: [issue: ScheduleIssue]
+  generate: [round: RoundRecord]
+}>()
 
 const outcome = ref<GenerationOutcome>()
 const groups = computed(() => groupIssues(props.issues))
 const gameLabel = (issue: ScheduleIssue) => props.labels[issue.gameId] ?? issue.gameId
 const issueLabel = (issue: ScheduleIssue) => `${gameLabel(issue)}: ${issueMessage(issue)}`
 
+let lastDryRun = true
 const run = useSubmit(async (dryRun: boolean) => {
+  lastDryRun = dryRun
   outcome.value = await generateSchedule(props.eventId, dryRun)
   if (outcome.value.status === 'complete' && !dryRun) emit('changed')
   return outcome.value
+})
+
+/** Categories (by code) that only need a table; it is added here and the generation repeated. */
+const categoryByCode = computed(() => new Map(props.categories.map((c) => [c.code, c])))
+const canAddTable = (code: string) =>
+  outcome.value?.status === 'infeasible' &&
+  categoryByCode.value.has(code) &&
+  needsTable({ unplaced: outcome.value.unplaced.filter((x) => x.category === code) })
+const addingTable = useSubmit(async (code: string) => {
+  await createTable(props.eventId, categoryByCode.value.get(code)!.id)
+  emit('changed')
+  await run.run(lastDryRun)
 })
 
 const summary = computed(() => {
@@ -36,6 +59,7 @@ const summary = computed(() => {
   if (o.status === 'complete') {
     const created = o.created_games ?? 0
     const count = o.placements.length
+    if (!created && !count) return t('scheduling.generate.nothingToDo')
     const createdSummary = created
       ? ' ' +
         (o.dry_run
@@ -59,7 +83,7 @@ const summary = computed(() => {
       ><CardTitle>{{ t('scheduling.generate.title') }}</CardTitle></CardHeader
     >
     <CardContent class="flex flex-col gap-4">
-      <ErrorAlert :error="run.error.value" />
+      <ErrorAlert :error="run.error.value ?? addingTable.error.value" :shown="[]" />
 
       <section class="flex flex-col gap-2" data-testid="schedule-issues">
         <p v-if="!issues.length" class="text-sm text-muted-foreground">
@@ -98,6 +122,20 @@ const summary = computed(() => {
       </section>
 
       <section v-if="editable" class="flex flex-col gap-3">
+        <div v-if="openRounds.length" class="flex flex-col gap-2" data-testid="open-rounds">
+          <p class="text-sm">{{ t('scheduling.generate.openRounds') }}</p>
+          <div class="flex flex-wrap gap-2">
+            <Button
+              v-for="open in openRounds"
+              :key="open.round.id"
+              size="sm"
+              @click="emit('generate', open.round)"
+              ><ShuffleIcon />{{
+                t('scheduling.generate.openRound', { round: open.label })
+              }}</Button
+            >
+          </div>
+        </div>
         <p class="text-sm text-muted-foreground">
           {{ t('scheduling.generate.explanation') }}
         </p>
@@ -125,9 +163,22 @@ const summary = computed(() => {
           class="list-disc pl-5 text-sm"
           data-testid="unplaced"
         >
-          <li v-for="item in outcome.unplaced" :key="item.gameId">
-            {{ item.label ?? labels[item.gameId] ?? item.gameId }}:
-            {{ item.reasons.map(reasonLabel).join(' ') }}
+          <li
+            v-for="group in groupUnplaced(outcome.unplaced, labels)"
+            :key="group.category + group.reason"
+          >
+            <span v-if="group.category" class="font-medium">{{ group.category }}: </span>
+            {{ group.reason }} ({{ group.teams.join(', ') }})
+            <Button
+              v-if="canAddTable(group.category)"
+              variant="outline"
+              size="sm"
+              class="ml-1"
+              :disabled="addingTable.pending.value"
+              data-testid="fix-add-table"
+              @click="addingTable.run(group.category)"
+              ><PlusIcon />{{ t('scheduling.fix.tableFor', { category: group.category }) }}</Button
+            >
           </li>
         </ul>
         <ul

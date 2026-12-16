@@ -14,7 +14,7 @@ import {
 import { FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
-import ErrorAlert from '@/shared/components/ErrorAlert.vue'
+import GenerationProblem from '@/modules/scheduling/components/GenerationProblem.vue'
 import FormField from '@/shared/components/FormField.vue'
 import { useSubmit } from '@/shared/composables/useSubmit'
 import type { RoundRecord } from '@/shared/types/records'
@@ -26,6 +26,7 @@ import { generatePairing, type PairingPreview } from '../api'
  * team's games. Regenerating replaces the round's games until one of them is scored.
  */
 const props = defineProps<{
+  eventId: string
   round: RoundRecord
   teamCount: number
   hasGames: boolean
@@ -52,21 +53,6 @@ const rest = ref(1)
 const seed = ref<number | ''>('')
 const preview = ref<PairingPreview>()
 
-watch(open, (isOpen) => {
-  if (!isOpen) return
-  const stored = props.round.pairing?.kind
-  kind.value =
-    stored === 'knockout' || stored === 'tiebreak' || stored === 'swiss' ? stored : 'round_robin'
-  size.value = props.round.pairing?.size ?? sizes.value[sizes.value.length - 1] ?? 2
-  fromRound.value = props.round.pairing?.from_round ?? ''
-  gamesPerTeam.value = props.round.pairing?.games_per_team ?? Math.max(1, props.teamCount - 1)
-  rest.value = props.round.pairing?.rest ?? 1
-  seed.value = ''
-  preview.value = undefined
-  previewRun.reset()
-  generateRun.reset()
-})
-
 const body = () =>
   kind.value === 'swiss'
     ? // M12-21: one Swiss round from the standings; the seed orders the first round.
@@ -86,7 +72,11 @@ const body = () =>
           }
 
 const previewRun = useSubmit(async () => {
-  preview.value = await generatePairing(props.round.id, { ...body(), dry_run: true })
+  const asked = body()
+  const result = await generatePairing(props.round.id, { ...asked, dry_run: true })
+  // The form was changed meanwhile: this plan is not what it asks for any more.
+  if (JSON.stringify(asked) !== JSON.stringify(body())) return
+  preview.value = result
   // The preview's seed is kept, so the games created are the ones shown.
   if (preview.value.seed !== null) seed.value = preview.value.seed
 })
@@ -97,6 +87,32 @@ const generateRun = useSubmit(
     open.value = false
   },
   { success: () => t('headToHead.generate.done') },
+)
+
+const fieldErrors = computed(() => ({
+  ...previewRun.fieldErrors.value,
+  ...generateRun.fieldErrors.value,
+}))
+
+// The dialog may be mounted already open, so the form is filled right away too.
+watch(
+  open,
+  (isOpen) => {
+    if (!isOpen) return
+    const stored = props.round.pairing?.kind
+    kind.value =
+      stored === 'knockout' || stored === 'tiebreak' || stored === 'swiss' ? stored : 'round_robin'
+    size.value = props.round.pairing?.size ?? sizes.value[sizes.value.length - 1] ?? 2
+    fromRound.value = props.round.pairing?.from_round ?? ''
+    gamesPerTeam.value = props.round.pairing?.games_per_team ?? Math.max(1, props.teamCount - 1)
+    rest.value = props.round.pairing?.rest ?? 1
+    seed.value = ''
+    preview.value = undefined
+    generateRun.reset()
+    // Shows the plan, or what is in the way, without asking for it.
+    void previewRun.run()
+  },
+  { immediate: true },
 )
 
 /** Games of the preview by time slot. */
@@ -116,7 +132,11 @@ const slots = computed(() => {
         <DialogTitle>{{ t('headToHead.generate.title', { round: round.name }) }}</DialogTitle>
         <DialogDescription>{{ t('headToHead.generate.description') }}</DialogDescription>
       </DialogHeader>
-      <form id="generate-form" class="flex flex-col gap-4" @submit.prevent="previewRun.run()">
+      <form
+        id="generate-form"
+        class="flex flex-col gap-4"
+        @submit.prevent="(generateRun.reset(), previewRun.run())"
+      >
         <FieldGroup>
           <label class="flex flex-col gap-1 text-sm font-medium">
             {{ t('headToHead.generate.kind') }}
@@ -145,7 +165,7 @@ const slots = computed(() => {
               v-slot="{ id }"
               :label="t('headToHead.generate.seed')"
               name="seed"
-              :errors="previewRun.fieldErrors.value"
+              :errors="fieldErrors"
               :description="t('headToHead.generate.swissSeedHint')"
             >
               <Input
@@ -182,7 +202,7 @@ const slots = computed(() => {
               v-slot="{ id }"
               :label="t('headToHead.generate.size')"
               name="size"
-              :errors="previewRun.fieldErrors.value"
+              :errors="fieldErrors"
               :description="t('headToHead.generate.sizeHint')"
             >
               <NativeSelect
@@ -201,7 +221,7 @@ const slots = computed(() => {
               v-slot="{ id }"
               :label="t('headToHead.generate.gamesPerTeam')"
               name="games_per_team"
-              :errors="previewRun.fieldErrors.value"
+              :errors="fieldErrors"
               :description="t('headToHead.generate.full', { games: Math.max(1, teamCount - 1) })"
             >
               <Input
@@ -217,7 +237,7 @@ const slots = computed(() => {
               v-slot="{ id }"
               :label="t('headToHead.generate.rest')"
               name="rest"
-              :errors="previewRun.fieldErrors.value"
+              :errors="fieldErrors"
               :description="t('headToHead.generate.restHint')"
             >
               <Input
@@ -233,7 +253,7 @@ const slots = computed(() => {
               v-slot="{ id }"
               :label="t('headToHead.generate.seed')"
               name="seed"
-              :errors="previewRun.fieldErrors.value"
+              :errors="fieldErrors"
               :description="t('headToHead.generate.seedHint')"
             >
               <Input
@@ -246,7 +266,14 @@ const slots = computed(() => {
             </FormField>
           </div>
         </FieldGroup>
-        <ErrorAlert :error="previewRun.error.value ?? generateRun.error.value" />
+        <GenerationProblem
+          :error="previewRun.error.value ?? generateRun.error.value"
+          :shown="['games_per_team', 'rest', 'seed', 'size', 'from_round']"
+          :event-id="eventId"
+          :category-id="round.category"
+          @retry="(generateRun.reset(), previewRun.run())"
+          @table-added="emit('generated')"
+        />
         <Alert v-if="hasGames">
           <AlertDescription>{{ t('headToHead.generate.replaces') }}</AlertDescription>
         </Alert>
@@ -262,7 +289,7 @@ const slots = computed(() => {
               {
                 games: preview.games.length,
                 slots: preview.slots,
-                tables: preview.tables.map((x) => x.name).join(', '),
+                tables: [...new Set(preview.games.map((g) => g.table.name))].join(', '),
               },
             )
           }}
@@ -300,10 +327,14 @@ const slots = computed(() => {
           >{{ t('headToHead.generate.preview') }}</Button
         >
         <Button
-          :disabled="!preview || generateRun.pending.value"
+          :disabled="generateRun.pending.value"
           data-testid="generate-games"
-          @click="generateRun.run()"
-          >{{ t('headToHead.generate.create', { count: preview?.games.length ?? 0 }) }}</Button
+          @click="(previewRun.reset(), generateRun.run())"
+          >{{
+            preview
+              ? t('headToHead.generate.create', { count: preview.games.length })
+              : t('headToHead.games.generate')
+          }}</Button
         >
       </DialogFooter>
     </DialogContent>

@@ -20,7 +20,10 @@ function prepareGame(app, game) {
   if (team.getString('status') !== 'approved') {
     fieldError('team', 'team_not_approved', 'Only approved teams can play games.')
   }
-  require(`${__hooks}/lib/schedule.js`).checkPlacement(app, game, round)
+  const schedule = require(`${__hooks}/lib/schedule.js`)
+  schedule.checkPlacement(app, game, round)
+  // M14: judges assigned to the match itself.
+  schedule.checkGameJudges(app, game, team.getString('event'))
   // M12: head-to-head games have an opponent and a result from the match engine.
   if (require(`${__hooks}/lib/head_to_head.js`).prepareGame(app, game, round)) return
 

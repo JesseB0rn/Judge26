@@ -17,9 +17,8 @@
     "title": "laeufe {event}"
   },
   "reasons": {
-    "no_compatible_table": "Kein aktiver Tisch mit zugewiesenem Schiedsrichter nimmt diese Kategorie an.",
-    "no_active_table": "Kein aktiver Tisch verfügbar.",
-    "missing_table_judge": "Weisen Sie dem Tisch einen Schiedsrichter zu, bevor Sie dort Läufe planen.",
+    "no_compatible_table": "Kein aktiver Tisch nimmt diese Kategorie an. Fügen Sie auf dem Board einen hinzu.",
+    "no_active_table": "Es gibt noch keinen aktiven Tisch. Fügen Sie auf dem Board einen hinzu.",
     "table_inactive": "Der zugewiesene Tisch ist deaktiviert.",
     "incompatible_category": "Der Tisch ist für diese Kategorie nicht verfügbar.",
     "sequence_in_use": "Diese Reihenfolgenummer ist an diesem Tisch in dieser Runde bereits vergeben."
@@ -29,17 +28,18 @@
     "invalid_table": "Der Tisch gehört zu einem anderen Anlass.",
     "table_inactive": "Der Tisch ist deaktiviert.",
     "incompatible_category": "Der Tisch ist für diese Kategorie nicht verfügbar.",
-    "missing_table_judge": "Weisen Sie dem Tisch einen Schiedsrichter zu, bevor Sie dort Läufe planen.",
+    "missing_table_judge": "Ein Spiel oder Lauf hat noch niemanden zum Bewerten. Teilen Sie dort oder beim Tisch jemanden zu.",
     "sequence_required": "Die Reihenfolge muss eine positive Zahl sein.",
     "sequence_in_use": "Diese Reihenfolgenummer ist an diesem Tisch in dieser Runde bereits vergeben.",
     "missing_table": "Weisen Sie dieses Team einem Tisch zu.",
-    "conflict_of_interest": "Ein Juror dieser Jurygruppe teilt die Organisation oder das Land des Teams: {judges}."
+    "conflict_of_interest": "Ein Juror dieser Jurygruppe teilt die Organisation oder das Land des Teams: {judges}.",
+    "judge_double_booked": "Gleichzeitig an zwei Tischen nötig: {judges}."
   },
   "generate": {
     "title": "Zeitplan prüfen und erstellen",
     "noConflicts": "Keine Konflikte im aktuellen Zeitplan.",
     "conflicts": "Keine Konflikte im aktuellen Zeitplan | Ein Konflikt im aktuellen Zeitplan | {count} Konflikte im aktuellen Zeitplan",
-    "explanation": "Die Erstellung legt fehlende Läufe für genehmigte Teams an und teilt jeden Lauf einem passenden Tisch mit Schiedsrichter zu. Die Reihenfolge gilt je Runde und Tisch. Es ändert sich nichts, solange nicht alle Läufe zugeteilt werden können.",
+    "explanation": "Legt die fehlenden Läufe aller Kategorien mit Läufen an und gibt jedem einen Tisch; Schiedsrichter/innen können später folgen. Es ändert sich nichts, solange nicht jeder Lauf einen Tisch erhält. Kopf-an-Kopf-Spiele und Besuche werden oben bei ihrer Runde erstellt.",
     "previewButton": "Vorschau",
     "generate": "Zeitplan erstellen",
     "permission": "Nur die Anlassleitung und Admins können Läufe anlegen oder Zeitpläne erstellen.",
@@ -48,9 +48,12 @@
     "preview": "Vorschau: {count} Zuteilungen sind bereit.",
     "nothingSaved": "Es wurde nichts gespeichert.",
     "saved": "Zeitplan gespeichert: {count} Zuteilungen aktualisiert.",
-    "infeasible": "Einige Teams konnten keinem aktiven Tisch mit Schiedsrichter zugeteilt werden.",
+    "infeasible": "Einige Teams haben in ihrer Kategorie keinen aktiven Tisch.",
     "affects": "{games} | {games} | {count} Läufe: {games}",
-    "showOnBoard": "Auf dem Board zeigen"
+    "showOnBoard": "Zeigen",
+    "nothingToDo": "Nichts zu erstellen: Alle Läufe der Kategorien mit Läufen bestehen und haben einen Tisch.",
+    "openRounds": "Diese Runden haben noch keine Spiele. Sie werden pro Runde erstellt:",
+    "openRound": "Spiele für {round} erstellen"
   },
   "sequence": {
     "title": "Lauf planen",
@@ -59,12 +62,47 @@
     "sequence": "Reihenfolge an diesem Tisch"
   },
   "games": {
-    "title": "Läufe",
     "summary": "{assigned} zugeteilt · {unassigned} nicht zugeteilt",
     "setSequence": "Reihenfolge für {team} festlegen",
     "empty": "Noch keine Läufe. Erstellen Sie den Zeitplan, sobald Runden, genehmigte Teams und Tische vorhanden sind."
   },
   "tables": {
     "deactivated": "deaktiviert"
+  },
+  "tree": {
+    "title": "Läufe, Spiele und Schiedsrichter/innen",
+    "description": "Teilen Sie Schiedsrichter/innen einem einzelnen Spiel zu oder gleich allen eines Tischs, einer Runde oder einer Kategorie. Wer einem Tisch zugeteilt ist (Board oben), bewertet dort alles.",
+    "judges": "Schiedsrichter/innen",
+    "assign": "Schiedsrichter/innen zuteilen",
+    "assignTo": "Schiedsrichter/innen für {target}",
+    "menuOne": "Schiedsrichter/innen dieses Spiels",
+    "menuMany": "Für alle {count} offenen Spiele",
+    "noJudges": "Der Anlass hat noch keine Schiedsrichter/innen. Fügen Sie sie unter Personal hinzu.",
+    "viaTable": "Über den Tisch",
+    "load": "Keine Einsätze | 1 Einsatz | {n} Einsätze",
+    "busy": "dann an einem anderen Tisch",
+    "remove": "{judge} von {game} entfernen",
+    "noJudge": "Niemand zugeteilt",
+    "withoutJudge": "Alle besetzt | 1 unbesetzt | {n} unbesetzt",
+    "onlyMissing": "Nur unbesetzte",
+    "allJudged": "Alle offenen Spiele sind besetzt.",
+    "expandAll": "Alle öffnen",
+    "collapseAll": "Alle schliessen",
+    "count": "Keine Spiele | 1 Spiel | {n} Spiele",
+    "noRounds": "Noch keine Runden. Fügen Sie sie unter Kategorien hinzu.",
+    "noGames": "Noch keine Spiele.",
+    "noTable": "Ohne Tisch",
+    "createRuns": "Nichts einzuplanen | 1 Lauf einplanen | {n} Läufe einplanen",
+    "attempt": "Versuch {n}",
+    "move": "Tisch und Reihenfolge",
+    "noTeams": "Noch kein genehmigtes Team, deshalb gibt es nichts zu spielen."
+  },
+  "fix": {
+    "table": "Tisch hinzufügen",
+    "tableAndCreate": "Tisch hinzufügen und Läufe einplanen",
+    "tableFor": "Tisch für {category} hinzufügen",
+    "teams": "Teams öffnen",
+    "round": "Runden öffnen",
+    "review": "Bewertungen prüfen"
   }
 }
