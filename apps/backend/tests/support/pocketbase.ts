@@ -84,6 +84,9 @@ export async function startPocketBase(
       'serve',
       `--http=127.0.0.1:${port}`,
       '--hooksWatch=false',
+      // A test that changes a collection must not write a migration into the repository: a dev
+      // server would apply it to its database.
+      '--automigrate=false',
       ...(options.publicDir ? [`--publicDir=${options.publicDir}`] : []),
       ...common,
     ],

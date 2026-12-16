@@ -50,8 +50,8 @@ const args = [
 if (command === 'serve') {
   args.push(`--http=${process.env.PB_HTTP ?? env.http}`)
   if (env.dev) args.push('--dev')
-  // Restart on hook changes only in development (hot reload); never mid-test.
-  else args.push('--hooksWatch=false')
+  // Restart on hook changes and write migrations for collection changes only in development.
+  else args.push('--hooksWatch=false', '--automigrate=false')
 }
 args.push(...rest)
 
