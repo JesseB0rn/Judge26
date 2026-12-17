@@ -2,6 +2,24 @@
 
 // M5: teams are ordered on a table within a round; round phases carry the time budget.
 
+/**
+ * Who judges a match (M14): the judges of its table (M8-E) and the judges assigned to the match
+ * itself, without duplicates. `table` may be passed when it is already loaded.
+ */
+function gameJudges(app, game, table) {
+  const ids = []
+  const tableId = game.getString('table')
+  if (tableId) {
+    ;(table || app.findRecordById('tables', tableId))
+      .getStringSlice('judges')
+      .forEach((id) => ids.push(id))
+  }
+  game.getStringSlice('judges').forEach((id) => {
+    if (ids.indexOf(id) === -1) ids.push(id)
+  })
+  return ids
+}
+
 function placementIssues(app, game, round) {
   const tableId = game.getString('table')
   const sequence = game.getInt('sequence')
@@ -43,11 +61,12 @@ function placementIssues(app, game, round) {
         message: 'The table is not available for this category.',
       })
     }
-    if (!table.getStringSlice('judges').length) {
+    // A game that is over needs nobody any more.
+    if (game.getString('status') === 'scheduled' && !gameJudges(app, game, table).length) {
       issues.push({
         field: 'table',
         code: 'missing_table_judge',
-        message: 'Assign a judge to the table before scheduling games there.',
+        message: 'A game has no judge yet. Assign one to it or to its table.',
       })
     }
   }
@@ -85,8 +104,8 @@ function exists(app, collection, filter, params) {
   return app.findRecordsByFilter(collection, filter, '', 1, 0, params).length > 0
 }
 
-// A table without judges is reported by the validation (M4-13) but does not block placing teams:
-// on the board (M8-E) teams and judges are assigned in any order.
+// A game without judges is reported by the validation (M4-13) but does not block placing or
+// generating games: tables, games and judges are set up in any order (M8-E, M14).
 const WARNINGS_ONLY = ['missing_table_judge']
 
 function checkPlacement(app, game, round) {
@@ -108,7 +127,6 @@ function eligibleTables(tables, categoryId) {
     .filter(
       (table) =>
         table.getBool('active') &&
-        table.getStringSlice('judges').length > 0 &&
         (!table.getStringSlice('categories').length ||
           table.getStringSlice('categories').includes(categoryId)),
     )
@@ -122,11 +140,15 @@ function eligibleTables(tables, categoryId) {
 /**
  * Creates missing first-attempt games and assigns all unplaced games to a table and per-table
  * sequence. Assignment choices are deterministic and balanced by game count within each round.
+ * With `categoryId` (M14) only that category's games, so one category without a table does not
+ * hold up the others.
  */
-function generate(app, eventId, dryRun) {
-  const rounds = app.findRecordsByFilter('rounds', 'category.event = {:event}', 'position', 0, 0, {
-    event: eventId,
-  })
+function generate(app, eventId, dryRun, categoryId) {
+  const rounds = app
+    .findRecordsByFilter('rounds', 'category.event = {:event}', 'position', 0, 0, {
+      event: eventId,
+    })
+    .filter((r) => !categoryId || r.getString('category') === categoryId)
   const teams = app.findRecordsByFilter(
     'teams',
     'event = {:event} && status = "approved"',
@@ -150,14 +172,19 @@ function generate(app, eventId, dryRun) {
   // (POST /api/rounds/{id}/pairing); their games are left as they are.
   const h2h = require(`${__hooks}/lib/head_to_head.js`)
   const headToHead = {}
+  const categoryCode = {}
   app
     .findRecordsByFilter('categories', 'event = {:event}', '', 0, 0, { event: eventId })
     .forEach((c) => {
+      categoryCode[c.id] = c.getString('code') || c.getString('name')
       if (h2h.formatOf(c) !== 'runs') headToHead[c.id] = true
     })
   const roundCategory = {}
   rounds.forEach((r) => (roundCategory[r.id] = r.getString('category')))
-  const runGames = gameRecords.filter((g) => !headToHead[roundCategory[g.getString('round')]])
+  const runGames = gameRecords.filter((g) => {
+    const category = roundCategory[g.getString('round')]
+    return !!category && !headToHead[category]
+  })
   const gamesByKey = new Set(
     runGames.map((game) => gameKey(game.getString('round'), game.getString('team'))),
   )
@@ -213,31 +240,32 @@ function generate(app, eventId, dryRun) {
 
     for (const plan of roundPlans.sort((a, b) => a.teamName.localeCompare(b.teamName))) {
       if (plan.tableId && plan.sequence > 0) {
-        const issues = placementIssues(app, plan.record, app.findRecordById('rounds', roundId))
+        const issues = placementIssues(
+          app,
+          plan.record,
+          app.findRecordById('rounds', roundId),
+        ).filter((issue) => WARNINGS_ONLY.indexOf(issue.code) === -1)
         if (issues.length) {
-          unplaced.push({ gameId: plan.id, label: `${plan.teamName}`, reasons: [issues[0].code] })
+          unplaced.push({
+            gameId: plan.id,
+            label: plan.teamName,
+            category: categoryCode[plan.categoryId],
+            reasons: [issues[0].code],
+          })
         }
         continue
       }
 
       const candidates = eligibleTables(tables, plan.categoryId)
       if (!candidates.length) {
-        const categoryTables = tables.filter(
-          (table) =>
-            table.getBool('active') &&
-            (!table.getStringSlice('categories').length ||
-              table.getStringSlice('categories').includes(plan.categoryId)),
-        )
         unplaced.push({
           gameId: plan.id,
           label: plan.teamName,
+          category: categoryCode[plan.categoryId],
           reasons: [
-            !tables.some((table) => table.getBool('active'))
-              ? 'no_active_table'
-              : categoryTables.length &&
-                  categoryTables.every((table) => !table.getStringSlice('judges').length)
-                ? 'missing_table_judge'
-                : 'no_compatible_table',
+            tables.some((table) => table.getBool('active'))
+              ? 'no_compatible_table'
+              : 'no_active_table',
           ],
         })
         continue
@@ -260,7 +288,7 @@ function generate(app, eventId, dryRun) {
   if (unplaced.length) {
     return {
       status: 'infeasible',
-      message: 'Some teams could not be assigned to an active table with a judge.',
+      message: 'Some teams could not be assigned to an active table of their category.',
       placedCount: plans.length - unplaced.length,
       unplaced,
     }
@@ -342,6 +370,67 @@ function checkTableJudges(app, table) {
   }
 }
 
+/** M14: judges newly assigned to a match must be judges or head judges of the event. */
+function checkGameJudges(app, game, eventId) {
+  const original = game.isNew() ? [] : game.original().getStringSlice('judges')
+  const access = require(`${__hooks}/lib/access.js`)
+  game.getStringSlice('judges').forEach((id) => {
+    if (original.indexOf(id) !== -1) return
+    if (!access.hasEventRole(app, { id }, eventId, ['judge', 'head_judge'])) {
+      const { fieldError } = require(`${__hooks}/lib/errors.js`)
+      fieldError('judges', 'invalid_judge', 'The assigned judges must be judges of this event.')
+    }
+  })
+}
+
+/**
+ * POST /api/events/{id}/schedule/judges { games: [id], add?: [judge], remove?: [judge],
+ * expected: { game: updated } } (M14). Adds judges to and removes them from all these matches,
+ * as one write: refused with 409 when one of the matches changed since the client loaded it.
+ * Judges of the match's table are not touched. Returns the changed matches.
+ */
+function setGameJudges(app, eventId, body) {
+  const ids = (list) =>
+    (Array.isArray(list) ? list : []).filter(
+      (id, i, all) => typeof id === 'string' && id && all.indexOf(id) === i,
+    )
+  const invalid = (code, message) => {
+    throw new BadRequestError(message, { _error: new ValidationError(code, message) })
+  }
+  const gameIds = ids(body.games)
+  const add = ids(body.add)
+  const remove = ids(body.remove)
+  if (!gameIds.length) invalid('games_required', 'Choose the games to assign judges to.')
+  const expected = body.expected && typeof body.expected === 'object' ? body.expected : {}
+  return gameIds.map((id) => {
+    let game
+    try {
+      game = app.findRecordById('games', id)
+    } catch (_) {
+      game = null
+    }
+    const round = game && app.findRecordById('rounds', game.getString('round'))
+    const category = round && app.findRecordById('categories', round.getString('category'))
+    if (!category || category.getString('event') !== eventId) {
+      invalid('game_not_found', 'The game was not found.')
+    }
+    if (expected[id] !== game.getString('updated')) {
+      const message = 'The game was changed by someone else. Reload and try again.'
+      throw new ApiError(409, message, {
+        _error: new ValidationError('changed_meanwhile', message),
+      })
+    }
+    const before = game.getStringSlice('judges')
+    const kept = before.filter((judge) => remove.indexOf(judge) === -1)
+    const after = kept.concat(add.filter((judge) => kept.indexOf(judge) === -1))
+    if (after.join() !== Array.from(before).join()) {
+      game.set('judges', after)
+      app.save(game)
+    }
+    return { id, judges: after, updated: game.getString('updated') }
+  })
+}
+
 function hasScheduledGames(app, tableId) {
   return exists(app, 'games', 'table = {:table}', { table: tableId })
 }
@@ -359,9 +448,16 @@ function validateEvent(app, eventId) {
   // M13-08: a judged visit by a group with a judge of the team's organization or country.
   const judged = require(`${__hooks}/lib/judged.js`)
   const judgedCategory = {}
+  const runsCategory = {}
+  const h2h = require(`${__hooks}/lib/head_to_head.js`)
+  // M14: judges by round and time slot, to find one needed at two tables at once.
+  const slots = {}
   app
     .findRecordsByFilter('categories', 'event = {:event}', '', 0, 0, { event: eventId })
-    .forEach((c) => (judgedCategory[c.id] = judged.isJudged(c)))
+    .forEach((c) => {
+      judgedCategory[c.id] = judged.isJudged(c)
+      runsCategory[c.id] = h2h.formatOf(c) === 'runs'
+    })
   for (const game of games) {
     if (!game.getString('table')) {
       issues.push({
@@ -376,11 +472,20 @@ function validateEvent(app, eventId) {
     for (const issue of placementIssues(app, game, round)) {
       issues.push({ ...issue, gameId: game.id })
     }
+    const key = `${round.id}:${game.getInt('sequence')}`
+    ;(slots[key] = slots[key] || []).push({
+      game,
+      own: game.getStringSlice('judges'),
+      judges: gameJudges(app, game),
+      // Tables of run rounds do not play in step; only a judge chosen for a match counts there.
+      strict: !runsCategory[round.getString('category')],
+    })
     if (judgedCategory[round.getString('category')]) {
       const names = judged.conflictingJudges(
         app,
         app.findRecordById('teams', game.getString('team')),
         app.findRecordById('tables', game.getString('table')),
+        game,
       )
       if (names.length) {
         issues.push({
@@ -393,10 +498,37 @@ function validateEvent(app, eventId) {
       }
     }
   }
+  Object.keys(slots).forEach((key) => {
+    const list = slots[key]
+    list.forEach((a, i) => {
+      const clashes = list.filter(
+        (b, j) => i !== j && a.game.getString('table') !== b.game.getString('table'),
+      )
+      const twice = a.judges.filter((id) =>
+        clashes.some(
+          (b) =>
+            b.judges.indexOf(id) !== -1 &&
+            (a.strict || a.own.indexOf(id) !== -1 || b.own.indexOf(id) !== -1),
+        ),
+      )
+      if (!twice.length) return
+      const names = twice.map((id) => app.findRecordById('users', id).getString('name') || id)
+      issues.push({
+        code: 'judge_double_booked',
+        field: 'judges',
+        gameId: a.game.id,
+        judges: names,
+        message: `Needed at two tables at the same time: ${names.join(', ')}.`,
+      })
+    })
+  })
   return issues
 }
 
 module.exports = {
+  gameJudges,
+  checkGameJudges,
+  setGameJudges,
   DEFAULT_JUDGES_PER_TABLE,
   judgeSlots,
   checkTableJudges,

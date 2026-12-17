@@ -193,8 +193,8 @@ function prepareGame(app, game, round) {
 }
 
 /**
- * Tables a category's games can be placed on: active, with a judge, for this category (or
- * for every category), in board order.
+ * Tables a category's games can be placed on: active, for this category (or for every
+ * category), in board order. Judges can be assigned before or after (M14).
  */
 function categoryTables(app, category) {
   return app
@@ -203,15 +203,15 @@ function categoryTables(app, category) {
     })
     .filter((t) => {
       const categories = t.getStringSlice('categories')
-      return (
-        t.getStringSlice('judges').length > 0 &&
-        (!categories.length || categories.indexOf(category.id) !== -1)
-      )
+      return !categories.length || categories.indexOf(category.id) !== -1
     })
 }
 
-function badRequestError(code, message) {
-  throw new BadRequestError(message, { _error: new ValidationError(code, message) })
+/** A 400 with `data._error = { code, message, params }`, translated by the web app. */
+function badRequestError(code, message, params) {
+  let error = new ValidationError(code, message)
+  if (params) error = error.setParams(params)
+  throw new BadRequestError(message, { _error: error })
 }
 
 /**
@@ -253,17 +253,23 @@ function generateRound(app, auth, roundId, body) {
     0,
     { c: category.id },
   )
+  if (teams.length < 2 && !judged) {
+    const waiting =
+      app.findRecordsByFilter('teams', 'category = {:c}', '', 0, 0, { c: category.id }).length -
+      teams.length
+    badRequestError(
+      'too_few_teams',
+      `At least two approved teams are needed. Approved: ${teams.length}, not approved: ${waiting}.`,
+      { approved: teams.length, waiting },
+    )
+  }
   const available = categoryTables(app, category)
   let tables = available
   if (Array.isArray(body.tables) && body.tables.length) {
     tables = body.tables.map((id) => {
       const table = available.filter((t) => t.id === id)[0]
       if (!table) {
-        fieldError(
-          'tables',
-          'invalid_table',
-          'Choose active tables with a judge for this category.',
-        )
+        fieldError('tables', 'invalid_table', 'Choose active tables for this category.')
       }
       return table
     })
@@ -272,9 +278,15 @@ function generateRound(app, auth, roundId, body) {
     badRequestError(
       'no_tables',
       judged
-        ? 'The category has no active judging group with a judge. Set up groups on the board first.'
-        : 'The category has no active table with a judge. Set up tables on the board first.',
+        ? 'The category has no active judging group. Set up groups on the board first.'
+        : 'The category has no active table. Set up tables on the board first.',
     )
+  }
+  // A preview saves the games as well and undoes it, so it reports whatever would stop them.
+  const finish = (summary, games) => {
+    replaceGames(app, round, games, summary, !!body.dry_run)
+    if (!body.dry_run) auditPairing(app, auth, round, eventId, games.length)
+    return { ...summary, games, dry_run: !!body.dry_run }
   }
   const seed =
     body.seed === undefined || body.seed === null || body.seed === ''
@@ -292,10 +304,7 @@ function generateRound(app, auth, roundId, body) {
   // M13-07: the visits of judging groups to the teams' booths.
   if (judged) {
     const visits = require(`${__hooks}/lib/judged.js`).visitRound(app, teams, tables, seed, body)
-    if (body.dry_run) return { ...visits.summary, games: visits.games, dry_run: true }
-    replaceGames(app, round, visits.games, visits.summary)
-    auditPairing(app, auth, round, eventId, visits.games.length)
-    return { ...visits.summary, games: visits.games, dry_run: false }
+    return finish(visits.summary, visits.games)
   }
 
   const m = engine()
@@ -327,10 +336,7 @@ function generateRound(app, auth, roundId, body) {
       bye_teams: swiss.bye ? [{ id: swiss.bye, name: names[swiss.bye] }] : [],
       rematches: swiss.rematches.length,
     }
-    if (body.dry_run) return { ...summary, games, dry_run: true }
-    replaceGames(app, round, games, summary)
-    auditPairing(app, auth, round, eventId, games.length)
-    return { ...summary, games, dry_run: false }
+    return finish(summary, games)
   }
   if (body.kind === 'tiebreak') {
     // M12-19: additional matches for teams still equal after rule 7.9.2.
@@ -356,10 +362,7 @@ function generateRound(app, auth, roundId, body) {
       slots: Math.ceil(games.length / tables.length),
       byes: [],
     }
-    if (body.dry_run) return { ...summary, games, dry_run: true }
-    replaceGames(app, round, games, summary)
-    auditPairing(app, auth, round, eventId, games.length)
-    return { ...summary, games, dry_run: false }
+    return finish(summary, games)
   }
   if (body.kind === 'knockout') {
     const ko = knockoutPairs(app, category, round, body)
@@ -387,10 +390,7 @@ function generateRound(app, auth, roundId, body) {
       slots: Math.ceil(games.length / tables.length),
       byes: [],
     }
-    if (body.dry_run) return { ...summary, games, dry_run: true }
-    replaceGames(app, round, games, summary)
-    auditPairing(app, auth, round, eventId, games.length)
-    return { ...summary, games, dry_run: false }
+    return finish(summary, games)
   }
   const pairing = m.roundRobin(
     teams.map((t) => t.id),
@@ -425,46 +425,100 @@ function generateRound(app, auth, roundId, body) {
       : 0,
     byes: pairing.rotations.map((r) => r.byes.map((id) => ({ id, name: names[id] }))),
   }
-  if (body.dry_run) return { ...summary, games, dry_run: true }
-  replaceGames(app, round, games, summary)
-  auditPairing(app, auth, round, eventId, games.length)
-  return { ...summary, games, dry_run: false }
+  return finish(summary, games)
 }
 
-/** Replaces a round's games with generated ones, unless one of them was scored (M12-07). */
-function replaceGames(app, round, games, summary) {
-  app.runInTransaction((tx) => {
-    const existing = tx.findRecordsByFilter('games', 'round = {:r}', '', 0, 0, { r: round.id })
-    const judging = require(`${__hooks}/lib/judging.js`)
-    existing.forEach((g) => {
-      if (judging.sheetFor(tx, g.id) || g.getString('status') !== 'scheduled') {
-        badRequestError(
-          'games_scored',
-          'Games of this round were already scored. Delete their score sheets or use a new round.',
-        )
+/**
+ * Why a game could not be saved, as `{ code, message, params }`: the first reason of the refusal,
+ * or for a database that still allows one game per team and round, what to do about it.
+ */
+function saveProblem(app, error, game) {
+  const label = game.opponent ? `${game.team.name} – ${game.opponent.name}` : game.team.name
+  const where = `${game.table.name}, #${game.sequence}`
+  const index = app
+    .findCollectionByNameOrId('games')
+    .indexes.filter((i) => i.includes('idx_games_round_team_attempt'))[0]
+  if (index && !index.includes('opponent')) {
+    return {
+      code: 'database_outdated',
+      message:
+        'The database is missing an update: it still allows only one game per team and round. Restart the backend so that it applies its updates, then try again.',
+    }
+  }
+  const raw = error && error.value ? error.value : error
+  let reason = String((raw && raw.message) || raw)
+  const data = raw && raw.data
+  if (data) {
+    for (const field in data) {
+      if (data[field] && data[field].message) {
+        reason = data[field].message
+        break
+      }
+    }
+  }
+  return {
+    code: 'game_not_saved',
+    message: `No games were created, because ${label} (${where}) could not be saved: ${reason}`,
+    params: { game: label, place: where, reason },
+  }
+}
+
+/**
+ * Replaces a round's games with generated ones in one transaction, unless one of them was scored
+ * (M12-07). With `undo`, only checks that it would work.
+ */
+function replaceGames(app, round, games, summary, undo) {
+  let checked = false
+  let problem = null
+  try {
+    app.runInTransaction((tx) => {
+      const existing = tx.findRecordsByFilter('games', 'round = {:r}', '', 0, 0, { r: round.id })
+      const judging = require(`${__hooks}/lib/judging.js`)
+      const scored = existing.filter(
+        (g) => judging.sheetFor(tx, g.id) || g.getString('status') !== 'scheduled',
+      )
+      if (scored.length) {
+        problem = {
+          code: 'games_scored',
+          message: `${scored.length} of the ${existing.length} games of this round were already scored, so they cannot be replaced. Add another round, or delete their score sheets.`,
+          params: { scored: scored.length, count: existing.length },
+        }
+        throw new Error(problem.message)
+      }
+      existing.forEach((g) => tx.delete(g))
+      const collection = tx.findCollectionByNameOrId('games')
+      games.forEach((g) => {
+        const record = new Record(collection)
+        record.set('round', round.id)
+        record.set('team', g.team.id)
+        record.set('opponent', g.opponent ? g.opponent.id : '')
+        record.set('status', 'scheduled')
+        // M13-07: the team's visit number; head-to-head games have one attempt.
+        record.set('attempt', g.attempt || 1)
+        record.set('table', g.table.id)
+        record.set('sequence', g.sequence)
+        try {
+          tx.save(record)
+        } catch (error) {
+          problem = saveProblem(tx, error, g)
+          throw error
+        }
+      })
+      const fresh = tx.findRecordById('rounds', round.id)
+      fresh.set('pairing', Object.assign({}, summary, { generated_at: new Date().toISOString() }))
+      // Head to head, the robot check is part of every game's sheet (6.1.2), not a round-wide
+      // gate. M13-09: a judged round keeps its booth check.
+      if (summary.kind !== 'visits') fresh.set('check_mode', 'off')
+      tx.save(fresh)
+      if (undo) {
+        checked = true
+        throw new Error('Only checked.')
       }
     })
-    existing.forEach((g) => tx.delete(g))
-    const collection = tx.findCollectionByNameOrId('games')
-    games.forEach((g) => {
-      const record = new Record(collection)
-      record.set('round', round.id)
-      record.set('team', g.team.id)
-      record.set('opponent', g.opponent ? g.opponent.id : '')
-      record.set('status', 'scheduled')
-      // M13-07: the team's visit number; head-to-head games have one attempt.
-      record.set('attempt', g.attempt || 1)
-      record.set('table', g.table.id)
-      record.set('sequence', g.sequence)
-      tx.save(record)
-    })
-    const fresh = tx.findRecordById('rounds', round.id)
-    fresh.set('pairing', Object.assign({}, summary, { generated_at: new Date().toISOString() }))
-    // Head to head, the robot check is part of every game's sheet (6.1.2), not a round-wide
-    // gate. M13-09: a judged round keeps its booth check.
-    if (summary.kind !== 'visits') fresh.set('check_mode', 'off')
-    tx.save(fresh)
-  })
+  } catch (error) {
+    if (problem) badRequestError(problem.code, problem.message, problem.params)
+    if (!checked) throw error
+  }
 }
 
 function auditPairing(app, auth, round, eventId, count) {
@@ -518,7 +572,10 @@ function swissPairing(app, category, round, teams, seed, body) {
   const { result, inputs } = standings(app, category)
   const started = inputs.games.some((g) => g.status === 'finalized')
   if (started && !body.force && result.entries.some((e) => e.provisional)) {
-    badRequestError('not_final', 'The standings are provisional: some games are not final yet.')
+    badRequestError(
+      'not_final',
+      'The ranking is still provisional: some earlier games have no final result. Score them and finalize their sheets first.',
+    )
   }
   const ids = teams.map((t) => t.id)
   const ranked = started
@@ -547,7 +604,10 @@ function swissPairing(app, category, round, teams, seed, body) {
 function tiebreakPairs(app, category, body) {
   const { result } = standings(app, category)
   if (!body.force && result.entries.some((e) => e.provisional)) {
-    badRequestError('not_final', 'The standings are provisional: some games are not final yet.')
+    badRequestError(
+      'not_final',
+      'The ranking is still provisional: some earlier games have no final result. Score them and finalize their sheets first.',
+    )
   }
   const groups = {}
   result.entries
@@ -626,7 +686,10 @@ function knockoutPairs(app, category, round, body) {
     fieldError('size', 'range', 'Choose 2, 4, 8, … teams, at most the number of ranked teams.')
   }
   if (!body.force && result.entries.some((e) => e.provisional)) {
-    badRequestError('not_final', 'The standings are provisional: some games are not final yet.')
+    badRequestError(
+      'not_final',
+      'The ranking is still provisional: some earlier games have no final result. Score them and finalize their sheets first.',
+    )
   }
   return {
     pairs: m.knockoutRound(

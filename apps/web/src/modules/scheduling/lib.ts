@@ -31,24 +31,24 @@ export function groupIssues<T extends { code: string; message: string }>(
   return [...groups.values()]
 }
 
-/** Assigned games first, ordered by round, table and per-table sequence. */
-export function sortForSchedule(games: GameRecord[]): GameRecord[] {
-  return [...games].sort((a, b) => {
-    const roundOrder = (a.expand?.round?.position ?? 0) - (b.expand?.round?.position ?? 0)
-    if (roundOrder !== 0) return roundOrder
-    if (!a.table && b.table) return 1
-    if (a.table && !b.table) return -1
-    return a.table.localeCompare(b.table) || a.sequence - b.sequence
-  })
-}
-
 export function isPlaced(game: GameRecord): boolean {
   return !!game.table && game.sequence > 0
 }
 
+/** "Alpha", or "Alpha – Bravo" for a head-to-head game (M12). */
+export function gameTeams(game: GameRecord): string {
+  const team = game.expand?.team?.name ?? t('scheduling.unknownTeam')
+  return game.opponent
+    ? t('headToHead.vs', {
+        a: team,
+        b: game.expand?.opponent?.name ?? t('scheduling.unknownTeam'),
+      })
+    : team
+}
+
 /** "Alpha (Round 1)" style label used in lists and messages. */
 export function gameLabel(game: GameRecord): string {
-  const team = game.expand?.team?.name ?? t('scheduling.unknownTeam')
+  const team = gameTeams(game)
   const round = game.expand?.round?.name
   return round ? `${team} (${round})` : team
 }
@@ -61,6 +61,40 @@ export interface CardIssues {
 
 /** Codes about a team that has no table; every other code with a table concerns that table. */
 const TEAM_CODES = new Set(['missing_table', 'table_required', 'conflict_of_interest'])
+
+/** Conflicts about who judges a game: solved in the game list, not on the board (M14). */
+export const JUDGE_CODES: ReadonlySet<string> = new Set([
+  'missing_table_judge',
+  'judge_double_booked',
+])
+
+/**
+ * Teams without a place, by reason and category (M14): one line per problem instead of one per
+ * team and round.
+ */
+export function groupUnplaced(
+  items: { label?: string; gameId: string; category?: string; reasons: string[] }[],
+  labels: Record<string, string>,
+): { category: string; reason: string; teams: string[] }[] {
+  const groups = new Map<string, { category: string; reason: string; teams: string[] }>()
+  for (const item of items) {
+    const reason = item.reasons.map(reasonLabel).join(' ')
+    const category = item.category ?? ''
+    const key = `${category}|${reason}`
+    const group = groups.get(key) ?? { category, reason, teams: [] }
+    const team = item.label ?? labels[item.gameId] ?? item.gameId
+    if (!group.teams.includes(team)) group.teams.push(team)
+    groups.set(key, group)
+  }
+  return [...groups.values()]
+}
+
+/** Whether an added table would give (some of) these teams a place. */
+export function needsTable(outcome: { unplaced: { reasons: string[] }[] }): boolean {
+  return outcome.unplaced.some((x) =>
+    x.reasons.some((r) => r === 'no_active_table' || r === 'no_compatible_table'),
+  )
+}
 
 /** Where each conflict shows on the board: on the team's card or on the table's. */
 export function issuesByCard(

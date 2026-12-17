@@ -289,6 +289,8 @@ export interface GameRecord extends BaseRecord {
   table: string
   /** Position in the per-round sequence at the assigned table; 0 means unassigned. */
   sequence: number
+  /** M14: judges of this game, in addition to those of its table. */
+  judges?: string[]
   /** M12: the second team of a head-to-head game, or "". */
   opponent?: string
   /** M12: the result of a completed head-to-head game, computed by the server. */

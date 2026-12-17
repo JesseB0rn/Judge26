@@ -33,10 +33,15 @@ function isJudged(category) {
   return h2h().formatOf(category) === 'judged'
 }
 
-/** The judges of a table (judging group) with their organization and country (M13-08). */
-function groupJudges(app, table) {
-  return table
-    .getStringSlice('judges')
+/**
+ * The judges of a table (judging group) with their organization and country (M13-08); with
+ * `game`, also those assigned to that visit (M14).
+ */
+function groupJudges(app, table, game) {
+  const ids = game
+    ? require(`${__hooks}/lib/schedule.js`).gameJudges(app, game, table)
+    : Array.from(table.getStringSlice('judges'))
+  return ids
     .map((id) => findById(app, 'users', id))
     .filter((u) => !!u)
     .map((u) => ({
@@ -68,10 +73,10 @@ function visitTeam(team) {
  * The judges of the table who share the team's organization or country (rule 7.9, M13-08), as
  * names; empty when there is no conflict.
  */
-function conflictingJudges(app, team, table) {
+function conflictingJudges(app, team, table, game) {
   const m = engine()
   const t = visitTeam(team)
-  return groupJudges(app, table)
+  return groupJudges(app, table, game)
     .filter((j) =>
       m.visitConflict(t, {
         id: table.id,
@@ -339,7 +344,7 @@ function deliberation(app, auth, categoryId) {
       group: { id: g.getString('table'), name: tableName(g.getString('table')) },
       // M13-08: judges of the group who share the team's organization or country.
       conflict: tableRecord(g.getString('table'))
-        ? conflictingJudges(app, teamRecords[row.id], tableRecord(g.getString('table')))
+        ? conflictingJudges(app, teamRecords[row.id], tableRecord(g.getString('table')), g)
         : [],
       status,
       points: status === 'completed' ? g.getFloat('points') : null,

@@ -94,10 +94,11 @@ function permissions(app, auth, ctx) {
   const reviewer =
     verified &&
     (a.isAdmin(app, auth) || a.hasEventRole(app, auth, eventId, ['head_judge', 'event_manager']))
+  // The judges of the game's table, and those assigned to the game itself (M14).
   const tableJudge =
     verified &&
-    !!ctx.table &&
-    ctx.table.getStringSlice('judges').indexOf(auth.id) !== -1 &&
+    require(`${__hooks}/lib/schedule.js`).gameJudges(app, ctx.game, ctx.table).indexOf(auth.id) !==
+      -1 &&
     a.hasEventRole(app, auth, eventId, ['judge', 'head_judge'])
   const archived = ctx.event.getString('status') === 'archived'
   return {
@@ -1086,7 +1087,8 @@ function headJudgeTables(app, auth) {
 }
 
 /**
- * GET /api/judging/assignments: games on the tables the user judges (M5-01). With `table`, the
+ * GET /api/judging/assignments: games on the tables the user judges (M5-01) and games assigned
+ * to the user one by one (M14). With `table`, the
  * games of that one table, for a head judge stepping in (M10-07); the board is not changed.
  */
 function assignments(app, auth, tableId) {
@@ -1109,15 +1111,37 @@ function assignments(app, auth, tableId) {
   const tables = app.findRecordsByFilter('tables', 'judges.id ?= {:judge}', '', 0, 0, {
     judge: auth.id,
   })
-  for (const table of tables) {
-    const event = app.findRecordById('events', table.getString('event'))
-    if (event.getString('status') === 'archived') continue
-    if (!access().hasEventRole(app, auth, event.id, ['judge', 'head_judge'])) continue
-    const games = app.findRecordsByFilter('games', 'table = {:table} && sequence > 0', '', 0, 0, {
-      table: table.id,
-    })
-    for (const game of games) rows.push(summary(app, auth, game, cache))
+  const open = {}
+  const judgesAt = (eventId) => {
+    if (!(eventId in open)) {
+      open[eventId] =
+        app.findRecordById('events', eventId).getString('status') !== 'archived' &&
+        access().hasEventRole(app, auth, eventId, ['judge', 'head_judge'])
+    }
+    return open[eventId]
   }
+  const seen = {}
+  const add = (game) => {
+    if (seen[game.id]) return
+    seen[game.id] = true
+    rows.push(summary(app, auth, game, cache))
+  }
+  for (const table of tables) {
+    if (!judgesAt(table.getString('event'))) continue
+    app
+      .findRecordsByFilter('games', 'table = {:table} && sequence > 0', '', 0, 0, {
+        table: table.id,
+      })
+      .forEach(add)
+  }
+  app
+    .findRecordsByFilter('games', 'judges.id ?= {:judge} && sequence > 0', '', 0, 0, {
+      judge: auth.id,
+    })
+    .filter((game) =>
+      judgesAt(app.findRecordById('teams', game.getString('team')).getString('event')),
+    )
+    .forEach(add)
   return rows.sort(compareSummaries)
 }
 

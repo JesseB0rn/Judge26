@@ -177,19 +177,43 @@ describe('M5 round and table scheduling', () => {
     expect(await ctx.manager.pb.collection('games').getFullList()).toHaveLength(0)
   })
 
-  it('generation requires a judge on a compatible table', async () => {
+  it('M14: generation does not wait for judges; the validation names the games without one', async () => {
     const ctx = await setup({ assignJudge: false })
     await team(ctx)
-    const result = await generate(ctx).then(
-      () => null,
-      (e: unknown) => e,
+    expect(await generate(ctx)).toMatchObject({ status: 'complete', created_games: 1 })
+    const { issues } = await ctx.manager.pb.send<{ issues: { code: string }[] }>(
+      `/api/events/${ctx.event.id}/schedule/validation`,
+      { method: 'GET' },
     )
-    expect(result).toBeInstanceOf(ClientResponseError)
-    expect((result as ClientResponseError).response).toMatchObject({
-      status: 'infeasible',
-      unplaced: [expect.objectContaining({ reasons: ['missing_table_judge'] })],
+    expect(issues.map((i) => i.code)).toEqual(['missing_table_judge'])
+    // Games that only lack a judge do not block another generation.
+    expect(await generate(ctx)).toMatchObject({ status: 'complete', created_games: 0 })
+  })
+
+  it('M14: one category can be generated while another has no table', async () => {
+    const ctx = await setup()
+    await team(ctx)
+    const other = await fx.category(ctx.event.id, { code: 'OTH' })
+    for (const t of Object.values(ctx.tables)) {
+      await ctx.manager.pb.collection('tables').update(t.id, { categories: [ctx.category.id] })
+    }
+    await ctx.manager.pb.collection('rounds').create({
+      category: other.id,
+      key: 'R1',
+      name: 'Round 1',
+      position: 1,
+      scoring_minutes: 10,
     })
-    expect(await ctx.manager.pb.collection('games').getFullList()).toHaveLength(0)
+    await fx.team(ctx.event.id, other.id, { status: 'approved' })
+    const error = (await generate(ctx).catch((e: unknown) => e)) as ClientResponseError
+    expect(error.response).toMatchObject({
+      status: 'infeasible',
+      unplaced: [{ category: 'OTH', reasons: ['no_compatible_table'] }],
+    })
+    expect(await generate(ctx, { category: ctx.category.id })).toMatchObject({
+      status: 'complete',
+      created_games: 1,
+    })
   })
 
   it('table and sequence changes reject stale versions', async () => {

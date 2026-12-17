@@ -138,6 +138,7 @@ function load(app, eventId) {
     team: g.getString('team'),
     opponent: g.getString('opponent'),
     table: g.getString('table'),
+    judges: g.getStringSlice('judges'),
     sequence: g.getInt('sequence'),
     status: g.getString('status'),
     attempt: g.getInt('attempt'),

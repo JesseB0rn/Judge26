@@ -52,9 +52,24 @@ export function teamsOn(board: Board, table: BoardTable, scope: Scope): string[]
     .filter((team) => !seen.has(team) && seen.add(team))
 }
 
-/** Teams that are on no table in the shown round of their category. */
+/** Whether the category's games are generated per round instead of placed team by team. */
+export function isGenerated(board: Board, categoryId: string) {
+  const format = board.categories.find((c) => c.id === categoryId)?.format
+  return !!format && format !== 'runs'
+}
+
+/** The generated games on a table in its category's shown round, in playing order (M14). */
+export function gamesOn(board: Board, table: BoardTable, scope: Scope) {
+  const round = table.category ? shownRound(board, table.category, scope) : undefined
+  return board.games
+    .filter((g) => g.round === round?.id && g.table === table.id)
+    .sort((a, b) => a.sequence - b.sequence)
+}
+
+/** Teams that are on no table in the shown round of their category (and can be placed on one). */
 export function unassignedTeams(board: Board, scope: Scope): BoardTeam[] {
   return board.teams.filter((team) => {
+    if (isGenerated(board, team.category)) return false
     const round = shownRound(board, team.category, scope)
     return !board.games.some((g) => g.team === team.id && g.round === round?.id && g.table)
   })

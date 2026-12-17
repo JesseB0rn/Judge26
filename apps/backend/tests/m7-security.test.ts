@@ -115,6 +115,7 @@ const ROUTES: { method: string; path: string; access: 'public' | 'dev' | 'auth' 
   { method: 'GET', path: '/api/admin/users', access: 'auth' },
   { method: 'POST', path: '/api/rulesets/{id}/evaluate', access: 'auth' },
   { method: 'POST', path: '/api/events/{id}/schedule/generate', access: 'auth' },
+  { method: 'POST', path: '/api/events/{id}/schedule/judges', access: 'auth' },
   { method: 'GET', path: '/api/events/{id}/schedule/validation', access: 'auth' },
   { method: 'GET', path: '/api/events/{id}/judges', access: 'auth' },
   // Invitations (M8-B): managed by event managers; the link holder looks up and accepts.
@@ -537,6 +538,7 @@ describe('M7 security', () => {
         ['GET', `/api/events/${ctx.event.id}/notifications/schedule`],
         ['POST', `/api/events/${ctx.event.id}/notifications/schedule`, {}],
         ['POST', `/api/events/${ctx.event.id}/schedule/generate`, {}],
+        ['POST', `/api/events/${ctx.event.id}/schedule/judges`, {}],
         ['GET', `/api/events/${ctx.event.id}/schedule/validation`],
         ['GET', `/api/events/${ctx.event.id}/judges`],
         ['GET', `/api/events/${ctx.event.id}/planner`],

@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import {
   createApprovedTeam,
+  createCategory,
+  createCategoryTable,
   createEvent,
   createRound,
   createUser,
@@ -9,7 +11,7 @@ import {
 import { login, logout, section } from '../support/pages'
 
 const row = (page: Page, team: string) =>
-  page.getByTestId('schedule-games').locator('tr', { hasText: team })
+  page.getByTestId('schedule-games').locator('[data-game]', { hasText: team })
 
 test.describe('Tables and scheduling', () => {
   test('manager assigns judges, generates missing games and sets their sequence', async ({
@@ -56,7 +58,60 @@ test.describe('Tables and scheduling', () => {
     await dialog.getByLabel('Sequence on this table').fill('3')
     await dialog.getByRole('button', { name: 'Save' }).click()
     await expect(dialog).toBeHidden()
-    await expect(row(page, alpha)).toContainText('3')
+    await expect(row(page, alpha)).toContainText('#3')
+    await expect(row(page, alpha)).toContainText(judge.name)
+  })
+
+  test('M14: manager generates head-to-head games and assigns judges in the tree', async ({
+    page,
+  }) => {
+    const { event } = await createEvent()
+    const category = await createCategory(event.id, 'RS', 'RoboSports', 'head_to_head')
+    const manager = await createUser({ roles: [{ role: 'event_manager', event: event.id }] })
+    const alma = await createUser({
+      name: unique('Alma'),
+      roles: [{ role: 'judge', event: event.id }],
+    })
+    const ben = await createUser({
+      name: unique('Ben'),
+      roles: [{ role: 'judge', event: event.id }],
+    })
+    await createRound(category.id, 'RR', 0, 60)
+    for (const name of ['Aces', 'Deuce', 'Volley']) {
+      await createApprovedTeam(event.id, category.id, unique(name))
+    }
+    // The table has no judge: they are assigned to the games.
+    await createCategoryTable(event.id, 'Field 1', category.id, 1)
+
+    await login(page, manager.email, manager.password)
+    await page.goto(`/events/${event.id}?tab=assignments`)
+    const tree = page.locator('[data-tree-category="RS"]')
+    await tree.getByRole('button', { name: 'Generate games' }).click()
+    const dialog = page.getByRole('dialog')
+    // The plan is shown on opening; one click creates it.
+    await dialog.getByRole('button', { name: 'Create 3 games' }).click()
+    await expect(dialog).toBeHidden()
+    const games = tree.locator('[data-game]')
+    await expect(games).toHaveCount(3)
+    await expect(page.getByTestId('schedule-without-judge')).toContainText('3 without a judge')
+
+    // Ben judges the whole round, Alma the first game as well.
+    await tree.getByRole('button', { name: 'Judges for RoboSports' }).click()
+    await page.getByRole('menuitemcheckbox', { name: ben.name }).click()
+    await page.keyboard.press('Escape')
+    await expect(page.getByTestId('schedule-without-judge')).toHaveCount(0)
+    await games.first().getByTestId('judge-menu').click()
+    await page.getByRole('menuitemcheckbox', { name: alma.name }).click()
+    await page.keyboard.press('Escape')
+    await expect(games.first()).toContainText(alma.name)
+    await expect(games.first()).toContainText(ben.name)
+    await expect(page.getByTestId('schedule-issues')).toContainText('No conflicts')
+
+    // Alma finds exactly that game on the judge dashboard.
+    await logout(page)
+    await login(page, alma.email, alma.password)
+    await page.goto('/judging')
+    await expect(page.getByText('0 of 1 scored')).toBeVisible()
   })
 
   test('judges see the schedule but cannot change it', async ({ page }) => {

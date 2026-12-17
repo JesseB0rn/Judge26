@@ -17,9 +17,8 @@
     "title": "games {event}"
   },
   "reasons": {
-    "no_compatible_table": "No active, assigned-judge table accepts this category.",
-    "no_active_table": "No active table is available.",
-    "missing_table_judge": "Assign a judge to the table before scheduling games there.",
+    "no_compatible_table": "No active table accepts this category. Add one on the board.",
+    "no_active_table": "There is no active table yet. Add one on the board.",
     "table_inactive": "The assigned table is deactivated.",
     "incompatible_category": "The table is not available for this category.",
     "sequence_in_use": "That sequence number is already used on this table in this round."
@@ -29,17 +28,18 @@
     "invalid_table": "The table belongs to a different event.",
     "table_inactive": "The table is deactivated.",
     "incompatible_category": "The table is not available for this category.",
-    "missing_table_judge": "Assign a judge to the table before scheduling games there.",
+    "missing_table_judge": "A game has no judge yet. Assign one to it or to its table.",
     "sequence_required": "The team sequence must be a positive number.",
     "sequence_in_use": "That sequence number is already used on this table in this round.",
     "missing_table": "Assign this team to a table.",
-    "conflict_of_interest": "A judge of this judging group shares the team’s organization or country: {judges}."
+    "conflict_of_interest": "A judge of this judging group shares the team’s organization or country: {judges}.",
+    "judge_double_booked": "Needed at two tables at the same time: {judges}."
   },
   "generate": {
     "title": "Schedule check and generation",
     "noConflicts": "No conflicts in the current schedule.",
     "conflicts": "No conflicts in the current schedule | One conflict in the current schedule | {count} conflicts in the current schedule",
-    "explanation": "Generation creates missing games for approved teams and assigns each game to a compatible table with a judge. Team sequence is separate for each round and table. Nothing changes unless all games can be assigned.",
+    "explanation": "Creates the missing games of all categories scored by runs and gives each a table; judges can follow later. Nothing changes unless every game gets a table. Head-to-head games and visits are created on their round above.",
     "previewButton": "Preview",
     "generate": "Generate schedule",
     "permission": "Only event managers and admins can create games or generate schedules.",
@@ -48,9 +48,12 @@
     "preview": "Preview: {count} game assignments are ready.",
     "nothingSaved": "Nothing was saved.",
     "saved": "Schedule saved: {count} game assignments updated.",
-    "infeasible": "Some teams could not be assigned to an active table with a judge.",
+    "infeasible": "Some teams have no active table in their category.",
     "affects": "{games} | {games} | {count} games: {games}",
-    "showOnBoard": "Show on the board"
+    "showOnBoard": "Show",
+    "nothingToDo": "Nothing to create: all games of categories scored by runs exist and have a table.",
+    "openRounds": "These rounds have no games yet. They are created per round:",
+    "openRound": "Generate games for {round}"
   },
   "sequence": {
     "title": "Schedule game",
@@ -59,12 +62,47 @@
     "sequence": "Sequence on this table"
   },
   "games": {
-    "title": "Games",
     "summary": "{assigned} assigned · {unassigned} unassigned",
     "setSequence": "Set sequence for {team}",
     "empty": "No games yet. Generate the schedule after creating rounds, approved teams, and tables."
   },
   "tables": {
     "deactivated": "deactivated"
+  },
+  "tree": {
+    "title": "Games and judges",
+    "description": "Assign judges to a single game, or to all games of a table, round or category at once. Judges of a table (on the board above) judge all its games.",
+    "judges": "Judges",
+    "assign": "Assign judges",
+    "assignTo": "Judges for {target}",
+    "menuOne": "Judges of this game",
+    "menuMany": "Judges of all {count} open games",
+    "noJudges": "This event has no judges yet. Add them under Staff.",
+    "viaTable": "Through the table",
+    "load": "No games | 1 game | {n} games",
+    "busy": "at another table then",
+    "remove": "Remove {judge} from {game}",
+    "noJudge": "No judge",
+    "withoutJudge": "All with a judge | 1 without a judge | {n} without a judge",
+    "onlyMissing": "Only without a judge",
+    "allJudged": "Every open game has a judge.",
+    "expandAll": "Open all",
+    "collapseAll": "Close all",
+    "count": "No games | 1 game | {n} games",
+    "noRounds": "No rounds yet. Add them under Categories.",
+    "noGames": "No games yet.",
+    "noTable": "Without a table",
+    "createRuns": "Nothing to schedule | Schedule 1 game | Schedule {n} games",
+    "attempt": "Attempt {n}",
+    "move": "Table and sequence",
+    "noTeams": "No approved team yet, so there is nothing to play."
+  },
+  "fix": {
+    "table": "Add a table",
+    "tableAndCreate": "Add a table and schedule the games",
+    "tableFor": "Add a table for {category}",
+    "teams": "Open the teams",
+    "round": "Open the rounds",
+    "review": "Open the review"
   }
 }

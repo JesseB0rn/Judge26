@@ -31,7 +31,7 @@
     "description": "Jedes Team wird von verschiedenen Jurygruppen besucht, nie zweimal im selben Durchgang und nie von einer Gruppe mit einem Juror aus seiner Organisation oder seinem Land.",
     "visitsPerTeam": "Besuche pro Team",
     "visitsHint": "Jeder von einer anderen Jurygruppe (Regel 8.3).",
-    "replaces": "Die Besuche der Runde werden ersetzt. Nicht mehr möglich, sobald ein Besuch bewertet ist.",
+    "replaces": "Die Besuche der Runde werden samt zugeteilten Schiedsrichter/innen ersetzt. Nicht mehr möglich, sobald ein Besuch bewertet ist.",
     "summary": "{visits} Besuche bei {teams} Teams in {sessions} Durchgängen.",
     "gaps": "Jurygruppen, die in einem Durchgang warten: {gaps}",
     "create": "{count} Besuche erstellen",

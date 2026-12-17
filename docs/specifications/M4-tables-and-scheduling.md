@@ -26,16 +26,17 @@ round's category. A table without judges is reported by the validation but no lo
 placement (M8-E). Sequence numbers must be positive and unique
 for each round/table pair. Unassigned games use an empty `table` and sequence `0`.
 
-| Code                    | Field      | Rule                                                           |
-| ----------------------- | ---------- | -------------------------------------------------------------- |
-| `missing_table`         | `table`    | The game has not been assigned to a table.                     |
-| `invalid_table`         | `table`    | The table belongs to another event.                            |
-| `table_inactive`        | `table`    | The assigned table is deactivated.                             |
-| `incompatible_category` | `table`    | The table only accepts other categories.                       |
-| `missing_table_judge`   | `table`    | The table has no assigned judge (validation only).             |
-| `required`              | `sequence` | An assigned game must have a positive sequence.                |
-| `sequence_in_use`       | `sequence` | The round/table already has this sequence number.              |
-| `invalid_judge`         | `judges`   | An assigned judge is not a judge or head judge for this event. |
+| Code                    | Field      | Rule                                                                     |
+| ----------------------- | ---------- | ------------------------------------------------------------------------ |
+| `missing_table`         | `table`    | The game has not been assigned to a table.                               |
+| `invalid_table`         | `table`    | The table belongs to another event.                                      |
+| `table_inactive`        | `table`    | The assigned table is deactivated.                                       |
+| `incompatible_category` | `table`    | The table only accepts other categories.                                 |
+| `missing_table_judge`   | `table`    | No judge on the scheduled game or its table (validation only, M14).      |
+| `judge_double_booked`   | `judges`   | A judge is needed at two tables in the same slot (validation only, M14). |
+| `required`              | `sequence` | An assigned game must have a positive sequence.                          |
+| `sequence_in_use`       | `sequence` | The round/table already has this sequence number.                        |
+| `invalid_judge`         | `judges`   | An assigned judge is not a judge or head judge for this event.           |
 
 Validation runs on game writes. A table with assigned games cannot be deactivated or deleted until
 those games are moved or unassigned.
@@ -48,13 +49,15 @@ cannot be scheduled.
 - For every approved team and round in the same category, generation creates a scheduled first
   attempt when that team/round has no game yet. Existing game attempts satisfy this requirement.
 - Existing valid assignments are kept. Unassigned games are distributed deterministically across
-  active, category-compatible tables that have judges, balancing each round by game count. Team
+  active, category-compatible tables (with or without judges, M14), balancing each round by game count. Team
   names provide a stable order.
 - A complete result stores new games and assignments atomically. If any game cannot be assigned,
   the endpoint returns `409` and writes nothing.
 - `{ "dry_run": true }` previews the assignments and missing-game count without writing.
-- An infeasible response includes each unassigned game's reason, such as `no_active_table`,
-  `no_compatible_table`, or `missing_table_judge`.
+- `{ "category": id }` limits the generation to one category (M14), so a category without a table
+  does not block the others.
+- An infeasible response includes each unassigned game's reason (`no_active_table` or
+  `no_compatible_table`) and its category's code.
 
 The sequence is local to a table and round; no start-time or game-duration placement is produced.
 
@@ -82,7 +85,8 @@ the coach role, M8-A.)
 The event **Assignments** tab (formerly Schedule) starts with the assignment board ([M8-board.md](M8-board.md)), where
 managers create, rename, deactivate and delete tables and assign their judges, category and teams.
 Below it they preview or generate a schedule, review validation issues, and edit any game's
-table/sequence (including extra attempts) in the game list. Other staff see the game list.
+table/sequence (including extra attempts) and judges in the game tree
+([M14-match-judges.md](M14-match-judges.md)). Other staff see the tree without controls.
 Preview does not create games. Generation creates missing games only when all assignments can be
 made.
 

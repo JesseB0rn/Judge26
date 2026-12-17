@@ -136,7 +136,7 @@
     "restHint": "Time slots a team waits",
     "seed": "Seed",
     "seedHint": "Empty: drawn at random",
-    "replaces": "The round's games are replaced. This is no longer possible once a game is scored.",
+    "replaces": "The round's games are replaced, with the judges assigned to them. This is no longer possible once a game is scored.",
     "summary": "{games} games in {slots} time slots on {tables}.",
     "preview": "Preview",
     "create": "Create {count} games",

@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/dialog'
 import { FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import ErrorAlert from '@/shared/components/ErrorAlert.vue'
+import GenerationProblem from '@/modules/scheduling/components/GenerationProblem.vue'
 import FormField from '@/shared/components/FormField.vue'
 import { useSubmit } from '@/shared/composables/useSubmit'
 import type { RoundRecord } from '@/shared/types/records'
@@ -24,7 +24,7 @@ import { generateVisits, type VisitsPreview } from '../api'
  * groups (default 2), never twice in a session, never by a group with a judge of its
  * organization or country. Preview first; regenerating replaces the visits until one is scored.
  */
-const props = defineProps<{ round: RoundRecord; hasGames: boolean }>()
+const props = defineProps<{ eventId: string; round: RoundRecord; hasGames: boolean }>()
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ generated: [] }>()
 
@@ -32,21 +32,16 @@ const visitsPerTeam = ref(2)
 const seed = ref<number | ''>('')
 const preview = ref<VisitsPreview>()
 
-watch(open, (isOpen) => {
-  if (!isOpen) return
-  visitsPerTeam.value = props.round.pairing?.visits_per_team ?? 2
-  seed.value = ''
-  preview.value = undefined
-  previewRun.reset()
-  generateRun.reset()
-})
-
 const body = () => ({
   visits_per_team: visitsPerTeam.value,
   ...(seed.value === '' ? {} : { seed: Number(seed.value) }),
 })
 const previewRun = useSubmit(async () => {
-  preview.value = await generateVisits(props.round.id, { ...body(), dry_run: true })
+  const asked = body()
+  const result = await generateVisits(props.round.id, { ...asked, dry_run: true })
+  // The form was changed meanwhile: this plan is not what it asks for any more.
+  if (JSON.stringify(asked) !== JSON.stringify(body())) return
+  preview.value = result
   seed.value = preview.value.seed
 })
 const generateRun = useSubmit(
@@ -56,6 +51,26 @@ const generateRun = useSubmit(
     open.value = false
   },
   { success: () => t('judged.generate.done') },
+)
+
+const fieldErrors = computed(() => ({
+  ...previewRun.fieldErrors.value,
+  ...generateRun.fieldErrors.value,
+}))
+
+// The dialog may be mounted already open, so the form is filled right away too.
+watch(
+  open,
+  (isOpen) => {
+    if (!isOpen) return
+    visitsPerTeam.value = props.round.pairing?.visits_per_team ?? 2
+    seed.value = ''
+    preview.value = undefined
+    generateRun.reset()
+    // Shows the plan, or what is in the way, without asking for it.
+    void previewRun.run()
+  },
+  { immediate: true },
 )
 
 /** Visits of the preview by session. */
@@ -75,14 +90,18 @@ const sessions = computed(() => {
         <DialogTitle>{{ t('judged.generate.title', { round: round.name }) }}</DialogTitle>
         <DialogDescription>{{ t('judged.generate.description') }}</DialogDescription>
       </DialogHeader>
-      <form id="visits-form" class="flex flex-col gap-4" @submit.prevent="previewRun.run()">
+      <form
+        id="visits-form"
+        class="flex flex-col gap-4"
+        @submit.prevent="(generateRun.reset(), previewRun.run())"
+      >
         <FieldGroup>
           <div class="grid grid-cols-2 gap-3">
             <FormField
               v-slot="{ id }"
               :label="t('judged.generate.visitsPerTeam')"
               name="visits_per_team"
-              :errors="previewRun.fieldErrors.value"
+              :errors="fieldErrors"
               :description="t('judged.generate.visitsHint')"
             >
               <Input
@@ -99,7 +118,7 @@ const sessions = computed(() => {
               v-slot="{ id }"
               :label="t('headToHead.generate.seed')"
               name="seed"
-              :errors="previewRun.fieldErrors.value"
+              :errors="fieldErrors"
               :description="t('headToHead.generate.seedHint')"
             >
               <Input
@@ -112,7 +131,14 @@ const sessions = computed(() => {
             </FormField>
           </div>
         </FieldGroup>
-        <ErrorAlert :error="previewRun.error.value ?? generateRun.error.value" />
+        <GenerationProblem
+          :error="previewRun.error.value ?? generateRun.error.value"
+          :shown="['visits_per_team', 'seed']"
+          :event-id="eventId"
+          :category-id="round.category"
+          @retry="(generateRun.reset(), previewRun.run())"
+          @table-added="emit('generated')"
+        />
         <Alert v-if="hasGames">
           <AlertDescription>{{ t('judged.generate.replaces') }}</AlertDescription>
         </Alert>
@@ -156,10 +182,14 @@ const sessions = computed(() => {
           >{{ t('headToHead.generate.preview') }}</Button
         >
         <Button
-          :disabled="!preview || generateRun.pending.value"
+          :disabled="generateRun.pending.value"
           data-testid="generate-visits"
-          @click="generateRun.run()"
-          >{{ t('judged.generate.create', { count: preview?.games.length ?? 0 }) }}</Button
+          @click="(previewRun.reset(), generateRun.run())"
+          >{{
+            preview
+              ? t('judged.generate.create', { count: preview.games.length })
+              : t('judged.visits.generate')
+          }}</Button
         >
       </DialogFooter>
     </DialogContent>

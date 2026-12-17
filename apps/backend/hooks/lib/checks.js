@@ -95,12 +95,24 @@ function isReviewer(app, auth, eventId) {
   )
 }
 
-function isTableJudge(app, auth, eventId, table) {
+/**
+ * Whether the user judges at the table: as its judge, or (M14) assigned to one of its games, of
+ * `roundId` when given.
+ */
+function isTableJudge(app, auth, eventId, table, roundId) {
   const a = access()
   return (
     a.isVerifiedUser(auth) &&
     !!table &&
-    table.getStringSlice('judges').indexOf(auth.id) !== -1 &&
+    (table.getStringSlice('judges').indexOf(auth.id) !== -1 ||
+      app.findRecordsByFilter(
+        'games',
+        `judges.id ?= {:u} && table = {:t} && sequence > 0${roundId ? ' && round = {:r}' : ''}`,
+        '',
+        1,
+        0,
+        { u: auth.id, t: table.id, r: roundId || '' },
+      ).length > 0) &&
     a.hasEventRole(app, auth, eventId, ['judge', 'head_judge'])
   )
 }
@@ -112,8 +124,8 @@ function requireReviewer(app, auth, eventId) {
 }
 
 /** Judges of the table, or head judges and managers of the event (stepping in, M10-07). */
-function requireStaffAt(app, auth, eventId, table) {
-  if (!isReviewer(app, auth, eventId) && !isTableJudge(app, auth, eventId, table)) {
+function requireStaffAt(app, auth, eventId, table, roundId) {
+  if (!isReviewer(app, auth, eventId) && !isTableJudge(app, auth, eventId, table, roundId)) {
     forbidden('This table is not assigned to you.', 'table_not_assigned')
   }
 }
@@ -342,7 +354,7 @@ function fileVisible(app, round, tableIds) {
 function judgedTables(app, auth, round, event) {
   if (!auth) return []
   return roundTables(app, round, event)
-    .filter((t) => isTableJudge(app, auth, event.id, t))
+    .filter((t) => isTableJudge(app, auth, event.id, t, round.id))
     .map((t) => t.id)
 }
 
@@ -481,7 +493,7 @@ function tableState(app, auth, roundId, tableId) {
   const ctx = loadRound(app, roundId)
   const table = findById(app, 'tables', tableId)
   if (!table || table.getString('event') !== ctx.event.id) notFound('The table was not found.')
-  requireStaffAt(app, auth, ctx.event.id, table)
+  requireStaffAt(app, auth, ctx.event.id, table, roundId)
   const names = {}
   const reviewer = isReviewer(app, auth, ctx.event.id)
   return {
@@ -531,7 +543,7 @@ function setCheck(app, auth, roundId, body) {
   const teamId = typeof body.team === 'string' ? body.team : ''
   const table = teamId ? tableOfTeam(app, roundId, teamId) : null
   if (!table) badRequest('team', 'invalid_team', 'The team does not play this round at a table.')
-  requireStaffAt(app, auth, ctx.event.id, table)
+  requireStaffAt(app, auth, ctx.event.id, table, roundId)
   requireWritable(ctx.event)
   requireCheckOpen(app, ctx)
   const checked = body.checked !== false
@@ -589,7 +601,7 @@ function setReady(app, auth, roundId, body) {
   if (!table || roundGames(app, roundId, table.id).length === 0) {
     badRequest('table', 'invalid_table', 'This table does not play the round.')
   }
-  requireStaffAt(app, auth, ctx.event.id, table)
+  requireStaffAt(app, auth, ctx.event.id, table, roundId)
   requireWritable(ctx.event)
   requireCheckOpen(app, ctx)
   const ready = body.ready !== false
@@ -995,7 +1007,14 @@ function judgePartsChecks(app, auth, seatId) {
     tables = [table]
   } else {
     tables = app
-      .findRecordsByFilter('tables', 'judges.id ?= {:u} && active = true', '', 0, 0, { u: auth.id })
+      .findRecordsByFilter(
+        'tables',
+        '(judges.id ?= {:u} || games_via_table.judges.id ?= {:u}) && active = true',
+        '',
+        0,
+        0,
+        { u: auth.id },
+      )
       .filter((t) => {
         const event = findById(app, 'events', t.getString('event'))
         return (

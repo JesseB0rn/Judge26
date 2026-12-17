@@ -1,10 +1,13 @@
 import { t, translatedLabels } from '@/i18n'
 import type { ExportTable } from '@/shared/export/table'
+import { gameTeams } from './lib'
+import { judgesOf } from './matchTree'
 import type {
   CategoryRecord,
   CompetitionDayRecord,
   GameRecord,
   GameStatus,
+  TableRecord,
 } from '@/shared/types/records'
 
 // Games export (M7-05, M7-06): the schedule with each game's result, in playing order.
@@ -21,7 +24,12 @@ export function gamesTable(
   days: CompetitionDayRecord[] = [],
   /** The event's run time precision (M10-19); times are cut to it. */
   timeDecimals = 3,
+  /** For the judges of each game (M14). */
+  tables: TableRecord[] = [],
+  judges: { id: string; name: string }[] = [],
 ): ExportTable {
+  const tableById = new Map(tables.map((x) => [x.id, x]))
+  const judgeName = new Map(judges.map((x) => [x.id, x.name]))
   const category = new Map(categories.map((c) => [c.id, c.name]))
   const day = new Map(days.map((d) => [d.id, d.label || d.date.slice(0, 10)]))
   const sorted = [...games].sort((a, b) => {
@@ -49,6 +57,7 @@ export function gamesTable(
       { header: t('teams.mine.table') },
       { header: t('scheduling.export.position'), type: 'number', decimals: 0 },
       { header: t('teams.team') },
+      { header: t('scheduling.tree.judges') },
       { header: t('common.status') },
       { header: t('scheduling.export.points'), type: 'number' },
       { header: t('scheduling.export.time'), type: 'duration', decimals: timeDecimals },
@@ -63,7 +72,11 @@ export function gamesTable(
         round?.day ? (day.get(round.day) ?? '') : '',
         g.expand?.table?.name ?? '',
         g.table ? g.sequence : null,
-        g.expand?.team?.name ?? '',
+        gameTeams(g),
+        [...judgesOf(g, tableById).table, ...judgesOf(g, tableById).own]
+          .map((id) => judgeName.get(id) ?? '')
+          .filter(Boolean)
+          .join(', '),
         STATUS[g.status],
         played ? g.points : null,
         played && g.time_ms > 0 ? g.time_ms : null,

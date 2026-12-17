@@ -4,6 +4,7 @@ import {
   dividerMove,
   endOf,
   expectedForMove,
+  gamesOn,
   groupTables,
   judgeConflicts,
   judgeSlots,
@@ -143,5 +144,19 @@ describe('assignment board helpers (M8-E)', () => {
     expect(dividerMove(groups, 1, 'c')).toBeNull()
     expect(dividerMove(groups, 0, 'b')).toBeNull()
     expect(dividerMove(groups, 2, 'c')).toBeNull()
+  })
+})
+
+describe('generated games (M14)', () => {
+  it('keeps their teams out of the tray and lists the games of a table in order', () => {
+    const board = makeBoard()
+    board.categories[0]!.format = 'head_to_head'
+    board.games = [
+      { ...game('m2', 'j1', 't1', 'a', 2), opponent: 't2' },
+      { ...game('m1', 'j1', 't2', 'a', 1), opponent: 't1' },
+      game('other', 'j2', 't1', 'a', 1),
+    ]
+    expect(unassignedTeams(board, 'all').filter((x) => x.category === 'rmj')).toEqual([])
+    expect(gamesOn(board, board.tables[0]!, 'all').map((g) => g.id)).toEqual(['m1', 'm2'])
   })
 })

@@ -219,7 +219,7 @@ for (const round of demoRounds) {
 const table = await upsert(
   'tables',
   pb.filter('event = {:e} && name = "Table 1"', { e: event.id }),
-  { event: event.id, name: 'Table 1', active: true, judge: judge.id },
+  { event: event.id, name: 'Table 1', active: true, judges: [judge.id] },
 )
 for (const [i, name] of ['Bot Builders', 'Circuit Breakers', 'Gear Grinders'].entries()) {
   const team = await pb.collection('teams').getFirstListItem(pb.filter('name = {:n}', { n: name }))

@@ -288,12 +288,18 @@ export async function processOutbox() {
 }
 
 /** Creates another category of an event (M8-E boards with several categories). */
-export async function createCategory(eventId: string, code: string, name: string) {
+export async function createCategory(
+  eventId: string,
+  code: string,
+  name: string,
+  format?: 'runs' | 'head_to_head' | 'judged',
+) {
   const pb = await superuser()
   return pb.collection('categories').create({
     event: eventId,
     name,
     code,
+    ...(format ? { format } : {}),
     min_team_size: 2,
     max_team_size: 3,
     min_age: 8,

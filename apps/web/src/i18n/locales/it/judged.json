@@ -31,7 +31,7 @@
     "description": "Ogni squadra è visitata da gruppi di giuria diversi, mai due volte nella stessa sessione e mai da un gruppo con un giudice della sua organizzazione o del suo paese.",
     "visitsPerTeam": "Visite per squadra",
     "visitsHint": "Ciascuna da un altro gruppo di giuria (regola 8.3).",
-    "replaces": "Le visite del turno vengono sostituite. Non più possibile quando una visita è valutata.",
+    "replaces": "Le visite del turno vengono sostituite, con i giudici assegnati. Non più possibile quando una visita è valutata.",
     "summary": "{visits} visite a {teams} squadre in {sessions} sessioni.",
     "gaps": "Gruppi di giuria in attesa durante una sessione: {gaps}",
     "create": "Crea {count} visite",

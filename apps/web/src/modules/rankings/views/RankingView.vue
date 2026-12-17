@@ -477,6 +477,7 @@ onMounted(load)
 
       <TabsContent v-if="!isTemplate && isH2h" value="results" class="flex flex-col gap-6">
         <GamesPanel
+          :event-id="category?.event ?? ''"
           :rounds="rounds"
           :teams="teams"
           :games="standings?.games ?? []"
@@ -491,6 +492,7 @@ onMounted(load)
       </TabsContent>
       <TabsContent v-if="!isTemplate && isJudged" value="results">
         <VisitsPanel
+          :event-id="category?.event ?? ''"
           :rounds="rounds"
           :data="deliberation"
           :editable="canManage"

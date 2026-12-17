@@ -9,6 +9,8 @@ export interface BoardCategory {
   id: string
   name: string
   code: string
+  /** M12, M13: games of `head_to_head` and `judged` categories are generated, not placed. */
+  format?: 'runs' | 'head_to_head' | 'judged'
   judges_per_table: number
 }
 export interface BoardRound {
@@ -38,7 +40,11 @@ export interface BoardGame {
   id: string
   round: string
   team: string
+  /** M12: the second team of a head-to-head game, or ''. */
+  opponent?: string
   table: string
+  /** M14: judges of this game, in addition to those of its table. */
+  judges?: string[]
   sequence: number
   status: string
   attempt: number

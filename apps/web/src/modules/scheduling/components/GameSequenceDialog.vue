@@ -53,7 +53,7 @@ watch(open, (isOpen) => {
         <DialogDescription>{{ t('scheduling.sequence.description') }}</DialogDescription>
       </DialogHeader>
       <form id="placement-form" class="flex flex-col gap-4" @submit.prevent="run()">
-        <ErrorAlert :error="error" />
+        <ErrorAlert :error="error" :shown="['table', 'sequence']" />
         <div class="grid gap-4 sm:grid-cols-2">
           <FormField
             v-slot="{ id }"

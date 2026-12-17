@@ -136,7 +136,7 @@
     "restHint": "Zeitfenster, die ein Team wartet",
     "seed": "Startwert",
     "seedHint": "Leer: zufällig gezogen",
-    "replaces": "Die Spiele der Runde werden ersetzt. Das geht nicht mehr, sobald ein Spiel bewertet ist.",
+    "replaces": "Die Spiele der Runde werden samt zugeteilten Schiedsrichter/innen ersetzt. Das geht nicht mehr, sobald ein Spiel bewertet ist.",
     "summary": "{games} Spiele in {slots} Zeitfenstern auf {tables}.",
     "preview": "Vorschau",
     "create": "{count} Spiele erstellen",

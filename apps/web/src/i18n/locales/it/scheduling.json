@@ -17,9 +17,8 @@
     "title": "manche {event}"
   },
   "reasons": {
-    "no_compatible_table": "Nessun tavolo attivo con un giudice assegnato accetta questa categoria.",
-    "no_active_table": "Nessun tavolo attivo disponibile.",
-    "missing_table_judge": "Assegni un giudice al tavolo prima di pianificarvi delle manche.",
+    "no_compatible_table": "Nessun tavolo attivo accetta questa categoria. Aggiungine uno sul tabellone.",
+    "no_active_table": "Non c’è ancora nessun tavolo attivo. Aggiungine uno sul tabellone.",
     "table_inactive": "Il tavolo assegnato è disattivato.",
     "incompatible_category": "Il tavolo non è disponibile per questa categoria.",
     "sequence_in_use": "Questo numero d’ordine è già usato su questo tavolo in questo turno."
@@ -29,17 +28,18 @@
     "invalid_table": "Il tavolo appartiene a un altro evento.",
     "table_inactive": "Il tavolo è disattivato.",
     "incompatible_category": "Il tavolo non è disponibile per questa categoria.",
-    "missing_table_judge": "Assegni un giudice al tavolo prima di pianificarvi delle manche.",
+    "missing_table_judge": "Una partita non ha ancora un giudice. Assegnane uno alla partita o al suo tavolo.",
     "sequence_required": "L’ordine deve essere un numero positivo.",
     "sequence_in_use": "Questo numero d’ordine è già usato su questo tavolo in questo turno.",
     "missing_table": "Assegni questa squadra a un tavolo.",
-    "conflict_of_interest": "Un giudice di questo gruppo di giuria condivide l’organizzazione o il paese della squadra: {judges}."
+    "conflict_of_interest": "Un giudice di questo gruppo di giuria condivide l’organizzazione o il paese della squadra: {judges}.",
+    "judge_double_booked": "Necessario a due tavoli nello stesso momento: {judges}."
   },
   "generate": {
     "title": "Verifica e generazione del programma",
     "noConflicts": "Nessun conflitto nel programma attuale.",
     "conflicts": "Nessun conflitto nel programma attuale | Un conflitto nel programma attuale | {count} conflitti nel programma attuale",
-    "explanation": "La generazione crea le manche mancanti per le squadre approvate e assegna ogni manche a un tavolo compatibile con un giudice. L’ordine è distinto per ogni turno e tavolo. Nulla cambia finché non tutte le manche possono essere assegnate.",
+    "explanation": "Crea le manche mancanti di tutte le categorie a manche e dà a ognuna un tavolo; i giudici possono seguire più tardi. Non cambia nulla finché ogni manche non ha un tavolo. Le partite testa a testa e le visite si creano sopra, nel loro turno.",
     "previewButton": "Anteprima",
     "generate": "Genera il programma",
     "permission": "Solo i responsabili dell’evento e gli admin possono creare manche o generare programmi.",
@@ -48,9 +48,12 @@
     "preview": "Anteprima: {count} assegnazioni di manche sono pronte.",
     "nothingSaved": "Non è stato salvato nulla.",
     "saved": "Programma salvato: {count} assegnazioni di manche aggiornate.",
-    "infeasible": "Alcune squadre non hanno potuto essere assegnate a un tavolo attivo con un giudice.",
+    "infeasible": "Alcune squadre non hanno un tavolo attivo nella loro categoria.",
     "affects": "{games} | {games} | {count} manche: {games}",
-    "showOnBoard": "Mostra sulla lavagna"
+    "showOnBoard": "Mostra",
+    "nothingToDo": "Niente da creare: tutte le manche delle categorie a manche esistono e hanno un tavolo.",
+    "openRounds": "Questi turni non hanno ancora partite. Si creano turno per turno:",
+    "openRound": "Genera le partite di {round}"
   },
   "sequence": {
     "title": "Pianifica la manche",
@@ -59,12 +62,47 @@
     "sequence": "Ordine su questo tavolo"
   },
   "games": {
-    "title": "Manche",
     "summary": "{assigned} assegnate · {unassigned} non assegnate",
     "setSequence": "Imposta l’ordine per {team}",
     "empty": "Ancora nessuna manche. Generi il programma dopo aver creato turni, squadre approvate e tavoli."
   },
   "tables": {
     "deactivated": "disattivato"
+  },
+  "tree": {
+    "title": "Partite e giudici",
+    "description": "Assegna giudici a una singola partita, o a tutte quelle di un tavolo, di un turno o di una categoria. I giudici di un tavolo (tabellone sopra) ne giudicano tutte le partite.",
+    "judges": "Giudici",
+    "assign": "Assegna giudici",
+    "assignTo": "Giudici per {target}",
+    "menuOne": "Giudici di questa partita",
+    "menuMany": "Giudici di tutte le {count} partite aperte",
+    "noJudges": "L’evento non ha ancora giudici. Aggiungili sotto Staff.",
+    "viaTable": "Tramite il tavolo",
+    "load": "Nessuna partita | 1 partita | {n} partite",
+    "busy": "allora a un altro tavolo",
+    "remove": "Togli {judge} da {game}",
+    "noJudge": "Nessun giudice",
+    "withoutJudge": "Tutte con un giudice | 1 senza giudice | {n} senza giudice",
+    "onlyMissing": "Solo senza giudice",
+    "allJudged": "Ogni partita aperta ha un giudice.",
+    "expandAll": "Apri tutto",
+    "collapseAll": "Chiudi tutto",
+    "count": "Nessuna partita | 1 partita | {n} partite",
+    "noRounds": "Ancora nessun turno. Aggiungili sotto Categorie.",
+    "noGames": "Ancora nessuna partita.",
+    "noTable": "Senza tavolo",
+    "createRuns": "Niente da pianificare | Pianifica 1 manche | Pianifica {n} manche",
+    "attempt": "Tentativo {n}",
+    "move": "Tavolo e ordine",
+    "noTeams": "Ancora nessuna squadra approvata: non c’è niente da giocare."
+  },
+  "fix": {
+    "table": "Aggiungi un tavolo",
+    "tableAndCreate": "Aggiungi un tavolo e pianifica le manche",
+    "tableFor": "Aggiungi un tavolo per {category}",
+    "teams": "Apri le squadre",
+    "round": "Apri i turni",
+    "review": "Apri la revisione"
   }
 }
