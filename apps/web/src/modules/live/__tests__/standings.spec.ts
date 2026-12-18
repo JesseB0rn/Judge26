@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { computeStandings, WRO_2026_ROBOSPORTS } from '@judge26/match-engine'
+import { computePlacing, computeStandings, WRO_2026_ROBOSPORTS } from '@judge26/match-engine'
 import { standingsAsRanking, withStandings } from '../lib'
 import type { PublicRanking } from '../types'
 
@@ -38,6 +38,17 @@ describe('public standings (M12-14)', () => {
     const h2h = withStandings({ ...base, category: { ...base.category, format: 'head_to_head' } })
     expect(h2h.standings?.live).toBe(standings)
     expect(h2h.live?.result.keys).toHaveLength(3)
+  })
+})
+
+describe('final placing after the knock-out (M15-02)', () => {
+  it('orders the ranking by the placing: the winner of the final comes first', () => {
+    const placing = computePlacing(standings, [{ a: 't1', b: 't2', size: 2, winner: 'b' }])
+    const ranking = standingsAsRanking({ ...standings, placing })
+    expect(ranking.entries.map((e) => [e.name, e.rank, e.decidedBy])).toEqual([
+      ['Beta', 1, null],
+      ['Alpha', 2, null],
+    ])
   })
 })
 

@@ -193,7 +193,7 @@
   },
   "view": {
     "configSaved": "Ranking configuration saved.",
-    "snapshotPublished": "Ranking snapshot published.",
+    "snapshotPublished": "Snapshot saved. It is not public: publish results under “Public results” of the event.",
     "title": "Rounds & ranking: {category}",
     "backToPlanner": "Back to planner",
     "backToLibrary": "Back to library",
@@ -207,18 +207,19 @@
     "ignored": "No results ignored: | One result ignored: | {count} results ignored:",
     "snapshotPlaceholder": "e.g. Official ranking day 1",
     "snapshotTitle": "Snapshot title",
-    "publishSnapshot": "Publish snapshot",
+    "publishSnapshot": "Save snapshot",
     "saveFirst": "Save the configuration first.",
     "addRoundsFirst": "Add rounds first.",
     "generate": "Generate from rounds",
     "example": "Load example",
     "saveConfig": "Save configuration",
     "unknownRounds": "The configuration references rounds that do not exist yet: {rounds}. Their results count as missing.",
-    "noSnapshots": "No snapshots published yet.",
+    "noSnapshots": "No snapshots saved yet.",
     "snapshot": "Snapshot",
     "selectSnapshot": "Select a snapshot",
     "officialPublic": "official (public)",
-    "fingerprints": "Fingerprint {result} · configuration {config}"
+    "fingerprints": "Fingerprint {result} · configuration {config}",
+    "snapshotHint": "A snapshot keeps the ranking as it is now. To show results to the public, use"
   },
   "resultStatus": {
     "missing": "missing",

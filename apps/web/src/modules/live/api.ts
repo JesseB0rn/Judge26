@@ -63,6 +63,19 @@ export function updatePublication(
   return pb.collection<CategoryRecord>('categories').update(categoryId, data)
 }
 
+/** Games of approved teams without a final result (M15-13, M15-21). */
+export async function countOpenGames(scope: { category: string } | { event: string }) {
+  const filter =
+    'category' in scope
+      ? pb.filter('round.category = {:id}', { id: scope.category })
+      : pb.filter('round.category.event = {:id}', { id: scope.event })
+  const page = await pb.collection('games').getList(1, 1, {
+    filter: `${filter} && team.status = "approved" && status = "scheduled"`,
+    fields: 'id',
+  })
+  return page.totalItems
+}
+
 // --- Share cards (E4-03) ---------------------------------------------------------
 
 export interface ShareCardRecord {

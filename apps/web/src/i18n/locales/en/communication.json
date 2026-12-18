@@ -67,7 +67,10 @@
     "changed": "Changed",
     "never": "Never",
     "empty": "No approved teams yet.",
-    "noContact": "No contact email"
+    "noContact": "No contact email",
+    "confirmTitle": "Send the schedule by email?",
+    "confirmHint": "No team with a contact email gets one. | One team contact gets an email. | {count} team contacts get an email.",
+    "confirm": "Send emails"
   },
   "emails": {
     "description": "Emails sent to team contacts and users, in each recipient's language, and the delivery log.",

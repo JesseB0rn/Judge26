@@ -1,4 +1,5 @@
 import type { DeliberationPayload, DeliberationTeam } from './api'
+import type { RankingConfig } from '@judge26/ranking-engine'
 import {
   DEFAULT_GRADE_SCALE,
   type RulesetDefinition,
@@ -39,11 +40,22 @@ export function criteria(definition: RulesetDefinition | null | undefined): Crit
   return rows
 }
 
+/**
+ * M15-09: keys of the rounds whose attempts the ranking adds up: the deliberation, which takes
+ * corrections and no visits. The server has the same rule (hooks/lib/judged.js).
+ */
+export function deliberationKeys(config: RankingConfig | null | undefined): string[] {
+  const rounds = config?.rounds ?? []
+  const keys = rounds.filter((r) => r.attempts?.op === 'ADD').map((r) => r.key)
+  return keys.length < rounds.length ? keys : []
+}
+
 export type Certificate = 'gold' | 'silver' | 'bronze'
 
 /**
  * Certificate thresholds (M13-14, Future Innovators 7.11) as "best X % of the teams": the best
- * 25 % get gold (better than 75 %), the next 25 % silver, the others bronze.
+ * 25 % get gold (better than 75 %), the next 25 % silver, the others bronze. The first always gets
+ * gold.
  */
 export const DEFAULT_CERTIFICATES = { gold: 25, silver: 50 }
 
@@ -53,6 +65,8 @@ export function certificate(
   count: number,
   thresholds: { gold: number; silver: number } = DEFAULT_CERTIFICATES,
 ): Certificate {
+  // M15-20: the best team gets gold, also among fewer than four teams.
+  if (rank === 1) return 'gold'
   const best = (rank / count) * 100
   if (best <= thresholds.gold + 1e-9) return 'gold'
   if (best <= thresholds.silver + 1e-9) return 'silver'

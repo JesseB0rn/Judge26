@@ -197,6 +197,18 @@ defineExpose({ reload: load })
               </li>
             </ul>
             <p v-else class="text-sm text-muted-foreground">{{ summary(step) }}</p>
+            <!-- M15-14: the step is done, but its results would rank nobody. -->
+            <p
+              v-if="step.missing_ranking?.length"
+              class="text-sm text-amber-700 dark:text-amber-400"
+              data-testid="setup-missing-ranking"
+            >
+              {{
+                t('templates.setup.steps.rounds.missingRanking', {
+                  codes: step.missing_ranking.join(', '),
+                })
+              }}
+            </p>
             <p
               v-if="!step.done && waitingFor(step).length"
               class="text-sm text-amber-700 dark:text-amber-400"

@@ -213,9 +213,27 @@ watch(seat, () => void load())
 const judgeEvents = computed(() => {
   const seen = new Map<string, string>()
   for (const r of session.roles)
-    if ((r.role === 'judge' || r.role === 'head_judge') && r.event && !seen.has(r.event))
+    if (
+      (r.role === 'judge' || r.role === 'head_judge') &&
+      r.event &&
+      // M15-22: nobody is placed at a table of an event that is over.
+      r.expand?.event?.status !== 'archived' &&
+      !seen.has(r.event)
+    )
       seen.set(r.event, r.expand?.event?.name ?? '')
   return [...seen].map(([id, name]) => ({ id, name }))
+})
+
+/** M15-22: what an empty list means: placed by the head judge, being the head judge, or over. */
+const emptyNext = computed(() => {
+  if (judgeEvents.value.length) {
+    return session.canReview
+      ? t('judging.dashboard.emptyHeadJudge')
+      : t('judging.dashboard.emptyNext')
+  }
+  return session.roles.some((r) => r.expand?.event?.status === 'archived')
+    ? t('judging.dashboard.emptyOver')
+    : ''
 })
 
 // A release, a completed parts check or another device's check shows without a reload (M10-T15).
@@ -454,9 +472,7 @@ const context = (row: Assignment) =>
         seat ? t('judging.dashboard.emptyTable') : t('judging.dashboard.empty')
       }}</span>
       <!-- D3-01: what happens next, instead of a dead end. -->
-      <span v-if="!seat && judgeEvents.length" class="mt-2 block">{{
-        t('judging.dashboard.emptyNext')
-      }}</span>
+      <span v-if="!seat && emptyNext" class="mt-2 block">{{ emptyNext }}</span>
       <span
         v-if="!seat && judgeEvents.length"
         class="mt-3 flex flex-wrap justify-center gap-2"

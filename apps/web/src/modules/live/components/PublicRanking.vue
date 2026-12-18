@@ -11,6 +11,7 @@ import { isProvisional, pickRanking, progressFromCounts } from '../lib'
 import type { PublicRanking, RankingSource } from '../types'
 import ProgressBar from './ProgressBar.vue'
 import ResultsGrid from '@/modules/headToHead/components/ResultsGrid.vue'
+import PlacingTable from '@/modules/headToHead/components/PlacingTable.vue'
 import StandingsTable from '@/modules/headToHead/components/StandingsTable.vue'
 
 /** Official and/or live ranking of one category, as published (M6-02, M6-03). */
@@ -95,7 +96,11 @@ const sourceModel = computed({
         </p>
       </div>
       <p v-if="standings" class="text-sm text-muted-foreground" data-testid="ranked-by">
-        {{ t('headToHead.standings.explanation') }}
+        {{
+          standings.placing
+            ? t('headToHead.placing.explanation')
+            : t('headToHead.standings.explanation')
+        }}
       </p>
       <p v-else class="text-sm text-muted-foreground" data-testid="ranked-by">
         {{
@@ -140,6 +145,10 @@ const sourceModel = computed({
         </ul>
       </section>
       <template v-if="standings">
+        <template v-if="standings.placing">
+          <PlacingTable :placing="standings.placing" :mine="mine" />
+          <h3 class="text-lg font-semibold">{{ t('headToHead.placing.before') }}</h3>
+        </template>
         <StandingsTable :standings="standings" :mine="mine" />
         <section v-if="ranking.games?.length" class="flex flex-col gap-2">
           <h3 class="text-lg font-semibold">{{ t('headToHead.grid.title') }}</h3>

@@ -16,6 +16,7 @@ import {
 import type { RoundRecord } from '@/shared/types/records'
 import type { DeliberationPayload, DeliberationVisit } from '../api'
 import { formatPoints } from '../lib'
+import RemoveGamesButton from '@/modules/headToHead/components/RemoveGamesButton.vue'
 import GenerateVisitsDialog from './GenerateVisitsDialog.vue'
 
 /**
@@ -28,6 +29,8 @@ const props = defineProps<{
   rounds: RoundRecord[]
   data: DeliberationPayload | undefined
   editable: boolean
+  /** M15-09: keys of the rounds that take corrections and no visits. */
+  deliberation?: readonly string[]
 }>()
 const emit = defineEmits<{ changed: [] }>()
 
@@ -50,9 +53,14 @@ const byRound = computed(() =>
         .sort((a, b) => a.session - b.session || a.group.name.localeCompare(b.group.name)),
     })),
 )
-/** The first round without visits gets the generator too, unless it takes corrections. */
+const takesCorrections = (round: RoundRecord) => !!props.deliberation?.includes(round.key)
+const removable = (list: Row[]) =>
+  list.length > 0 && list.every((v) => v.status === 'scheduled' && !v.sheet)
+/** Rounds without visits get the generator too, unless they take corrections. */
 const ungenerated = computed(() =>
-  props.rounds.filter((r) => !byRound.value.some((x) => x.round.id === r.id)),
+  props.rounds.filter(
+    (r) => !byRound.value.some((x) => x.round.id === r.id) && !takesCorrections(r),
+  ),
 )
 const conflicts = computed(() => visits.value.filter((v) => v.conflict.length).length)
 
@@ -99,9 +107,15 @@ function openGenerator(round: RoundRecord) {
             sessions: round.pairing.slots,
           })
         }}</span>
-        <Button
-          v-if="editable"
+        <RemoveGamesButton
+          v-if="editable && removable(roundVisits)"
           class="ml-auto"
+          :round="round"
+          @removed="emit('changed')"
+        />
+        <Button
+          v-if="editable && !takesCorrections(round)"
+          :class="{ 'ml-auto': !removable(roundVisits) }"
           variant="outline"
           size="sm"
           data-testid="open-visits-generator"

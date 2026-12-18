@@ -193,7 +193,7 @@
   },
   "view": {
     "configSaved": "Ranglistenkonfiguration gespeichert.",
-    "snapshotPublished": "Ranglisten-Stand veröffentlicht.",
+    "snapshotPublished": "Stand gespeichert. Er ist nicht öffentlich: Resultate veröffentlichen Sie unter «Öffentliche Resultate» des Anlasses.",
     "title": "Runden & Rangliste: {category}",
     "backToPlanner": "Zurück zum Planer",
     "backToLibrary": "Zurück zur Bibliothek",
@@ -207,18 +207,19 @@
     "ignored": "Keine Resultate ignoriert: | Ein Resultat ignoriert: | {count} Resultate ignoriert:",
     "snapshotPlaceholder": "z. B. Offizielle Rangliste Tag 1",
     "snapshotTitle": "Titel des Stands",
-    "publishSnapshot": "Stand veröffentlichen",
+    "publishSnapshot": "Stand speichern",
     "saveFirst": "Speichern Sie zuerst die Konfiguration.",
     "addRoundsFirst": "Fügen Sie zuerst Runden hinzu.",
     "generate": "Aus Runden erstellen",
     "example": "Beispiel laden",
     "saveConfig": "Konfiguration speichern",
     "unknownRounds": "Die Konfiguration verweist auf Runden, die noch nicht existieren: {rounds}. Ihre Resultate gelten als fehlend.",
-    "noSnapshots": "Noch keine Stände veröffentlicht.",
+    "noSnapshots": "Noch keine Stände gespeichert.",
     "snapshot": "Stand",
     "selectSnapshot": "Stand wählen",
     "officialPublic": "offiziell (öffentlich)",
-    "fingerprints": "Fingerabdruck {result} · Konfiguration {config}"
+    "fingerprints": "Fingerabdruck {result} · Konfiguration {config}",
+    "snapshotHint": "Ein Stand hält die Rangliste fest, wie sie jetzt ist. Für das Publikum veröffentlichen Sie Resultate unter"
   },
   "resultStatus": {
     "missing": "fehlt",

@@ -5,6 +5,7 @@ import { buttonByText, click, fill, makeEvent, makeRole, mountView } from '@/tes
 import type { EventTemplateRecord } from '@/shared/types/records'
 import * as api from '../api'
 import * as lib from '../lib'
+import AddTemplateCategoriesDialog from '../components/AddTemplateCategoriesDialog.vue'
 import EventSetupChecklist from '../components/EventSetupChecklist.vue'
 import NewEventDialog from '@/modules/events/components/NewEventDialog.vue'
 import SaveTemplateDialog from '../components/SaveTemplateDialog.vue'
@@ -218,6 +219,7 @@ describe('setup checklist (M8-20)', () => {
         {
           key: 'rounds',
           done: false,
+          missing_ranking: ['RMJ'],
           needs: ['days', 'categories'],
           count: 0,
           missing: ['RMJ', 'RME'],
@@ -265,6 +267,8 @@ describe('setup checklist (M8-20)', () => {
     expect(step('days').text()).toContain('2 days')
     expect(step('categories').text()).toContain('Without a published ruleset: RME')
     expect(step('rounds').text()).toContain('Needs Categories and rulesets first.')
+    // M15-14: rounds whose results would rank nobody.
+    expect(wrapper.get('[data-testid=setup-missing-ranking]').text()).toContain(': RMJ')
     expect(step('teams').text()).not.toContain('Needs')
     // M11-09: the tables without a judge are named.
     expect(step('tables').text()).toContain('Table 2 has no judge')
@@ -308,5 +312,35 @@ describe('setup checklist (M8-20)', () => {
     await flushPromises()
     expect(wrapper.find('[data-testid=setup-publish]').exists()).toBe(false)
     expect(mocked.getSetupStatus).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('categories of a template in an existing event (M15-16)', () => {
+  it('offers what the event does not have yet', async () => {
+    mocked.listTemplateCategories.mockResolvedValue([
+      {
+        id: 'tpl1',
+        name: 'Swiss final',
+        categories: [
+          { code: 'RMJ', name: 'Junior', format: 'runs' },
+          { code: 'RS', name: 'RoboSports', format: 'head_to_head' },
+        ],
+      },
+    ])
+    mocked.addTemplateCategories.mockResolvedValue({ categories: ['c1'] })
+    const { wrapper } = await mountView(AddTemplateCategoriesDialog, {
+      props: { eventId: 'event1', codes: ['rmj'], open: false },
+    })
+    await wrapper.setProps({ open: true } as never)
+    await flushPromises()
+    const boxes = [...document.querySelectorAll<HTMLInputElement>('input[type=checkbox]')]
+    expect(boxes.map((b) => [b.disabled, b.checked])).toEqual([
+      [true, false],
+      [false, true],
+    ])
+    await click(buttonByText('Add one category'))
+    await flushPromises()
+    expect(mocked.addTemplateCategories).toHaveBeenCalledWith('event1', 'tpl1', ['RS'])
+    expect(wrapper.emitted('added')).toHaveLength(1)
   })
 })

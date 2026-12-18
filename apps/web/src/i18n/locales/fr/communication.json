@@ -67,7 +67,10 @@
     "changed": "Modifié",
     "never": "Jamais",
     "empty": "Aucune équipe acceptée pour l’instant.",
-    "noContact": "Pas d’e-mail de contact"
+    "noContact": "Pas d’e-mail de contact",
+    "confirmTitle": "Envoyer l’horaire par e-mail ?",
+    "confirmHint": "Aucune équipe avec une adresse de contact ne reçoit d’e-mail. | Un contact d’équipe reçoit un e-mail. | {count} contacts d’équipe reçoivent un e-mail.",
+    "confirm": "Envoyer les e-mails"
   },
   "emails": {
     "description": "Les e-mails envoyés aux contacts des équipes et aux utilisateurs, dans la langue de chaque destinataire, et le journal d’envoi.",

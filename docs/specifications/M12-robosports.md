@@ -161,6 +161,10 @@ Generating a round replaces its games until one of them has a sheet (`games_scor
 the round's robot check to `off`: the check is on each game's sheet. A knock-out round needs
 final standings (or `force`) or a decided previous knock-out round (`not_final`).
 
+Since M15 ([M15-simulation-findings.md](M15-simulation-findings.md)): `accept_tie` for a tie at the
+last place of a knock-out, `DELETE` on the same path to remove unscored games, and a final placing
+after the knock-out.
+
 ## Template (M12-20)
 
 [`templates/wro-2026-robosports.json`](../../templates/wro-2026-robosports.json) is an event

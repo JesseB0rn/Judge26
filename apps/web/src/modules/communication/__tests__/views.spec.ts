@@ -263,7 +263,13 @@ describe('communication views', () => {
       expect(wrapper.get('[data-changed=false]').text()).toContain('No contact email')
 
       await fill('textarea', ' Table B replaces table A. ')
+      const ask = vi.spyOn(window, 'confirm').mockReturnValue(false)
       await click(buttonByText('Notify affected teams'))
+      expect(ask.mock.calls[0]![0]).toContain('One team contact gets an email.')
+      expect(mocked.notifySchedule).not.toHaveBeenCalled()
+      ask.mockReturnValue(true)
+      await click(buttonByText('Notify affected teams'))
+      await flushPromises()
       expect(mocked.notifySchedule).toHaveBeenCalledWith(
         'event1',
         'changed',
@@ -277,7 +283,9 @@ describe('communication views', () => {
       mocked.scheduleNotices.mockResolvedValue({ ...notices, changed: 0 })
       await mountView(ScheduleNotifyCard, { props: { eventId: 'event1', editable: true } })
       expect(buttonByText('Notify affected teams').disabled).toBe(true)
+      vi.spyOn(window, 'confirm').mockReturnValue(true)
       await click(buttonByText('Send to all teams'))
+      await flushPromises()
       expect(mocked.notifySchedule).toHaveBeenCalledWith('event1', 'all', '')
       document.body.replaceChildren()
 

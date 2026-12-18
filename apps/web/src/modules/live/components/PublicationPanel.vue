@@ -21,9 +21,10 @@ import { createSnapshot } from '@/modules/rankings/api'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
 import { toAppError, type AppError } from '@/shared/api/errors'
 import { useSubmit } from '@/shared/composables/useSubmit'
+import { confirmAction } from '@/shared/confirm'
 import { formatDateTime } from '@/shared/format'
 import type { CategoryRecord, EventRecord, RankingSnapshotRecord } from '@/shared/types/records'
-import { listEventSnapshots, updatePublication } from '../api'
+import { countOpenGames, listEventSnapshots, updatePublication } from '../api'
 import ShareCards from './ShareCards.vue'
 
 /**
@@ -55,7 +56,9 @@ async function load() {
 onMounted(load)
 
 const snapshotsOf = (id: string) => snapshots.value.filter((s) => s.category === id)
-const hasRanking = (c: CategoryRecord) => c.ranking !== null && c.ranking !== undefined
+// M15-05: head-to-head standings need no configuration.
+const hasRanking = (c: CategoryRecord) =>
+  c.format === 'head_to_head' || (c.ranking !== null && c.ranking !== undefined)
 const isPublic = computed(() => props.event.status !== 'draft')
 
 function replace(updated: CategoryRecord) {
@@ -82,6 +85,21 @@ const publishNow = useSubmit(
   },
   { success: () => t('live.publication.published') },
 )
+
+/** M15-13: an official ranking with open games is final for the public, so it asks first. */
+async function requestPublish(category: CategoryRecord) {
+  const open = await countOpenGames({ category: category.id }).catch(() => 0)
+  if (
+    open &&
+    !(await confirmAction({
+      title: t('live.publication.openTitle', { category: category.name }),
+      description: t('live.publication.openHint', open),
+      confirmLabel: t('live.publication.openConfirm'),
+    }))
+  )
+    return
+  await publishNow.run(category)
+}
 
 const shareCards = ref<InstanceType<typeof ShareCards>>()
 const pending = computed(() => save.pending.value || publishNow.pending.value)
@@ -183,7 +201,7 @@ const error = computed(() => save.error.value ?? publishNow.error.value)
               v-if="editable"
               size="sm"
               :disabled="pending || !hasRanking(c)"
-              @click="publishNow.run(c)"
+              @click="requestPublish(c)"
             >
               <SendIcon /> {{ t('live.publication.publishNow') }}
             </Button>

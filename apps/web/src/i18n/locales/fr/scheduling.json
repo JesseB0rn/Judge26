@@ -95,7 +95,8 @@
     "createRuns": "Rien à planifier | Planifier 1 manche | Planifier {n} manches",
     "attempt": "Essai {n}",
     "move": "Table et ordre",
-    "noTeams": "Pas encore d’équipe approuvée : il n’y a rien à jouer."
+    "noTeams": "Pas encore d’équipe approuvée : il n’y a rien à jouer.",
+    "deliberation": "La délibération reçoit des corrections, pas de visites."
   },
   "fix": {
     "table": "Ajouter une table",
@@ -103,6 +104,7 @@
     "tableFor": "Ajouter une table pour {category}",
     "teams": "Ouvrir les équipes",
     "round": "Ouvrir les manches",
-    "review": "Ouvrir la vérification"
+    "review": "Ouvrir la vérification",
+    "tiebreak": "Ajouter une manche de départage"
   }
 }

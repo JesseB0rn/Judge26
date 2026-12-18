@@ -69,7 +69,16 @@ function effectiveConfig(app, category, config) {
   } catch (_) {
     // Category templates have no event: whole seconds.
   }
-  return engine.withTimeDecimals(config, decimals)
+  const effective = engine.withTimeDecimals(config, decimals)
+  // M15-10: most teams get no correction; that does not make them provisional.
+  const judged = require(`${__hooks}/lib/judged.js`)
+  if (!judged.isJudged(category)) return effective
+  const optional = judged.deliberationKeys(effective)
+  return Object.assign({}, effective, {
+    rounds: effective.rounds.map((r) =>
+      optional.indexOf(r.key) === -1 ? r : Object.assign({}, r, { optional: true }),
+    ),
+  })
 }
 
 module.exports = { loadInputs, effectiveConfig }

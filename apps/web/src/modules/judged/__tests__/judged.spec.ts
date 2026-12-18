@@ -9,7 +9,7 @@ import * as api from '../api'
 import type { DeliberationPayload } from '../api'
 import DeliberationPanel from '../components/DeliberationPanel.vue'
 import PresentationTimer from '../components/PresentationTimer.vue'
-import { awardKey, awardsToSave, certificate, criteria } from '../lib'
+import { awardKey, awardsToSave, certificate, criteria, deliberationKeys } from '../lib'
 import AwardsPanel from '../components/AwardsPanel.vue'
 
 vi.mock('@/modules/judging/api')
@@ -30,8 +30,18 @@ describe('judged helpers (M13)', () => {
       'bronze',
       'bronze',
     ])
-    expect(certificate(1, 1)).toBe('bronze')
-    expect(certificate(1, 4, { gold: 10, silver: 30 })).toBe('silver')
+    // M15-20: the best team always gets gold.
+    expect(certificate(1, 1)).toBe('gold')
+    expect([1, 2, 3].map((r) => certificate(r, 3))).toEqual(['gold', 'bronze', 'bronze'])
+    expect(certificate(2, 8, { gold: 10, silver: 30 })).toBe('silver')
+  })
+
+  it('M15-09: the deliberation is the round whose attempts are added up', () => {
+    const round = (key: string, op: string) => ({ key, attempts: { op } })
+    const config = (...rounds: unknown[]) => ({ rounds }) as never
+    expect(deliberationKeys(config(round('V', 'AVG'), round('D', 'ADD')))).toEqual(['D'])
+    expect(deliberationKeys(config(round('V', 'ADD')))).toEqual([])
+    expect(deliberationKeys(null)).toEqual([])
   })
 
   it('lists the rubric criteria with their section, points and scale', () => {
@@ -213,7 +223,7 @@ describe('DeliberationPanel (M13-11, M13-12)', () => {
     const rows = wrapper.findAll('[data-testid=deliberation-row]')
     expect(rows.map((r) => r.attributes('data-team'))).toEqual(['a', 'b'])
     expect(rows[0]!.get('[data-testid=total]').text()).toBe('155')
-    expect(rows[0]!.get('[data-testid=certificate]').text()).toBe('Silver')
+    expect(rows[0]!.get('[data-testid=certificate]').text()).toBe('Gold')
     expect(rows[1]!.find('[data-testid=provisional]').text()).toBe('1 visit open')
     expect(wrapper.get('[data-testid=deliberation-progress]').text()).toContain(
       '2 of 3 visits scored',
@@ -335,6 +345,7 @@ describe('judged visit sheet (M13-04 – M13-06)', () => {
         expect.objectContaining({ nominations: ['team_spirit'] }),
         expect.anything(),
         expect.anything(),
+        expect.anything(),
       ),
     )
   })
@@ -349,6 +360,7 @@ describe('judged visit sheet (M13-04 – M13-06)', () => {
         expect.objectContaining({ comment: 'Clear pitch' }),
         expect.anything(),
         expect.anything(),
+        expect.anything(),
       ),
     )
     judgingMocked.submitSheet.mockResolvedValue({ sheet: makeSheet({ status: 'submitted' }) })
@@ -360,6 +372,7 @@ describe('judged visit sheet (M13-04 – M13-06)', () => {
       'game1',
       expect.objectContaining({ comment: 'Clear pitch' }),
       undefined,
+      expect.anything(),
     )
   })
 })
@@ -380,7 +393,7 @@ describe('deliberation exports (M13-14)', () => {
       'Total',
       'Certificate',
     ])
-    expect(table.rows[0]).toEqual([1, 'Ants', '', 'DE', 150, null, 150, 5, 155, 'Silver'])
+    expect(table.rows[0]).toEqual([1, 'Ants', '', 'DE', 150, null, 150, 5, 155, 'Gold'])
     expect(table.rows[1]![9]).toBe('Bronze')
     const grades = gradesTable(deliberation())
     expect(grades.rows).toHaveLength(3)

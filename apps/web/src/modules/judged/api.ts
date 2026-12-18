@@ -71,7 +71,7 @@ export interface DeliberationPayload {
     /** M13-14: % of ranked teams for gold and silver; absent before M13-14. */
     certificates?: { gold: number; silver: number }
   }
-  rounds: { id: string; key: string; name: string; visits: boolean }[]
+  rounds: { id: string; key: string; name: string; visits: boolean; deliberation?: boolean }[]
   /** Rubrics by ruleset id, as the visits' sheets used them. */
   rulesets: Record<string, RulesetDefinition | null>
   teams: DeliberationTeam[]

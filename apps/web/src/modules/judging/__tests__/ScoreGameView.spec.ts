@@ -163,6 +163,7 @@ describe('ScoreGameView', () => {
       expect.objectContaining({ values: { flag: true } }),
       expect.any(Number),
       0,
+      expect.anything(),
     )
     expect(readDraft('game1')?.synced).toBe(true)
     expect(wrapper.get('[data-testid=save-state]').text()).toContain('Saved')
@@ -278,6 +279,7 @@ describe('ScoreGameView', () => {
       'game1',
       { outcome: 'completed', values: COMPLETE, time_ms: 0, points: null },
       { team_confirmation: 'confirmed' },
+      { savedAt: expect.any(Number), known: expect.any(Array) },
     )
     expect(wrapper.get('[data-testid=score-state]').text()).toBe('Submitted')
     expect(wrapper.text()).toContain('waiting for the head judge')
@@ -322,6 +324,27 @@ describe('ScoreGameView', () => {
       buttonByText('Return sheet', document.querySelector('[role=dialog]') as HTMLElement),
     )
     expect(mocked.rejectSheet).toHaveBeenCalledWith('game1', 'Recount the blocks')
+  })
+
+  it('M15-01: an open sheet shows what the other judge enters', async () => {
+    let notify: Parameters<typeof api.watchSheet>[1] = () => {}
+    const stop = vi.fn<() => Promise<void>>(async () => {})
+    mocked.watchSheet.mockImplementation(async (_id, callback) => {
+      notify = callback
+      return stop
+    })
+    const { wrapper } = await mountGame()
+    const sheet = makeSheet({ values: COMPLETE, client_saved_at: 5000 })
+    mocked.getSheet.mockResolvedValue(makePayload({ sheet }))
+    notify(sheet)
+    await vi.waitFor(() => expect(total(wrapper)).toBe('40'))
+    // The same version again is no news.
+    const calls = mocked.getSheet.mock.calls.length
+    notify(sheet)
+    await flushPromises()
+    expect(mocked.getSheet).toHaveBeenCalledTimes(calls)
+    wrapper.unmount()
+    expect(stop).toHaveBeenCalled()
   })
 
   it('links back to the list the sheet was opened from, never to another site', async () => {
@@ -725,10 +748,20 @@ describe('ScoreGameView', () => {
       expect(buttonByText('Submit score', dialog).disabled).toBe(true)
       await fill('#refusal-reason', 'Team disputes the flag')
       await click(buttonByText('Submit score', dialog))
-      expect(mocked.submitSheet).toHaveBeenCalledWith('game1', expect.anything(), {
-        team_confirmation: 'refused',
-        refusal_reason: 'Team disputes the flag',
-      })
+      expect(mocked.submitSheet).toHaveBeenCalledWith(
+        'game1',
+        expect.anything(),
+        { team_confirmation: 'refused', refusal_reason: 'Team disputes the flag' },
+        expect.anything(),
+      )
+    })
+
+    it('M15-17: warns about a missing time when the ranking uses times', async () => {
+      mocked.getSheet.mockResolvedValue(makePayload({ ranks_time: true }))
+      const { wrapper } = await mountGame()
+      await score(wrapper)
+      await click(buttonByText('Submit score'))
+      expect(document.querySelector('[data-testid=time-missing]')).not.toBeNull()
     })
 
     it('M10-06: without the setting there is no refusal option; absent teams need no sign-off', async () => {

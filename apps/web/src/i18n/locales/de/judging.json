@@ -27,7 +27,12 @@
     "disqualified": "Disqualifiziert",
     "disqualifiedHint": "Keine Punkte",
     "absent": "Nicht angetreten",
-    "absentHint": "Nicht gestartet"
+    "absentHint": "Nicht gestartet",
+    "judged": {
+      "completed": "Bewertet",
+      "completedHint": "Das Team hat präsentiert",
+      "absentHint": "Niemand am Stand"
+    }
   },
   "check": {
     "title": "Roboterkontrolle",
@@ -102,7 +107,14 @@
     "noTime": "nicht erfasst",
     "back": "Zurück zum Bogen",
     "submit": "Punkte einreichen",
-    "countedTime": "zählt bei 0 Punkten; gemessen {measured}"
+    "countedTime": "zählt bei 0 Punkten; gemessen {measured}",
+    "judgedTitle": "Noten für {team} einreichen?",
+    "judgedDescription": "Prüfen Sie die Noten in Ihrer Gruppe; das Team sieht sie nicht. Nach dem Einreichen kann sie nur noch die Oberschiedsrichterin oder der Oberschiedsrichter ändern.",
+    "judgedOutcome": {
+      "completed": "Bewertet",
+      "absent": "Abwesend (niemand am Stand)"
+    },
+    "timeMissing": "Es ist keine Zeit erfasst, die Rangliste berücksichtigt aber Zeiten. Gehen Sie zurück und erfassen Sie die Zeit, falls sie gemessen wurde."
   },
   "dashboard": {
     "description": "Läufe an Ihrem Tisch, in Spielreihenfolge.",
@@ -123,7 +135,9 @@
     "toReview": "Zur Prüfliste",
     "yourTable": "Sie sind an",
     "steppingIn": "Sie werten an",
-    "emptyTable": "An diesem Tisch sind noch keine Läufe eingeteilt."
+    "emptyTable": "An diesem Tisch sind noch keine Läufe eingeteilt.",
+    "emptyHeadJudge": "Sie sind selbst an keinem Tisch. Über die Tischliste können Sie an jedem Tisch einspringen oder Sie prüfen eingereichte Bögen.",
+    "emptyOver": "Ihre Anlässe sind vorbei."
   },
   "sheet": {
     "enterPoints": "Geben Sie die Punkte ein.",
@@ -173,7 +187,9 @@
     "mulliganMeanwhile": "Inzwischen wurde eine Wiederholung gewährt. Die auf diesem Gerät gespeicherten Änderungen gehörten zum verworfenen Lauf und wurden nicht übernommen.",
     "zeroPointsTime": "0 Punkte: Dieser Lauf zählt mit {time} (Regel des Regelwerks). Die gemessene Zeit bleibt auf dem Bogen.",
     "submittedTeam": "Bewertung von {team} eingereicht.",
-    "opensByItself": "öffnet sich von selbst"
+    "opensByItself": "öffnet sich von selbst",
+    "combined": "Ein anderes Gerät hat diesen Bogen ebenfalls geändert. Die Eingaben wurden zusammengeführt: Prüfen Sie den Bogen vor dem Einreichen.",
+    "combinedClashes": "Ein anderes Gerät hat dieselben Angaben dieses Bogens geändert. Die bereits gespeicherten Werte wurden behalten: Prüfen Sie den Bogen vor dem Einreichen."
   },
   "program": {
     "label": "Programm",

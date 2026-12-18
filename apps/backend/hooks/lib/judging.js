@@ -303,6 +303,14 @@ function serializeContext(ctx) {
   }
 }
 
+/** M15-17: whether times decide anything in the category's ranking. */
+function ranksTime(category) {
+  if (h2h().formatOf(category) !== 'runs') return false
+  const config = parseJson(category.getString('ranking'), null)
+  const keys = config && config.ranking && config.ranking.keys
+  return Array.isArray(keys) && keys.some((k) => k.field === 'time')
+}
+
 /** Everything the score sheet page needs (GET /api/games/{id}/sheet). */
 function sheetPayload(app, auth, gameId) {
   const ctx = loadContext(app, gameId)
@@ -323,6 +331,8 @@ function sheetPayload(app, auth, gameId) {
           tiebreak: h2h().isTiebreak(ctx.round),
         }
       : null,
+    // M15-17: whether a missing time matters for the ranking.
+    ranks_time: ranksTime(ctx.category),
     // M10-B: robot check state, why scoring is locked, and the round file once it is shown.
     ...require(`${__hooks}/lib/checks.js`).rowState(app, auth, ctx.round, ctx.event, ctx.game, {}),
     ruleset: ruleset
@@ -396,7 +406,12 @@ function readInput(body, ctx) {
   const savedAt = Number(body.client_saved_at || 0)
   const mulligans =
     body.mulligans === undefined || body.mulligans === null ? null : Number(body.mulligans)
+  const known = Array.isArray(body.known_versions)
+    ? body.known_versions.map(Number).filter((v) => Number.isFinite(v))
+    : null
   return {
+    // M15-01: the versions of the sheet the device has seen or sent, or null (older apps).
+    known,
     // The number of mulligans the device knew when the draft was made (M9-04), or null.
     mulligans: Number.isFinite(mulligans) ? mulligans : null,
     outcome,
@@ -457,7 +472,11 @@ function score(ruleset, input, mode, ctx) {
   }
   const engine = require(`${__hooks}/lib/scoring-engine.js`)
   const compiled = engine.compileRuleset(parseJson(ruleset.getString('definition'), null))
-  const result = engine.evaluate(compiled, input.values, { mode })
+  const result = engine.evaluate(compiled, input.values, {
+    mode,
+    // M15-03: a visit counts only with every grade.
+    requireGrades: !!(ctx && ctx.judged),
+  })
   if (mode === 'final' && !result.valid) {
     badRequest(
       'values',
@@ -537,6 +556,14 @@ const STATUS_MESSAGES = {
   finalized: 'This score is finalized. Only a head judge can correct it.',
 }
 
+/**
+ * M15-01: another device stored a version this one has not seen. A change based on an older
+ * version would overwrite it, so the app combines the two first.
+ */
+function changedElsewhere(sheet, input) {
+  return !!input.known && input.known.indexOf(sheet.getInt('client_saved_at')) === -1
+}
+
 /** PUT /api/games/{id}/sheet: autosave of a draft (M5-09, M5-14). */
 function saveDraft(app, auth, gameId, body) {
   const ctx = loadContext(app, gameId)
@@ -546,29 +573,46 @@ function saveDraft(app, auth, gameId, body) {
       _error: new ValidationError('event_archived', 'Archived events are read-only.'),
     })
   const input = readInput(body, ctx)
-  let sheet = sheetFor(app, gameId)
-  if (sheet && !EDITABLE.includes(sheet.getString('status'))) {
-    // An outdated offline draft never overwrites a submitted or finalized score (M5-T15).
-    conflict(STATUS_MESSAGES[sheet.getString('status')], sheet.getString('status'))
-  }
-  if (sheet && input.client_saved_at && input.client_saved_at < sheet.getInt('client_saved_at')) {
-    // A newer draft (e.g. from another device) is already stored.
-    return { sheet: serializeSheet(app, sheet), stale: true }
-  }
-  if (sheet && input.mulligans !== null && input.mulligans < sheet.getInt('mulligans')) {
-    // The draft belongs to a run that was discarded by a mulligan (M9-04, M9-T04).
-    return { sheet: serializeSheet(app, sheet), stale: true }
-  }
-  if (!sheet) {
-    // A sheet cannot be started while scoring is locked (M10-11, M10-12, M10-16).
-    requireOpen(app, ctx, input.outcome)
-    sheet = newSheet(app, gameId)
-  }
-  const ruleset = ctx.headToHead ? null : rulesetFor(app, ctx, sheet)
-  applyInput(sheet, ruleset, input, score(ruleset, input, 'draft', ctx), auth)
-  sheet.set('status', 'draft')
-  app.save(sheet)
-  return { sheet: serializeSheet(app, sheet), stale: false }
+  let result = null
+  // M15-01: reading and writing in one step, so of two devices saving at the same moment the second
+  // one sees the first one's version.
+  app.runInTransaction((tx) => {
+    let sheet = sheetFor(tx, gameId)
+    if (sheet && !EDITABLE.includes(sheet.getString('status'))) {
+      // An outdated offline draft never overwrites a submitted or finalized score (M5-T15).
+      conflict(STATUS_MESSAGES[sheet.getString('status')], sheet.getString('status'))
+    }
+    if (sheet && changedElsewhere(sheet, input)) {
+      result = { sheet, stale: true }
+      return
+    }
+    if (
+      sheet &&
+      !input.known &&
+      input.client_saved_at &&
+      input.client_saved_at < sheet.getInt('client_saved_at')
+    ) {
+      // A newer draft (e.g. from another device) is already stored.
+      result = { sheet, stale: true }
+      return
+    }
+    if (sheet && input.mulligans !== null && input.mulligans < sheet.getInt('mulligans')) {
+      // The draft belongs to a run that was discarded by a mulligan (M9-04, M9-T04).
+      result = { sheet, stale: true }
+      return
+    }
+    if (!sheet) {
+      // A sheet cannot be started while scoring is locked (M10-11, M10-12, M10-16).
+      requireOpen(tx, ctx, input.outcome)
+      sheet = newSheet(tx, gameId)
+    }
+    const ruleset = ctx.headToHead ? null : rulesetFor(tx, ctx, sheet)
+    applyInput(sheet, ruleset, input, score(ruleset, input, 'draft', ctx), auth)
+    sheet.set('status', 'draft')
+    tx.save(sheet)
+    result = { sheet, stale: false }
+  })
+  return { sheet: serializeSheet(app, result.sheet), stale: result.stale }
 }
 
 /** Scoring gates (M10-11, M10-12, M10-16) for the team and, head to head, the opponent. */
@@ -649,6 +693,13 @@ function submit(app, auth, gameId, body) {
     let sheet = sheetFor(tx, gameId)
     if (sheet && !EDITABLE.includes(sheet.getString('status'))) {
       conflict(STATUS_MESSAGES[sheet.getString('status')], sheet.getString('status'))
+    }
+    if (sheet && changedElsewhere(sheet, input)) {
+      conflict(
+        'Another device changed this score sheet. Check it and submit again.',
+        sheet.getString('status'),
+        'sheet_changed',
+      )
     }
     // No submission while scoring is locked (M10-11, M10-12, M10-16).
     requireOpen(tx, ctx, input.outcome)

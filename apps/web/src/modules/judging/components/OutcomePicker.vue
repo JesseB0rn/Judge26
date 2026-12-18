@@ -3,10 +3,23 @@ import { t } from '@/i18n'
 import type { Outcome } from '../types'
 
 /** Did the run happen? Most games are "Scored"; the other two skip the score sheet. */
-defineProps<{ modelValue: Outcome; disabled?: boolean }>()
+const props = defineProps<{
+  modelValue: Outcome
+  disabled?: boolean
+  /** M15-22: a visit to a team's booth; no robot runs there. */
+  judged?: boolean
+}>()
 const emit = defineEmits<{ 'update:modelValue': [value: Outcome] }>()
 
 const OUTCOMES: Outcome[] = ['completed', 'disqualified', 'absent']
+const label = (value: Outcome) =>
+  props.judged && value === 'completed'
+    ? t('judging.outcome.judged.completed')
+    : t(`judging.outcome.${value}`)
+const hint = (value: Outcome) =>
+  props.judged && value !== 'disqualified'
+    ? t(`judging.outcome.judged.${value}Hint`)
+    : t(`judging.outcome.${value}Hint`)
 </script>
 
 <template>
@@ -33,8 +46,8 @@ const OUTCOMES: Outcome[] = ['completed', 'disqualified', 'absent']
       "
       @click="emit('update:modelValue', value)"
     >
-      <span class="text-base leading-tight">{{ t(`judging.outcome.${value}`) }}</span>
-      <span class="text-xs font-normal opacity-80">{{ t(`judging.outcome.${value}Hint`) }}</span>
+      <span class="text-base leading-tight">{{ label(value) }}</span>
+      <span class="text-xs font-normal opacity-80">{{ hint(value) }}</span>
     </button>
   </div>
 </template>

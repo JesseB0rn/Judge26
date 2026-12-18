@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { t } from '@/i18n'
 import { computed, ref, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
   ArchiveIcon,
   ArchiveRestoreIcon,
@@ -9,6 +9,7 @@ import {
   LibraryIcon,
   PencilIcon,
   SendIcon,
+  Trash2Icon,
 } from '@lucide/vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -25,7 +26,9 @@ import { toAppError, type AppError } from '@/shared/api/errors'
 import { useSessionStore } from '@/shared/auth/session'
 import { useSubmit } from '@/shared/composables/useSubmit'
 import type { EventRecord, EventStatus } from '@/shared/types/records'
-import { getEvent, updateEvent } from '../api'
+import { confirmAction } from '@/shared/confirm'
+import { countOpenGames } from '@/modules/live/api'
+import { deleteEvent, getEvent, updateEvent } from '../api'
 import type { EventSection } from '../nav'
 import EventFormDialog from './EventFormDialog.vue'
 import EventNav from './EventNav.vue'
@@ -42,6 +45,7 @@ const props = defineProps<{ eventId: string; event?: EventRecord; section: Event
 const emit = defineEmits<{ 'update:event': [event: EventRecord] }>()
 const session = useSessionStore()
 const route = useRoute()
+const router = useRouter()
 
 const current = ref<EventRecord | undefined>(props.event)
 const loadError = ref<AppError | null>(null)
@@ -82,6 +86,35 @@ const setStatus = useSubmit(
   },
   { success: () => t('events.detail.updated') },
 )
+
+// M15-21: archiving stops all scoring, so it asks first and says what is still open.
+async function requestArchive() {
+  const open = await countOpenGames({ event: props.eventId }).catch(() => 0)
+  const confirmed = await confirmAction({
+    title: t('events.detail.archiveTitle', { event: current.value?.name ?? '' }),
+    description: [
+      ...(open ? [t('events.detail.archiveOpen', open)] : []),
+      t('events.detail.archiveHint'),
+    ].join(' '),
+    confirmLabel: t('events.detail.archiveConfirm'),
+  })
+  if (confirmed) await setStatus.run('archived')
+}
+
+// M15-16: admins remove a draft created by mistake.
+const canDelete = computed(() => session.isAdmin && current.value?.status === 'draft')
+const removal = useSubmit(() => deleteEvent(props.eventId), {
+  success: () => t('events.detail.deleted'),
+})
+async function requestDelete() {
+  const confirmed = await confirmAction({
+    title: t('events.detail.deleteTitle', { event: current.value?.name ?? '' }),
+    description: t('events.detail.deleteHint'),
+    confirmLabel: t('events.detail.delete'),
+    destructive: true,
+  })
+  if (confirmed && (await removal.run())) await router.push({ name: 'events' })
+}
 
 // M11-13: Publish (header and checklist) asks first while the setup is incomplete.
 const publishDialog = ref<InstanceType<typeof PublishDialog>>()
@@ -151,11 +184,19 @@ defineExpose({ requestPublish, publishing })
               <DropdownMenuItem @select="savingTemplate = true">
                 <LibraryIcon /> {{ t('templates.save.button') }}
               </DropdownMenuItem>
-              <DropdownMenuItem v-if="!archived" @select="setStatus.run('archived')">
+              <DropdownMenuItem v-if="!archived" @select="requestArchive">
                 <ArchiveIcon /> {{ t('events.detail.archive') }}
               </DropdownMenuItem>
               <DropdownMenuItem v-else @select="setStatus.run('published')">
                 <ArchiveRestoreIcon /> {{ t('events.detail.restore') }}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                v-if="canDelete"
+                variant="destructive"
+                data-testid="event-delete"
+                @select="requestDelete"
+              >
+                <Trash2Icon /> {{ t('events.detail.delete') }}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -163,7 +204,7 @@ defineExpose({ requestPublish, publishing })
       </div>
     </header>
 
-    <ErrorAlert :error="setStatus.error.value" />
+    <ErrorAlert :error="setStatus.error.value ?? removal.error.value" />
     <Alert v-if="archived" class="mb-4 print:hidden">
       <AlertDescription>{{ t('events.detail.archivedNotice') }}</AlertDescription>
     </Alert>

@@ -219,5 +219,10 @@
   "games_required": "Choisissez les parties auxquelles attribuer des juges.",
   "too_few_teams": "Il faut au moins deux équipes approuvées pour jouer. Cette catégorie en a {approved} approuvée(s) et {waiting} non approuvée(s).",
   "game_not_saved": "Aucune partie n’a été créée, car {game} ({place}) n’a pas pu être enregistrée : {reason}",
-  "database_outdated": "Il manque une mise à jour à la base de données : elle n’autorise encore qu’une partie par équipe et par manche. Redémarrez le backend pour qu’il applique ses mises à jour, puis réessayez."
+  "database_outdated": "Il manque une mise à jour à la base de données : elle n’autorise encore qu’une partie par équipe et par manche. Redémarrez le backend pour qu’il applique ses mises à jour, puis réessayez.",
+  "cutoff_tie": "{teams} partagent le rang {rank}, mais toutes ne tiennent pas dans une élimination directe à {size} équipes. Faites d’abord jouer un départage ou continuez dans l’ordre du classement.",
+  "deliberation_round": "La délibération reçoit des corrections, pas de visites. Générez les visites dans une manche de jugement.",
+  "sheet_changed": "Un autre appareil a modifié cette feuille de score. Vérifiez-la et soumettez-la à nouveau.",
+  "code_in_use": "L’événement a déjà les codes de catégorie {codes}.",
+  "no_categories": "Choisissez au moins une catégorie du modèle."
 }

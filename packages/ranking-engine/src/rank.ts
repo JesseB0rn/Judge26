@@ -33,7 +33,9 @@ export function rank(config: CompiledRankingConfig, teams: TeamInput[]): Ranking
     return {
       team,
       values: keys.map((k) => computed.get(operandId(k.source))!),
-      provisional: [...config.rounds.keys()].some((key) => computed.get(key)!.status === 'missing'),
+      provisional: [...config.rounds].some(
+        ([key, round]) => !round.optional && computed.get(key)!.status === 'missing',
+      ),
       results,
     }
   })

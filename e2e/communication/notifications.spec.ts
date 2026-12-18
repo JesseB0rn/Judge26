@@ -10,7 +10,7 @@ import {
   processOutbox,
   unique,
 } from '../support/backend'
-import { login } from '../support/pages'
+import { confirmDialog, login } from '../support/pages'
 
 // M7-04: schedule emails to team contacts (desktop; managers do not work on tablets).
 test.describe('M7 notifications', () => {
@@ -35,6 +35,7 @@ test.describe('M7 notifications', () => {
 
     await card.getByLabel('Message (optional)').fill('Please arrive 30 minutes early.')
     await card.getByRole('button', { name: 'Notify affected teams' }).click()
+    await confirmDialog(page, 'Send emails')
     await expect(page.getByText('One email queued.')).toBeVisible()
     await expect(card.getByTestId('affected-count')).toHaveText('0 affected')
 

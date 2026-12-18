@@ -95,7 +95,8 @@
     "createRuns": "Nothing to schedule | Schedule 1 game | Schedule {n} games",
     "attempt": "Attempt {n}",
     "move": "Table and sequence",
-    "noTeams": "No approved team yet, so there is nothing to play."
+    "noTeams": "No approved team yet, so there is nothing to play.",
+    "deliberation": "The deliberation takes corrections, no visits."
   },
   "fix": {
     "table": "Add a table",
@@ -103,6 +104,7 @@
     "tableFor": "Add a table for {category}",
     "teams": "Open the teams",
     "round": "Open the rounds",
-    "review": "Open the review"
+    "review": "Open the review",
+    "tiebreak": "Add a tie-break round"
   }
 }

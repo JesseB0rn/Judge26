@@ -54,7 +54,15 @@
     "planner": "Planner",
     "archivedNotice": "This event is archived. Its records are read-only.",
     "details": "Details",
-    "more": "More"
+    "more": "More",
+    "archiveTitle": "Archive “{event}”?",
+    "archiveHint": "Nothing can be scored or changed any more until the event is restored.",
+    "archiveOpen": "No games are open. | One game has no final result yet. | {count} games have no final result yet.",
+    "archiveConfirm": "Archive event",
+    "delete": "Delete event",
+    "deleteTitle": "Delete “{event}”?",
+    "deleteHint": "The event is deleted with its categories, teams, tables and timetable. This cannot be undone.",
+    "deleted": "Event deleted."
   },
   "tabs": {
     "overview": "Overview",

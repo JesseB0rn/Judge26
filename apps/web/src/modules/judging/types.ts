@@ -232,6 +232,8 @@ export interface SheetPayload extends CheckFields {
     game_rule?: { id: string; key: string; name: string } | null
     definition: RulesetDefinition
   } | null
+  /** M15-17: times decide something in the category's ranking. */
+  ranks_time?: boolean
   sheet: ScoreSheet | null
   history: AuditEntry[]
   permissions: {

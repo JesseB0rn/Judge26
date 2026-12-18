@@ -193,7 +193,7 @@
   },
   "view": {
     "configSaved": "Configuration du classement enregistrée.",
-    "snapshotPublished": "Classement figé publié.",
+    "snapshotPublished": "Classement figé enregistré. Il n’est pas public : publiez les résultats sous « Résultats publics » de l’événement.",
     "title": "Tours et classement : {category}",
     "backToPlanner": "Retour au planificateur",
     "backToLibrary": "Retour à la bibliothèque",
@@ -207,18 +207,19 @@
     "ignored": "Aucun résultat ignoré : | Un résultat ignoré : | {count} résultats ignorés :",
     "snapshotPlaceholder": "p. ex. Classement officiel jour 1",
     "snapshotTitle": "Titre du classement figé",
-    "publishSnapshot": "Publier le classement figé",
+    "publishSnapshot": "Figer le classement",
     "saveFirst": "Enregistrez d’abord la configuration.",
     "addRoundsFirst": "Ajoutez d’abord des tours.",
     "generate": "Générer à partir des tours",
     "example": "Charger un exemple",
     "saveConfig": "Enregistrer la configuration",
     "unknownRounds": "La configuration fait référence à des tours qui n’existent pas encore : {rounds}. Leurs résultats comptent comme manquants.",
-    "noSnapshots": "Aucun classement figé publié pour l’instant.",
+    "noSnapshots": "Aucun classement figé pour l’instant.",
     "snapshot": "Classement figé",
     "selectSnapshot": "Choisir un classement figé",
     "officialPublic": "officiel (public)",
-    "fingerprints": "Empreinte {result} · configuration {config}"
+    "fingerprints": "Empreinte {result} · configuration {config}",
+    "snapshotHint": "Un classement figé conserve le classement actuel. Pour montrer les résultats au public, utilisez"
   },
   "resultStatus": {
     "missing": "manquant",

@@ -51,6 +51,11 @@ export interface RoundConfig {
   label?: string
   /** How several attempts in this round combine. Default: BEST_BY points ↓, time ↑. */
   attempts?: Aggregation
+  /**
+   * M15-10: not every team has a result here (corrections of a deliberation), so a missing one
+   * does not make the team provisional.
+   */
+  optional?: boolean
 }
 
 export type ExclusionPolicy = 'zero' | 'exclude'

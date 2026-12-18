@@ -146,6 +146,26 @@ function visitRound(app, teams, tables, seed, body) {
   return { games, summary }
 }
 
+/**
+ * M15-09: the deliberation, which takes corrections and no visits: the round whose attempts the
+ * ranking adds up, or one that already has corrections. The app has the same rule
+ * (modules/judged/lib.ts).
+ */
+function isDeliberation(app, category, round) {
+  const config = h2h().parseJson(category.getString('ranking'), null)
+  if (deliberationKeys(config).indexOf(round.getString('key')) !== -1) return true
+  return (
+    app.findRecordsByFilter('corrections', 'round = {:r}', '', 1, 0, { r: round.id }).length > 0
+  )
+}
+
+/** The keys of the rounds whose attempts are added (corrections), if there are others too. */
+function deliberationKeys(config) {
+  const rounds = config && Array.isArray(config.rounds) ? config.rounds : []
+  const keys = rounds.filter((r) => r.attempts && r.attempts.op === 'ADD').map((r) => r.key)
+  return keys.length < rounds.length ? keys : []
+}
+
 /** Average points of a team's scored visits in a category, or null (M13-12). */
 function visitAverage(app, teamId, categoryId) {
   const games = app.findRecordsByFilter(
@@ -448,6 +468,8 @@ function deliberation(app, auth, categoryId) {
       key: r.getString('key'),
       name: r.getString('name'),
       visits: games.some((g) => g.getString('round') === r.id),
+      // M15-09: takes corrections, no visits.
+      deliberation: isDeliberation(app, category, r),
     })),
     rulesets,
     teams: rows,
@@ -501,6 +523,8 @@ function certificateThresholds(category) {
 
 /** M13-14: gold, silver or bronze for a rank among `count` ranked teams (rule 9.3). */
 function certificateFor(rank, count, thresholds) {
+  // M15-20: the best team gets gold, also among fewer than four teams.
+  if (rank === 1) return 'gold'
   const share = (rank / count) * 100
   // The tolerance matches the web app's (modules/judged/lib.ts): 25 % of 4 is exactly rank 1.
   if (share <= thresholds.gold + 1e-9) return 'gold'
@@ -551,6 +575,8 @@ module.exports = {
   validateAwards,
   validateAwardDecision,
   isJudged,
+  isDeliberation,
+  deliberationKeys,
   visitRound,
   conflictingJudges,
   validateCorrection,

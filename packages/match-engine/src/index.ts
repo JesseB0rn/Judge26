@@ -10,6 +10,7 @@ export {
 export type { ConfigValidation } from './config'
 export { TIEBREAK_LEAD, evaluateGame, evaluateTiebreak, knockoutWinner, matchWinner } from './game'
 export { STANDINGS_KEYS, computeStandings } from './standings'
+export { computePlacing } from './placing'
 export {
   bracketOrder,
   knockoutRound,

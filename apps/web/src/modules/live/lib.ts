@@ -413,6 +413,16 @@ export function standingsAsRanking(standings: Standings): Ranking {
   // M12-19: tie-break games are a fourth key, shown only once they decided something.
   const tiebreaks = standings.entries.some((e) => e.decidedBy === 'additionalMatches')
   const KEYS = ['points', 'violations', 'opponentBallScore', 'additionalMatches'] as const
+  // M15-02: after the knock-out the final placing decides the order and the places.
+  const byTeam = new Map(standings.entries.map((e) => [e.team, e]))
+  const entries = standings.placing
+    ? standings.placing.flatMap((p) => {
+        const e = byTeam.get(p.team)
+        return e
+          ? [{ ...e, rank: p.rank, shared: p.shared, provisional: p.provisional, decidedBy: null }]
+          : []
+      })
+    : standings.entries
   return {
     keys: [
       { label: t('headToHead.standings.keys.points'), field: 'points', order: 'desc' },
@@ -428,7 +438,7 @@ export function standingsAsRanking(standings: Standings): Ranking {
           ]
         : []),
     ],
-    entries: standings.entries.map((e) => ({
+    entries: entries.map((e) => ({
       team: e.team,
       name: e.name,
       rank: e.rank,

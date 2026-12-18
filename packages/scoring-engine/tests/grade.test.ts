@@ -72,6 +72,16 @@ describe('Future Innovators 2026 rubrics (M13-03)', () => {
     },
   )
 
+  it('M15-03: judging sheets need every grade, whatever the ruleset requires', () => {
+    const ruleset = compileRuleset(FI_2026_RUBRICS.elementary)
+    const partial = { idea: 8, research: 5, booth: 7 }
+    expect(evaluate(ruleset, partial, { mode: 'final' }).valid).toBe(true)
+    const strict = evaluate(ruleset, partial, { mode: 'final', requireGrades: true })
+    expect(strict.issues).toHaveLength(8)
+    expect(strict.issues[0]).toMatchObject({ nodeId: 'usage', code: 'required' })
+    expect(evaluate(ruleset, partial, { mode: 'draft', requireGrades: true }).valid).toBe(true)
+  })
+
   it('section totals follow the age group (Part 2)', () => {
     const sections = (d: RulesetDefinition) =>
       d.root.children.map((s) =>

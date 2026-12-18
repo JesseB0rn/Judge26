@@ -302,7 +302,15 @@ export function computeTeam(
     const round = config.rounds.get(key)!
     const label = round.label ?? key
     const attempts = games.get(key) ?? []
-    if (attempts.length === 0) return unavailable(key, 'round', label, 'missing')
+    if (attempts.length === 0) {
+      const none = unavailable(key, 'round', label, 'missing')
+      if (!round.optional) return none
+      return {
+        ...none,
+        incomplete: false,
+        explanation: { ...none.explanation, incomplete: false },
+      }
+    }
     const values = attempts.map((g) => attemptValue(key, label, g))
     if (values.length === 1) {
       const only = values[0]!

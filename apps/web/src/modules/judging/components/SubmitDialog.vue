@@ -41,6 +41,8 @@ const props = defineProps<{
   score?: string
   /** M13: nobody signs a judged visit (teams do not see their grades). */
   noSignOff?: boolean
+  /** M15-17: the ranking uses times, so a missing one is worth a warning. */
+  ranksTime?: boolean
 }>()
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ confirm: [signOff: TeamSignOff | undefined] }>()
@@ -84,6 +86,20 @@ const signOff = computed<TeamSignOff | undefined | null>(() => {
   return opponentSignOff.value ? { ...teamSignOff.value, ...opponentSignOff.value } : null
 })
 
+const timeMissing = computed(
+  () =>
+    !!props.ranksTime &&
+    props.outcome === 'completed' &&
+    props.timeMs <= 0 &&
+    (props.countedMs === null || props.countedMs === undefined),
+)
+/** M15-22: a judged visit is graded, it has no run. */
+const outcomeLabel = computed(() =>
+  props.noSignOff && props.outcome !== 'disqualified'
+    ? t(`judging.submit.judgedOutcome.${props.outcome}`)
+    : OUTCOME_LABELS[props.outcome],
+)
+
 function submit() {
   if (signOff.value === null) return
   emit('confirm', signOff.value)
@@ -100,11 +116,13 @@ const OUTCOME_LABELS = translatedLabels<Outcome>(['completed', 'disqualified', '
       <DialogHeader>
         <!-- pr-8: a long title wraps before the close button instead of under it. -->
         <DialogTitle class="pr-8 leading-snug">{{
-          t('judging.submit.title', {
+          t(noSignOff ? 'judging.submit.judgedTitle' : 'judging.submit.title', {
             team: opponent ? t('headToHead.vs', { a: team, b: opponent }) : team,
           })
         }}</DialogTitle>
-        <DialogDescription>{{ t('judging.submit.description') }}</DialogDescription>
+        <DialogDescription>{{
+          t(noSignOff ? 'judging.submit.judgedDescription' : 'judging.submit.description')
+        }}</DialogDescription>
       </DialogHeader>
       <dl
         class="grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-2"
@@ -113,7 +131,7 @@ const OUTCOME_LABELS = translatedLabels<Outcome>(['completed', 'disqualified', '
         <dt class="text-sm text-muted-foreground">{{ t('judging.submit.game') }}</dt>
         <dd class="text-sm">{{ context }}</dd>
         <dt class="text-sm text-muted-foreground">{{ t('judging.outcome.label') }}</dt>
-        <dd class="font-medium">{{ OUTCOME_LABELS[outcome] }}</dd>
+        <dd class="font-medium">{{ outcomeLabel }}</dd>
         <template v-if="opponent">
           <dt class="text-sm text-muted-foreground">{{ t('headToHead.sheet.points') }}</dt>
           <dd class="display-number text-4xl font-bold" data-testid="submit-score">
@@ -145,6 +163,14 @@ const OUTCOME_LABELS = translatedLabels<Outcome>(['completed', 'disqualified', '
           <dd class="display-number text-4xl font-bold">{{ total ?? '–' }}</dd>
         </template>
       </dl>
+      <p
+        v-if="timeMissing"
+        role="alert"
+        class="rounded-md border border-warning-edge bg-warning-surface p-3 text-sm text-warning-ink"
+        data-testid="time-missing"
+      >
+        {{ t('judging.submit.timeMissing') }}
+      </p>
       <section v-if="needsTeam" class="flex flex-col gap-2" data-testid="team-sign-off">
         <template v-if="!refusing">
           <SlideToConfirm v-model="confirmed" :label="t('judging.confirm.slide', { team })" />

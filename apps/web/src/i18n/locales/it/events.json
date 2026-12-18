@@ -54,7 +54,15 @@
     "planner": "Pianificatore",
     "archivedNotice": "Questo evento è archiviato. I suoi dati sono di sola lettura.",
     "details": "Dettagli",
-    "more": "Altro"
+    "more": "Altro",
+    "archiveTitle": "Archiviare «{event}»?",
+    "archiveHint": "Non si potrà più valutare né modificare nulla finché l’evento non viene ripristinato.",
+    "archiveOpen": "Nessuna manche è aperta. | Una manche non ha ancora un risultato definitivo. | {count} manche non hanno ancora un risultato definitivo.",
+    "archiveConfirm": "Archivia l’evento",
+    "delete": "Elimina l’evento",
+    "deleteTitle": "Eliminare «{event}»?",
+    "deleteHint": "L’evento viene eliminato con categorie, squadre, tavoli e programma. L’operazione non si può annullare.",
+    "deleted": "Evento eliminato."
   },
   "tabs": {
     "overview": "Panoramica",

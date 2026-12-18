@@ -35,9 +35,44 @@ describe('local drafts (M5-09, M5-14)', () => {
     expect(pendingDraftIds()).toEqual(['g1'])
     const result = await syncDraft('g1')
     expect(result.status).toBe('synced')
-    expect(mocked.saveDraft).toHaveBeenCalledWith('g1', draft('g1').input, 1000, undefined)
+    expect(mocked.saveDraft).toHaveBeenCalledWith(
+      'g1',
+      draft('g1').input,
+      1000,
+      undefined,
+      undefined,
+    )
     expect(readDraft('g1')?.synced).toBe(true)
     expect(pendingDraftIds()).toEqual([])
+  })
+
+  it('M15-01: combines changes of two devices and sends them again', async () => {
+    const base = { ...draft('g1').input, values: {} }
+    writeDraft({ ...draft('g1', 2000), known: [500], base })
+    const other = makeSheet({ values: { blocks: 3 }, client_saved_at: 1500 })
+    mocked.saveDraft.mockResolvedValueOnce({ sheet: other, stale: true })
+    mocked.saveDraft.mockImplementationOnce(async (_id, input, savedAt) => ({
+      sheet: makeSheet({ values: input.values, client_saved_at: savedAt }),
+      stale: false,
+    }))
+    const result = await syncDraft('g1')
+    expect(result).toMatchObject({ status: 'synced', combined: 'merged' })
+    expect(mocked.saveDraft.mock.calls[0]![4]).toEqual([500])
+    expect(mocked.saveDraft.mock.calls[1]![1].values).toEqual({ blocks: 3, flag: true })
+    expect(mocked.saveDraft.mock.calls[1]![4]).toContain(1500)
+    expect(readDraft('g1')).toMatchObject({
+      synced: true,
+      input: { values: { blocks: 3, flag: true } },
+    })
+  })
+
+  it('M15-01: where both changed the same entry, the stored value stays', async () => {
+    const base = { ...draft('g1').input, values: {} }
+    writeDraft({ ...draft('g1', 2000), known: [500], base })
+    const other = makeSheet({ values: { flag: false }, client_saved_at: 1500 })
+    mocked.saveDraft.mockResolvedValueOnce({ sheet: other, stale: true })
+    expect(await syncDraft('g1')).toMatchObject({ status: 'synced', combined: 'clashes' })
+    expect(readDraft('g1')?.input.values).toEqual({ flag: false })
   })
 
   it('M5-T13: while offline the draft stays on the device', async () => {

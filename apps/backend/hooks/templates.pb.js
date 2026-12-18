@@ -148,3 +148,75 @@ routerAdd(
   },
   $apis.requireAuth('users', '_superusers'),
 )
+
+// Managers add categories of a library template to their event (M15-16). The library records are
+// for admins only, so managers get the names and categories here.
+routerAdd(
+  'GET',
+  '/api/events/{id}/template-categories',
+  (e) => {
+    const templates = require(`${__hooks}/lib/templates.js`)
+    templates.requireManager(e, e.request.pathValue('id'))
+    const rows = []
+    e.app.findRecordsByFilter('event_templates', 'id != ""', 'name', 0, 0).forEach((r) => {
+      try {
+        const template = templates.parse(JSON.parse(r.getString('data')))
+        rows.push({
+          id: r.id,
+          name: r.getString('name'),
+          categories: template.categories.map((c) => ({
+            code: c.code,
+            name: c.name,
+            format: c.format,
+          })),
+        })
+      } catch (_) {
+        // A template this version cannot read is not offered.
+      }
+    })
+    return e.json(200, rows)
+  },
+  $apis.requireAuth('users', '_superusers'),
+)
+
+routerAdd(
+  'POST',
+  '/api/events/{id}/template-categories',
+  (e) => {
+    const templates = require(`${__hooks}/lib/templates.js`)
+    const event = templates.requireManager(e, e.request.pathValue('id'))
+    if (event.getString('status') === 'archived') {
+      throw new BadRequestError('Archived events cannot be changed.', {
+        _error: new ValidationError('event_archived', 'Archived events cannot be changed.'),
+      })
+    }
+    const body = e.requestInfo().body || {}
+    let stored = null
+    try {
+      stored = e.app.findRecordById('event_templates', String(body.template || ''))
+    } catch (_) {
+      throw new NotFoundError('The template was not found.', {
+        _error: new ValidationError('template_not_found', 'The template was not found.'),
+      })
+    }
+    const template = templates.parse(JSON.parse(stored.getString('data')))
+    const codes = Array.isArray(body.categories) ? body.categories : null
+    let added = []
+    e.app.runInTransaction((tx) => {
+      added = templates.addCategories(tx, template, event, codes, e.auth)
+    })
+    const audit = require(`${__hooks}/lib/audit.js`)
+    audit.log(e.app, {
+      auth: e.auth,
+      action: 'template.add_categories',
+      collection: 'events',
+      record: event.id,
+      event: event.id,
+      summary: `Added ${added.join(', ')} from template “${stored.getString('name')}”`,
+      changes: { template: stored.id, categories: added },
+      ip: audit.requestIp(e),
+    })
+    return e.json(201, { categories: added })
+  },
+  $apis.requireAuth('users', '_superusers'),
+)

@@ -1,3 +1,5 @@
+import type { RankingConfig } from '@judge26/ranking-engine'
+import { deliberationKeys } from '@/modules/judged/lib'
 import type { CategoryRecord, GameRecord, RoundRecord, TableRecord } from '@/shared/types/records'
 
 /**
@@ -22,6 +24,11 @@ export interface TreeCategory {
 }
 
 export const formatOf = (category: CategoryRecord) => category.format || 'runs'
+
+/** M15-09: the deliberation of a judged category: it takes corrections, no visits. */
+export const isDeliberation = (category: CategoryRecord, round: RoundRecord) =>
+  formatOf(category) === 'judged' &&
+  deliberationKeys(category.ranking as RankingConfig | null).includes(round.key)
 
 /** Every category and round is listed, so one without games can offer to create them. */
 export function buildTree(

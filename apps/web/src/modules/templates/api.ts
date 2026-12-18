@@ -1,5 +1,10 @@
 import { pb } from '@/shared/api/pocketbase'
-import type { EventRecord, EventTemplateFile, EventTemplateRecord } from '@/shared/types/records'
+import type {
+  CategoryFormat,
+  EventRecord,
+  EventTemplateFile,
+  EventTemplateRecord,
+} from '@/shared/types/records'
 
 /**
  * Event templates (M8-21 – M8-24) and the setup checklist (M8-20).
@@ -61,6 +66,26 @@ export function createEventFromTemplate(templateId: string, input: NewEventInput
   })
 }
 
+/** An event template as managers see it when they add its categories (M15-16). */
+export interface TemplateCategories {
+  id: string
+  name: string
+  categories: { code: string; name: string; format: CategoryFormat }[]
+}
+
+export function listTemplateCategories(eventId: string) {
+  return pb.send<TemplateCategories[]>(`/api/events/${eventId}/template-categories`, {
+    method: 'GET',
+  })
+}
+
+export function addTemplateCategories(eventId: string, template: string, categories: string[]) {
+  return pb.send<{ categories: string[] }>(`/api/events/${eventId}/template-categories`, {
+    method: 'POST',
+    body: { template, categories },
+  })
+}
+
 export type SetupStepKey =
   'days' | 'categories' | 'rounds' | 'tables' | 'teams' | 'judges' | 'schedule' | 'publish'
 
@@ -72,6 +97,8 @@ export interface SetupStep {
   count?: number
   /** Category codes still missing this step. */
   missing?: string[]
+  /** M15-14: category codes with rounds but no ranking configuration. */
+  missing_ranking?: string[]
   tables_without_judges?: number
   /** M11-09: names of the active tables without a judge. */
   tables_without_judges_names?: string[]

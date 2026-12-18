@@ -54,7 +54,15 @@
     "planner": "Planer",
     "archivedNotice": "Dieser Anlass ist archiviert. Seine Daten können nur gelesen werden.",
     "details": "Details",
-    "more": "Mehr"
+    "more": "Mehr",
+    "archiveTitle": "«{event}» archivieren?",
+    "archiveHint": "Danach kann nichts mehr bewertet oder geändert werden, bis der Anlass wiederhergestellt wird.",
+    "archiveOpen": "Keine Läufe sind offen. | Ein Lauf hat noch kein definitives Resultat. | {count} Läufe haben noch kein definitives Resultat.",
+    "archiveConfirm": "Anlass archivieren",
+    "delete": "Anlass löschen",
+    "deleteTitle": "«{event}» löschen?",
+    "deleteHint": "Der Anlass wird mit seinen Kategorien, Teams, Tischen und dem Zeitplan gelöscht. Das lässt sich nicht rückgängig machen.",
+    "deleted": "Anlass gelöscht."
   },
   "tabs": {
     "overview": "Übersicht",

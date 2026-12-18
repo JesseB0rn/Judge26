@@ -193,18 +193,11 @@ function prepareGame(app, game, round) {
 }
 
 /**
- * Tables a category's games can be placed on: active, for this category (or for every
- * category), in board order. Judges can be assigned before or after (M14).
+ * Tables a category's games are placed on (M15-04), in board order. Judges can be assigned before
+ * or after (M14).
  */
 function categoryTables(app, category) {
-  return app
-    .findRecordsByFilter('tables', 'event = {:e} && active = true', 'position,name', 0, 0, {
-      e: category.getString('event'),
-    })
-    .filter((t) => {
-      const categories = t.getStringSlice('categories')
-      return !categories.length || categories.indexOf(category.id) !== -1
-    })
+  return require(`${__hooks}/lib/schedule.js`).eligibleTables(app, category)
 }
 
 /** A 400 with `data._error = { code, message, params }`, translated by the web app. */
@@ -214,13 +207,8 @@ function badRequestError(code, message, params) {
   throw new BadRequestError(message, { _error: error })
 }
 
-/**
- * POST /api/rounds/{id}/pairing (M12-07): generates the round robin of a head-to-head round.
- * Body: { seed?, games_per_team?, tables?: [id], rest?: 0..3, dry_run? }. Without `dry_run` the
- * round's games are replaced: refused once any of them has a score sheet. The seed and settings
- * are stored on the round so the pairing can be reproduced.
- */
-function generateRound(app, auth, roundId, body) {
+/** A round whose games are generated, for those who may change it; refused with the reason. */
+function requireGeneratedRound(app, auth, roundId) {
   const access = require(`${__hooks}/lib/access.js`)
   const round = app.findRecordById('rounds', roundId)
   const category = app.findRecordById('categories', round.getString('category'))
@@ -244,7 +232,42 @@ function generateRound(app, auth, roundId, body) {
       'Only rounds of head-to-head and judged categories have generated games.',
     )
   }
+  return { round, category, eventId, judged }
+}
 
+/**
+ * DELETE /api/rounds/{id}/pairing (M15-09): removes the round's generated games, refused once one
+ * of them was scored.
+ */
+function clearRound(app, auth, roundId) {
+  const { round, eventId } = requireGeneratedRound(app, auth, roundId)
+  const count = app.findRecordsByFilter('games', 'round = {:r}', '', 0, 0, { r: round.id }).length
+  replaceGames(app, round, [], null, false)
+  require(`${__hooks}/lib/audit.js`).log(app, {
+    auth,
+    action: 'round.pairing',
+    collection: 'rounds',
+    record: round.id,
+    event: eventId,
+    summary: `Removed ${count} games of ${round.getString('name')}`,
+  })
+  return { removed: count }
+}
+
+/**
+ * POST /api/rounds/{id}/pairing (M12-07): generates the round robin of a head-to-head round.
+ * Body: { seed?, games_per_team?, tables?: [id], rest?: 0..3, dry_run? }. Without `dry_run` the
+ * round's games are replaced: refused once any of them has a score sheet. The seed and settings
+ * are stored on the round so the pairing can be reproduced.
+ */
+function generateRound(app, auth, roundId, body) {
+  const { round, category, eventId, judged } = requireGeneratedRound(app, auth, roundId)
+  if (judged && require(`${__hooks}/lib/judged.js`).isDeliberation(app, category, round)) {
+    badRequestError(
+      'deliberation_round',
+      'The deliberation takes corrections, no visits. Generate the visits in a judging round.',
+    )
+  }
   const teams = app.findRecordsByFilter(
     'teams',
     'category = {:c} && status = "approved"',
@@ -265,9 +288,11 @@ function generateRound(app, auth, roundId, body) {
   }
   const available = categoryTables(app, category)
   let tables = available
+  // Chosen by hand: any table the category is allowed on.
+  const allowed = require(`${__hooks}/lib/schedule.js`).allowedTables(app, category)
   if (Array.isArray(body.tables) && body.tables.length) {
     tables = body.tables.map((id) => {
-      const table = available.filter((t) => t.id === id)[0]
+      const table = allowed.filter((t) => t.id === id)[0]
       if (!table) {
         fieldError('tables', 'invalid_table', 'Choose active tables for this category.')
       }
@@ -505,10 +530,13 @@ function replaceGames(app, round, games, summary, undo) {
         }
       })
       const fresh = tx.findRecordById('rounds', round.id)
-      fresh.set('pairing', Object.assign({}, summary, { generated_at: new Date().toISOString() }))
+      fresh.set(
+        'pairing',
+        summary ? Object.assign({}, summary, { generated_at: new Date().toISOString() }) : null,
+      )
       // Head to head, the robot check is part of every game's sheet (6.1.2), not a round-wide
       // gate. M13-09: a judged round keeps its booth check.
-      if (summary.kind !== 'visits') fresh.set('check_mode', 'off')
+      if (summary && summary.kind !== 'visits') fresh.set('check_mode', 'off')
       tx.save(fresh)
       if (undo) {
         checked = true
@@ -691,6 +719,17 @@ function knockoutPairs(app, category, round, body) {
       'The ranking is still provisional: some earlier games have no final result. Score them and finalize their sheets first.',
     )
   }
+  // M15-08: a team that shares the last place must not miss the knock-out unnoticed.
+  const last = result.entries[size - 1]
+  const next = result.entries[size]
+  if (!body.accept_tie && next && next.rank === last.rank) {
+    const tied = result.entries.filter((e) => e.rank === last.rank).map((e) => e.name)
+    badRequestError(
+      'cutoff_tie',
+      `${tied.join(', ')} share place ${last.rank}, but not all of them fit into a knock-out of ${size} teams. Play a tie-break first, or accept the order of the standings.`,
+      { teams: tied.join(', '), rank: last.rank, size },
+    )
+  }
   return {
     pairs: m.knockoutRound(
       result.entries.map((e) => e.team),
@@ -748,15 +787,50 @@ function loadStandingsInputs(app, category) {
   return { teams, games, tiebreaks }
 }
 
-/** The category's live standings: configuration, inputs and result. */
+/** M15-02: the games of the category's knock-out rounds with their winner, in playing order. */
+function knockoutGames(app, category) {
+  const list = []
+  app
+    .findRecordsByFilter('rounds', 'category = {:c}', 'position,key', 0, 0, { c: category.id })
+    .filter(isKnockout)
+    .forEach((round) => {
+      const games = app.findRecordsByFilter(
+        'games',
+        'round = {:r} && opponent != ""',
+        'sequence,created',
+        0,
+        0,
+        { r: round.id },
+      )
+      const size = parseJson(round.getString('pairing'), {}).size || games.length * 2
+      games.forEach((g) => {
+        const result =
+          g.getString('status') === 'completed' ? parseJson(g.getString('result'), null) : null
+        list.push({
+          a: g.getString('team'),
+          b: g.getString('opponent'),
+          size,
+          winner: result && result.knockout ? result.knockout.winner : null,
+        })
+      })
+    })
+  return list
+}
+
+/**
+ * The category's live standings: configuration, inputs and result, with the final placing once
+ * there are knock-out games (M15-02).
+ */
 function standings(app, category) {
   const config = configOf(category)
   const inputs = loadStandingsInputs(app, category)
-  return {
-    config,
-    inputs,
-    result: engine().computeStandings(config, inputs.teams, inputs.games, inputs.tiebreaks),
+  const result = engine().computeStandings(config, inputs.teams, inputs.games, inputs.tiebreaks)
+  const knockout = knockoutGames(app, category)
+  if (knockout.length) {
+    inputs.knockout = knockout
+    result.placing = engine().computePlacing(result, knockout)
   }
+  return { config, inputs, result }
 }
 
 /**
@@ -828,6 +902,7 @@ module.exports = {
   gameRows,
   categoryTables,
   generateRound,
+  clearRound,
   FORMATS,
   formatOf,
   isHeadToHead,

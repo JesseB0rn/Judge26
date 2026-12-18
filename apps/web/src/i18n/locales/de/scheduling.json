@@ -95,7 +95,8 @@
     "createRuns": "Nichts einzuplanen | 1 Lauf einplanen | {n} Läufe einplanen",
     "attempt": "Versuch {n}",
     "move": "Tisch und Reihenfolge",
-    "noTeams": "Noch kein genehmigtes Team, deshalb gibt es nichts zu spielen."
+    "noTeams": "Noch kein genehmigtes Team, deshalb gibt es nichts zu spielen.",
+    "deliberation": "In der Beratung werden Korrekturen erfasst, keine Besuche."
   },
   "fix": {
     "table": "Tisch hinzufügen",
@@ -103,6 +104,7 @@
     "tableFor": "Tisch für {category} hinzufügen",
     "teams": "Teams öffnen",
     "round": "Runden öffnen",
-    "review": "Bewertungen prüfen"
+    "review": "Bewertungen prüfen",
+    "tiebreak": "Stichspielrunde hinzufügen"
   }
 }

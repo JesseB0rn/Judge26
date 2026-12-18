@@ -95,7 +95,8 @@
     "createRuns": "Niente da pianificare | Pianifica 1 manche | Pianifica {n} manche",
     "attempt": "Tentativo {n}",
     "move": "Tavolo e ordine",
-    "noTeams": "Ancora nessuna squadra approvata: non c’è niente da giocare."
+    "noTeams": "Ancora nessuna squadra approvata: non c’è niente da giocare.",
+    "deliberation": "Nella deliberazione si inseriscono correzioni, non visite."
   },
   "fix": {
     "table": "Aggiungi un tavolo",
@@ -103,6 +104,7 @@
     "tableFor": "Aggiungi un tavolo per {category}",
     "teams": "Apri le squadre",
     "round": "Apri i turni",
-    "review": "Apri la revisione"
+    "review": "Apri la revisione",
+    "tiebreak": "Aggiungi un turno di spareggio"
   }
 }

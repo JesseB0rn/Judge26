@@ -75,7 +75,7 @@ test.describe('M3 rounds and ranking', () => {
 
     // M3-17: snapshot.
     await page.getByLabel('Snapshot title').fill('After round 2')
-    await page.getByRole('button', { name: 'Publish snapshot' }).click()
+    await page.getByRole('button', { name: 'Save snapshot' }).click()
     await expect(page.getByTestId('snapshot-fingerprint')).toBeVisible()
     await expect(rankingRows(page).nth(0)).toHaveAttribute('data-team', bravo)
 

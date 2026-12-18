@@ -76,6 +76,10 @@ routerAdd(
     const headToHead = source.getString('head_to_head')
     copy.set('head_to_head', headToHead && headToHead !== 'null' ? JSON.parse(headToHead) : null)
 
+    // M15-11: the special awards of a judged category.
+    const awards = source.getString('awards')
+    copy.set('awards', awards && awards !== 'null' ? JSON.parse(awards) : null)
+
     e.app.runInTransaction((txApp) => {
       txApp.save(copy)
       // Game rules (each with its active version as version 1) and rounds are part of the
@@ -117,6 +121,7 @@ routerAdd(
           // to one event). Saving creates the matching phases (hooks/planner.pb.js).
           round.set('testing_minutes', r.getInt('testing_minutes'))
           round.set('scoring_minutes', r.getInt('scoring_minutes'))
+          round.set('check_mode', r.getString('check_mode'))
           txApp.save(round)
         })
     })
