@@ -208,8 +208,32 @@ export interface StandingsEntry {
   }[]
 }
 
+/** M15-02: a game of a knock-out round of `size` teams (2 = the final). */
+export interface KnockoutGame {
+  a: string
+  b: string
+  size: number
+  /** Null while the game is open. */
+  winner: Side | null
+}
+
+/** M15-02: a team's place after the knock-out. */
+export interface PlacingEntry {
+  team: string
+  name: string
+  rank: number
+  shared: boolean
+  provisional: boolean
+  /** Teams of the smallest knock-out round it reached (2 = the final); null without one. */
+  round: number | null
+  /** Whether it won that round's game; null without one or while it is open. */
+  won: boolean | null
+}
+
 export interface Standings {
   entries: StandingsEntry[]
+  /** M15-02: the final placing, only in categories with knock-out games. */
+  placing?: PlacingEntry[]
   /** Problems with the input; affected games are ignored. */
   issues: Issue[]
 }

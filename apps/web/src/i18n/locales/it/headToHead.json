@@ -66,7 +66,8 @@
     "ballsOn": "Palline sulla metà di {team}",
     "less": "Una pallina {ball} in meno per {team}",
     "more": "Una pallina {ball} in più per {team}",
-    "points": "Punti"
+    "points": "Punti",
+    "restZero": "Imposta le altre palline a 0"
   },
   "helper": {
     "draw": "Sorteggia disposizione e durata",
@@ -125,7 +126,11 @@
       "scoring": "In valutazione",
       "review": "In verifica",
       "final": "Definitiva"
-    }
+    },
+    "remove": "Rimuovi le partite",
+    "removeTitle": "Rimuovere le partite di {round}?",
+    "removeHint": "Si possono generare di nuovo finché nessuna è valutata. I giudici assegnati a singole partite vanno persi.",
+    "winner": "Vincitrice: {team}"
   },
   "generate": {
     "title": "Genera le partite di {round}",
@@ -156,7 +161,8 @@
     "swissHint": "Un turno con il sistema svizzero (regola 6.3): si affrontano squadre con una classifica simile, mai due volte finché è possibile un altro abbinamento. Ogni turno successivo si genera quando la classifica è definitiva. Con un numero dispari di squadre, la squadra peggio classificata senza riposo resta ferma (nessun gioco, nessun punto).",
     "swissSeedHint": "Ordina a caso le squadre del primo turno.",
     "bye": "Riposo: {team}.",
-    "rematches": "Nessun abbinamento senza rivincita | 1 coppia si affronta di nuovo: nessun altro abbinamento è possibile. | {n} coppie si affrontano di nuovo: nessun altro abbinamento è possibile."
+    "rematches": "Nessun abbinamento senza rivincita | 1 coppia si affronta di nuovo: nessun altro abbinamento è possibile. | {n} coppie si affrontano di nuovo: nessun altro abbinamento è possibile.",
+    "acceptTie": "Continua nell’ordine della classifica"
   },
   "grid": {
     "title": "Tabella dei risultati",
@@ -213,5 +219,17 @@
     "undecided": "Ancora aperto: {a} : {b} match vinti.",
     "decided": "{team} vince lo spareggio.",
     "match": "Match supplementare {n}"
+  },
+  "placing": {
+    "title": "Classifica finale",
+    "before": "Classifica prima dell’eliminazione diretta",
+    "reached": "Raggiunto",
+    "explanation": "L’eliminazione diretta decide i primi posti: la vincitrice della finale, l’altra finalista, poi le squadre eliminate in semifinale nell’ordine della classifica. Le altre squadre seguono nell’ordine della classifica.",
+    "champion": "Vincitrice della finale",
+    "final": "Finale",
+    "semi": "Semifinale",
+    "quarter": "Quarti di finale",
+    "last": "Ultime {n} squadre",
+    "standings": "Classifica"
   }
 }

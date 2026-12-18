@@ -18,6 +18,7 @@ import {
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
 import FormField from '@/shared/components/FormField.vue'
 import { useLoader, useSubmit } from '@/shared/composables/useSubmit'
+import { confirmAction } from '@/shared/confirm'
 import { formatDateTime } from '@/shared/format'
 import { locale, t } from '@/i18n'
 import { notifySchedule, scheduleNotices } from '../api'
@@ -46,6 +47,17 @@ const send = useSubmit(async (scope: 'changed' | 'all') => {
 })
 
 async function run(scope: 'changed' | 'all') {
+  // M15-21: mails cannot be taken back.
+  const recipients = (data.value?.teams ?? []).filter(
+    (n) =>
+      n.contact_email && (scope === 'changed' ? n.changed : n.items.length > 0 || n.notified_at),
+  ).length
+  const confirmed = await confirmAction({
+    title: t('communication.notify.confirmTitle'),
+    description: t('communication.notify.confirmHint', recipients),
+    confirmLabel: t('communication.notify.confirm'),
+  })
+  if (!confirmed) return
   const queued = await send.run(scope)
   if (queued !== undefined) {
     toast.success(t('communication.notify.queued', queued))

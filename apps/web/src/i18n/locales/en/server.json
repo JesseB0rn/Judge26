@@ -219,5 +219,10 @@
   "games_required": "Choose the games to assign judges to.",
   "too_few_teams": "At least two approved teams are needed to play. This category has {approved} approved and {waiting} not approved.",
   "game_not_saved": "No games were created, because {game} ({place}) could not be saved: {reason}",
-  "database_outdated": "The database is missing an update: it still allows only one game per team and round. Restart the backend so that it applies its updates, then try again."
+  "database_outdated": "The database is missing an update: it still allows only one game per team and round. Restart the backend so that it applies its updates, then try again.",
+  "cutoff_tie": "{teams} share place {rank}, but not all of them fit into a knock-out of {size} teams. Play a tie-break first, or continue in the order of the standings.",
+  "deliberation_round": "The deliberation takes corrections, no visits. Generate the visits in a judging round.",
+  "sheet_changed": "Another device changed this score sheet. Check it and submit again.",
+  "code_in_use": "The event already has the category codes {codes}.",
+  "no_categories": "Choose at least one category of the template."
 }

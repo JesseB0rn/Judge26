@@ -361,6 +361,9 @@ function rankingPayload(app, categoryId) {
       config: JSON.parse(snapshot.getString('config')),
       result: JSON.parse(snapshot.getString('result')),
     }
+    if (require(`${__hooks}/lib/head_to_head.js`).formatOf(category) === 'judged') {
+      official.result = withoutCorrections(official.result)
+    }
   }
 
   // Progress of the category's approved teams (M6-02, M6-08).
@@ -426,6 +429,23 @@ function rankingPayload(app, categoryId) {
     // M12-14: the results grid of a head-to-head category.
     games: h2h.isHeadToHead(category) ? h2h.gameRows(app, category.id).map(publicGameRow) : [],
   }
+}
+
+/**
+ * M15-10: a judged ranking for the public: places and totals only. The average of the visits or
+ * the results per round would show whose score the judges corrected.
+ */
+function withoutCorrections(result) {
+  return Object.assign({}, result, {
+    keys: result.keys.slice(0, 1),
+    entries: result.entries.map((e) =>
+      Object.assign({}, e, {
+        values: e.values.slice(0, 1),
+        decidedBy: e.decidedBy === 0 ? 0 : null,
+        results: {},
+      }),
+    ),
+  })
 }
 
 /** A head-to-head game for the public: who played, when, and the result once final. */

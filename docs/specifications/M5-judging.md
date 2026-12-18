@@ -92,7 +92,8 @@ power cut), the team can ask the head judge for a re-run. A reviewer grants it f
   server · retrying_.
 - Each draft carries `client_saved_at` (the device time of the change). The server ignores a draft
   older than the stored one and returns the newer version (`stale: true`), so a late offline sync
-  from a second device does not overwrite newer work.
+  from a second device does not overwrite newer work. Devices that send `known_versions` have
+  their changes combined instead ([M15-01](M15-simulation-findings.md#two-judges-on-one-sheet-m15-01)).
 - While offline, the last loaded game page and game list are shown from the device cache; pending
   drafts are retried on the browser `online` event, every 10 s, and when the dashboard opens.
 - If the sheet was submitted or finalized meanwhile, the server answers `409`: the device draft is

@@ -574,14 +574,9 @@ function parse(content) {
 
 // --- New event from a template (M8-23) ----------------------------------------------
 
-/**
- * Creates an independent event from a validated template, inside the given transaction.
- * `input`: { name, first_day (YYYY-MM-DD), season?, venue? }. Dates shift so the template's
- * first day falls on `first_day`. Any record the template cannot produce fails the whole
- * creation with the path of the template value.
- */
-function createEvent(tx, template, input, auth) {
-  const save = (record, path) => {
+/** Saves a record; a refusal names the template value (`path`) it comes from. */
+function saver(tx) {
+  return (record, path) => {
     try {
       tx.save(record)
     } catch (err) {
@@ -591,43 +586,21 @@ function createEvent(tx, template, input, auth) {
     }
     return record
   }
+}
+
+/**
+ * Creates categories of a template with their game rules, rulesets and rounds in an event.
+ * `dayId` resolves a day offset to a competition day ('' leaves phases unscheduled). Returns the
+ * created ids by lower-case code.
+ */
+function createCategories(tx, template, categories, eventId, dayId, auth) {
+  const save = saver(tx)
   const collection = (name) => tx.findCollectionByNameOrId(name)
-  const first = dayNumber(input.first_day)
-
-  const event = new Record(collection('events'))
-  event.set('name', input.name)
-  event.set('season', input.season || Number(input.first_day.slice(0, 4)))
-  event.set(
-    'venue',
-    input.venue !== undefined && input.venue !== '' ? input.venue : template.event.venue,
-  )
-  event.set('description', template.event.description)
-  event.set('table_labels', template.event.table_labels)
-  event.set('time_decimals', template.event.time_decimals)
-  event.set('time_seconds_only', template.event.time_seconds_only)
-  event.set('allow_team_refusal', template.event.allow_team_refusal)
-  event.set('print_template', template.event.print_template)
-  event.set('status', 'draft')
-  tx.save(event)
-
-  const dayIds = {}
-  template.days.forEach((d, i) => {
-    const day = new Record(collection('competition_days'))
-    day.set('event', event.id)
-    day.set('date', dateOf(first + d.offset))
-    day.set('label', d.label)
-    day.set('starts_at', d.starts_at)
-    day.set('ends_at', d.ends_at)
-    save(day, `days[${i}]`)
-    dayIds[d.offset] = day.id
-  })
-  const dayId = (offset) => (offset === null ? '' : dayIds[offset] || '')
-
   const categoryIds = {}
-  template.categories.forEach((c, i) => {
-    const path = `categories[${i}]`
+  categories.forEach((c) => {
+    const path = `categories[${template.categories.indexOf(c)}]`
     const category = new Record(collection('categories'))
-    category.set('event', event.id)
+    category.set('event', eventId)
     for (const field of [
       'code',
       'name',
@@ -702,12 +675,118 @@ function createEvent(tx, template, input, auth) {
           phase.set('phase', p.phase)
         }
         phase.set('day', dayId(p.day))
-        phase.set('starts_at', p.starts_at)
+        phase.set('starts_at', dayId(p.day) ? p.starts_at : '')
         phase.set('duration_minutes', p.duration_minutes)
         save(phase, `${rpath}.phases[${k}]`)
       })
     })
   })
+  return categoryIds
+}
+
+/**
+ * The categories a template's table is for (M15-04). A table for every category gets them by name
+ * when they all have the same format, so categories added to the event later do not use it.
+ */
+function tableCodes(template, table) {
+  if (table.categories.length) return table.categories
+  const format = template.categories.length ? template.categories[0].format : ''
+  return template.categories.every((c) => c.format === format)
+    ? template.categories.map((c) => c.code)
+    : []
+}
+
+/**
+ * POST /api/events/{id}/template-categories (M15-16): adds categories of a template to an existing
+ * event, with their tables. `codes`: the categories to add, all without it. Days, timetable and
+ * event settings stay as they are, so the new rounds are not scheduled yet.
+ */
+function addCategories(tx, template, event, codes, auth) {
+  const wanted = codes && codes.length ? codes.map((c) => String(c).toLowerCase()) : null
+  const chosen = template.categories.filter(
+    (c) => !wanted || wanted.indexOf(c.code.toLowerCase()) !== -1,
+  )
+  const refuse = (code, message, params) => {
+    let error = new ValidationError(code, message)
+    if (params) error = error.setParams(params)
+    throw new BadRequestError(message, { _error: error })
+  }
+  if (!chosen.length) refuse('no_categories', 'Choose at least one category of the template.')
+  const used = list(tx, 'categories', 'event = {:e}', '', { e: event.id }).map((c) =>
+    c.getString('code').toLowerCase(),
+  )
+  const taken = chosen.map((c) => c.code).filter((code) => used.indexOf(code.toLowerCase()) !== -1)
+  if (taken.length) {
+    refuse('code_in_use', `The event already has the category codes ${taken.join(', ')}.`, {
+      codes: taken.join(', '),
+    })
+  }
+  const ids = createCategories(tx, template, chosen, event.id, () => '', auth)
+
+  const existing = list(tx, 'tables', 'event = {:e}', '', { e: event.id })
+  const names = existing.map((t) => t.getString('name').toLowerCase())
+  let position = Math.max.apply(null, [0].concat(existing.map((t) => t.getInt('position'))))
+  const save = saver(tx)
+  template.tables.forEach((t, i) => {
+    const categories = tableCodes(template, t)
+      .map((code) => ids[code.toLowerCase()])
+      .filter((id) => !!id)
+    if (!categories.length) return
+    let name = t.name
+    for (let n = 2; names.indexOf(name.toLowerCase()) !== -1; n++) name = `${t.name} (${n})`
+    names.push(name.toLowerCase())
+    const table = new Record(tx.findCollectionByNameOrId('tables'))
+    table.set('event', event.id)
+    table.set('name', name)
+    table.set('position', ++position)
+    table.set('active', t.active)
+    table.set('categories', categories)
+    save(table, `tables[${i}]`)
+  })
+  return chosen.map((c) => c.code)
+}
+
+/**
+ * Creates an independent event from a validated template, inside the given transaction.
+ * `input`: { name, first_day (YYYY-MM-DD), season?, venue? }. Dates shift so the template's
+ * first day falls on `first_day`. Any record the template cannot produce fails the whole
+ * creation with the path of the template value.
+ */
+function createEvent(tx, template, input, auth) {
+  const save = saver(tx)
+  const collection = (name) => tx.findCollectionByNameOrId(name)
+  const first = dayNumber(input.first_day)
+
+  const event = new Record(collection('events'))
+  event.set('name', input.name)
+  event.set('season', input.season || Number(input.first_day.slice(0, 4)))
+  event.set(
+    'venue',
+    input.venue !== undefined && input.venue !== '' ? input.venue : template.event.venue,
+  )
+  event.set('description', template.event.description)
+  event.set('table_labels', template.event.table_labels)
+  event.set('time_decimals', template.event.time_decimals)
+  event.set('time_seconds_only', template.event.time_seconds_only)
+  event.set('allow_team_refusal', template.event.allow_team_refusal)
+  event.set('print_template', template.event.print_template)
+  event.set('status', 'draft')
+  tx.save(event)
+
+  const dayIds = {}
+  template.days.forEach((d, i) => {
+    const day = new Record(collection('competition_days'))
+    day.set('event', event.id)
+    day.set('date', dateOf(first + d.offset))
+    day.set('label', d.label)
+    day.set('starts_at', d.starts_at)
+    day.set('ends_at', d.ends_at)
+    save(day, `days[${i}]`)
+    dayIds[d.offset] = day.id
+  })
+  const dayId = (offset) => (offset === null ? '' : dayIds[offset] || '')
+
+  const categoryIds = createCategories(tx, template, template.categories, event.id, dayId, auth)
   const categoryList = (list) => list.map((code) => categoryIds[code.toLowerCase()])
 
   template.tables.forEach((t, i) => {
@@ -716,7 +795,7 @@ function createEvent(tx, template, input, auth) {
     table.set('name', t.name)
     table.set('position', t.position)
     table.set('active', t.active)
-    table.set('categories', categoryList(t.categories))
+    table.set('categories', categoryList(tableCodes(template, t)))
     save(table, `tables[${i}]`)
   })
 
@@ -797,6 +876,7 @@ function setupStatus(app, eventId) {
   const withoutRuleset = []
   const withoutRounds = []
   const withoutTables = []
+  const withoutRanking = []
   let rounds = 0
   let timed = 0
   let expectedGames = 0
@@ -827,7 +907,12 @@ function setupStatus(app, eventId) {
         // a round without its scoring phase is not timed
       }
     })
-    if (!tables.some((t) => t.getStringSlice('categories').includes(c.id))) {
+    // M15-14: without a ranking configuration the results of the rounds rank nobody.
+    if (format !== 'head_to_head' && own.length && !h2h.parseJson(c.getString('ranking'), null)) {
+      withoutRanking.push(c.getString('code'))
+    }
+    // M15-15: the tables its games would be placed on, also those for every category.
+    if (!h2h.categoryTables(app, c).length) {
       withoutTables.push(c.getString('code'))
     }
     const teams = count('teams', 'category = {:c} && status = "approved"', { c: c.id })
@@ -880,6 +965,8 @@ function setupStatus(app, eventId) {
       needs: ['days', 'categories'],
       count: rounds,
       missing: withoutRounds,
+      // M15-14: a warning; teams, judges and the schedule do not wait for the ranking.
+      missing_ranking: withoutRanking,
     },
     // M9-C: tables come after teams and judges, the order events are set up in: the board
     // creates the tables and puts the invited judges on them.
@@ -914,6 +1001,20 @@ function setupStatus(app, eventId) {
 }
 
 // --- Library (M8-24) ---------------------------------------------------------------
+
+/** The event, for its managers and admins. */
+function requireManager(e, eventId) {
+  const access = require(`${__hooks}/lib/access.js`)
+  if (!access.isVerifiedUser(e.auth) || !access.canManageEvent(e.app, e.auth, eventId)) {
+    throw new ForbiddenError('Only event managers and admins can set up this event.', {
+      _error: new ValidationError(
+        'setup_not_allowed',
+        'Only event managers and admins can set up this event.',
+      ),
+    })
+  }
+  return e.app.findRecordById('events', eventId)
+}
 
 /** Only admins manage the template library and create events from it. */
 function requireAdmin(e) {
@@ -953,6 +1054,7 @@ function save(e, template, meta) {
 
 module.exports = {
   requireAdmin,
+  requireManager,
   save,
   FORMAT,
   VERSION,
@@ -960,6 +1062,7 @@ module.exports = {
   validate,
   parse,
   createEvent,
+  addCategories,
   eventInput,
   setupStatus,
   templateError,

@@ -39,7 +39,10 @@
     "officialOf": "Classement officiel de {category}",
     "notPublished": "Non publié",
     "publishedAt": "Publié le {date}",
-    "publishNow": "Publier le classement actuel"
+    "publishNow": "Publier le classement actuel",
+    "openTitle": "Publier le classement de {category} avec des manches ouvertes ?",
+    "openHint": "Aucune manche n’est ouverte. | Une manche n’a pas encore de résultat définitif. Le classement officiel reste tel quel, même après son évaluation. | {count} manches n’ont pas encore de résultat définitif. Le classement officiel reste tel quel, même après leur évaluation.",
+    "openConfirm": "Publier quand même"
   },
   "ranking": {
     "notPublished": "Les résultats de cette catégorie n’ont pas encore été publiés.",

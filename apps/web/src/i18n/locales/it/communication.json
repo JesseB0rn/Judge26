@@ -67,7 +67,10 @@
     "changed": "Modificato",
     "never": "Mai",
     "empty": "Ancora nessuna squadra approvata.",
-    "noContact": "Nessuna e-mail di contatto"
+    "noContact": "Nessuna e-mail di contatto",
+    "confirmTitle": "Inviare il programma per e-mail?",
+    "confirmHint": "Nessuna squadra con un contatto riceve un’e-mail. | Un contatto riceve un’e-mail. | {count} contatti ricevono un’e-mail.",
+    "confirm": "Invia le e-mail"
   },
   "emails": {
     "description": "Le e-mail inviate ai contatti delle squadre e agli utenti, nella lingua di ciascun destinatario, e il registro di invio.",

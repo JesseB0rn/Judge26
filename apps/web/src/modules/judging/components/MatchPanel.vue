@@ -80,6 +80,18 @@ function step(side: Side, ball: string, delta: number, max: number) {
   emit('update', withBall(props.match, side, ball, Math.min(max, Math.max(0, next))))
 }
 
+/** M15-12: balls nobody counted yet; one tap says there are none. */
+const uncounted = computed(() =>
+  SIDES.flatMap((side) => props.config.balls.map((ball) => ({ side, ball: ball.id }))).filter(
+    ({ side, ball }) => count(side, ball) === null,
+  ),
+)
+function setRestToZero() {
+  let next = props.match
+  for (const { side, ball } of uncounted.value) next = withBall(next, side, ball, 0)
+  if (next) emit('update', next)
+}
+
 function setCase(id: string) {
   if (!id) return update({ end: undefined })
   const c = props.cases.find((x) => x.id === id)
@@ -257,6 +269,15 @@ const winnerText = computed(() => {
           </div>
         </div>
       </div>
+      <Button
+        v-if="!lost && !disabled && uncounted.length"
+        variant="outline"
+        size="touch"
+        class="self-start"
+        data-testid="rest-zero"
+        @click="setRestToZero"
+        >{{ t('headToHead.sheet.restZero') }}</Button
+      >
       <p v-if="result?.violation" class="text-sm font-medium text-destructive">
         {{ t('headToHead.sheet.violationOf', { team: sideName(result.violation) }) }}
       </p>

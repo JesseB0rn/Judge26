@@ -39,7 +39,10 @@
     "officialOf": "Classifica ufficiale di {category}",
     "notPublished": "Non pubblicata",
     "publishedAt": "Pubblicata il {date}",
-    "publishNow": "Pubblica la classifica attuale"
+    "publishNow": "Pubblica la classifica attuale",
+    "openTitle": "Pubblicare la classifica di {category} con manche aperte?",
+    "openHint": "Nessuna manche è aperta. | Una manche non ha ancora un risultato definitivo. La classifica ufficiale resta com’è ora, anche dopo la sua valutazione. | {count} manche non hanno ancora un risultato definitivo. La classifica ufficiale resta com’è ora, anche dopo la loro valutazione.",
+    "openConfirm": "Pubblica comunque"
   },
   "ranking": {
     "notPublished": "I risultati di questa categoria non sono ancora stati pubblicati.",

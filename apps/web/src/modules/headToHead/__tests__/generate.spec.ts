@@ -114,6 +114,24 @@ describe('GenerateGamesDialog (M12-19, M12-21)', () => {
     })
   const problem = () => document.querySelector('[data-testid=generation-problem]')
 
+  it('M15-08: a tie at the cut-off is accepted on purpose', async () => {
+    mocked.generatePairing.mockRejectedValueOnce(
+      refuse({
+        _error: {
+          code: 'cutoff_tie',
+          message: 'tie',
+          params: { teams: 'Alpha, Bravo', rank: 2, size: 2 },
+        },
+      }),
+    )
+    await mountOpen()
+    expect(problem()!.textContent).toContain('Add a tie-break round')
+    mocked.generatePairing.mockResolvedValue(preview({ kind: 'knockout', byes: [], bye_teams: [] }))
+    await click(document.querySelector<HTMLElement>('[data-testid=accept-tie]')!)
+    expect(mocked.generatePairing).toHaveBeenCalledTimes(2)
+    expect(document.querySelector('[data-testid=accept-tie]')).toBeNull()
+  })
+
   it('M14: shows the plan when it opens, filled in, and creates it with one click', async () => {
     mocked.generatePairing.mockResolvedValue(preview({ kind: 'round_robin' }))
     await mountOpen()

@@ -54,7 +54,9 @@ const progress = computed(() => ({
 }))
 
 /** The round corrections go to: the first round without visits (the template's "D"). */
-const correctionRound = computed(() => props.data.rounds.find((r) => !r.visits))
+const correctionRound = computed(
+  () => props.data.rounds.find((r) => r.deliberation) ?? props.data.rounds.find((r) => !r.visits),
+)
 
 const certificateOf = (team: DeliberationTeam): Certificate | null => {
   const rank = entries.value.get(team.id)?.rank
@@ -341,7 +343,7 @@ const canAdd = computed(
                   <p v-if="editable" class="text-xs text-muted-foreground">
                     {{ t('judged.corrections.hint') }}
                   </p>
-                  <ErrorAlert :error="add.error.value ?? remove.error.value" />
+                  <ErrorAlert :error="add.error.value ?? remove.error.value" :shown="[]" />
                 </section>
               </div>
             </TableCell>

@@ -39,9 +39,11 @@ interface NodeScore {
 export function evaluate(
   ruleset: CompiledRuleset,
   values: ScoreValues,
-  options: { mode?: EvaluationMode } = {},
+  options: { mode?: EvaluationMode; requireGrades?: boolean } = {},
 ): EvaluationResult {
   const mode = options.mode ?? 'final'
+  // M15-03: judges grade every criterion of a judging sheet, whatever the ruleset requires.
+  const gradeRequired = (node: Criterion) => !!options.requireGrades && node.type === 'grade'
   const { nodes, parents, scale } = ruleset
   const issues: Issue[] = []
   const issue = (nodeId: string, code: string, message: string) =>
@@ -315,7 +317,7 @@ export function evaluate(
           `"${node.label}" is not eligible: ${act.reason === 'condition' ? 'its condition is not met' : 'its group is inactive'}.`,
         )
       }
-    } else if (mode === 'final' && act.active && node.required) {
+    } else if (mode === 'final' && act.active && (node.required || gradeRequired(node))) {
       issue(node.id, 'required', `"${node.label}" is required.`)
     }
   }

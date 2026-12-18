@@ -21,7 +21,7 @@ import {
 } from '../api'
 import { gamesTable } from '../export'
 import { cardSelector, gameLabel, issuesByCard, JUDGE_CODES } from '../lib'
-import { formatOf } from '../matchTree'
+import { formatOf, isDeliberation } from '../matchTree'
 import type { ScheduleIssue } from '../api'
 import GenerateSchedulePanel from './GenerateSchedulePanel.vue'
 import GameTree from './GameTree.vue'
@@ -119,7 +119,10 @@ const openRounds = computed(() => {
   return (rounds.data.value ?? [])
     .filter(
       (r) =>
-        generated.has(r.category) && !withGames.has(r.id) && teamCounts.data.value?.[r.category],
+        generated.has(r.category) &&
+        !withGames.has(r.id) &&
+        !isDeliberation(generated.get(r.category)!, r) &&
+        teamCounts.data.value?.[r.category],
     )
     .map((round) => ({ round, label: `${generated.get(round.category)!.code} ${round.name}` }))
 })

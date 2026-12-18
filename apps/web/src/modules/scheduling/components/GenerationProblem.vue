@@ -42,6 +42,8 @@ const link = computed(() => {
     query: { tab: name },
   })
   if (NEEDS_TEAMS.has(code.value)) return { to: tab('teams'), label: t('scheduling.fix.teams') }
+  if (code.value === 'cutoff_tie')
+    return { to: tab('categories'), label: t('scheduling.fix.tiebreak') }
   if (code.value === 'games_scored')
     return { to: tab('categories'), label: t('scheduling.fix.round') }
   if (code.value === 'not_final')

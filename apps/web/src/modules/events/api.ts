@@ -31,6 +31,11 @@ export function updateEvent(id: string, data: Partial<EventInput & Pick<EventRec
   return events().update(id, data)
 }
 
+/** Deletes an event with everything in it (admins; the app offers it for drafts, M15-16). */
+export function deleteEvent(id: string) {
+  return events().delete(id)
+}
+
 /** The dates of every competition day the user can see, for the event list (D4-08). */
 export function listAllDayDates() {
   return days().getFullList<{ event: string; date: string }>({ fields: 'event,date', sort: 'date' })

@@ -22,7 +22,14 @@ import { useSubmit } from '@/shared/composables/useSubmit'
 import type { CategoryRecord, GameRecord, RoundRecord, TableRecord } from '@/shared/types/records'
 import { generateSchedule, type ScheduleIssue } from '../api'
 import { gameTeams, groupUnplaced, isPlaced, issueMessage, needsTable } from '../lib'
-import { buildTree, filterTree, formatOf, judgesOf, type TreeCategory } from '../matchTree'
+import {
+  buildTree,
+  filterTree,
+  formatOf,
+  isDeliberation,
+  judgesOf,
+  type TreeCategory,
+} from '../matchTree'
 import GameSequenceDialog from './GameSequenceDialog.vue'
 import JudgeMenu from './JudgeMenu.vue'
 
@@ -345,7 +352,12 @@ const attemptLabel = (game: GameRecord, category: CategoryRecord) =>
                     </span>
                   </button>
                   <Button
-                    v-if="editable && !onlyMissing && formatOf(c.category) !== 'runs'"
+                    v-if="
+                      editable &&
+                      !onlyMissing &&
+                      formatOf(c.category) !== 'runs' &&
+                      !isDeliberation(c.category, r.round)
+                    "
                     :variant="r.games.length ? 'ghost' : 'default'"
                     size="sm"
                     data-testid="create-round-games"
@@ -372,7 +384,10 @@ const attemptLabel = (game: GameRecord, category: CategoryRecord) =>
 
                 <ul v-if="isOpen(r.round.id, index === 0)" class="ml-2 border-l pl-4">
                   <li v-if="!r.games.length" class="py-1 text-sm text-muted-foreground">
-                    <template v-if="teamCounts[c.category.id]">{{
+                    <template v-if="isDeliberation(c.category, r.round)">{{
+                      t('scheduling.tree.deliberation')
+                    }}</template>
+                    <template v-else-if="teamCounts[c.category.id]">{{
                       t('scheduling.tree.noGames')
                     }}</template>
                     <template v-else>

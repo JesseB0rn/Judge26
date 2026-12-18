@@ -66,7 +66,8 @@
     "ballsOn": "Bälle auf der Hälfte von {team}",
     "less": "Ein Ball {ball} weniger für {team}",
     "more": "Ein Ball {ball} mehr für {team}",
-    "points": "Punkte"
+    "points": "Punkte",
+    "restZero": "Übrige Bälle auf 0 setzen"
   },
   "helper": {
     "draw": "Aufstellung und Dauer auslosen",
@@ -125,7 +126,11 @@
       "scoring": "Wird bewertet",
       "review": "In Prüfung",
       "final": "Definitiv"
-    }
+    },
+    "remove": "Spiele entfernen",
+    "removeTitle": "Spiele von {round} entfernen?",
+    "removeHint": "Sie lassen sich neu erzeugen, solange keines bewertet ist. Einzelnen Spielen zugeteilte Schiedsrichter/innen gehen verloren.",
+    "winner": "Sieger: {team}"
   },
   "generate": {
     "title": "Spiele von {round} erzeugen",
@@ -156,7 +161,8 @@
     "swissHint": "Eine Runde im Schweizer System (Regel 6.3): Teams mit ähnlichem Stand treffen aufeinander, nie zweimal, solange eine andere Paarung möglich ist. Jede weitere Runde wird erstellt, sobald die Tabelle definitiv ist. Bei ungerader Anzahl setzt das tiefstplatzierte Team ohne Freilos aus (kein Spiel, keine Punkte).",
     "swissSeedHint": "Ordnet die Teams der ersten Runde zufällig.",
     "bye": "Freilos: {team}.",
-    "rematches": "Keine Paarung ohne Wiederholung | 1 Paarung wiederholt sich: Keine andere ist möglich. | {n} Paarungen wiederholen sich: Keine andere ist möglich."
+    "rematches": "Keine Paarung ohne Wiederholung | 1 Paarung wiederholt sich: Keine andere ist möglich. | {n} Paarungen wiederholen sich: Keine andere ist möglich.",
+    "acceptTie": "In der Reihenfolge der Tabelle fortfahren"
   },
   "grid": {
     "title": "Resultattabelle",
@@ -213,5 +219,17 @@
     "undecided": "Noch offen: {a} : {b} gewonnene Matches.",
     "decided": "{team} gewinnt das Stichspiel.",
     "match": "Zusätzliches Match {n}"
+  },
+  "placing": {
+    "title": "Schlussrangliste",
+    "before": "Tabelle vor der K.-o.-Runde",
+    "reached": "Erreicht",
+    "explanation": "Die K.-o.-Runde entscheidet über die ersten Plätze: Sieger des Finals, zweites Finalteam, dann die im Halbfinal ausgeschiedenen Teams in der Reihenfolge der Tabelle. Alle anderen Teams folgen in der Reihenfolge der Tabelle.",
+    "champion": "Sieger des Finals",
+    "final": "Final",
+    "semi": "Halbfinal",
+    "quarter": "Viertelfinal",
+    "last": "Letzte {n} Teams",
+    "standings": "Tabelle"
   }
 }

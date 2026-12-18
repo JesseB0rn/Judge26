@@ -219,5 +219,10 @@
   "games_required": "Scegli le partite a cui assegnare giudici.",
   "too_few_teams": "Per giocare servono almeno due squadre approvate. Questa categoria ne ha {approved} approvate e {waiting} non approvate.",
   "game_not_saved": "Nessuna partita è stata creata, perché {game} ({place}) non ha potuto essere salvata: {reason}",
-  "database_outdated": "Al database manca un aggiornamento: consente ancora una sola partita per squadra e turno. Riavvia il backend affinché applichi gli aggiornamenti, poi riprova."
+  "database_outdated": "Al database manca un aggiornamento: consente ancora una sola partita per squadra e turno. Riavvia il backend affinché applichi gli aggiornamenti, poi riprova.",
+  "cutoff_tie": "{teams} condividono il posto {rank}, ma non tutte rientrano in un’eliminazione diretta con {size} squadre. Faccia prima uno spareggio o continui nell’ordine della classifica.",
+  "deliberation_round": "Nella deliberazione si inseriscono correzioni, non visite. Generi le visite in un turno di valutazione.",
+  "sheet_changed": "Un altro dispositivo ha modificato questo foglio di punteggio. Lo controlli e lo invii di nuovo.",
+  "code_in_use": "L’evento ha già i codici di categoria {codes}.",
+  "no_categories": "Scelga almeno una categoria del modello."
 }

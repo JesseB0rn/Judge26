@@ -55,4 +55,33 @@ describe('AVG (M13-02)', () => {
     }
     expect(rank(compileRankingConfig(calc), [team]).entries[0]!.values[0]).toBe(13)
   })
+
+  it('M15-10: a team without a result in an optional round is not provisional', () => {
+    const withCorrections = (optional?: boolean): RankingConfig => ({
+      ...config,
+      rounds: [
+        ...config.rounds,
+        { key: 'D', attempts: { op: 'ADD' }, ...(optional === undefined ? {} : { optional }) },
+      ],
+      calculations: [
+        { id: 'total', label: 'Total', op: 'ADD', operands: [{ round: 'V' }, { round: 'D' }] },
+      ],
+      ranking: {
+        keys: [{ source: { calc: 'total' }, field: 'points', order: 'desc', label: 'Total' }],
+      },
+    })
+    const corrected = visits('a', 150)
+    corrected.games.push({ round: 'D', attempt: 1, status: 'completed', points: 5 })
+    const teams = [corrected, visits('b', 140), visits('c')]
+    const flags = (c: RankingConfig) =>
+      Object.fromEntries(
+        rank(compileRankingConfig(c), teams).entries.map((e) => [e.team, e.provisional]),
+      )
+    expect(flags(withCorrections())).toEqual({ a: false, b: true, c: true })
+    expect(flags(withCorrections(true))).toEqual({ a: false, b: false, c: true })
+    const b = rank(compileRankingConfig(withCorrections(true)), teams).entries[1]!
+    expect(b).toMatchObject({ team: 'b', values: [140] })
+    expect(b.results.total!.incomplete).toBe(false)
+    expect(() => compileRankingConfig(withCorrections('yes' as unknown as boolean))).toThrow()
+  })
 })

@@ -143,6 +143,17 @@ describe('head-to-head score sheet (M12-09, M12-12)', () => {
     expect(panel.get('[data-testid=count-a-orange]').text()).toBe('–')
   })
 
+  it('M15-12: one tap sets the balls nobody counted to 0', async () => {
+    const wrapper = await mount()
+    const panel = wrapper.findAll('[data-testid=match-panel]')[0]!
+    await panel.get('[data-testid=balls-b]').findAll('button')[1]!.trigger('click')
+    await panel.get('[data-testid=rest-zero]').trigger('click')
+    expect(panel.get('[data-testid=count-b-orange]').text()).toBe('1')
+    expect(panel.get('[data-testid=count-a-orange]').text()).toBe('0')
+    expect(panel.get('[data-testid=count-a-purple]').text()).toBe('0')
+    expect(panel.find('[data-testid=rest-zero]').exists()).toBe(false)
+  })
+
   it('M12-12: a complete game is submitted with both teams signing', async () => {
     const wrapper = await mount({ checks: { a: true, b: true }, matches: [A_WINS, TIE, TIE] })
     expect(wrapper.get('[data-testid=live-total]').text()).toBe('3 : 0')
@@ -164,6 +175,7 @@ describe('head-to-head score sheet (M12-09, M12-12)', () => {
       'game1',
       expect.objectContaining({ outcome: 'completed' }),
       { team_confirmation: 'confirmed', opponent_confirmation: 'confirmed' },
+      expect.anything(),
     )
   })
 

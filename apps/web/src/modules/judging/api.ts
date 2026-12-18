@@ -51,6 +51,20 @@ export function getSheet(gameId: string) {
   return pb.send<SheetPayload>(`/api/games/${gameId}/sheet`, { method: 'GET' })
 }
 
+/** M15-01: notifies of every stored change of a game's sheet. Resolves to an unsubscribe. */
+export async function watchSheet(gameId: string, callback: (sheet: ScoreSheet) => void) {
+  if (typeof EventSource === 'undefined') return async () => {}
+  return pb
+    .collection('score_sheets')
+    .subscribe<ScoreSheet & { game: string }>(
+      '*',
+      (e) => e.record.game === gameId && callback(e.record),
+      {
+        filter: pb.filter('game = {:game}', { game: gameId }),
+      },
+    )
+}
+
 /**
  * Autosave (M5-09). `stale` = a newer draft was already stored and is returned instead.
  * `mulligans`: the re-runs the draft knows of; a draft of a discarded run is stale (M9-04).
@@ -60,18 +74,30 @@ export function saveDraft(
   input: SheetInput,
   clientSavedAt: number,
   mulligans?: number,
+  /** M15-01: the stored versions this device has seen or sent. */
+  known?: number[],
 ) {
   return pb.send<{ sheet: ScoreSheet; stale: boolean }>(`/api/games/${gameId}/sheet`, {
     method: 'PUT',
-    body: { ...input, client_saved_at: clientSavedAt, mulligans },
+    body: { ...input, client_saved_at: clientSavedAt, mulligans, known_versions: known },
   })
 }
 
 /** Submits the sheet with the team's sign-off (M10-06; not needed for absent teams). */
-export function submitSheet(gameId: string, input: SheetInput, signOff?: TeamSignOff) {
+export function submitSheet(
+  gameId: string,
+  input: SheetInput,
+  signOff?: TeamSignOff,
+  /** M15-01: the version submitted and the stored versions this device has seen. */
+  version?: { savedAt: number; known?: number[] },
+) {
   return pb.send<{ sheet: ScoreSheet }>(`/api/games/${gameId}/sheet/submit`, {
     method: 'POST',
-    body: { ...input, ...signOff },
+    body: {
+      ...input,
+      ...signOff,
+      ...(version ? { client_saved_at: version.savedAt, known_versions: version.known } : {}),
+    },
   })
 }
 

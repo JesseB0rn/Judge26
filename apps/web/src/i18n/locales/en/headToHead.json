@@ -66,7 +66,8 @@
     "ballsOn": "Balls on the half of {team}",
     "less": "One {ball} ball less for {team}",
     "more": "One {ball} ball more for {team}",
-    "points": "Points"
+    "points": "Points",
+    "restZero": "Set the other balls to 0"
   },
   "helper": {
     "draw": "Draw layout and length",
@@ -125,7 +126,11 @@
       "scoring": "Being scored",
       "review": "In review",
       "final": "Final"
-    }
+    },
+    "remove": "Remove games",
+    "removeTitle": "Remove the games of {round}?",
+    "removeHint": "They can be generated again as long as none of them is scored. Judges assigned to single games are lost.",
+    "winner": "Winner: {team}"
   },
   "generate": {
     "title": "Generate the games of {round}",
@@ -156,7 +161,8 @@
     "swissHint": "One Swiss round (rule 6.3): teams of similar standing meet, never twice while another pairing is possible. Each further round is generated once the standings are final. With an odd number of teams, the lowest-ranked team without a bye sits out (no game, no points).",
     "swissSeedHint": "Orders the teams of the first Swiss round at random.",
     "bye": "Bye: {team}.",
-    "rematches": "No pairing without a rematch | 1 pair meets again: no other pairing is possible. | {n} pairs meet again: no other pairing is possible."
+    "rematches": "No pairing without a rematch | 1 pair meets again: no other pairing is possible. | {n} pairs meet again: no other pairing is possible.",
+    "acceptTie": "Continue in the order of the standings"
   },
   "grid": {
     "title": "Results grid",
@@ -213,5 +219,17 @@
     "undecided": "Still open: {a} : {b} in matches won.",
     "decided": "{team} wins the tie-break.",
     "match": "Additional match {n}"
+  },
+  "placing": {
+    "title": "Final placing",
+    "before": "Standings before the knock-out",
+    "reached": "Reached",
+    "explanation": "The knock-out decides the first places: the winner of the final, the other finalist, then the teams that lost in the semi-final in the order of the standings. All other teams follow in the order of the standings.",
+    "champion": "Winner of the final",
+    "final": "Final",
+    "semi": "Semi-final",
+    "quarter": "Quarter-final",
+    "last": "Last {n} teams",
+    "standings": "Standings"
   }
 }

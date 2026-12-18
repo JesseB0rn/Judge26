@@ -16,6 +16,7 @@ import {
 import type { RoundRecord, TableRecord, TeamRecord } from '@/shared/types/records'
 import type { HeadToHeadGameRow } from '../api'
 import GenerateGamesDialog from './GenerateGamesDialog.vue'
+import RemoveGamesButton from './RemoveGamesButton.vue'
 
 /**
  * The games of a head-to-head category by round (M12-07, M12-08): time slot, table, both teams,
@@ -52,6 +53,14 @@ const points = (g: HeadToHeadGameRow) => {
   const p = g.result?.points
   return p && p.a !== null ? `${p.a} : ${p.b}` : ''
 }
+
+/** M15-02: a knock-out game has a winner even when the game points are equal. */
+const winner = (g: HeadToHeadGameRow) => {
+  const side = g.result?.knockout?.winner
+  return side ? (teamName.value.get(side === 'a' ? g.team : g.opponent) ?? '?') : ''
+}
+const removable = (list: HeadToHeadGameRow[]) =>
+  list.length > 0 && list.every((g) => g.status === 'scheduled' && !g.sheet)
 
 const dialogRound = ref<RoundRecord>()
 const dialogOpen = ref(false)
@@ -93,9 +102,15 @@ function openGenerator(round: RoundRecord) {
             })
           }}</span
         >
+        <RemoveGamesButton
+          v-if="editable && removable(roundGames)"
+          class="ml-auto"
+          :round="round"
+          @removed="emit('changed')"
+        />
         <Button
           v-if="editable"
-          class="ml-auto"
+          :class="{ 'ml-auto': !removable(roundGames) }"
           variant="outline"
           size="sm"
           data-testid="open-generator"
@@ -141,7 +156,15 @@ function openGenerator(round: RoundRecord) {
               >
             </TableCell>
             <TableCell class="text-sm">{{ state(g) }}</TableCell>
-            <TableCell class="text-right font-semibold tabular-nums">{{ points(g) }}</TableCell>
+            <TableCell class="text-right font-semibold tabular-nums"
+              >{{ points(g)
+              }}<span
+                v-if="winner(g)"
+                class="block text-xs font-normal text-muted-foreground"
+                data-testid="game-winner"
+                >{{ t('headToHead.games.winner', { team: winner(g) }) }}</span
+              ></TableCell
+            >
           </TableRow>
         </TableBody>
       </Table>

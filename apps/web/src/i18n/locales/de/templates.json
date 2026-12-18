@@ -68,7 +68,8 @@
         "title": "Runden",
         "todo": "Die Runden jeder Kategorie erfassen.",
         "missing": "Ohne Runden: {codes}",
-        "done": "keine Runden | 1 Runde | {count} Runden"
+        "done": "keine Runden | 1 Runde | {count} Runden",
+        "missingRanking": "Ohne Ranglisten-Konfiguration (Kategorieseite, Konfiguration): {codes}"
       },
       "teams": {
         "title": "Teams",
@@ -100,5 +101,16 @@
         "done": "Veröffentlicht"
       }
     }
+  },
+  "addCategories": {
+    "button": "Aus Anlassvorlage hinzufügen",
+    "title": "Kategorien einer Anlassvorlage hinzufügen",
+    "description": "Fügt die Kategorien mit ihren Runden, Bewertungsbögen und Tischen hinzu. Tage, Zeitplan und Einstellungen dieses Anlasses bleiben unverändert; planen Sie die neuen Runden danach im Planer ein.",
+    "template": "Anlassvorlage",
+    "categories": "Kategorien",
+    "exists": "Code in diesem Anlass schon vorhanden",
+    "none": "Es gibt noch keine Anlassvorlagen. Eine Administratorin oder ein Administrator fügt sie unter Anlassvorlagen hinzu.",
+    "submit": "Keine Kategorie hinzufügen | Eine Kategorie hinzufügen | {count} Kategorien hinzufügen",
+    "done": "Kategorien hinzugefügt."
   }
 }

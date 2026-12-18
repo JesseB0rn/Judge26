@@ -1,7 +1,8 @@
 import { t } from '@/i18n'
-import type { Standings } from '@judge26/match-engine'
+import type { PlacingEntry, Standings } from '@judge26/match-engine'
 import type { ExportTable } from '@/shared/export/table'
 import type { HeadToHeadGameRow } from './api'
+import { reachedLabel } from './placing'
 
 // Standings and game exports of a head-to-head category (M12-17), in CSV and Excel.
 
@@ -33,6 +34,25 @@ export function standingsTable(standings: Standings): ExportTable {
       e.opponentBallScore,
       e.ballScore,
       e.provisional ? t('common.yes') : '',
+    ]),
+  }
+}
+
+/** M15-02: the final placing after the knock-out. */
+export function placingTable(placing: readonly PlacingEntry[]): ExportTable {
+  return {
+    name: t('headToHead.placing.title'),
+    columns: [
+      { header: t('headToHead.standings.rank'), type: 'number' },
+      { header: t('headToHead.standings.team') },
+      { header: t('headToHead.placing.reached') },
+      { header: t('headToHead.standings.provisional') },
+    ],
+    rows: placing.map((p) => [
+      p.rank,
+      p.name,
+      reachedLabel(p),
+      p.provisional ? t('common.yes') : '',
     ]),
   }
 }

@@ -66,7 +66,8 @@
     "ballsOn": "Balles sur la moitié de {team}",
     "less": "Une balle {ball} de moins pour {team}",
     "more": "Une balle {ball} de plus pour {team}",
-    "points": "Points"
+    "points": "Points",
+    "restZero": "Mettre les autres balles à 0"
   },
   "helper": {
     "draw": "Tirer la disposition et la durée",
@@ -125,7 +126,11 @@
       "scoring": "En évaluation",
       "review": "En contrôle",
       "final": "Définitive"
-    }
+    },
+    "remove": "Supprimer les parties",
+    "removeTitle": "Supprimer les parties de {round} ?",
+    "removeHint": "Elles peuvent être générées à nouveau tant qu’aucune n’est évaluée. Les juges attribués à des parties précises sont perdus.",
+    "winner": "Vainqueur : {team}"
   },
   "generate": {
     "title": "Générer les parties de {round}",
@@ -156,7 +161,8 @@
     "swissHint": "Une ronde au système suisse (règle 6.3) : des équipes de niveau proche se rencontrent, jamais deux fois tant qu’un autre appariement est possible. Chaque ronde suivante est générée une fois le classement définitif. Avec un nombre impair d’équipes, l’équipe la moins bien classée sans exemption ne joue pas (pas de jeu, pas de points).",
     "swissSeedHint": "Ordonne les équipes de la première ronde au hasard.",
     "bye": "Exemptée : {team}.",
-    "rematches": "Aucun appariement sans revanche | 1 paire se rencontre à nouveau : aucun autre appariement n’est possible. | {n} paires se rencontrent à nouveau : aucun autre appariement n’est possible."
+    "rematches": "Aucun appariement sans revanche | 1 paire se rencontre à nouveau : aucun autre appariement n’est possible. | {n} paires se rencontrent à nouveau : aucun autre appariement n’est possible.",
+    "acceptTie": "Continuer dans l’ordre du classement"
   },
   "grid": {
     "title": "Grille des résultats",
@@ -213,5 +219,17 @@
     "undecided": "Encore ouvert : {a} : {b} matchs gagnés.",
     "decided": "{team} remporte le départage.",
     "match": "Match supplémentaire {n}"
+  },
+  "placing": {
+    "title": "Classement final",
+    "before": "Classement avant l’élimination directe",
+    "reached": "Atteint",
+    "explanation": "L’élimination directe décide des premières places : le vainqueur de la finale, l’autre finaliste, puis les équipes éliminées en demi-finale dans l’ordre du classement. Les autres équipes suivent dans l’ordre du classement.",
+    "champion": "Vainqueur de la finale",
+    "final": "Finale",
+    "semi": "Demi-finale",
+    "quarter": "Quart de finale",
+    "last": "{n} dernières équipes",
+    "standings": "Classement"
   }
 }

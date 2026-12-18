@@ -193,7 +193,7 @@
   },
   "view": {
     "configSaved": "Configurazione della classifica salvata.",
-    "snapshotPublished": "Istantanea della classifica pubblicata.",
+    "snapshotPublished": "Istantanea salvata. Non è pubblica: i risultati si pubblicano in «Risultati pubblici» dell’evento.",
     "title": "Turni e classifica: {category}",
     "backToPlanner": "Torna al pianificatore",
     "backToLibrary": "Torna alla biblioteca",
@@ -207,18 +207,19 @@
     "ignored": "Nessun risultato ignorato: | Un risultato ignorato: | {count} risultati ignorati:",
     "snapshotPlaceholder": "p. es. Classifica ufficiale giorno 1",
     "snapshotTitle": "Titolo dell’istantanea",
-    "publishSnapshot": "Pubblica l’istantanea",
+    "publishSnapshot": "Salva l’istantanea",
     "saveFirst": "Salvi prima la configurazione.",
     "addRoundsFirst": "Aggiunga prima dei turni.",
     "generate": "Genera dai turni",
     "example": "Carica un esempio",
     "saveConfig": "Salva la configurazione",
     "unknownRounds": "La configurazione fa riferimento a turni che non esistono ancora: {rounds}. I loro risultati contano come mancanti.",
-    "noSnapshots": "Ancora nessuna istantanea pubblicata.",
+    "noSnapshots": "Ancora nessuna istantanea salvata.",
     "snapshot": "Istantanea",
     "selectSnapshot": "Scelga un’istantanea",
     "officialPublic": "ufficiale (pubblica)",
-    "fingerprints": "Impronta {result} · configurazione {config}"
+    "fingerprints": "Impronta {result} · configurazione {config}",
+    "snapshotHint": "Un’istantanea conserva la classifica attuale. Per mostrare i risultati al pubblico usi"
   },
   "resultStatus": {
     "missing": "mancante",

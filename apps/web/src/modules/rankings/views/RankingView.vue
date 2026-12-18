@@ -61,16 +61,18 @@ import RoundsPanel from '../components/RoundsPanel.vue'
 import type { Standings } from '@judge26/match-engine'
 import { listTables } from '@/modules/scheduling/api'
 import { getStandings, type StandingsPayload } from '@/modules/headToHead/api'
-import { gamesTable, standingsTable } from '@/modules/headToHead/export'
+import { gamesTable, placingTable, standingsTable } from '@/modules/headToHead/export'
 import GamesPanel from '@/modules/headToHead/components/GamesPanel.vue'
 import HeadToHeadConfigForm from '@/modules/headToHead/components/HeadToHeadConfigForm.vue'
 import ResultsGrid from '@/modules/headToHead/components/ResultsGrid.vue'
+import PlacingTable from '@/modules/headToHead/components/PlacingTable.vue'
 import StandingsTable from '@/modules/headToHead/components/StandingsTable.vue'
 import type { TableRecord } from '@/shared/types/records'
 import { getDeliberation, type DeliberationPayload } from '@/modules/judged/api'
 import AwardsPanel from '@/modules/judged/components/AwardsPanel.vue'
 import DeliberationPanel from '@/modules/judged/components/DeliberationPanel.vue'
 import { awardsTable, deliberationTable, gradesTable } from '@/modules/judged/export'
+import { deliberationKeys } from '@/modules/judged/lib'
 import VisitsPanel from '@/modules/judged/components/VisitsPanel.vue'
 
 /** Rounds, results, ranking configuration, live ranking and snapshots of a category (M3). */
@@ -107,11 +109,15 @@ async function loadStandings() {
   if (!isH2h.value || isTemplate.value) return
   standings.value = await getStandings(props.id)
 }
+const standingsTables = (result: Standings) => [
+  ...(result.placing ? [placingTable(result.placing)] : []),
+  standingsTable(result),
+]
 const standingsExport = () => {
   const names = new Map(teams.value.map((x) => [x.id, x.name]))
   const tableNames = new Map(tables.value.map((x) => [x.id, x.name]))
   return [
-    standingsTable(standings.value!.result),
+    ...standingsTables(standings.value!.result),
     gamesTable(standings.value!.games, names, tableNames),
   ]
 }
@@ -169,7 +175,7 @@ const liveExport = () =>
   })
 const snapshotExport = () =>
   shownSnapshot.value?.kind === 'standings'
-    ? [standingsTable(shownSnapshot.value.result as unknown as Standings)]
+    ? standingsTables(shownSnapshot.value.result as unknown as Standings)
     : exportTables({
         ranking: shownSnapshot.value!.result,
         config: shownSnapshot.value!.config as RankingConfig,
@@ -297,6 +303,12 @@ function openGame(team: TeamRecord, round: RoundRecord) {
 const snapshotTitle = ref('')
 const selectedSnapshot = ref('')
 const shownSnapshot = computed(() => snapshots.value.find((s) => s.id === selectedSnapshot.value))
+/** A head-to-head snapshot holds standings. */
+const shownStandings = computed(() =>
+  shownSnapshot.value?.kind === 'standings'
+    ? (shownSnapshot.value.result as unknown as Standings)
+    : null,
+)
 const publish = useSubmit(
   async () => {
     const created = await createSnapshot(props.id, snapshotTitle.value)
@@ -380,6 +392,14 @@ onMounted(load)
               })
             }}</AlertDescription>
           </Alert>
+          <template v-if="standings.result.placing">
+            <h2 class="text-lg font-semibold">{{ t('headToHead.placing.title') }}</h2>
+            <PlacingTable :placing="standings.result.placing" />
+            <p class="text-sm text-muted-foreground">
+              {{ t('headToHead.placing.explanation') }}
+            </p>
+            <h2 class="mt-2 text-lg font-semibold">{{ t('headToHead.placing.before') }}</h2>
+          </template>
           <StandingsTable :standings="standings.result" />
           <p class="text-sm text-muted-foreground">{{ t('headToHead.standings.explanation') }}</p>
           <form
@@ -398,6 +418,18 @@ onMounted(load)
               t('rankings.view.publishSnapshot')
             }}</Button>
           </form>
+          <p v-if="canManage" class="text-sm text-muted-foreground" data-testid="snapshot-hint">
+            {{ t('rankings.view.snapshotHint') }}
+            <RouterLink
+              :to="{
+                name: 'event',
+                params: { id: category.event },
+                query: { tab: 'publication' },
+              }"
+              class="underline underline-offset-2"
+              >{{ t('events.tabs.publication') }}</RouterLink
+            >.
+          </p>
           <ErrorAlert :error="publish.error.value" />
         </template>
       </TabsContent>
@@ -471,6 +503,18 @@ onMounted(load)
               t('rankings.view.saveFirst')
             }}</span>
           </form>
+          <p v-if="canManage" class="text-sm text-muted-foreground" data-testid="snapshot-hint">
+            {{ t('rankings.view.snapshotHint') }}
+            <RouterLink
+              :to="{
+                name: 'event',
+                params: { id: category.event },
+                query: { tab: 'publication' },
+              }"
+              class="underline underline-offset-2"
+              >{{ t('events.tabs.publication') }}</RouterLink
+            >.
+          </p>
           <ErrorAlert :error="publish.error.value" />
         </template>
       </TabsContent>
@@ -495,6 +539,7 @@ onMounted(load)
           :event-id="category?.event ?? ''"
           :rounds="rounds"
           :data="deliberation"
+          :deliberation="deliberationKeys(category.ranking as RankingConfig | null)"
           :editable="canManage"
           @changed="loadResults"
         />
@@ -654,10 +699,13 @@ onMounted(load)
                 })
               }}
             </p>
-            <StandingsTable
-              v-if="shownSnapshot.kind === 'standings'"
-              :standings="shownSnapshot.result as unknown as Standings"
-            />
+            <template v-if="shownStandings">
+              <template v-if="shownStandings.placing">
+                <PlacingTable :placing="shownStandings.placing" />
+                <h2 class="mt-2 text-lg font-semibold">{{ t('headToHead.placing.before') }}</h2>
+              </template>
+              <StandingsTable :standings="shownStandings" />
+            </template>
             <RankingTable
               v-else
               :ranking="shownSnapshot.result"

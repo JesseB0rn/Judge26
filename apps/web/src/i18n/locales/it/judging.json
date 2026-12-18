@@ -27,7 +27,12 @@
     "disqualified": "Squalificata",
     "disqualifiedHint": "Nessun punto",
     "absent": "Assente",
-    "absentHint": "Non partita"
+    "absentHint": "Non partita",
+    "judged": {
+      "completed": "Valutata",
+      "completedHint": "La squadra ha presentato",
+      "absentHint": "Nessuno allo stand"
+    }
   },
   "check": {
     "title": "Controllo del robot",
@@ -102,7 +107,14 @@
     "noTime": "non registrato",
     "back": "Torna al foglio",
     "submit": "Invia il punteggio",
-    "countedTime": "vale per 0 punti; misurato {measured}"
+    "countedTime": "vale per 0 punti; misurato {measured}",
+    "judgedTitle": "Inviare i voti di {team}?",
+    "judgedDescription": "Controlli i voti con il suo gruppo; la squadra non li vede. Dopo l’invio, solo il giudice capo può modificarli.",
+    "judgedOutcome": {
+      "completed": "Valutata",
+      "absent": "Assente (nessuno allo stand)"
+    },
+    "timeMissing": "Nessun tempo registrato, ma la classifica considera i tempi. Torni indietro e inserisca il tempo se è stato misurato."
   },
   "dashboard": {
     "description": "Le manche al suo tavolo, nell’ordine di gara.",
@@ -123,7 +135,9 @@
     "toReview": "Vai alla coda di verifica",
     "yourTable": "Lei è al",
     "steppingIn": "Sta giudicando al",
-    "emptyTable": "A questo tavolo non sono ancora assegnate manche."
+    "emptyTable": "A questo tavolo non sono ancora assegnate manche.",
+    "emptyHeadJudge": "Non è a nessun tavolo. Dall’elenco dei tavoli può intervenire a ciascuno di essi, oppure verificare i fogli inviati.",
+    "emptyOver": "I suoi eventi sono terminati."
   },
   "sheet": {
     "enterPoints": "Inserisca i punti.",
@@ -173,7 +187,9 @@
     "mulliganMeanwhile": "Nel frattempo è stata concessa una ripetizione. Le modifiche salvate su questo dispositivo appartenevano alla prova scartata e non sono state applicate.",
     "zeroPointsTime": "0 punti: questa manche conta come {time} (regola del regolamento). Il tempo misurato resta sul foglio.",
     "submittedTeam": "Punteggio di {team} inviato.",
-    "opensByItself": "si apre da sola"
+    "opensByItself": "si apre da sola",
+    "combined": "Anche un altro dispositivo ha modificato questo foglio. Gli inserimenti sono stati uniti: controlli il foglio prima dell’invio.",
+    "combinedClashes": "Un altro dispositivo ha modificato gli stessi dati di questo foglio. Sono stati mantenuti i valori già salvati: controlli il foglio prima dell’invio."
   },
   "program": {
     "label": "Programma",

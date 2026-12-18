@@ -68,7 +68,8 @@
         "title": "Rounds",
         "todo": "Add the rounds of each category.",
         "missing": "Without rounds: {codes}",
-        "done": "no rounds | 1 round | {count} rounds"
+        "done": "no rounds | 1 round | {count} rounds",
+        "missingRanking": "Without a ranking configuration (category page, Configuration): {codes}"
       },
       "teams": {
         "title": "Teams",
@@ -100,5 +101,16 @@
         "done": "Published"
       }
     }
+  },
+  "addCategories": {
+    "button": "Add from event template",
+    "title": "Add categories of an event template",
+    "description": "Adds the categories with their rounds, score sheets and tables. Days, timetable and settings of this event stay as they are; place the new rounds in the planner afterwards.",
+    "template": "Event template",
+    "categories": "Categories",
+    "exists": "code already in this event",
+    "none": "There are no event templates yet. An admin adds them under Event templates.",
+    "submit": "Add no category | Add one category | Add {count} categories",
+    "done": "Categories added."
   }
 }

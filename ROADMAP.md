@@ -2,7 +2,7 @@
 
 **Stack:** Vue 3, TypeScript, Vite, Tailwind CSS, PocketBase\
 **Scope:** Multi-event, multi-category, multi-round World Robot Olympiad competition management\
-**Updated:** 2026-12-15
+**Updated:** 2026-12-17
 
 This is the one roadmap of the project: what is built, what is still open, and what comes next.
 Detail lives elsewhere and is linked, not repeated:
@@ -282,7 +282,67 @@ category, see them per round and table, and assign judges to single games.
 
 **Status (2026-12-16):** M14-01 – M14-06 done.
 
-## 7. Quality requirements
+## 7. M15 — Findings of the simulated competition day
+
+**Priority:** P0\
+**Objective:** The frictions and bugs found by playing a whole day with every category and role
+(2026-12-16: 8 categories, 31 teams, 22 staff, 74 games) are fixed.
+
+**Design: [`docs/specifications/M15-simulation-findings.md`](docs/specifications/M15-simulation-findings.md).**
+
+### Critical
+
+| ID     | Step                       | Pri | Acceptance criteria                                                                                                                                                 |
+| ------ | -------------------------- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M15-01 | Two judges on one sheet    | P0  | Entries of two devices on one sheet are combined; where both changed the same entry the stored one stays and the judge is told; an open sheet follows the other one |
+| M15-02 | RoboSports final placing   | P0  | With knock-out games the winner of the final is first everywhere (ranking page, public page, TV, share card, snapshot); the group standings stay visible            |
+| M15-03 | Complete judging sheets    | P0  | A visit can only be submitted with every grade, also with score sheets published before this change                                                                 |
+| M15-04 | Tables of the right format | P0  | Games are not placed at tables of another format; a category with its own tables uses only those; new events get tables with explicit categories                    |
+
+### High
+
+| ID     | Step                        | Pri | Acceptance criteria                                                                                            |
+| ------ | --------------------------- | --- | -------------------------------------------------------------------------------------------------------------- |
+| M15-05 | Publish RoboSports results  | P0  | The results tab can show the live standings of a head-to-head category and publish them                        |
+| M15-06 | Final from the semi-finals  | P0  | The generate dialog suggests the winners of the last knock-out round when there is one                         |
+| M15-07 | Semi-finals are a knock-out | P0  | The dialog suggests a knock-out, with the size the remaining rounds need, once games of an earlier round exist |
+| M15-08 | Tie at the cut-off          | P0  | A knock-out whose last place is shared names the tied teams and asks for a tie-break or an explicit decision   |
+| M15-09 | No visits in a deliberation | P1  | The deliberation round is not offered for visits and refuses them; unscored games of a round can be removed    |
+| M15-10 | Neutral provisional marks   | P0  | A team without a correction is not provisional, and public rankings do not show which teams were corrected     |
+| M15-11 | Complete category copies    | P1  | A copied category keeps its special awards and every round setting                                             |
+
+### Medium
+
+| ID     | Step                          | Pri | Acceptance criteria                                                                                          |
+| ------ | ----------------------------- | --- | ------------------------------------------------------------------------------------------------------------ |
+| M15-12 | Zero balls                    | P1  | One tap records zero for every ball of a match that was not counted yet                                      |
+| M15-13 | Publish with open games       | P1  | Publishing an official ranking while games are open asks first and says how many                             |
+| M15-14 | Ranking in the setup steps    | P1  | The checklist names categories whose ranking is not configured                                               |
+| M15-15 | Tables for every category     | P1  | The checklist counts tables without a category for the categories that can use them                          |
+| M15-16 | Several templates, one event  | P1  | Managers add the categories of an event template to an existing event; admins delete draft events in the app |
+| M15-17 | Missing time                  | P1  | Submitting a completed run without a time warns when the ranking uses times                                  |
+| M15-18 | Correction limit              | P1  | The deliberation shows why a correction was refused                                                          |
+| M15-19 | Snapshots are not publication | P1  | The ranking page says "Save snapshot" and where results are published                                        |
+| M15-20 | Gold for the winner           | P1  | The best ranked team always gets a gold certificate                                                          |
+
+### Low
+
+| ID     | Step                   | Pri | Acceptance criteria                                                                                |
+| ------ | ---------------------- | --- | -------------------------------------------------------------------------------------------------- |
+| M15-21 | Ask before big actions | P2  | Archiving an event and sending schedule mails ask first                                            |
+| M15-22 | Words of the role      | P2  | Judged sheets do not speak of runs and robots; the dashboard hint fits head judges and past events |
+| M15-23 | Year on certificates   | P2  | The season is printed only if the event's name does not contain it                                 |
+
+### Seen in passing, open
+
+| ID     | Step                  | Pri | Acceptance criteria                                              |
+| ------ | --------------------- | --- | ---------------------------------------------------------------- |
+| M15-24 | Checks page by round  | P3  | Rounds without checks do not fill the checks page                |
+| M15-25 | Opponent in the mails | P3  | Schedule mails of head-to-head categories name the opposing team |
+
+**Status (2026-12-17):** M15-01 – M15-23 done; M15-24 and M15-25 open.
+
+## 8. Quality requirements
 
 These apply to every milestone.
 

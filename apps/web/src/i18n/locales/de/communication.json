@@ -67,7 +67,10 @@
     "changed": "Geändert",
     "never": "Nie",
     "empty": "Noch keine genehmigten Teams.",
-    "noContact": "Keine Kontakt-E-Mail"
+    "noContact": "Keine Kontakt-E-Mail",
+    "confirmTitle": "Zeitplan per E-Mail senden?",
+    "confirmHint": "Kein Team mit Kontaktadresse erhält eine E-Mail. | Ein Teamkontakt erhält eine E-Mail. | {count} Teamkontakte erhalten eine E-Mail.",
+    "confirm": "E-Mails senden"
   },
   "emails": {
     "description": "E-Mails an Team-Kontakte und Benutzer, jeweils in der Sprache der Empfänger, und das Versandprotokoll.",

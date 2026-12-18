@@ -68,7 +68,8 @@
         "title": "Manches",
         "todo": "Ajoutez les manches de chaque catégorie.",
         "missing": "Sans manches : {codes}",
-        "done": "aucune manche | 1 manche | {count} manches"
+        "done": "aucune manche | 1 manche | {count} manches",
+        "missingRanking": "Sans configuration du classement (page de la catégorie, Configuration) : {codes}"
       },
       "teams": {
         "title": "Équipes",
@@ -100,5 +101,16 @@
         "done": "Publié"
       }
     }
+  },
+  "addCategories": {
+    "button": "Ajouter depuis un modèle d’événement",
+    "title": "Ajouter les catégories d’un modèle d’événement",
+    "description": "Ajoute les catégories avec leurs manches, feuilles de score et tables. Les jours, l’horaire et les réglages de cet événement ne changent pas ; placez ensuite les nouvelles manches dans le planificateur.",
+    "template": "Modèle d’événement",
+    "categories": "Catégories",
+    "exists": "code déjà présent dans cet événement",
+    "none": "Il n’y a pas encore de modèle d’événement. Un·e administrateur·rice les ajoute sous Modèles d’événement.",
+    "submit": "N’ajouter aucune catégorie | Ajouter une catégorie | Ajouter {count} catégories",
+    "done": "Catégories ajoutées."
   }
 }

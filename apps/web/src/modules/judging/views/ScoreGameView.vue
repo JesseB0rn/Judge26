@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { t } from '@/i18n'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import {
@@ -28,6 +28,7 @@ import NotYourTable from '../components/NotYourTable.vue'
 import { backTarget } from '@/shared/composables/useQueryRefs'
 import { formatDay } from '@/shared/format'
 import { useLiveUpdates } from '@/modules/live/useLiveUpdates'
+import { watchSheet } from '../api'
 import { cachePage, installAutoSync } from '../drafts'
 import { formatTime, gateExplanation, gateLabel, scoreState } from '../lib'
 import { useScoreSheet } from '../useScoreSheet'
@@ -153,11 +154,51 @@ const sheetStatus = computed(() => {
 })
 
 // A locked sheet unlocks without a reload when the round is released or the check confirmed
-// (M10-T15, M10-T18). An open sheet is not reloaded, so nothing being entered is replaced.
+// (M10-T15, M10-T18). An open sheet follows what another device enters (M15-01): its changes are
+// combined with the ones here. Every save in the event leads here, so it asks at most once per
+// REFRESH_MS. While the team confirms the result, it stays as read out; the server refuses a
+// submission that is outdated by then.
+const REFRESH_MS = 4000
+let refreshedAt = 0
+let refreshTimer: ReturnType<typeof setTimeout> | undefined
+function refreshSoon() {
+  if (refreshTimer) return
+  refreshTimer = setTimeout(
+    () => {
+      refreshTimer = undefined
+      refreshedAt = Date.now()
+      if (!submitOpen.value) void s.refresh()
+    },
+    Math.max(0, refreshedAt + REFRESH_MS - Date.now()),
+  )
+}
+onBeforeUnmount(() => clearTimeout(refreshTimer))
 useLiveUpdates(
   () => p.value?.event.id,
-  () => (s.locked.value && !s.fromCache.value ? s.load() : undefined),
+  () => {
+    if (s.locked.value && !s.fromCache.value) return s.load()
+    refreshSoon()
+  },
 )
+
+// Drafts do not change the public data, so the second judge's entries arrive on their own channel.
+let stopWatching: (() => Promise<void>) | undefined
+let left = false
+onMounted(async () => {
+  try {
+    const stop = await watchSheet(props.id, (sheet) => {
+      if (!s.locked.value && s.isNews(sheet)) refreshSoon()
+    })
+    if (left) void stop()
+    else stopWatching = stop
+  } catch {
+    // Without it the sheets are still combined on the next change.
+  }
+})
+onBeforeUnmount(() => {
+  left = true
+  void stopWatching?.()
+})
 
 /** The team's robot check, linked from a sheet locked until that check (M10-12). */
 const checkLink = computed(() =>
@@ -542,6 +583,7 @@ function setManualPoints(raw: string | number) {
       <OutcomePicker
         v-if="!h2h"
         :model-value="s.input.value.outcome"
+        :judged="judged"
         :disabled="!s.editable.value"
         @update:model-value="s.setOutcome"
       />
@@ -818,6 +860,7 @@ function setManualPoints(raw: string | number) {
         :decimals="decimals"
         :seconds-only="secondsOnly"
         :counted-ms="countedMs"
+        :ranks-time="!!p.ranks_time"
         :allow-refusal="!!p.event.allow_team_refusal"
         :no-sign-off="judged"
         :busy="s.busy.value"

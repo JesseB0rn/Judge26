@@ -68,7 +68,8 @@
         "title": "Manche",
         "todo": "Aggiunga le manche di ogni categoria.",
         "missing": "Senza manche: {codes}",
-        "done": "nessuna manche | 1 manche | {count} manche"
+        "done": "nessuna manche | 1 manche | {count} manche",
+        "missingRanking": "Senza configurazione della classifica (pagina della categoria, Configurazione): {codes}"
       },
       "teams": {
         "title": "Squadre",
@@ -100,5 +101,16 @@
         "done": "Pubblicato"
       }
     }
+  },
+  "addCategories": {
+    "button": "Aggiungi da modello di evento",
+    "title": "Aggiungere le categorie di un modello di evento",
+    "description": "Aggiunge le categorie con manche, fogli di punteggio e tavoli. Giorni, programma e impostazioni di questo evento restano invariati; inserisca poi le nuove manche nel pianificatore.",
+    "template": "Modello di evento",
+    "categories": "Categorie",
+    "exists": "codice già presente in questo evento",
+    "none": "Non ci sono ancora modelli di evento. Un amministratore li aggiunge in Modelli di evento.",
+    "submit": "Non aggiungere categorie | Aggiungi una categoria | Aggiungi {count} categorie",
+    "done": "Categorie aggiunte."
   }
 }

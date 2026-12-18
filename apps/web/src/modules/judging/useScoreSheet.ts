@@ -17,15 +17,25 @@ import * as api from './api'
 import {
   cachePage,
   cachedPage,
+  combineDraft,
+  isForeign,
   readDraft,
   removeDraft,
   syncDraft,
   writeDraft,
   type LocalDraft,
 } from './drafts'
+import { sheetInput } from './merge'
 import * as sw from './lib'
 import { haptic } from '@/shared/device'
-import type { Outcome, ScoringGate, SheetInput, SheetPayload, TeamSignOff } from './types'
+import type {
+  Outcome,
+  ScoreSheet,
+  ScoringGate,
+  SheetInput,
+  SheetPayload,
+  TeamSignOff,
+} from './types'
 
 /** Where the judge's latest change is. */
 export type SaveState =
@@ -67,6 +77,9 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
   const correcting = ref(false)
 
   let savedAt = 0
+  /** M15-01: for a draft without a stored copy yet, the version it starts from. */
+  let known: number[] = []
+  let base: SheetInput = emptyInput()
   let timer: ReturnType<typeof setTimeout> | undefined
   let retry: ReturnType<typeof setInterval> | undefined
 
@@ -121,7 +134,13 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
   )
   /** What the server will check on submission (M5-T09). */
   const finalResult = computed(() =>
-    ruleset.value ? evaluate(ruleset.value, input.value.values, { mode: 'final' }) : null,
+    ruleset.value
+      ? evaluate(ruleset.value, input.value.values, {
+          mode: 'final',
+          // M15-03: a visit counts only with every grade.
+          requireGrades: payload.value?.category.format === 'judged',
+        })
+      : null,
   )
 
   const total = computed<number | null>(() => {
@@ -154,16 +173,7 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
 
   function fromServer(p: SheetPayload) {
     const sheet = p.sheet
-    if (sheet) {
-      return {
-        outcome: sheet.outcome,
-        values: sheet.values ?? {},
-        time_ms: sheet.time_ms,
-        points: p.ruleset || p.head_to_head ? null : sheet.points,
-        ...(sheet.comment ? { comment: sheet.comment } : {}),
-        ...(sheet.nominations?.length ? { nominations: sheet.nominations } : {}),
-      } satisfies SheetInput
-    }
+    if (sheet) return sheetInput(sheet, !p.ruleset && !p.head_to_head)
     if (p.game.status !== 'scheduled') {
       // Result recorded directly (M3 result form): start from it.
       return {
@@ -176,6 +186,9 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
     return emptyInput()
   }
 
+  const combinedNotice = (clashes: boolean) =>
+    t(clashes ? 'judging.sheet.combinedClashes' : 'judging.sheet.combined')
+
   /** Re-runs granted on the server copy (M9-A). */
   const mulligans = () => payload.value?.sheet?.mulligans ?? 0
 
@@ -184,13 +197,29 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
     correcting.value = false
     let local = readDraft(gameId)
     const serverSavedAt = p.sheet?.client_saved_at ?? 0
+    known = [serverSavedAt]
+    base = fromServer(p)
     if (local && (local.mulligans ?? 0) < (p.sheet?.mulligans ?? 0)) {
       // The device draft and stopwatch belong to a run discarded by a mulligan (M9-04).
       if (!local.synced) notice.value = t('judging.sheet.mulliganMeanwhile')
       removeDraft(gameId)
       local = null
     }
-    if (local && p.permissions.canEdit && local.savedAt >= serverSavedAt) {
+    let foreign = !!local && p.permissions.canEdit && isForeign(local.known, p.sheet)
+    if (local && foreign && !local.synced) {
+      // M15-01: both devices changed the sheet: combine them.
+      const combined = combineDraft(local, p.sheet!)
+      local = combined.draft
+      writeDraft(local)
+      notice.value = combinedNotice(combined.clashes)
+      foreign = false
+    }
+    if (
+      local &&
+      p.permissions.canEdit &&
+      !foreign &&
+      (local.known || local.savedAt >= serverSavedAt)
+    ) {
       // The device has the same or a newer version (e.g. entered offline): keep it.
       input.value = local.input
       stopwatch.value = local.stopwatch
@@ -236,8 +265,41 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
     }
   }
 
+  /** M15-01: whether a stored sheet is something this device has not shown or sent yet. */
+  const isNews = (sheet: ScoreSheet) =>
+    sheet.status !== payload.value?.sheet?.status ||
+    isForeign(readDraft(gameId)?.known ?? known, sheet)
+
+  /**
+   * M15-01: follows changes another device made to the open sheet, without the loading state.
+   * Entries of this device that are not stored yet are combined with them.
+   */
+  async function refresh() {
+    if (loading.value || correcting.value || busy.value || !payload.value) return
+    let p: SheetPayload
+    try {
+      p = await api.getSheet(gameId)
+    } catch {
+      return
+    }
+    if (correcting.value || busy.value || !payload.value) return
+    const shown = payload.value.sheet
+    const seen = readDraft(gameId)?.known ?? known
+    const changed =
+      (p.sheet?.status ?? '') !== (shown?.status ?? '') ||
+      (p.sheet?.mulligans ?? 0) !== (shown?.mulligans ?? 0) ||
+      (p.sheet?.corrections ?? 0) !== (shown?.corrections ?? 0) ||
+      (p.gate ?? '') !== (payload.value.gate ?? '') ||
+      isForeign(seen, p.sheet)
+    if (!changed) return
+    cachePage(p)
+    fromCache.value = false
+    apply(p)
+  }
+
   function persist() {
     if (!payload.value?.permissions.canEdit || locked.value) return
+    const stored = readDraft(gameId)
     savedAt = Math.max(now(), savedAt + 1)
     const draft: LocalDraft = {
       gameId,
@@ -246,6 +308,8 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
       savedAt,
       synced: false,
       mulligans: mulligans(),
+      known: stored?.known ?? known,
+      base: stored?.base ?? base,
     }
     writeDraft(draft)
     saveState.value = 'saving'
@@ -265,6 +329,8 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
         savedAt,
         synced: true,
         mulligans: mulligans(),
+        known,
+        base,
       })
     }
   }
@@ -278,6 +344,15 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
         if (readDraft(gameId)?.synced !== false) saveState.value = 'saved'
         saveError.value = ''
         stopRetry()
+        if (outcome.status === 'synced' && outcome.combined) {
+          // M15-01: show what the other device entered as well.
+          const combined = readDraft(gameId)
+          if (combined) {
+            input.value = combined.input
+            savedAt = combined.savedAt
+          }
+          notice.value = combinedNotice(outcome.combined === 'clashes')
+        }
         if (outcome.status === 'synced' && payload.value) {
           payload.value = { ...payload.value, sheet: outcome.sheet }
           cachePage(payload.value)
@@ -436,7 +511,11 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
   const submit = (signOff?: TeamSignOff) =>
     run(async () => {
       clearTimeout(timer)
-      await api.submitSheet(gameId, input.value, signOff)
+      const draft = readDraft(gameId)
+      await api.submitSheet(gameId, input.value, signOff, {
+        savedAt: draft?.savedAt ?? savedAt,
+        known: draft ? draft.known : known,
+      })
       removeDraft(gameId)
       await load()
     })
@@ -513,6 +592,8 @@ export function useScoreSheet(gameId: string, options: { now?: () => number } = 
     watchPhase,
     watchElapsed,
     load,
+    refresh,
+    isNews,
     sync,
     setValues,
     setOutcome,

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { createUser, unique } from '../support/backend'
-import { login, moreAction, section } from '../support/pages'
+import { confirmDialog, login, moreAction, section } from '../support/pages'
 
 test.describe('M1 event administration', () => {
   test('admin creates an event with two days, categories from a template and staff', async ({
@@ -82,6 +82,7 @@ test.describe('M1 event administration', () => {
     await page.goto('/events')
     await page.getByRole('link', { name: eventName }).click()
     await moreAction(page, 'Archive')
+    await confirmDialog(page, 'Archive event')
     await expect(page.getByText('This event is archived')).toBeVisible()
   })
 })

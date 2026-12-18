@@ -34,6 +34,8 @@ export interface PairingRequest {
   kind?: 'round_robin' | 'knockout' | 'tiebreak' | 'swiss'
   size?: number
   from_round?: string
+  /** M15-08: go on although a team sharing the last place misses the knock-out. */
+  accept_tie?: boolean
   seed?: number
   games_per_team?: number
   tables?: string[]
@@ -68,6 +70,11 @@ export interface PairingPreview {
 /** Previews or generates a round's round robin (M12-07). */
 export function generatePairing(roundId: string, body: PairingRequest) {
   return pb.send<PairingPreview>(`/api/rounds/${roundId}/pairing`, { method: 'POST', body })
+}
+
+/** Removes a round's generated games and visits until one is scored (M15-09). */
+export function clearPairing(roundId: string) {
+  return pb.send<{ removed: number }>(`/api/rounds/${roundId}/pairing`, { method: 'DELETE' })
 }
 
 /** Saves the category's head-to-head configuration; null returns to the WRO default. */

@@ -177,7 +177,7 @@ export function validateRankingConfig(raw: unknown): ValidationResult {
     input.rounds.forEach((round, i) => {
       const path = `$.rounds[${i}]`
       if (!isObject(round)) return add(path, 'invalid_type', 'A round must be an object.')
-      keys(round, ['key', 'label', 'attempts'], path)
+      keys(round, ['key', 'label', 'attempts', 'optional'], path)
       const key = checkId(round.key, `${path}.key`)
       checkLabel(round, path, false)
       if (round.attempts !== undefined) {
@@ -187,6 +187,9 @@ export function validateRankingConfig(raw: unknown): ValidationResult {
           keys(round.attempts, ['op', 'by', 'n'], `${path}.attempts`)
           checkAggregation(round.attempts, `${path}.attempts`)
         }
+      }
+      if (round.optional !== undefined && typeof round.optional !== 'boolean') {
+        add(`${path}.optional`, 'invalid_type', 'optional must be true or false.')
       }
       if (key) rounds.set(key, round as unknown as RoundConfig)
     })

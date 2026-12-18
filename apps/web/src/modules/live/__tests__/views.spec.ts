@@ -47,6 +47,7 @@ beforeEach(() => {
   localStorage.clear()
   mocked.getPublicEvent.mockResolvedValue(makePublicEvent())
   mocked.listShareCards.mockResolvedValue([])
+  mocked.countOpenGames.mockResolvedValue(0)
   mocked.uploadShareCard.mockResolvedValue({ id: 'card', category: '', image: 'card.png' })
   mocked.getPublicRanking.mockImplementation(async (id) =>
     id === 'rmj'
@@ -395,6 +396,36 @@ describe('PublicationPanel', () => {
       expect.stringContaining('Official ranking'),
     )
     expect(mocked.updatePublication).toHaveBeenCalledWith('rmj', { published_snapshot: 'snap2' })
+  })
+
+  it('M15-13: asks before an official ranking with open games', async () => {
+    mocked.countOpenGames.mockResolvedValue(3)
+    const ask = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    const { wrapper } = await mountView(PublicationPanel, {
+      props: { event: makeEvent(), editable: true },
+      session: manager,
+    })
+    await click(
+      buttonByText(
+        'Publish current ranking',
+        wrapper.get('[data-category="RoboMission Junior"]').element,
+      ),
+    )
+    await flushPromises()
+    expect(ask.mock.calls[0]![0]).toContain('3 games have no final result yet')
+    expect(rankingsApi.createSnapshot).not.toHaveBeenCalled()
+  })
+
+  it('M15-05: head-to-head standings are published without a ranking configuration', async () => {
+    vi.mocked(categoriesApi.listEventCategories).mockResolvedValue([
+      { ...noRanking, name: 'RoboSports', format: 'head_to_head' },
+    ])
+    const { wrapper } = await mountView(PublicationPanel, {
+      props: { event: makeEvent(), editable: true },
+      session: manager,
+    })
+    const row = wrapper.get('[data-category="RoboSports"]')
+    expect(buttonByText('Publish current ranking', row.element).disabled).toBe(false)
   })
 
   it('warns that draft events are not public and is read-only when not editable', async () => {

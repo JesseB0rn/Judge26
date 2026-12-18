@@ -219,5 +219,10 @@
   "games_required": "Wählen Sie die Spiele, denen Sie jemanden zuteilen möchten.",
   "too_few_teams": "Zum Spielen braucht es mindestens zwei genehmigte Teams. In dieser Kategorie sind {approved} genehmigt und {waiting} nicht genehmigt.",
   "game_not_saved": "Es wurden keine Spiele erstellt, weil {game} ({place}) nicht gespeichert werden konnte: {reason}",
-  "database_outdated": "Der Datenbank fehlt eine Aktualisierung: Sie erlaubt noch nur ein Spiel pro Team und Runde. Starten Sie das Backend neu, damit es seine Aktualisierungen ausführt, und versuchen Sie es erneut."
+  "database_outdated": "Der Datenbank fehlt eine Aktualisierung: Sie erlaubt noch nur ein Spiel pro Team und Runde. Starten Sie das Backend neu, damit es seine Aktualisierungen ausführt, und versuchen Sie es erneut.",
+  "cutoff_tie": "{teams} teilen sich Rang {rank}, haben aber nicht alle Platz in einer K.-o.-Runde mit {size} Teams. Lassen Sie zuerst ein Stichspiel austragen oder fahren Sie in der Reihenfolge der Tabelle fort.",
+  "deliberation_round": "In der Beratung werden Korrekturen erfasst, keine Besuche. Erstellen Sie die Besuche in einer Jurierungsrunde.",
+  "sheet_changed": "Ein anderes Gerät hat diesen Bewertungsbogen geändert. Prüfen Sie ihn und reichen Sie ihn erneut ein.",
+  "code_in_use": "Der Anlass hat die Kategoriecodes {codes} bereits.",
+  "no_categories": "Wählen Sie mindestens eine Kategorie der Vorlage."
 }

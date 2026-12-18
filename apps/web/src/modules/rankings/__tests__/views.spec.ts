@@ -147,7 +147,7 @@ describe('RankingView', () => {
 
   it('staff without management rights cannot edit', async () => {
     const { wrapper } = await mountView(RankingView, { props: { id: 'cat1' }, session: judge })
-    expect(wrapper.text()).not.toContain('Publish snapshot')
+    expect(wrapper.text()).not.toContain('Save snapshot')
     await openTab(wrapper, 'Results')
     expect(wrapper.findAll('[data-testid=results-matrix] button')).toHaveLength(0)
     await openJson(wrapper)
@@ -167,7 +167,7 @@ describe('RankingView', () => {
       ['Alpha', '1'],
       ['Bravo', '2'],
     ])
-    expect(buttonByText('Publish snapshot').disabled).toBe(true)
+    expect(buttonByText('Save snapshot').disabled).toBe(true)
 
     await openTab(wrapper, 'Configuration')
     await click(buttonByText('Save configuration'))

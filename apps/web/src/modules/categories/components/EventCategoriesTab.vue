@@ -11,6 +11,7 @@ import { deleteCategory, listEventCategories, listTemplates } from '../api'
 import CategoryFormDialog from './CategoryFormDialog.vue'
 import CategoryRoundsGrid from './CategoryRoundsGrid.vue'
 import CopyCategoryDialog from './CopyCategoryDialog.vue'
+import AddTemplateCategoriesDialog from '@/modules/templates/components/AddTemplateCategoriesDialog.vue'
 import { confirmAction } from '@/shared/confirm'
 
 const props = defineProps<{ event: EventRecord; editable: boolean }>()
@@ -27,6 +28,7 @@ const templates = useLoader(listTemplates)
 const formOpen = ref(false)
 const editing = ref<CategoryRecord>()
 const fromTemplateOpen = ref(false)
+const fromEventTemplateOpen = ref(false)
 const toLibraryOpen = ref(false)
 const toLibrarySource = ref<CategoryRecord>()
 
@@ -67,6 +69,12 @@ onMounted(load)
 <template>
   <div class="flex flex-col gap-4">
     <div v-if="editable" class="flex flex-wrap justify-end gap-2">
+      <Button
+        variant="outline"
+        data-testid="add-from-event-template"
+        @click="fromEventTemplateOpen = true"
+        ><LibraryIcon /> {{ t('templates.addCategories.button') }}</Button
+      >
       <Button variant="outline" @click="addFromTemplate"
         ><LibraryIcon /> {{ t('categories.addFromTemplate') }}</Button
       >
@@ -91,6 +99,12 @@ onMounted(load)
       :category="editing"
       :event-id="event.id"
       @saved="load"
+    />
+    <AddTemplateCategoriesDialog
+      v-model:open="fromEventTemplateOpen"
+      :event-id="event.id"
+      :codes="(categories ?? []).map((c) => c.code)"
+      @added="load"
     />
     <CopyCategoryDialog
       v-model:open="fromTemplateOpen"

@@ -39,7 +39,10 @@
     "officialOf": "Offizielle Rangliste von {category}",
     "notPublished": "Nicht veröffentlicht",
     "publishedAt": "Veröffentlicht am {date}",
-    "publishNow": "Aktuelle Rangliste veröffentlichen"
+    "publishNow": "Aktuelle Rangliste veröffentlichen",
+    "openTitle": "Rangliste von {category} mit offenen Läufen veröffentlichen?",
+    "openHint": "Keine Läufe sind offen. | Ein Lauf hat noch kein definitives Resultat. Die offizielle Rangliste bleibt, wie sie jetzt ist, auch wenn dieser Lauf später bewertet wird. | {count} Läufe haben noch kein definitives Resultat. Die offizielle Rangliste bleibt, wie sie jetzt ist, auch wenn sie später bewertet werden.",
+    "openConfirm": "Trotzdem veröffentlichen"
   },
   "ranking": {
     "notPublished": "Die Resultate dieser Kategorie wurden noch nicht veröffentlicht.",

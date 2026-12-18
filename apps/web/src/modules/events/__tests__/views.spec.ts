@@ -14,6 +14,7 @@ import {
 import * as api from '../api'
 import * as templatesApi from '@/modules/templates/api'
 import * as judgingApi from '@/modules/judging/api'
+import * as liveApi from '@/modules/live/api'
 import EventListView from '../views/EventListView.vue'
 import EventDetailView from '../views/EventDetailView.vue'
 import CompetitionDays from '../components/CompetitionDays.vue'
@@ -24,6 +25,7 @@ vi.mock('@/modules/teams/api')
 vi.mock('@/modules/administration/api')
 vi.mock('@/modules/templates/api')
 vi.mock('@/modules/judging/api')
+vi.mock('@/modules/live/api')
 
 const mocked = vi.mocked(api)
 const templates = vi.mocked(templatesApi)
@@ -32,6 +34,7 @@ const judging = vi.mocked(judgingApi)
 describe('event views', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    vi.mocked(liveApi.countOpenGames).mockResolvedValue(2)
     mocked.listEvents.mockResolvedValue([
       makeEvent(),
       makeEvent({ id: 'e2', name: 'Draft Cup', status: 'draft' }),
@@ -111,11 +114,43 @@ describe('event views', () => {
     expect(wrapper.text()).toContain('Edit')
     // M11-16: Archive is in the More menu; the header holds actions only.
     await openMenu(wrapper.get('[data-testid=event-more]').element)
+    const ask = vi.spyOn(window, 'confirm').mockReturnValue(false)
     await click(menuItem('Archive'))
+    await flushPromises()
+    // M15-21: it says what is still open and does nothing when cancelled.
+    expect(ask.mock.calls[0]![0]).toContain('2 games have no final result yet.')
+    expect(mocked.updateEvent).not.toHaveBeenCalled()
+    ask.mockReturnValue(true)
+    await openMenu(wrapper.get('[data-testid=event-more]').element)
+    await click(menuItem('Archive'))
+    await flushPromises()
     expect(mocked.updateEvent).toHaveBeenCalledWith('event1', { status: 'archived' })
     expect(wrapper.text()).toContain('This event is archived')
     await openMenu(wrapper.get('[data-testid=event-more]').element)
     expect(menuItem('Restore')).toBeTruthy()
+  })
+
+  it('M15-16: admins delete a draft event, managers do not', async () => {
+    mocked.getEvent.mockResolvedValue(makeEvent({ status: 'draft' }))
+    mocked.deleteEvent.mockResolvedValue(true)
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    const admin = await mountView(EventDetailView, {
+      props: { id: 'event1' },
+      session: { roles: [makeRole('admin')] },
+    })
+    await openMenu(admin.wrapper.get('[data-testid=event-more]').element)
+    await click(menuItem('Delete event'))
+    await flushPromises()
+    expect(mocked.deleteEvent).toHaveBeenCalledWith('event1')
+    admin.wrapper.unmount()
+    document.body.replaceChildren()
+
+    const manager = await mountView(EventDetailView, {
+      props: { id: 'event1' },
+      session: { roles: [makeRole('event_manager', 'event1')] },
+    })
+    await openMenu(manager.wrapper.get('[data-testid=event-more]').element)
+    expect(document.querySelector('[data-testid=event-delete]')).toBeNull()
   })
 
   it('M8-02: users without a role see the event, but no teams and no registration', async () => {

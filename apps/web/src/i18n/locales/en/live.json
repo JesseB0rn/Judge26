@@ -39,7 +39,10 @@
     "officialOf": "Official ranking of {category}",
     "notPublished": "Not published",
     "publishedAt": "Published {date}",
-    "publishNow": "Publish current ranking"
+    "publishNow": "Publish current ranking",
+    "openTitle": "Publish the ranking of {category} with open games?",
+    "openHint": "No games are open. | One game has no final result yet. The official ranking stays as it is now, even after that game is scored. | {count} games have no final result yet. The official ranking stays as it is now, even after they are scored.",
+    "openConfirm": "Publish anyway"
   },
   "ranking": {
     "notPublished": "Results for this category have not been published yet.",

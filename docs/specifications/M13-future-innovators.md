@@ -140,7 +140,8 @@ own age group's sheet, with one ranking (the sheets are built to be comparable: 
 
 Rule 9.3: every team gets a gold, silver or bronze certificate by its points. A team's
 certificate follows its place among the ranked teams: rank ÷ ranked teams × 100 at most the gold
-share gives gold, at most the silver share silver, the rest bronze. The shares are the
+share gives gold, at most the silver share silver, the rest bronze. The best ranked team always
+gets gold (M15-20). The shares are the
 category's `settings.certificates` (`{ gold, silver }`, whole percentages, gold below silver,
 silver at most 100: `invalid_certificates`), 25 and 50 by default, set in the category form.
 Server and app use the same rule.

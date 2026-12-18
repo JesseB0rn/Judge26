@@ -122,19 +122,42 @@ function gameKey(roundId, teamId) {
   return `${roundId}:${teamId}`
 }
 
-function eligibleTables(tables, categoryId) {
-  return tables
-    .filter(
-      (table) =>
-        table.getBool('active') &&
-        (!table.getStringSlice('categories').length ||
-          table.getStringSlice('categories').includes(categoryId)),
-    )
-    .sort(
-      (a, b) =>
-        a.getInt('position') - b.getInt('position') ||
-        a.getString('name').localeCompare(b.getString('name')),
-    )
+/** Active tables a category may use at all: its own and those for every category, in board order. */
+function allowedTables(app, category) {
+  return app
+    .findRecordsByFilter('tables', 'event = {:e} && active = true', 'position,name', 0, 0, {
+      e: category.getString('event'),
+    })
+    .filter((table) => {
+      const categories = table.getStringSlice('categories')
+      return !categories.length || categories.indexOf(category.id) !== -1
+    })
+}
+
+/**
+ * Tables the app places a category's games on (M15-04): its own tables; without any, the tables
+ * for every category, except those where games of another format take place (a judging group is
+ * no robot game table).
+ */
+function eligibleTables(app, category) {
+  const allowed = allowedTables(app, category)
+  const own = allowed.filter((table) => table.getStringSlice('categories').length > 0)
+  if (own.length) return own
+  const h2h = require(`${__hooks}/lib/head_to_head.js`)
+  const format = h2h.formatOf(category)
+  const others = app
+    .findRecordsByFilter('categories', 'event = {:e}', '', 0, 0, { e: category.getString('event') })
+    .filter((c) => h2h.formatOf(c) !== format)
+    .map((c) => c.id)
+  return allowed.filter(
+    (table) =>
+      !others.some((id) =>
+        exists(app, 'games', 'table = {:table} && round.category = {:category}', {
+          table: table.id,
+          category: id,
+        }),
+      ),
+  )
 }
 
 /**
@@ -173,11 +196,13 @@ function generate(app, eventId, dryRun, categoryId) {
   const h2h = require(`${__hooks}/lib/head_to_head.js`)
   const headToHead = {}
   const categoryCode = {}
+  const categoryTables = {}
   app
     .findRecordsByFilter('categories', 'event = {:event}', '', 0, 0, { event: eventId })
     .forEach((c) => {
       categoryCode[c.id] = c.getString('code') || c.getString('name')
       if (h2h.formatOf(c) !== 'runs') headToHead[c.id] = true
+      else categoryTables[c.id] = eligibleTables(app, c)
     })
   const roundCategory = {}
   rounds.forEach((r) => (roundCategory[r.id] = r.getString('category')))
@@ -256,7 +281,7 @@ function generate(app, eventId, dryRun, categoryId) {
         continue
       }
 
-      const candidates = eligibleTables(tables, plan.categoryId)
+      const candidates = categoryTables[plan.categoryId]
       if (!candidates.length) {
         unplaced.push({
           gameId: plan.id,
@@ -526,6 +551,8 @@ function validateEvent(app, eventId) {
 }
 
 module.exports = {
+  allowedTables,
+  eligibleTables,
   gameJudges,
   checkGameJudges,
   setGameJudges,

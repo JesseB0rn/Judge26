@@ -27,7 +27,12 @@
     "disqualified": "Disqualifiée",
     "disqualifiedHint": "Aucun point",
     "absent": "Absente",
-    "absentHint": "N’a pas pris le départ"
+    "absentHint": "N’a pas pris le départ",
+    "judged": {
+      "completed": "Évaluée",
+      "completedHint": "L’équipe a présenté",
+      "absentHint": "Personne au stand"
+    }
   },
   "check": {
     "title": "Contrôle du robot",
@@ -102,7 +107,14 @@
     "noTime": "non enregistré",
     "back": "Retour à la feuille",
     "submit": "Soumettre le score",
-    "countedTime": "compte pour 0 point ; mesuré {measured}"
+    "countedTime": "compte pour 0 point ; mesuré {measured}",
+    "judgedTitle": "Soumettre les notes de {team} ?",
+    "judgedDescription": "Vérifiez les notes au sein de votre groupe ; l’équipe ne les voit pas. Une fois soumises, seul·e le ou la juge principal·e peut les modifier.",
+    "judgedOutcome": {
+      "completed": "Évaluée",
+      "absent": "Absente (personne au stand)"
+    },
+    "timeMissing": "Aucun temps n’est enregistré, alors que le classement tient compte des temps. Revenez en arrière et saisissez le temps s’il a été mesuré."
   },
   "dashboard": {
     "description": "Les manches de votre table, dans l’ordre de passage.",
@@ -123,7 +135,9 @@
     "toReview": "Aller à la file de contrôle",
     "yourTable": "Vous êtes à",
     "steppingIn": "Vous arbitrez à",
-    "emptyTable": "Aucune manche n’est encore placée sur cette table."
+    "emptyTable": "Aucune manche n’est encore placée sur cette table.",
+    "emptyHeadJudge": "Vous n’êtes vous-même à aucune table. Depuis la liste des tables, vous pouvez intervenir à chacune d’elles, ou contrôler les feuilles soumises.",
+    "emptyOver": "Vos événements sont terminés."
   },
   "sheet": {
     "enterPoints": "Saisissez les points.",
@@ -173,7 +187,9 @@
     "mulliganMeanwhile": "Un nouvel essai a été accordé entre-temps. Les modifications enregistrées sur cet appareil concernaient le passage annulé et n’ont pas été appliquées.",
     "zeroPointsTime": "0 point : cette manche compte pour {time} (règle du règlement). Le temps mesuré reste sur la feuille.",
     "submittedTeam": "Score de {team} envoyé.",
-    "opensByItself": "s’ouvre automatiquement"
+    "opensByItself": "s’ouvre automatiquement",
+    "combined": "Un autre appareil a aussi modifié cette feuille. Les saisies ont été réunies : vérifiez la feuille avant de la soumettre.",
+    "combinedClashes": "Un autre appareil a modifié les mêmes saisies de cette feuille. Les valeurs déjà enregistrées ont été conservées : vérifiez la feuille avant de la soumettre."
   },
   "program": {
     "label": "Programme",

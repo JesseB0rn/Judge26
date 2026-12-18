@@ -19,6 +19,7 @@ import FormField from '@/shared/components/FormField.vue'
 import { useSubmit } from '@/shared/composables/useSubmit'
 import type { RoundRecord } from '@/shared/types/records'
 import { generatePairing, type PairingPreview } from '../api'
+import { suggestPairing } from '../suggest'
 
 /**
  * Generates a round's round robin (M12-07): preview first, then create the games. Random
@@ -52,6 +53,9 @@ const gamesPerTeam = ref(0)
 const rest = ref(1)
 const seed = ref<number | ''>('')
 const preview = ref<PairingPreview>()
+/** M15-08: the manager accepts that a tied team misses the knock-out. */
+const acceptTie = ref(false)
+watch([kind, size, fromRound], () => (acceptTie.value = false))
 
 const body = () =>
   kind.value === 'swiss'
@@ -64,6 +68,7 @@ const body = () =>
         ? {
             kind: 'knockout' as const,
             ...(fromRound.value ? { from_round: fromRound.value } : { size: size.value }),
+            ...(acceptTie.value ? { accept_tie: true } : {}),
           }
         : {
             games_per_team: gamesPerTeam.value,
@@ -99,11 +104,12 @@ watch(
   open,
   (isOpen) => {
     if (!isOpen) return
-    const stored = props.round.pairing?.kind
-    kind.value =
-      stored === 'knockout' || stored === 'tiebreak' || stored === 'swiss' ? stored : 'round_robin'
-    size.value = props.round.pairing?.size ?? sizes.value[sizes.value.length - 1] ?? 2
-    fromRound.value = props.round.pairing?.from_round ?? ''
+    // M15-06, M15-07: what the rounds before it lead to.
+    const suggestion = suggestPairing(props.round, props.rounds, props.teamCount)
+    kind.value = suggestion.kind
+    size.value = suggestion.size
+    fromRound.value = suggestion.from
+    acceptTie.value = false
     gamesPerTeam.value = props.round.pairing?.games_per_team ?? Math.max(1, props.teamCount - 1)
     rest.value = props.round.pairing?.rest ?? 1
     seed.value = ''
@@ -114,6 +120,15 @@ watch(
   },
   { immediate: true },
 )
+
+const cutoffTie = computed(
+  () => (previewRun.error.value ?? generateRun.error.value)?.code === 'cutoff_tie',
+)
+function continueWithTie() {
+  acceptTie.value = true
+  generateRun.reset()
+  void previewRun.run()
+}
 
 /** Games of the preview by time slot. */
 const slots = computed(() => {
@@ -274,6 +289,16 @@ const slots = computed(() => {
           @retry="(generateRun.reset(), previewRun.run())"
           @table-added="emit('generated')"
         />
+        <Button
+          v-if="cutoffTie"
+          type="button"
+          variant="outline"
+          size="sm"
+          class="self-start"
+          data-testid="accept-tie"
+          @click="continueWithTie"
+          >{{ t('headToHead.generate.acceptTie') }}</Button
+        >
         <Alert v-if="hasGames">
           <AlertDescription>{{ t('headToHead.generate.replaces') }}</AlertDescription>
         </Alert>

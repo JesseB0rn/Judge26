@@ -1,6 +1,7 @@
 import { toAppError } from '@/shared/api/errors'
 import { saveDraft, setTeamCheck } from './api'
 import { IDLE, type StopwatchState } from './lib'
+import { mergeInputs, same, sheetInput } from './merge'
 import type { Assignment, ScoreSheet, SheetInput, SheetPayload } from './types'
 
 /**
@@ -22,6 +23,48 @@ export interface LocalDraft {
   synced: boolean
   /** Re-runs granted when the draft was started (M9-04); absent in drafts made before M9. */
   mulligans?: number
+  /**
+   * M15-01: the versions of the stored sheet this device has seen or sent (`client_saved_at`,
+   * 0 = no sheet yet). If the stored one is another, somebody else changed the sheet. Absent in
+   * drafts made before M15.
+   */
+  known?: number[]
+  /** The last version this device and the server had in common, to combine changes. */
+  base?: SheetInput
+}
+
+/** Versions kept per draft: more than can be on their way at once. */
+const KNOWN_VERSIONS = 20
+export const withVersion = (known: readonly number[] | undefined, version: number) => [
+  ...(known ?? []).filter((v) => v !== version).slice(1 - KNOWN_VERSIONS),
+  version,
+]
+
+/** Whether the stored sheet is a version this device has not seen. */
+export const isForeign = (known: readonly number[] | undefined, sheet: ScoreSheet | null) =>
+  !!known && !!sheet && !known.includes(sheet.client_saved_at)
+
+/**
+ * M15-01: the draft combined with the version another device stored, ready to be sent again
+ * (nothing to send if it adds nothing to that version).
+ */
+export function combineDraft(draft: LocalDraft, sheet: ScoreSheet) {
+  const manual = !sheet.ruleset && draft.input.points !== null
+  const stored = sheetInput(sheet, manual)
+  const { input, clashes } = mergeInputs(draft.base ?? stored, draft.input, stored)
+  const combined: LocalDraft = {
+    ...draft,
+    input,
+    base: stored,
+    known: withVersion(draft.known, sheet.client_saved_at),
+    savedAt: Math.max(draft.savedAt, sheet.client_saved_at) + 1,
+    synced: false,
+  }
+  if (same(input, stored)) {
+    combined.synced = true
+    combined.savedAt = sheet.client_saved_at
+  }
+  return { draft: combined, clashes }
 }
 
 const PREFIX = 'judge26:judging:'
@@ -100,7 +143,8 @@ export function pendingDraftIds(): string[] {
 }
 
 export type SyncResult =
-  | { status: 'synced'; sheet: ScoreSheet }
+  /** `combined`: another device's changes were added (M15-01), with or without clashes. */
+  | { status: 'synced'; sheet: ScoreSheet; combined?: 'merged' | 'clashes' }
   /** A newer version from another device was already stored; it is returned. */
   | { status: 'stale'; sheet: ScoreSheet }
   /** Not reachable; the draft stays on this device. */
@@ -124,15 +168,39 @@ export function syncDraft(gameId: string): Promise<SyncResult> {
   return promise
 }
 
-async function doSync(gameId: string): Promise<SyncResult> {
+async function doSync(gameId: string, combined?: 'merged' | 'clashes'): Promise<SyncResult> {
   const draft = readDraft(gameId)
   if (!draft || draft.synced) return { status: 'nothing' }
   try {
-    const { sheet, stale } = await saveDraft(gameId, draft.input, draft.savedAt, draft.mulligans)
-    // Only mark as synced if nothing changed while the request was running.
+    // Known before it is sent: if the answer gets lost, the stored version is still our own.
+    if (draft.known) writeDraft({ ...draft, known: withVersion(draft.known, draft.savedAt) })
+    const { sheet, stale } = await saveDraft(
+      gameId,
+      draft.input,
+      draft.savedAt,
+      draft.mulligans,
+      draft.known,
+    )
     const latest = readDraft(gameId)
-    if (latest && latest.savedAt === draft.savedAt) writeDraft({ ...latest, synced: true })
-    return { status: stale ? 'stale' : 'synced', sheet }
+    const rerun = (draft.mulligans ?? 0) < (sheet.mulligans ?? 0)
+    if (stale && latest?.known && !rerun) {
+      const result = combineDraft(latest, sheet)
+      writeDraft(result.draft)
+      const now = result.clashes || combined === 'clashes' ? 'clashes' : 'merged'
+      if (result.draft.synced) return { status: 'synced', sheet, combined: now }
+      return await doSync(gameId, now)
+    }
+    if (latest) {
+      writeDraft({
+        ...latest,
+        // Only mark as synced if nothing changed while the request was running.
+        synced: latest.savedAt === draft.savedAt || latest.synced,
+        ...(stale ? {} : { base: draft.input }),
+      })
+    }
+    return stale
+      ? { status: 'stale', sheet }
+      : { status: 'synced', sheet, ...(combined ? { combined } : {}) }
   } catch (e) {
     const error = toAppError(e)
     if (error.kind === 'network') return { status: 'offline' }

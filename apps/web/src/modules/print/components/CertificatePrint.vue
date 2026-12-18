@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { t } from '@/i18n'
 import type { CertificatePage } from '../lib'
 
@@ -6,7 +7,16 @@ import type { CertificatePage } from '../lib'
 // in the published official ranking. A plain A4 page; the event's own design can use the
 // custom template instead.
 
-defineProps<{ page: CertificatePage; event: string; season: number; category: string }>()
+const props = defineProps<{
+  page: CertificatePage
+  event: string
+  season: number
+  category: string
+}>()
+/** M15-23: the season, unless the event's name says it already. */
+const eventLine = computed(() =>
+  props.event.includes(String(props.season)) ? props.event : `${props.event} ${props.season}`,
+)
 
 const RIBBON = {
   gold: 'border-[#b8860b] text-[#8a6508]',
@@ -21,7 +31,7 @@ const RIBBON = {
     :class="RIBBON[page.certificate]"
     :data-certificate="page.certificate"
   >
-    <p class="text-[16pt] tracking-[0.3em] uppercase">{{ event }} {{ season }}</p>
+    <p class="text-[16pt] tracking-[0.3em] uppercase">{{ eventLine }}</p>
     <h2 class="text-[40pt] leading-tight font-bold">
       {{ t(`print.certificate.title.${page.certificate}`) }}
     </h2>
