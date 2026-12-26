@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { t } from '@/i18n'
 import { computed, onMounted, ref, watch } from 'vue'
-import { toast } from 'vue-sonner'
+import { snack } from '@/shared/snack'
 import EventBoard from '@/modules/board/components/EventBoard.vue'
 import { listEventDays } from '@/modules/rankings/api'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
@@ -98,12 +98,12 @@ function onJudge(chosen: GameRecord[], judge: string, assign: boolean) {
       await issues.load()
     } catch (e) {
       if ((e as { status?: number }).status === 409) {
-        toast.warning(t('board.changedMeanwhile'))
+        snack.warning(t('board.changedMeanwhile'))
         await reload()
       } else {
         // Judges are assigned far down the page: a toast is seen from there.
         const error = toAppError(e)
-        toast.error([error.message, ...errorDetails(error)].join(' '))
+        snack.error([error.message, ...errorDetails(error)].join(' '))
       }
     }
     void board.value?.reload()

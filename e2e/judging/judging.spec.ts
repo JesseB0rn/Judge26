@@ -189,6 +189,27 @@ test.describe('M5 judge interface and scoring workflow', () => {
     await page.getByRole('button', { name: 'Approve' }).click()
 
     // The decision closes the sheet and returns to the queue, which is now empty.
+    // A snack bar says so: one compact bar, centered, above the bottom of the screen.
+    const snack = page.locator('[data-sonner-toast]')
+    await expect(snack).toContainText(`${ctx.alpha}: score approved and final.`)
+    await page.waitForTimeout(500)
+    const [bar, screen] = [(await snack.boundingBox())!, page.viewportSize()!]
+    expect(Math.abs(bar.x + bar.width / 2 - screen.width / 2)).toBeLessThan(10)
+    expect(bar.height).toBeLessThan(80)
+    expect(bar.y + bar.height).toBeLessThanOrEqual(screen.height - 12)
+    // On a phone it keeps to the screen, above the tab bar.
+    await page.setViewportSize({ width: 390, height: 700 })
+    await expect(page.getByTestId('tab-bar')).toBeVisible()
+    await expect(async () => {
+      const phone = (await snack.boundingBox())!
+      const tabs = (await page.getByTestId('tab-bar').boundingBox())!
+      expect(phone.x).toBeGreaterThanOrEqual(12)
+      expect(phone.x + phone.width).toBeLessThanOrEqual(378)
+      expect(phone.y + phone.height).toBeLessThanOrEqual(tabs.y - 12)
+    }).toPass({ timeout: 2000 })
+    await page.setViewportSize(screen)
+    await snack.getByRole('button', { name: 'Dismiss' }).click()
+    await expect(snack).toHaveCount(0)
     await expect(queue).toContainText('Waiting for review (0)')
     await expect(page.getByTestId('review-empty')).toBeVisible()
     await queue.getByRole('radio', { name: /^Final/ }).click()

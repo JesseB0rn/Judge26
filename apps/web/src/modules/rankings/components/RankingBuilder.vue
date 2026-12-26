@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { t } from '@/i18n'
 import { computed, nextTick, ref } from 'vue'
-import { toast } from 'vue-sonner'
+import { snack } from '@/shared/snack'
 import type { CalcOp, Ranking } from '@judge26/ranking-engine'
 import { Button } from '@/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
@@ -75,7 +75,7 @@ function onConnect(from: string, to: string, port: string) {
   if (!def.value || props.readonly) return
   if (port === 'enable') return
   const result = connect(def.value, from, to, port)
-  if (typeof result === 'string') toast.error(result)
+  if (typeof result === 'string') snack.error(result)
   else state.apply(result, { select: to })
 }
 

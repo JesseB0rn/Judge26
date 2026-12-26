@@ -2,7 +2,7 @@
 import { t } from '@/i18n'
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { toast } from 'vue-sonner'
+import { snack } from '@/shared/snack'
 import { PaperclipIcon, PlusIcon, UploadIcon } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
@@ -80,7 +80,7 @@ const exportTables = () => [
 ]
 
 function onImported(count: number) {
-  toast.success(t('teams.import.imported', count))
+  snack.success(t('teams.import.imported', count))
   load()
 }
 

@@ -2,7 +2,7 @@
 import type { CardIssues } from '@/modules/scheduling/lib'
 import { t } from '@/i18n'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { toast } from 'vue-sonner'
+import { snack } from '@/shared/snack'
 import { RefreshCwIcon, TagIcon } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
@@ -73,7 +73,7 @@ async function write(action: () => Promise<Board>) {
     emit('changed')
   } catch (e) {
     if (isConflict(e)) {
-      toast.warning(t('board.changedMeanwhile'))
+      snack.warning(t('board.changedMeanwhile'))
       await reload()
     } else actionError.value = toAppError(e)
   } finally {

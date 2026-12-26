@@ -2,7 +2,7 @@
 import { t } from '@/i18n'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { toast } from 'vue-sonner'
+import { snack } from '@/shared/snack'
 import { useMediaQuery } from '@vueuse/core'
 import {
   AlertTriangleIcon,
@@ -30,6 +30,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
 import EventFrame from '@/modules/events/components/EventFrame.vue'
+import { recallEvent } from '@/modules/events/frameMemory'
 import { toAppError, type AppError } from '@/shared/api/errors'
 import { formatDay } from '@/shared/format'
 import { getEvent } from '@/modules/events/api'
@@ -73,6 +74,8 @@ const route = useRoute()
 const router = useRouter()
 
 const event = ref<EventRecord>()
+// The header and navigation do not wait for the schedule.
+const frameEvent = computed(() => event.value ?? recallEvent(props.id))
 const data = ref<PlannerData>()
 const loadError = ref<AppError | null>(null)
 const loading = ref(false)
@@ -204,7 +207,7 @@ watch(
       return
     }
     if (!findItem(d, ref)) {
-      toast.error(t('planner.view.linkGone'))
+      snack.error(t('planner.view.linkGone'))
       closeItem()
       return
     }
@@ -319,9 +322,9 @@ async function apply(changes: Change[], options: { undoable?: boolean } = {}) {
     }
   } catch (error) {
     if (isConflict(error)) {
-      toast.error(t('planner.view.conflict'))
+      snack.error(t('planner.view.conflict'))
     } else {
-      toast.error(toAppError(error).message)
+      snack.error(toAppError(error).message)
     }
   } finally {
     saving.value = false
@@ -357,7 +360,7 @@ function onMove(request: MoveRequest) {
         minutes,
       )
       if (!placement) {
-        toast.error(t('planner.view.shiftOutside', { item: itemName(d, later) }))
+        snack.error(t('planner.view.shiftOutside', { item: itemName(d, later) }))
         return
       }
       changes.push({ ref: later, data: placement } as Change)
@@ -389,7 +392,7 @@ onMounted(() => window.addEventListener('keydown', onKey))
 onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 function onConflict() {
-  toast.error(t('planner.view.conflict'))
+  snack.error(t('planner.view.conflict'))
   void load()
 }
 
@@ -510,11 +513,16 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+  <EventFrame
+    v-if="frameEvent"
+    :event-id="props.id"
+    :event="frameEvent"
+    section="planner"
+    @update:event="event = $event"
+  />
   <ErrorAlert v-if="!data" :error="loadError" />
   <Skeleton v-if="!data && loading" class="h-10 w-1/2" />
   <template v-if="data && event">
-    <EventFrame v-model:event="event" :event-id="props.id" section="planner" />
-
     <ErrorAlert :error="loadError" class="mb-3" />
 
     <div class="mb-3 flex flex-wrap items-center gap-2 print:hidden">

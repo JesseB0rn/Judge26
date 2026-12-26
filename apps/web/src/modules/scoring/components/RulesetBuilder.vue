@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { t } from '@/i18n'
 import { computed, nextTick, ref } from 'vue'
-import { toast } from 'vue-sonner'
+import { snack } from '@/shared/snack'
 import type { Explanation } from '@judge26/scoring-engine'
 import { Button } from '@/components/ui/button'
 import BlockDiagram from '@/shared/diagram/BlockDiagram.vue'
@@ -71,7 +71,7 @@ function add(item: (typeof PALETTE)[number]) {
 function onConnect(from: string, to: string, port: string) {
   if (!def.value || props.readonly) return
   const result = connect(def.value, from, to, port)
-  if (typeof result === 'string') toast.error(result)
+  if (typeof result === 'string') snack.error(result)
   else state.apply(result, { select: port === 'enable' ? to : null })
 }
 
@@ -82,7 +82,7 @@ function onDelete(id: string) {
     const [, , target, ref] = id.split(':')
     state.apply(disconnectCondition(def.value, target!, ref!), { select: null })
   } else if (id.startsWith('wire:data:')) {
-    toast.info(t('scoring.builder.mustBeWired'))
+    snack.info(t('scoring.builder.mustBeWired'))
   } else if (id !== '') {
     state.apply(removeNode(def.value, id), { select: null })
   }

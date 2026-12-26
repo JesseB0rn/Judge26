@@ -32,5 +32,7 @@
   "yes": "oui",
   "no": "non",
   "back": "Retour",
-  "delete": "Supprimer"
+  "delete": "Supprimer",
+  "dismiss": "Masquer",
+  "notifications": "Notifications"
 }

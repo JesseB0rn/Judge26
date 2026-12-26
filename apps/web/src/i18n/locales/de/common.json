@@ -32,5 +32,7 @@
   "yes": "ja",
   "no": "nein",
   "back": "Zurück",
-  "delete": "Löschen"
+  "delete": "Löschen",
+  "dismiss": "Ausblenden",
+  "notifications": "Benachrichtigungen"
 }

@@ -24,6 +24,7 @@ import { activeVersionForRound } from '@/modules/scoring/lib'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
 import ExportButtons from '@/shared/export/ExportButtons.vue'
 import EventFrame from '@/modules/events/components/EventFrame.vue'
+import { recallCategoryEvent } from '@/modules/events/frameMemory'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import { toAppError, type AppError } from '@/shared/api/errors'
 import { useSessionStore } from '@/shared/auth/session'
@@ -142,6 +143,8 @@ const openH2hGames = computed(
 )
 
 const event = computed(() => category.value?.expand?.event)
+// The header and navigation do not wait for the category.
+const frameEvent = computed(() => event.value ?? recallCategoryEvent(props.id))
 const isTemplate = computed(() => !!category.value && !category.value.event)
 const canManage = computed(() => {
   if (!category.value) return false
@@ -325,10 +328,15 @@ onMounted(load)
 
 <template>
   <ErrorAlert :error="loadError" />
+  <!-- M11-15: a category of an event is shown in the event frame, under Categories. -->
+  <EventFrame
+    v-if="frameEvent"
+    :event-id="frameEvent.id"
+    :event="frameEvent"
+    section="categories"
+  />
   <Skeleton v-if="loading && !category" class="h-10 w-1/2" />
   <template v-else-if="category">
-    <!-- M11-15: a category of an event is shown in the event frame, under Categories. -->
-    <EventFrame v-if="event" :event-id="event.id" :event="event" section="categories" />
     <PageHeader
       :title="t('rankings.view.title', { category: category.name })"
       :description="event ? category.code : `${category.code} · ${t('categories.template')}`"

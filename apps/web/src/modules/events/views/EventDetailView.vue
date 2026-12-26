@@ -14,6 +14,7 @@ import type { EventRecord } from '@/shared/types/records'
 import CompetitionDays from '../components/CompetitionDays.vue'
 import EventOverview from '../components/EventOverview.vue'
 import EventFrame from '../components/EventFrame.vue'
+import { recallEvent } from '../frameMemory'
 import { canSee, defaultTab, EVENT_TABS, eventAccess, type EventTab } from '../nav'
 
 const props = defineProps<{ id: string }>()
@@ -31,7 +32,9 @@ watch(
   { immediate: true },
 )
 
-const access = computed(() => eventAccess(session, props.id, event.value?.status ?? ''))
+const access = computed(() =>
+  eventAccess(session, props.id, (event.value ?? recallEvent(props.id))?.status ?? ''),
+)
 const canManage = computed(() => access.value.canManage)
 const isStaff = computed(() => access.value.isStaff)
 // No `?tab=` opens the landing section (M11-21); a section this user cannot see, or an old

@@ -1,5 +1,6 @@
 import { onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
+import { sharesEventFrame } from '@/shared/navigation'
 
 /** How long to wait for a lazily loaded page to render its heading. */
 const MAX_FRAMES = 120
@@ -13,6 +14,7 @@ const MAX_FRAMES = 120
 export function useRouteFocus(main: () => HTMLElement | undefined) {
   const router = useRouter()
   let frame = 0
+  let steady = false
 
   function focusHeading(frames = 0) {
     frame = 0
@@ -33,13 +35,15 @@ export function useRouteFocus(main: () => HTMLElement | undefined) {
       return
     }
     if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
-    heading.focus()
+    // The event frame stayed in place: focus must not scroll it.
+    heading.focus({ preventScroll: steady })
   }
 
   const stop = router.afterEach((to, from, failure) => {
     // The first navigation is the page load itself; the browser already starts at the top.
     if (failure || !from.matched.length || to.path === from.path) return
     if (frame) cancelAnimationFrame(frame)
+    steady = sharesEventFrame(to, from)
     frame = requestAnimationFrame(() => focusHeading())
   })
 

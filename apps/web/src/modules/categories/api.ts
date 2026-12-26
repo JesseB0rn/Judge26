@@ -1,4 +1,5 @@
 import { pb } from '@/shared/api/pocketbase'
+import { rememberCategories } from '@/modules/events/frameMemory'
 import type {
   CategoryFormat,
   CategoryRecord,
@@ -28,11 +29,13 @@ export type CategoryInput = Pick<
 
 const categories = () => pb.collection<CategoryRecord>('categories')
 
-export function listEventCategories(eventId: string) {
-  return categories().getFullList({
+export async function listEventCategories(eventId: string) {
+  const list = await categories().getFullList({
     filter: pb.filter('event = {:event}', { event: eventId }),
     sort: 'code',
   })
+  rememberCategories(list)
+  return list
 }
 
 /** Templates are categories without an event. */

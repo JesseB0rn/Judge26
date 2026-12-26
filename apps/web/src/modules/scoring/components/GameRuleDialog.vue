@@ -2,7 +2,7 @@
 import { t } from '@/i18n'
 import { computed, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { toast } from 'vue-sonner'
+import { snack } from '@/shared/snack'
 import { CheckIcon, CopyIcon } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import {
@@ -61,9 +61,9 @@ async function copyLink() {
     await navigator.clipboard.writeText(previewUrl.value)
     copied.value = true
     setTimeout(() => (copied.value = false), 2000)
-    toast.success(t('scoring.game.previewCopied'))
+    snack.success(t('scoring.game.previewCopied'))
   } catch {
-    toast.error(t('scoring.game.previewCopyFailed'))
+    snack.error(t('scoring.game.previewCopyFailed'))
   }
 }
 

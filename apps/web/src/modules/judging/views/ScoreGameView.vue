@@ -2,7 +2,8 @@
 import { t } from '@/i18n'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { toast } from 'vue-sonner'
+import { useBottomBar } from '@/shared/composables/useBottomBar'
+import { snack } from '@/shared/snack'
 import {
   ArrowLeftIcon,
   CheckIcon,
@@ -300,7 +301,7 @@ async function momentDone() {
 async function approve() {
   const team = p.value?.team.name
   if (await s.approve()) {
-    toast.success(t('judging.sheet.approved', { team: team ?? '' }))
+    snack.success(t('judging.sheet.approved', { team: team ?? '' }))
     await router.push(back.value.to)
   }
 }
@@ -309,7 +310,7 @@ async function reject(reason: string) {
   const team = p.value?.team.name
   if (await s.reject(reason)) {
     rejectOpen.value = false
-    toast.success(t('judging.sheet.returned', { team: team ?? '' }))
+    snack.success(t('judging.sheet.returned', { team: team ?? '' }))
     await router.push(back.value.to)
   }
 }
@@ -322,7 +323,7 @@ function requestCorrection() {
 async function correct(reason: string) {
   if (await s.correct(reason)) {
     correctOpen.value = false
-    toast.success(t('judging.sheet.corrected'))
+    snack.success(t('judging.sheet.corrected'))
   }
 }
 
@@ -332,7 +333,7 @@ async function mulligan(reason: string) {
   const team = p.value?.team.name
   if (await s.mulligan(reason)) {
     mulliganOpen.value = false
-    toast.success(t('judging.sheet.mulliganGranted', { team: team ?? '' }))
+    snack.success(t('judging.sheet.mulliganGranted', { team: team ?? '' }))
   }
 }
 
@@ -357,6 +358,9 @@ function setManualPoints(raw: string | number) {
   const n = raw === '' ? null : Number(raw)
   s.setPoints(n === null || Number.isNaN(n) ? null : n)
 }
+
+const bottomBar = ref<HTMLElement>()
+useBottomBar(() => bottomBar.value)
 </script>
 
 <template>
@@ -743,6 +747,7 @@ function setManualPoints(raw: string | number) {
 
       <!-- The next action, always in the same place. -->
       <footer
+        ref="bottomBar"
         class="fixed inset-x-0 bottom-0 z-30 border-t bg-background shadow-[0_-4px_16px_rgb(0_0_0/0.06)]"
         data-testid="action-bar"
       >

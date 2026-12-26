@@ -1,6 +1,6 @@
 import type { App } from 'vue'
 import { ClientResponseError } from 'pocketbase'
-import { toast } from 'vue-sonner'
+import { snack } from '@/shared/snack'
 import { toAppError, type AppError } from '@/shared/api/errors'
 import { sendClientError } from '@/shared/clientErrors'
 
@@ -15,7 +15,7 @@ export function reportError(error: unknown): AppError {
   if (appError.kind === 'unknown' && !(appError.cause instanceof ClientResponseError)) {
     sendClientError(appError.cause ?? appError)
   }
-  toast.error(appError.message)
+  snack.error(appError.message)
   return appError
 }
 

@@ -19,7 +19,7 @@ describe('error handling (M0-06)', () => {
       new ClientResponseError({ status: 403, response: { message: 'Nope.' } }),
     )
     expect(error.kind).toBe('forbidden')
-    expect(toast.error).toHaveBeenCalledWith('Nope.')
+    expect(toast.error).toHaveBeenCalledWith('Nope.', expect.anything())
   })
 
   it('does not notify for cancelled requests', () => {
@@ -31,7 +31,7 @@ describe('error handling (M0-06)', () => {
     const app = createApp({})
     installErrorHandling(app)
     app.config.errorHandler?.(new Error('boom'), null, 'test')
-    expect(toast.error).toHaveBeenCalledWith('An unexpected error occurred.')
+    expect(toast.error).toHaveBeenCalledWith('An unexpected error occurred.', expect.anything())
   })
 
   it('M7-13: reports unexpected errors to the server, not API errors', () => {

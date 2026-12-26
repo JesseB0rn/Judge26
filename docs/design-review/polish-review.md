@@ -132,6 +132,18 @@ and E3 can run in parallel after gate 1. Effort sizes are relative estimates.
   not remount). TV ranking rows glide to their new place. Not done: other reorderable lists
   (the public and admin `RankingTable` renders an expandable row per entry, which needs its
   own treatment: E2-03). Dialogs already animate through `tw-animate-css`.
+- **Menus (2026-12-26):** a menu unfolds from the edge of its button and folds back into it
+  (`j-menu` in `main.css`, `dropdown-menu/morph.ts`); the button dims when pressed, the chosen
+  item blinks once. The menu's text never moves: a first version that slid out of the button
+  with a bounce read as jumping. Reduce Motion: a 120 ms fade.
+- **Event navigation (2026-12-26):** between pages of an event the header and the places stay
+  still and only the content fades (`data-event-frame`, `frameMemory.ts`); the line under the
+  current place slides to the next one, as does the fill in the header
+  (`useSlidingHighlight`). Labels reserve their medium-weight width and pages the scrollbar's
+  space. Reduce Motion: the line fades in at its new place.
+- **Snack bars (2026-12-26):** `shared/snack.ts` for all of them: one dark bar, centered above
+  whatever bar is at the bottom (`useBottomBar`), with a Dismiss button; 5 s, problems 10 s.
+  Before, the toast library's stylesheet was never loaded. Reduce Motion: they fade.
 - **E1-03:** times, totals, category codes, round keys and program names are set in Inter
   through `numeral`, `display-number` and `code-label`. Mono stays for code editors,
   rule-builder glyphs and fingerprints; a test holds that list. Not done: the slashed zero and

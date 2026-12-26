@@ -32,5 +32,7 @@
   "yes": "sì",
   "no": "no",
   "back": "Indietro",
-  "delete": "Elimina"
+  "delete": "Elimina",
+  "dismiss": "Chiudi",
+  "notifications": "Notifiche"
 }

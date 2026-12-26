@@ -154,8 +154,8 @@ The app ships in German, French, Italian and English; each user picks one
   `AppError` with a `kind` (`network`, `validation`, `unauthorized`, `forbidden`, `not_found`,
   `conflict`, `server`, `cancelled`, `unknown`), a user-facing `message` and `fieldErrors`.
 - Components that handle an error locally use `toAppError()`; otherwise call `reportError()`
-  to show a toast. Uncaught component errors and unhandled promise rejections are reported
-  automatically (`installErrorHandling`).
+  to show a snack bar (`shared/snack.ts`). Uncaught component errors and unhandled promise
+  rejections are reported automatically (`installErrorHandling`).
 - Server and network error details are never shown to users. Messages are translated (see
   [Languages](#languages-i18n)).
 
