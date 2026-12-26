@@ -21,6 +21,9 @@ import AccountMenu from './AccountMenu.vue'
 import MyDetailsDialog from './MyDetailsDialog.vue'
 import AppTabBar from './AppTabBar.vue'
 import { useRouteFocus } from '@/shared/composables/useRouteFocus'
+import { SNACK_MS } from '@/shared/snack'
+import { useSlidingHighlight } from '@/shared/composables/useSlidingHighlight'
+import { useSteadyScroll } from '@/shared/composables/useSteadyScroll'
 import { adminPages, currentPlace, places } from '@/shared/navigation'
 import { useReviewCount } from '@/shared/composables/useReviewCount'
 
@@ -36,6 +39,7 @@ const detailsOpen = ref(false)
 // D1-07: after navigating, focus goes to the new page's heading.
 const main = ref<HTMLElement>()
 useRouteFocus(() => main.value)
+useSteadyScroll(() => main.value)
 const banner = ref<InstanceType<typeof ViewAsBanner>>()
 const currentEvent = computed(() =>
   route.name === 'event' && typeof route.params.id === 'string' ? route.params.id : undefined,
@@ -85,10 +89,25 @@ const badges = computed(() => ({ review: waiting.value }))
 const phoneTabs = computed(() => signedIn.value && nav.value.length > 1)
 const tabBar = computed(() => phoneTabs.value && !route.meta.hideTabBar)
 
+const SNACK_OFFSET = {
+  bottom: 'calc(max(var(--bottom-bar, 0px), env(safe-area-inset-bottom)) + 1rem)',
+  left: '1rem',
+  right: '1rem',
+}
+
 const linkClass =
-  'inline-flex shrink-0 items-center rounded-md px-2.5 py-1.5 pointer-coarse:min-h-11 text-sm whitespace-nowrap text-muted-foreground hover:bg-muted hover:text-foreground'
+  'relative inline-flex shrink-0 items-center rounded-md px-2.5 py-1.5 pointer-coarse:min-h-11 text-sm whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted hover:text-foreground'
 // D2-03 (ANI-11): the current place is Field Blue, the same in every navigation.
-const currentClass = 'bg-primary/10 font-medium !text-primary hover:bg-primary/15'
+// Its fill is one element behind the places, which slides to the current one.
+const currentClass = 'font-medium !text-primary hover:!bg-transparent'
+const mainNav = ref<HTMLElement>()
+const highlight = ref<HTMLElement>()
+useSlidingHighlight({
+  name: () => 'main',
+  row: () => mainNav.value,
+  highlight: () => highlight.value,
+  current: () => current.value,
+})
 </script>
 
 <template>
@@ -108,19 +127,27 @@ const currentClass = 'bg-primary/10 font-medium !text-primary hover:bg-primary/1
         }}</RouterLink>
         <!-- Phones, signed in: the places are in the tab bar instead (or a focused task's back). -->
         <nav
-          class="min-w-0 items-center gap-1 overflow-x-auto"
+          ref="mainNav"
+          class="relative min-w-0 items-center gap-1 overflow-x-auto"
           :class="phoneTabs || !signedIn ? 'hidden sm:flex' : 'flex'"
           :aria-label="t('shell.mainNavigation')"
           data-testid="main-nav"
         >
+          <span
+            ref="highlight"
+            class="pointer-events-none absolute inset-y-0 w-0 rounded-md bg-primary/10"
+            data-testid="main-nav-highlight"
+            aria-hidden="true"
+          />
           <RouterLink
             v-for="place in work"
             :key="place.to"
             :to="place.to"
             :class="[linkClass, 'gap-1.5', current === place.key && currentClass]"
             :aria-current="current === place.key ? 'page' : undefined"
-            >{{ place.label
-            }}<span
+            :data-current="current === place.key ? '' : undefined"
+            ><span class="j-steady-label" :data-label="place.label">{{ place.label }}</span
+            ><span
               v-if="badges[place.key as 'review']"
               class="min-w-5 rounded-full bg-highlight px-1.5 text-center text-xs leading-5 font-semibold text-highlight-foreground tabular-nums"
               :data-badge="place.key"
@@ -137,15 +164,22 @@ const currentClass = 'bg-primary/10 font-medium !text-primary hover:bg-primary/1
             :to="place.to"
             :class="[linkClass, current === place.key && currentClass]"
             :aria-current="current === place.key ? 'page' : undefined"
-            >{{ place.label }}</RouterLink
+            :data-current="current === place.key ? '' : undefined"
+            ><span class="j-steady-label" :data-label="place.label">{{
+              place.label
+            }}</span></RouterLink
           >
           <template v-if="admin.length">
             <span class="mx-1 h-5 w-px shrink-0 bg-border" aria-hidden="true" />
             <DropdownMenu>
               <DropdownMenuTrigger
                 :class="[linkClass, 'gap-1', current === 'admin' && currentClass]"
+                :data-current="current === 'admin' ? '' : undefined"
                 data-testid="admin-menu"
-                >{{ t('shell.nav.admin') }} <ChevronDownIcon class="size-3.5" aria-hidden="true"
+                ><span class="j-steady-label" :data-label="t('shell.nav.admin')">{{
+                  t('shell.nav.admin')
+                }}</span>
+                <ChevronDownIcon class="size-3.5" aria-hidden="true"
               /></DropdownMenuTrigger>
               <DropdownMenuContent align="start">
                 <DropdownMenuItem v-for="link in admin" :key="link.to" as-child>
@@ -214,7 +248,7 @@ const currentClass = 'bg-primary/10 font-medium !text-primary hover:bg-primary/1
       id="main"
       ref="main"
       tabindex="-1"
-      class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none print:max-w-none print:p-0"
+      class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none print:min-h-0! print:max-w-none print:p-0"
       :class="tabBar && 'pb-[calc(6rem+env(safe-area-inset-bottom))] sm:pb-8'"
     >
       <slot />
@@ -222,10 +256,15 @@ const currentClass = 'bg-primary/10 font-medium !text-primary hover:bg-primary/1
     <ViewAsDialog v-if="session.canViewAs" v-model:open="viewAsOpen" :event-id="currentEvent" />
     <MyDetailsDialog v-if="session.isAuthenticated" v-model:open="detailsOpen" />
     <AppTabBar v-if="tabBar" :places="nav" :current="current" :badges="badges" />
-    <!-- Toasts stay above the tab bar on phones. -->
+    <!-- Snack bars, above whatever bar is at the bottom (useBottomBar). -->
     <Toaster
-      rich-colors
-      :mobile-offset="tabBar ? { bottom: 'calc(4.5rem + env(safe-area-inset-bottom))' } : undefined"
+      position="bottom-center"
+      close-button
+      :duration="SNACK_MS"
+      :offset="SNACK_OFFSET"
+      :mobile-offset="SNACK_OFFSET"
+      :container-aria-label="t('common.notifications')"
+      :toast-options="{ closeButtonAriaLabel: t('common.dismiss') }"
     />
   </div>
 </template>

@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import { useBottomBar } from '@/shared/composables/useBottomBar'
 import { t } from '@/i18n'
 import type { Place } from '@/shared/navigation'
 
@@ -15,10 +17,14 @@ defineProps<{
   /** Counts shown on a tab, e.g. sheets waiting for review (D2-04). */
   badges?: Partial<Record<Place['key'], number>>
 }>()
+
+const bar = ref<HTMLElement>()
+useBottomBar(() => bar.value)
 </script>
 
 <template>
   <nav
+    ref="bar"
     class="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur supports-[backdrop-filter]:bg-background/85 sm:hidden print:hidden"
     :aria-label="t('shell.mainNavigation')"
     data-testid="tab-bar"

@@ -96,6 +96,11 @@ describe.each(Object.entries(appearances))('%s appearance', (_, t) => {
   })
 })
 
+it.each(Object.entries(appearances))('%s: snack bar text is at least 4.5:1', (_, tone) => {
+  for (const text of ['snack-foreground', 'snack-muted'])
+    expect(ratio(parse(tone[text]!).rgb, parse(tone.snack!).rgb)).toBeGreaterThanOrEqual(4.5)
+})
+
 it('E1-04: dark surfaces step up in lightness: page < raised < overlay', () => {
   // A card that matches the page is invisible in the dark (ANI-76).
   const L = (name: string) => Number(/^oklch\(([\d.]+)/.exec(appearances.dark[name]!)![1])

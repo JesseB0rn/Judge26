@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue'
-import { toast } from 'vue-sonner'
+import { snack } from '@/shared/snack'
 import { toAppError, type AppError } from '@/shared/api/errors'
 
 /**
@@ -21,7 +21,7 @@ export function useSubmit<A extends unknown[], R>(
     try {
       const result = await action(...args)
       if (options.success) {
-        toast.success(typeof options.success === 'function' ? options.success() : options.success)
+        snack.success(typeof options.success === 'function' ? options.success() : options.success)
       }
       return result
     } catch (e) {

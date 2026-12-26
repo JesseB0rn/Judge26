@@ -6,6 +6,7 @@ export const rankingRoutes: RouteRecordRaw[] = [
     name: 'category-ranking',
     component: () => import('./views/RankingView.vue'),
     props: true,
+    meta: { eventFrame: true },
   },
   {
     // Printable report (M7-07): no application shell, so it prints as a clean page.

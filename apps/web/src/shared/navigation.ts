@@ -1,5 +1,5 @@
 import type { Component } from 'vue'
-import type { RouteLocationNormalizedLoaded } from 'vue-router'
+import type { RouteLocationNormalized, RouteLocationNormalizedLoaded } from 'vue-router'
 import {
   CalendarDaysIcon,
   ClipboardCheckIcon,
@@ -119,4 +119,9 @@ export function currentPlace(route: Pick<RouteLocationNormalizedLoaded, 'name' |
   if (path === '/live' || path.startsWith('/live/')) return 'live'
   if (path === '/admin' || path.startsWith('/admin/') || path.startsWith('/dev/')) return 'admin'
   return undefined
+}
+
+/** Both pages show the event's header and navigation, which then stay in place. */
+export function sharesEventFrame(to: RouteLocationNormalized, from: RouteLocationNormalized) {
+  return !!to.meta.eventFrame && !!from.meta.eventFrame
 }

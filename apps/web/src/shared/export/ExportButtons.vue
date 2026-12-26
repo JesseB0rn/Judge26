@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { DownloadIcon } from '@lucide/vue'
-import { toast } from 'vue-sonner'
+import { snack } from '@/shared/snack'
 import { Button } from '@/components/ui/button'
 import { t } from '@/i18n'
 import { downloadTables, type ExportFormat } from './download'
@@ -16,7 +16,7 @@ function download(format: ExportFormat) {
   try {
     downloadTables(props.title, format, props.tables())
   } catch (e) {
-    toast.error(t('export.failed', { message: (e as Error).message }))
+    snack.error(t('export.failed', { message: (e as Error).message }))
   }
 }
 </script>

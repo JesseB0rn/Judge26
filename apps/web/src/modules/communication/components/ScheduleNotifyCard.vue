@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { toast } from 'vue-sonner'
+import { snack } from '@/shared/snack'
 import { BellIcon, RefreshCwIcon } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -60,7 +60,7 @@ async function run(scope: 'changed' | 'all') {
   if (!confirmed) return
   const queued = await send.run(scope)
   if (queued !== undefined) {
-    toast.success(t('communication.notify.queued', queued))
+    snack.success(t('communication.notify.queued', queued))
   }
 }
 

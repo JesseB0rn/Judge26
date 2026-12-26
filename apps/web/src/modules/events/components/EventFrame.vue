@@ -29,6 +29,7 @@ import type { EventRecord, EventStatus } from '@/shared/types/records'
 import { confirmAction } from '@/shared/confirm'
 import { countOpenGames } from '@/modules/live/api'
 import { deleteEvent, getEvent, updateEvent } from '../api'
+import { recallEvent, rememberEvent } from '../frameMemory'
 import type { EventSection } from '../nav'
 import EventFormDialog from './EventFormDialog.vue'
 import EventNav from './EventNav.vue'
@@ -47,7 +48,8 @@ const session = useSessionStore()
 const route = useRoute()
 const router = useRouter()
 
-const current = ref<EventRecord | undefined>(props.event)
+// Known from the previous page of this event: the frame is there at once, then up to date.
+const current = ref<EventRecord | undefined>(props.event ?? recallEvent(props.eventId))
 const loadError = ref<AppError | null>(null)
 watch(
   () => props.event,
@@ -69,6 +71,8 @@ watch(
   },
   { immediate: true },
 )
+
+watch(current, (e) => e && rememberEvent(e), { immediate: true })
 
 const canManage = computed(() => session.canManageEvent(props.eventId))
 const archived = computed(() => current.value?.status === 'archived')
@@ -133,7 +137,10 @@ defineExpose({ requestPublish, publishing })
   <ErrorAlert :error="loadError" />
   <Skeleton v-if="!current && !loadError" class="mb-6 h-10 w-1/2 print:hidden" />
   <template v-if="current">
-    <header class="mb-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-2 print:hidden">
+    <header
+      data-event-frame
+      class="mb-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-2 print:hidden"
+    >
       <div class="min-w-0">
         <h1 class="text-2xl font-semibold tracking-tight">
           <RouterLink

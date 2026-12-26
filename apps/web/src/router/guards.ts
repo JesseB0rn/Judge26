@@ -12,6 +12,8 @@ declare module 'vue-router' {
     layout?: 'bare'
     /** A focused task with its own bottom bar: the phone tab bar steps aside (D2-01). */
     hideTabBar?: boolean
+    /** A page inside the event frame: the event's header and navigation stay in place. */
+    eventFrame?: boolean
   }
 }
 

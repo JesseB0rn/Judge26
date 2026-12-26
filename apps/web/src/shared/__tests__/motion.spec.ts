@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { morphAxis } from '@/components/ui/dropdown-menu/morph'
 
 // E1-T02 (docs/design-review/polish-review.md, ANI-71): one motion system, and Reduce Motion
 // turns its movement off.
@@ -47,5 +48,44 @@ describe('Reduce Motion', () => {
 
   it('drops the movement of list rows', () => {
     expect(reduced).toMatch(/\.j-list-move\s*\{\s*transition: none;/)
+  })
+
+  it('menus fade in place: no unfolding, no blink', () => {
+    expect(reduced).toMatch(/\.j-menu\[data-state='open'\]\s*\{\s*animation-name: j-fade-in;/)
+    expect(reduced).toMatch(/\.j-menu\[data-state='closed'\]\s*\{\s*animation-name: j-fade-out;/)
+    expect(reduced).toMatch(/\[data-chosen\]\s*\{\s*animation: none;/)
+  })
+})
+
+describe('morphAxis', () => {
+  it('starts at the edge facing a trigger beside the menu', () => {
+    const menu = { start: 44, size: 200 }
+    expect(morphAxis({ start: 10, size: 30 }, menu)).toEqual({ start: 0, end: 200 })
+    expect(morphAxis({ start: 248, size: 30 }, menu)).toEqual({ start: 200, end: 0 })
+  })
+
+  it('starts at the width of a trigger the menu spans', () => {
+    expect(morphAxis({ start: 100, size: 40 }, { start: 60, size: 200 })).toEqual({
+      start: 40,
+      end: 120,
+    })
+  })
+
+  it('cuts nothing off along a trigger longer than the menu', () => {
+    expect(morphAxis({ start: 0, size: 300 }, { start: 0, size: 200 })).toEqual({
+      start: 0,
+      end: 0,
+    })
+  })
+})
+
+describe('menus do not jump', () => {
+  it('opening and closing only cut and fade: nothing travels or bounces', () => {
+    for (const name of ['j-menu-open', 'j-menu-close']) {
+      expect(block(`@keyframes ${name} {`)).not.toMatch(/translate|scale|transform/)
+      expect(css).toMatch(
+        new RegExp(`animation: ${name} var\\(--motion-\\w+\\) var\\(--ease-standard\\)`),
+      )
+    }
   })
 })

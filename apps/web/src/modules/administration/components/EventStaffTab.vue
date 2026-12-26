@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { t } from '@/i18n'
 import { computed, onMounted, reactive, ref } from 'vue'
-import { toast } from 'vue-sonner'
+import { snack } from '@/shared/snack'
 import { MailIcon, Trash2Icon, UploadIcon, XIcon } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -69,14 +69,14 @@ const STATUS_VARIANT: Record<StaffStatus, 'success' | 'secondary' | 'outline' | 
 /** Toast for the outcome of an invitation (one row or a file). */
 function report(result: InviteResult) {
   const { invite: invited = 0, add: added = 0, already = 0 } = result.counts
-  toast.success(t('administration.invite.result', { invited, added, already }))
+  snack.success(t('administration.invite.result', { invited, added, already }))
 }
 
 const add = useSubmit(async () => {
   const result = await invite(props.event.id, [{ ...form }])
   const [row] = result.rows
   if (row?.status === 'invalid') {
-    toast.error(row.errors.map((e) => t(`administration.invite.errors.${e}`)).join(' '))
+    snack.error(row.errors.map((e) => t(`administration.invite.errors.${e}`)).join(' '))
     return
   }
   report(result)

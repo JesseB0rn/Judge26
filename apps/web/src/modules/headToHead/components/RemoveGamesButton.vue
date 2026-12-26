@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { t } from '@/i18n'
 import { Trash2Icon } from '@lucide/vue'
-import { toast } from 'vue-sonner'
+import { snack } from '@/shared/snack'
 import { Button } from '@/components/ui/button'
 import { confirmAction } from '@/shared/confirm'
 import { useSubmit } from '@/shared/composables/useSubmit'
@@ -22,7 +22,7 @@ async function ask() {
   })
   if (!confirmed) return
   if (await remove.run()) emit('removed')
-  else if (remove.error.value) toast.error(remove.error.value.message)
+  else if (remove.error.value) snack.error(remove.error.value.message)
 }
 </script>
 

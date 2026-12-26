@@ -26,6 +26,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
 import EventFrame from '@/modules/events/components/EventFrame.vue'
+import { recallCategoryEvent } from '@/modules/events/frameMemory'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import { toAppError, type AppError } from '@/shared/api/errors'
 import { useSessionStore } from '@/shared/auth/session'
@@ -90,6 +91,8 @@ const shown = computed(() =>
 const selected = computed(() => shown.value.find((v) => v.id === selectedId.value))
 const active = computed(() => activeVersion(shown.value, selectedRule.value?.id))
 const event = computed(() => category.value?.expand?.event)
+// The header and navigation do not wait for the category.
+const frameEvent = computed(() => event.value ?? recallCategoryEvent(props.id))
 const canManage = computed(() => {
   if (!category.value) return false
   if (!category.value.event) return session.isAdmin
@@ -272,10 +275,15 @@ onMounted(() => load())
 
 <template>
   <ErrorAlert :error="loadError" />
+  <!-- M11-15: a category of an event is shown in the event frame, under Categories. -->
+  <EventFrame
+    v-if="frameEvent"
+    :event-id="frameEvent.id"
+    :event="frameEvent"
+    section="categories"
+  />
   <Skeleton v-if="loading && !category" class="h-10 w-1/2" />
   <template v-else-if="category">
-    <!-- M11-15: a category of an event is shown in the event frame, under Categories. -->
-    <EventFrame v-if="event" :event-id="event.id" :event="event" section="categories" />
     <PageHeader
       :title="t('scoring.view.title', { category: category.name })"
       :description="event ? category.code : `${category.code} · ${t('categories.template')}`"

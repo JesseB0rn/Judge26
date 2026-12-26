@@ -20,6 +20,7 @@ import {
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useBottomBar } from '@/shared/composables/useBottomBar'
 import ErrorAlert from '@/shared/components/ErrorAlert.vue'
 import {
   DropdownMenu,
@@ -320,6 +321,9 @@ onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKey)
   window.removeEventListener('online', load)
 })
+
+const bottomBar = ref<HTMLElement>()
+useBottomBar(() => bottomBar.value)
 </script>
 
 <template>
@@ -600,6 +604,7 @@ onBeforeUnmount(() => {
 
       <!-- Step navigation stays in reach on tablets. -->
       <nav
+        ref="bottomBar"
         class="fixed inset-x-0 bottom-0 z-10 border-t bg-background/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur"
         :aria-label="t('judging.check.steps')"
       >
