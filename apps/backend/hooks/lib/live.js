@@ -229,6 +229,8 @@ function listEvents(app) {
  */
 function eventPayload(app, eventId) {
   const event = publicEventRecord(app, eventId)
+  // Before the data: a change meanwhile must not make old data look current.
+  const shown = revision(app, eventId)
   const params = { e: eventId }
   const categories = app.findRecordsByFilter('categories', 'event = {:e}', 'name', 0, 0, params)
   const tables = app.findRecordsByFilter(
@@ -311,7 +313,7 @@ function eventPayload(app, eventId) {
   })
 
   return {
-    revision: revision(app, eventId),
+    revision: shown,
     event: serializeEvent(event),
     days: serializeDays(app, eventId),
     categories: categories.map((c) => ({
@@ -349,6 +351,8 @@ function rankingPayload(app, categoryId) {
   }
   const eventId = category.getString('event')
   publicEventRecord(app, eventId)
+  // Before the data: a change meanwhile must not make old data look current.
+  const shown = revision(app, eventId)
   const pub = publication(app, category)
 
   let official = null
@@ -414,7 +418,7 @@ function rankingPayload(app, categoryId) {
   })
 
   return {
-    revision: revision(app, eventId),
+    revision: shown,
     category: {
       id: category.id,
       name: category.getString('name'),
@@ -429,6 +433,64 @@ function rankingPayload(app, categoryId) {
     // M12-14: the results grid of a head-to-head category.
     games: h2h.isHeadToHead(category) ? h2h.gameRows(app, category.id).map(publicGameRow) : [],
   }
+}
+
+// ---------------------------------------------------------------------------
+// Payload cache
+// ---------------------------------------------------------------------------
+// After every change all viewers load the same payloads at once. They are built once per revision
+// and kept as text, shared by all hook runtimes (docs/operations/load-testing.md).
+
+/** Bounds how long a payload could be outdated if a change ever failed to raise the revision. */
+const CACHE_MS = 60 * 1000
+
+/** The payload stored for this version of the event, or a new one from `build`. */
+function cachedJson(app, key, version, build) {
+  const store = app.store()
+  const head = `${version}\n`
+  const hit = store.get(key)
+  if (hit && hit.indexOf(head) === 0) {
+    const body = hit.indexOf('\n', head.length)
+    if (Number(hit.slice(head.length, body)) > Date.now()) return hit.slice(body + 1)
+  }
+  const json = JSON.stringify(build())
+  store.set(key, `${head}${Date.now() + CACHE_MS}\n${json}`)
+  return json
+}
+
+/**
+ * When a head-to-head sheet of the event was last saved. The public event shows the matches of
+ * drafts (M12-15), and saving a draft does not raise the revision.
+ */
+function lastHeadToHeadSave(app, eventId) {
+  const found = app.findRecordsByFilter(
+    'score_sheets',
+    'game.team.event = {:e} && game.opponent != ""',
+    '-updated',
+    1,
+    0,
+    { e: eventId },
+  )
+  return found.length ? found[0].getString('updated') : ''
+}
+
+/** eventPayload() as JSON text. Whether the event is public is checked on every request. */
+function eventJson(app, eventId) {
+  publicEventRecord(app, eventId)
+  const version = `${revision(app, eventId)} ${lastHeadToHeadSave(app, eventId)}`
+  return cachedJson(app, `live:event:${eventId}`, version, () => eventPayload(app, eventId))
+}
+
+/** rankingPayload() as JSON text. Whether the event is public is checked on every request. */
+function rankingJson(app, categoryId) {
+  const category = findById(app, 'categories', categoryId)
+  const eventId = category ? category.getString('event') : ''
+  // Refused there, with the reason.
+  if (!eventId) return JSON.stringify(rankingPayload(app, categoryId))
+  publicEventRecord(app, eventId)
+  return cachedJson(app, `live:ranking:${categoryId}`, String(revision(app, eventId)), () =>
+    rankingPayload(app, categoryId),
+  )
 }
 
 /**
@@ -551,8 +613,8 @@ module.exports = {
   bump,
   revision,
   listEvents,
-  eventPayload,
-  rankingPayload,
+  eventJson,
+  rankingJson,
   previewPayload,
   validatePublication,
   stampPublication,

@@ -968,7 +968,23 @@ function roundCheck(app, roundId, cache) {
   return cache[key]
 }
 
-/** Row of a judge's game list (M5-01, M5-03). */
+/** Start and length of a round's scoring run from the planner; every game of a round asks. */
+function scoringRun(app, roundId, cache) {
+  const key = `scoring:${roundId}`
+  if (!(key in cache)) {
+    const planner = require(`${__hooks}/lib/planner.js`)
+    cache[key] = {
+      starts_at: planner.scoringStart(app, roundId),
+      minutes: planner.scoringMinutes(app, roundId),
+    }
+  }
+  return cache[key]
+}
+
+/**
+ * Row of a judge's game list (M5-01, M5-03). `cache.sheets` (game id → sheet) holds the sheets of
+ * all listed games if the caller loaded them at once.
+ */
 function summary(app, auth, game, cache) {
   const get = (collection, id) => {
     if (!id) return null
@@ -989,7 +1005,8 @@ function summary(app, auth, game, cache) {
   const opponent = get('teams', game.getString('opponent'))
   const table = get('tables', game.getString('table'))
   const day = get('competition_days', round.getString('day'))
-  const sheet = sheetFor(app, game.id)
+  const sheet = cache.sheets ? cache.sheets[game.id] || null : sheetFor(app, game.id)
+  const scoring = scoringRun(app, round.id, cache)
   return {
     id: game.id,
     status: game.getString('status'),
@@ -1008,9 +1025,9 @@ function summary(app, auth, game, cache) {
       name: round.getString('name'),
       position: round.getInt('position'),
       // Start of the scoring run from the schedule planner, or "" (M4-14-30).
-      starts_at: require(`${__hooks}/lib/planner.js`).scoringStart(app, round.id),
+      starts_at: scoring.starts_at,
       // E4-04: its planned length, for the drift against the plan on the home page.
-      scoring_minutes: require(`${__hooks}/lib/planner.js`).scoringMinutes(app, round.id),
+      scoring_minutes: scoring.minutes,
     },
     // The round's robot check from the schedule planner, or null (M5-15).
     check: roundCheck(app, round.id, cache),
@@ -1210,7 +1227,10 @@ function eventGames(app, auth, eventId) {
       ),
     })
   }
-  const cache = {}
+  const cache = { sheets: {} }
+  app
+    .findRecordsByFilter('score_sheets', 'game.team.event = {:event}', '', 0, 0, { event: eventId })
+    .forEach((s) => (cache.sheets[s.getString('game')] = s))
   return app
     .findRecordsByFilter('games', 'team.event = {:event}', '', 0, 0, { event: eventId })
     .map((game) => summary(app, auth, game, cache))

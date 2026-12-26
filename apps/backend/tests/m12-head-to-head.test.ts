@@ -443,6 +443,13 @@ describe('M12 RoboSports head to head', () => {
     // No ball counts or other sheet details.
     expect(Object.keys(row.live.matches[0]).sort()).toEqual(['score', 'winner'])
 
+    // A further draft shows at once, although drafts do not raise the revision.
+    await sheet(ctx.judge, game!.id, 'PUT', {
+      values: { checks: CHECKED, matches: [A_WINS, A_WINS] },
+      client_saved_at: Date.now(),
+    })
+    expect((await liveOf()).live.wins).toEqual({ a: 2, b: 0 })
+
     // Once final, the result replaces the live score.
     await play(ctx, game!.id, { checks: CHECKED, matches: [A_WINS, TIE, TIE] })
     expect(await liveOf()).toMatchObject({ state: 'done', live: null })

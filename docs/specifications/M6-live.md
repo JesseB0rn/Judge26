@@ -83,6 +83,9 @@ and the progress. URL options:
   again. Reloads never overlap and only the newest response is applied.
 - Clients compute nothing themselves for public results: the live ranking is computed on the
   server with the same engine and inputs as snapshots, so judges, managers and displays always agree.
+- The server builds the public event and ranking once per revision and keeps them in memory
+  ([why](../operations/load-testing.md#where-there-is-headroom)). A new collection whose data they
+  show must therefore raise the revision (`LIVE_COLLECTIONS` in `hooks/live.pb.js`).
 - If the server cannot be reached the last data stays on screen with _Offline · data from …_; each
   response is cached on the device, so a display that reloads without a connection still shows the
   last data. A `404` (no longer public) removes it.

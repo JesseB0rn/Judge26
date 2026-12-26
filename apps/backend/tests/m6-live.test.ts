@@ -416,6 +416,53 @@ describe('M6 live competition and public interface', () => {
     )
   })
 
+  it('payload cache: repeated reads are equal, every committed change shows at once', async () => {
+    const ctx = await setup()
+    await publish(ctx, { public_live: true })
+    // Fill the cache.
+    const before = await publicEvent(ctx.event.id)
+    expect(await publicEvent(ctx.event.id)).toEqual(before)
+    expect(await publicRanking(ctx)).toEqual(await publicRanking(ctx))
+
+    await finalize(ctx, ctx.games[0]![0]!, 50)
+    const after = await publicEvent(ctx.event.id)
+    expect(after.revision).toBeGreaterThan(before.revision)
+    expect(after.games.find((g) => g.id === ctx.games[0]![0]!.id)!.state).toBe('done')
+    const ranking = await publicRanking(ctx)
+    expect(ranking.revision).toBe(after.revision)
+    expect(names(ranking.live)).toContainEqual(['Alpha', 1, 50])
+
+    // Text beyond ASCII survives, in both payloads.
+    const name = 'Zürich Röböter 🤖'
+    await fx.su.collection('teams').update(ctx.teams[0]!.id, { name })
+    expect((await publicEvent(ctx.event.id)).games.map((g) => g.team.name)).toContain(name)
+    expect((await publicRanking(ctx)).teams[ctx.teams[0]!.id]!.name).toBe(name)
+
+    // Withdrawn from the public: nothing is served from the cache.
+    await publish(ctx, { public_live: false })
+    expect((await publicRanking(ctx)).live).toBeNull()
+    await fx.su.collection('events').update(ctx.event.id, { status: 'draft' })
+    await expectStatus(publicEvent(ctx.event.id), 404)
+    await expectStatus(publicRanking(ctx), 404)
+  })
+
+  it('the review queue has the same rows as the list of a table', async () => {
+    const ctx = await setup()
+    await finalize(ctx, ctx.games[0]![0]!, 50)
+    await score(ctx, ctx.games[0]![1]!, 40)
+    const queue = await ctx.headJudge.pb.send<{ id: string; sheet: { status: string } | null }[]>(
+      `/api/events/${ctx.event.id}/judging`,
+      { method: 'GET' },
+    )
+    const [table] = (await publicEvent(ctx.event.id)).tables
+    const rows = await ctx.headJudge.pb.send('/api/judging/assignments', {
+      method: 'GET',
+      query: { table: table!.id },
+    })
+    expect(queue).toEqual(rows)
+    expect(queue.map((r) => r.sheet?.status ?? '')).toEqual(['finalized', 'submitted', '', ''])
+  })
+
   it('M6-T09: refreshing returns the same published data', async () => {
     const ctx = await setup()
     await finalize(ctx, ctx.games[0]![0]!, 40)
