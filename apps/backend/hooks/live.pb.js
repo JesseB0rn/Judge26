@@ -94,13 +94,15 @@ routerAdd('GET', '/api/public/events', (e) => {
 // GET /api/public/events/{id} -> schedule, progress and publication state (M6-04, M6-08)
 routerAdd('GET', '/api/public/events/{id}', (e) => {
   const live = require(`${__hooks}/lib/live.js`)
-  return e.json(200, live.eventPayload(e.app, e.request.pathValue('id')))
+  const json = live.eventJson(e.app, e.request.pathValue('id'))
+  return e.blob(200, 'application/json', toBytes(json))
 })
 
 // GET /api/public/categories/{id}/ranking -> published official and live rankings (M6-03)
 routerAdd('GET', '/api/public/categories/{id}/ranking', (e) => {
   const live = require(`${__hooks}/lib/live.js`)
-  return e.json(200, live.rankingPayload(e.app, e.request.pathValue('id')))
+  const json = live.rankingJson(e.app, e.request.pathValue('id'))
+  return e.blob(200, 'application/json', toBytes(json))
 })
 
 // GET /api/public/game-rules/{id}/preview -> the active score sheet to try (shared by link)

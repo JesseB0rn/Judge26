@@ -25,7 +25,10 @@
     "test:all": "pnpm test && pnpm test:integration && pnpm test:e2e",
     "test:docker": "docker/smoke-test.sh",
     "test:ops": "node --test docker/update-webhook.test.mjs",
-    "smoke": "node scripts/smoke-test.mjs"
+    "smoke": "node scripts/smoke-test.mjs",
+    "loadtest:setup": "node loadtest/setup.mjs",
+    "loadtest:run": "node loadtest/run.mjs",
+    "loadtest:teardown": "node loadtest/teardown.mjs"
   },
   "devDependencies": {
     "prettier": "3.9.6"

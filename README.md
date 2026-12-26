@@ -51,6 +51,7 @@ pnpm --filter @judge26/backend superuser upsert admin@example.com <password>
 | `pnpm test:all`         | All of the above test layers                               |
 | `pnpm test:docker`      | Build the production image and smoke-test it (Docker)      |
 | `pnpm smoke <url>`      | Smoke-test a running deployment                            |
+| `pnpm loadtest:run`     | Load-test a deployment (see the load testing runbook)      |
 
 Before the first E2E run, install the browser: `pnpm --filter @judge26/e2e install-browsers`.
 
@@ -97,7 +98,8 @@ docs/         Architecture, API notes, specifications and test plans
   [M7 monitoring](docs/test-plans/M7-monitoring.md)
 - Operations: [deployment](docs/operations/deployment.md),
   [backup and restore](docs/operations/backup-and-restore.md),
-  [monitoring](docs/operations/monitoring.md)
+  [monitoring](docs/operations/monitoring.md),
+  [load testing](docs/operations/load-testing.md)
 - [Architecture decision records](docs/architecture/decisions/)
 
 ## Production

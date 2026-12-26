@@ -65,3 +65,6 @@ apps/backend/hooks/lib/match-engine.js
 mail-relay-certificate/
 # Update requests from the update webhook (automatic updates)
 update-requests/
+
+# Load test: accounts of the test event, results
+loadtest/.state/
