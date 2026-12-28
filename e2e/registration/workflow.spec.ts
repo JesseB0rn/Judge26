@@ -1,5 +1,7 @@
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
-import { createEvent, createUser, unique } from '../support/backend'
+import { createApprovedTeam, createEvent, createUser, unique } from '../support/backend'
 import { login, section } from '../support/pages'
 
 async function fillTeam(page: Page, name: string, birthYears: number[]) {
@@ -59,5 +61,34 @@ test.describe('M8-A teams', () => {
     await expect(section(page, 'Teams')).toHaveCount(0)
     await expect(page.getByRole('link', { name: 'Register a team' })).toHaveCount(0)
     await expect(page.locator('body')).not.toContainText(/coach/i)
+  })
+
+  test('M1-14: a manager imports a folder of documents for several teams', async ({
+    page,
+  }, testInfo) => {
+    const { event, category } = await createEvent()
+    const manager = await createUser({ roles: [{ role: 'event_manager', event: event.id }] })
+    await createApprovedTeam(event.id, category.id, 'Robo Rangers')
+    await createApprovedTeam(event.id, category.id, 'Zürich Bots')
+    const folder = testInfo.outputPath('documents')
+    for (const path of ['Robo Rangers/consent.pdf', 'Robo Rangers/plan.pdf', 'zuerich_bots.pdf']) {
+      mkdirSync(join(folder, path, '..'), { recursive: true })
+      writeFileSync(join(folder, path), '%PDF-1.4 test')
+    }
+
+    await login(page, manager.email, manager.password)
+    await page.goto(`/events/${event.id}?tab=teams`)
+    await page.getByRole('button', { name: 'Import documents' }).click()
+    await page.getByTestId('document-import-folder').setInputFiles(folder)
+    await expect(page.getByTestId('document-import-summary')).toContainText('3 of 3')
+    await page.getByRole('button', { name: 'Import 3 documents' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(page.locator('[data-team="Robo Rangers"] [data-documents="2"]')).toBeVisible()
+    await expect(page.locator('[data-team="Zürich Bots"] [data-documents="1"]')).toBeVisible()
+
+    // The same folder again: nothing is selected, so nothing is attached twice.
+    await page.getByRole('button', { name: 'Import documents' }).click()
+    await page.getByTestId('document-import-folder').setInputFiles(folder)
+    await expect(page.getByTestId('document-import-summary')).toContainText('0 of 3')
   })
 })

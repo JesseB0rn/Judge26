@@ -3,7 +3,7 @@ import { t } from '@/i18n'
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { snack } from '@/shared/snack'
-import { PaperclipIcon, PlusIcon, UploadIcon } from '@lucide/vue'
+import { FilesIcon, PaperclipIcon, PlusIcon, UploadIcon } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import {
@@ -25,6 +25,7 @@ import { listEventTeams } from '../api'
 import { listEventTeamDocuments } from '../documents'
 import { CURRENT_STATUSES, TEAM_STATUS_LABELS } from '../lib'
 import { membersTable, teamsTable } from '../export'
+import DocumentImportDialog from './DocumentImportDialog.vue'
 import TeamImportDialog from './TeamImportDialog.vue'
 import TeamStatusBadge from './TeamStatusBadge.vue'
 
@@ -44,6 +45,7 @@ const documentCounts = computed(() => {
 const statusFilter = ref<TeamStatus | ''>('')
 const categoryFilter = ref('')
 const importOpen = ref(false)
+const documentImportOpen = ref(false)
 
 // Active and withdrawn, plus any older status that still occurs (teams registered before M8-A).
 const statuses = computed(() => [
@@ -84,6 +86,11 @@ function onImported(count: number) {
   load()
 }
 
+function onDocumentsImported(count: number) {
+  snack.success(t('teams.documentImport.imported', count))
+  documents.load()
+}
+
 onMounted(() => Promise.all([load(), categories.load(), documents.load()]))
 </script>
 
@@ -113,6 +120,9 @@ onMounted(() => Promise.all([load(), categories.load(), documents.load()]))
           <RouterLink :to="{ name: 'team-new', params: { eventId: event.id } }">
             <PlusIcon /> {{ t('teams.add') }}
           </RouterLink>
+        </Button>
+        <Button variant="outline" :disabled="!teams?.length" @click="documentImportOpen = true">
+          <FilesIcon /> {{ t('teams.documentImport.button') }}
         </Button>
         <Button @click="importOpen = true"> <UploadIcon /> {{ t('teams.import.button') }} </Button>
       </template>
@@ -203,6 +213,14 @@ onMounted(() => Promise.all([load(), categories.load(), documents.load()]))
       :categories="categories.data.value ?? []"
       :teams="teams ?? []"
       @imported="onImported"
+    />
+    <DocumentImportDialog
+      v-if="canManage"
+      v-model:open="documentImportOpen"
+      :categories="categories.data.value ?? []"
+      :teams="teams ?? []"
+      :existing="documents.data.value ?? []"
+      @imported="onDocumentsImported"
     />
   </div>
 </template>

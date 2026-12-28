@@ -28,9 +28,11 @@ vi.mock('../documents', async (original) => ({
   listTeamDocuments: vi.fn<(typeof import('@/modules/teams/documents'))['listTeamDocuments']>(
     async () => [],
   ),
-  listEventTeamDocuments: vi.fn<() => Promise<{ id: string; team: string }[]>>(async () => [
-    { id: 'd1', team: 't2' },
-    { id: 'd2', team: 't2' },
+  listEventTeamDocuments: vi.fn<
+    (typeof import('@/modules/teams/documents'))['listEventTeamDocuments']
+  >(async () => [
+    { id: 'd1', team: 't2', title: 'Plan', file: 'plan.pdf' },
+    { id: 'd2', team: 't2', title: 'Consent', file: 'consent.pdf' },
   ]),
 }))
 vi.mock('@/shared/composables/useFileToken', async () => {
@@ -297,11 +299,13 @@ describe('team views', () => {
     it('offers adding and importing teams only to managers', async () => {
       await mountView(EventTeamsTab, { props: { event: makeEvent(), canManage: true } })
       expect(buttonByText('Import CSV')).toBeTruthy()
+      expect(buttonByText('Import documents')).toBeTruthy()
       expect(document.body.textContent).toContain('Add team')
       document.body.replaceChildren()
 
       await mountView(EventTeamsTab, { props: { event: makeEvent(), canManage: false } })
       expect(() => buttonByText('Import CSV')).toThrow('No button')
+      expect(() => buttonByText('Import documents')).toThrow('No button')
       expect(document.body.textContent).not.toContain('Add team')
     })
 

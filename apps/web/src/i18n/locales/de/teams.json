@@ -46,6 +46,28 @@
     "file": "Datei (PDF, Bild, Office, max. {max} MB)",
     "upload": "Hochladen"
   },
+  "documentImport": {
+    "button": "Dokumente importieren",
+    "title": "Dokumente für mehrere Teams importieren",
+    "description": "Wählen Sie einen Ordner mit einem Unterordner pro Team oder Dateien, die nach ihrem Team benannt sind. Prüfen Sie vor dem Import die vorgeschlagenen Teams; Dateien ohne Team werden nicht importiert.",
+    "chooseFolder": "Ordner wählen",
+    "chooseFiles": "Dateien wählen",
+    "file": "Datei",
+    "include": "Importieren",
+    "includeFile": "{file} importieren",
+    "teamOf": "Team von {file}",
+    "kindOf": "Art von {file}",
+    "noTeam": "Kein Team",
+    "summary": "{ready} von {total} Datei(en) bereit, {unassigned} ohne Team.",
+    "progress": "{done} von {total} hochgeladen …",
+    "uploading": "Wird hochgeladen …",
+    "done": "Hochgeladen",
+    "attached": "Das Team hat dieses Dokument bereits.",
+    "wrongType": "Dieser Dateityp ist für dieses Dokument nicht erlaubt.",
+    "stop": "Anhalten",
+    "submit": "Keine Dokumente importieren | Ein Dokument importieren | {count} Dokumente importieren",
+    "imported": "Keine Dokumente importiert. | Ein Dokument importiert. | {count} Dokumente importiert."
+  },
   "membersEditor": {
     "title": "Teammitglieder",
     "firstNameOf": "Vorname von Mitglied {n}",

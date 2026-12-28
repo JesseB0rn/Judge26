@@ -46,6 +46,28 @@
     "file": "File (PDF, immagine, Office, max. {max} MB)",
     "upload": "Carica"
   },
+  "documentImport": {
+    "button": "Importa documenti",
+    "title": "Importa documenti per più squadre",
+    "description": "Scelga una cartella con una sottocartella per squadra, oppure file che portano il nome della squadra. Controlli le squadre proposte prima di importare; i file senza squadra non vengono importati.",
+    "chooseFolder": "Scegli cartella",
+    "chooseFiles": "Scegli file",
+    "file": "File",
+    "include": "Importa",
+    "includeFile": "Importa {file}",
+    "teamOf": "Squadra di {file}",
+    "kindOf": "Tipo di {file}",
+    "noTeam": "Nessuna squadra",
+    "summary": "{ready} file su {total} pronti, {unassigned} senza squadra.",
+    "progress": "{done} di {total} caricati …",
+    "uploading": "Caricamento …",
+    "done": "Caricato",
+    "attached": "La squadra ha già questo documento.",
+    "wrongType": "Questo tipo di file non è consentito per questo documento.",
+    "stop": "Interrompi",
+    "submit": "Non importare documenti | Importa un documento | Importa {count} documenti",
+    "imported": "Nessun documento importato. | Un documento importato. | {count} documenti importati."
+  },
   "membersEditor": {
     "title": "Membri della squadra",
     "firstNameOf": "Nome del membro {n}",
