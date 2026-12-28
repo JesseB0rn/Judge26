@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { expect, it } from 'vitest'
 
 // E1-T03 (docs/design-review/polish-review.md, ANI-75): one typeface. Monospace is kept for

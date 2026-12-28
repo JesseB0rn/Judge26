@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { isLocale, locale } from '@/i18n'
+import { isLocale, loadLocale, locale } from '@/i18n'
 import { authRoutes } from '@/modules/auth/routes'
 import { administrationRoutes } from '@/modules/administration/routes'
 import { communicationRoutes } from '@/modules/communication/routes'
@@ -49,7 +49,11 @@ router.beforeEach(async (to) => {
   await session.ensureInitialized()
   // `?lang=fr` picks the language, e.g. for a shared TV display link (docs/specifications/i18n.md).
   const lang = to.query.lang
-  if (isLocale(lang) && lang !== locale.value) void session.setLanguage(lang)
+  if (isLocale(lang) && lang !== locale.value) {
+    // Loaded first, so the page does not appear in another language before.
+    await loadLocale(lang).catch(() => undefined)
+    void session.setLanguage(lang)
+  }
   return resolveAccess(to, session)
 })
 

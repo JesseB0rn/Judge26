@@ -8,6 +8,7 @@ import { resolveAccess } from '@/router/guards'
 import { useSessionStore } from '@/shared/auth/session'
 import type { fetchAppInfo } from '@/modules/system/api'
 import type { getReviewCount } from '@/modules/judging/api'
+import type { listAllDayDates, listEvents } from '@/modules/events/api'
 import { makeRole, makeUser } from '@/test/utils'
 
 vi.mock('@/modules/system/api', () => ({
@@ -21,6 +22,12 @@ vi.mock('@/modules/judging/api', () => ({
   getReviewCount: vi.fn<typeof getReviewCount>(() =>
     Promise.resolve({ waiting: 2, events: [{ id: 'e1', name: 'Final', waiting: 2 }] }),
   ),
+}))
+
+// The dashboard lists the running events.
+vi.mock('@/modules/events/api', () => ({
+  listEvents: vi.fn<typeof listEvents>(async () => []),
+  listAllDayDates: vi.fn<typeof listAllDayDates>(async () => []),
 }))
 
 async function mountAt(

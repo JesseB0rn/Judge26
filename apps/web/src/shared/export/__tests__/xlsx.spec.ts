@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { readXlsx } from '@/test/xlsx'
 import { columnName, excelDate, sheetNames, toXlsx } from '../xlsx'

@@ -81,6 +81,8 @@ and the progress. URL options:
   They also poll it every 20 s and when the device comes back online or the tab becomes visible.
   Each response carries the revision; if it is older than the latest known one the page reloads
   again. Reloads never overlap and only the newest response is applied.
+- The public page and TV mode wait a random 0–3 s before such a reload, so that hundreds of viewers
+  do not all load at once while judges save scores.
 - Clients compute nothing themselves for public results: the live ranking is computed on the
   server with the same engine and inputs as snapshots, so judges, managers and displays always agree.
 - The server builds the public event and ranking once per revision and keeps them in memory

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { ClientResponseError } from 'pocketbase'
 import { setLocale } from '@/i18n'
@@ -44,19 +45,19 @@ describe('toAppError (M0-06)', () => {
     expect(error.fieldErrors).toEqual({})
   })
 
-  it('translates codes whose meaning depends on the field', () => {
+  it('translates codes whose meaning depends on the field', async () => {
     const error = toAppError(
       apiError(400, {
         data: { ends_at: { code: 'invalid_range', message: 'The day must end after it starts.' } },
       }),
     )
     expect(error.fieldErrors.ends_at).toBe('The day must end after it starts.')
-    setLocale('de')
+    await setLocale('de')
     const german = toAppError(
       apiError(400, { data: { ends_at: { code: 'invalid_range', message: 'x' } } }),
     )
     expect(german.fieldErrors.ends_at).toBe('Der Tag muss nach seinem Beginn enden.')
-    setLocale('en')
+    await setLocale('en')
   })
 
   it('falls back to the server message for unknown codes', () => {

@@ -15,8 +15,11 @@ different languages, so the language is a per-user choice, not a per-deployment 
 1. **vue-i18n with build-time compiled messages.** `@intlify/unplugin-vue-i18n` precompiles the
    JSON message files, so the bundle needs no message compiler and no `eval`. vue-i18n brings
    pluralization and named parameters; `Intl` handles dates and numbers.
-2. **All languages in every bundle.** Judges score offline (M5); switching language must not need
-   another download. The messages are small compared to the app.
+2. **One chunk per language; signed in, all of them.** A page load fetches only the language it
+   shows. Judges score offline (M5), where switching language must not need another chunk, so the
+   app loads the others in the background once somebody is signed in. Visitors of the public pages
+   load another language only when they choose it. (Until 2026-12 every bundle had all languages:
+   about 115 kB more compressed script on every first visit.)
 3. **One typed `t()`** (`src/i18n/index.ts`), importable in templates, scripts and plain modules,
    instead of `$t`/`useI18n`. Keys are typed from the English files, so a typo is a type error.
    Label maps (`STATUS_LABELS[...]`) become getters (`translatedLabels`) so they follow a language
