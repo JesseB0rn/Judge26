@@ -19,11 +19,13 @@ export function listTeamDocuments(teamIds: string[]) {
   return documents().getFullList({ filter: pb.filter(filter, params), sort: 'created' })
 }
 
-/** Documents of all teams of an event (staff overview). */
+export type EventTeamDocument = Pick<TeamDocumentRecord, 'id' | 'team' | 'title' | 'file'>
+
+/** Documents of all teams of an event (staff overview, batch import). */
 export function listEventTeamDocuments(eventId: string) {
-  return documents().getFullList({
+  return documents().getFullList<EventTeamDocument>({
     filter: pb.filter('team.event = {:event}', { event: eventId }),
-    fields: 'id,team',
+    fields: 'id,team,title,file',
   })
 }
 

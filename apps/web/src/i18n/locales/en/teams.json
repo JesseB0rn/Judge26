@@ -46,6 +46,28 @@
     "file": "File (PDF, image, Office, max. {max} MB)",
     "upload": "Upload"
   },
+  "documentImport": {
+    "button": "Import documents",
+    "title": "Import documents for several teams",
+    "description": "Choose a folder with one subfolder per team, or files named after their team. Check the proposed teams before importing; files without a team are not imported.",
+    "chooseFolder": "Choose folder",
+    "chooseFiles": "Choose files",
+    "file": "File",
+    "include": "Import",
+    "includeFile": "Import {file}",
+    "teamOf": "Team of {file}",
+    "kindOf": "Kind of {file}",
+    "noTeam": "No team",
+    "summary": "{ready} of {total} file(s) ready, {unassigned} without a team.",
+    "progress": "{done} of {total} uploaded …",
+    "uploading": "Uploading …",
+    "done": "Uploaded",
+    "attached": "The team already has this document.",
+    "wrongType": "This file type is not allowed for this document.",
+    "stop": "Stop",
+    "submit": "Import no documents | Import one document | Import {count} documents",
+    "imported": "No documents imported. | One document imported. | {count} documents imported."
+  },
   "membersEditor": {
     "title": "Team members",
     "firstNameOf": "Member {n} first name",

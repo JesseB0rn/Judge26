@@ -1,6 +1,6 @@
 # M1 / M8-A – Teams, import and documents
 
-Refines roadmap requirements M1-12, M1-13 and M8-01 – M8-05. Team self-registration by coaches
+Refines roadmap requirements M1-12 – M1-14 and M8-01 – M8-05. Team self-registration by coaches
 (M1-10, M1-11) was retired after the p1 user tests (M8-A): teams are created by event managers,
 mainly by CSV import. A later extension pulls teams from an external source over an API (M8-05).
 
@@ -111,3 +111,24 @@ Files attached to a team, e.g. robot description, technical documentation or con
 | Collection       | Fields                                                       | Migration                      |
 | ---------------- | ------------------------------------------------------------ | ------------------------------ |
 | `team_documents` | `team` (cascade), `title`, `file` (protected), `uploaded_by` | `1764000000_team_documents.js` |
+
+### Batch import (M1-14)
+
+**Import documents** on the event's Teams tab attaches many files to the event's teams at once.
+It is available to the same users as a single upload: managers of the event and admins, while the
+event is not archived.
+
+1. The manager chooses a folder (with its subfolders) or several files; more can be added.
+   System files such as `.DS_Store` are left out.
+2. The team of each file is proposed from the names in its path. The nearest folder that names a
+   team wins, then the file name. Case, spaces, punctuation and accents do not matter (`Zürich`,
+   `Zurich` and `Zuerich` are the same), but only whole words count and the longest name wins:
+   `Team 10.pdf` never goes to _Team 1_. A category code in the path separates teams of the same
+   name. If several teams still fit, the file is left without a team.
+3. Every file is listed for review. The manager can choose another team, leave a file out and, in
+   judged categories, choose the kind (M13-10; report and video are proposed). Files without a
+   team, of a wrong type or too large are not imported. A document the team already has (same
+   title and file type) is not selected, so an import can be repeated.
+4. The files are uploaded **one request each**, with the title taken from the file name; unlike
+   the CSV import this is not all or nothing. Files that fail are listed with the reason and can
+   be tried again, and the import can be stopped after the current file.
