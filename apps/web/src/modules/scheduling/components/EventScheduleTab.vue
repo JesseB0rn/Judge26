@@ -62,13 +62,16 @@ function reload() {
   if (reloadPromise) return reloadPromise
 
   reloadPromise = (async () => {
-    while (reloadRequested) {
-      reloadRequested = false
-      await Promise.all(all.map((loader) => loader.load()))
+    try {
+      while (reloadRequested) {
+        reloadRequested = false
+        await Promise.all(all.map((loader) => loader.load()))
+      }
+    } finally {
+      // Right after the last check: a request in between would be lost.
+      reloadPromise = undefined
     }
-  })().finally(() => {
-    reloadPromise = undefined
-  })
+  })()
   return reloadPromise
 }
 

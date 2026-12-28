@@ -50,7 +50,7 @@ async function waitForHealthy(url: string, proc: ChildProcess, output: () => str
     } catch {
       // not listening yet
     }
-    await new Promise((r) => setTimeout(r, 100))
+    await new Promise((r) => setTimeout(r, 25))
   }
   throw new Error(`PocketBase did not become healthy at ${url}:\n${output()}`)
 }

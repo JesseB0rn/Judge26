@@ -13,26 +13,40 @@ import type { MessageSchema } from './schema'
 export { LOCALES, LOCALE_CODES, isLocale, type Locale } from './locales'
 
 /**
- * Every language is bundled (precompiled by @intlify/unplugin-vue-i18n): judges score offline
- * (M5), so switching languages must not depend on loading another chunk.
+ * Each language is a chunk of its own (precompiled by @intlify/unplugin-vue-i18n), so a page load
+ * fetches only the one it shows. Judges score offline (M5), where switching languages must not
+ * depend on loading a chunk: App.vue loads the others in the background once somebody signed in.
  * Files are `locales/<language>/<module>.json`; all languages have the same keys
  * (checked by src/i18n/__tests__/messages.spec.ts).
  */
-const files = import.meta.glob<MessageSchema[keyof MessageSchema]>('./locales/*/*.json', {
-  eager: true,
-  import: 'default',
-})
+const chunks: Record<Locale, () => Promise<{ default: Record<string, unknown> }>> = {
+  de: () => import('./messages/de'),
+  fr: () => import('./messages/fr'),
+  it: () => import('./messages/it'),
+  en: () => import('./messages/en'),
+}
+const loads = new Map<Locale, Promise<void>>()
 
-function collect(): Record<Locale, MessageSchema> {
-  const messages = Object.fromEntries(LOCALE_CODES.map((l) => [l, {}])) as Record<
-    Locale,
-    Record<string, unknown>
-  >
-  for (const [path, content] of Object.entries(files)) {
-    const [, locale, module] = /\/locales\/([^/]+)\/([^/]+)\.json$/.exec(path) ?? []
-    if (isLocale(locale) && module) messages[locale][module] = content
+/** Loads the messages of a language, once. A failed load is tried again on the next call. */
+export function loadLocale(language: Locale): Promise<void> {
+  let load = loads.get(language)
+  if (!load) {
+    load = chunks[language]().then(({ default: files }) => {
+      const messages: Record<string, unknown> = {}
+      for (const [path, content] of Object.entries(files)) {
+        messages[/([^/]+)\.json$/.exec(path)![1]!] = content
+      }
+      composer.setLocaleMessage(language, messages as unknown as MessageSchema)
+    })
+    load.catch(() => loads.delete(language))
+    loads.set(language, load)
   }
-  return messages as unknown as Record<Locale, MessageSchema>
+  return load
+}
+
+/** Loads every language, so that switching works offline. */
+export async function loadAllLocales(): Promise<void> {
+  await Promise.allSettled(LOCALE_CODES.map(loadLocale))
 }
 
 const STORAGE_KEY = 'judge26.locale'
@@ -57,7 +71,8 @@ export const i18n = createI18n<[MessageSchema], Locale, false>({
   legacy: false,
   locale: initialLocale(),
   fallbackLocale: FALLBACK_LOCALE,
-  messages: collect(),
+  // Added by loadLocale().
+  messages: {} as Record<Locale, MessageSchema>,
   // Missing keys are caught by the type checker and the message tests, not at runtime.
   missingWarn: false,
   fallbackWarn: false,
@@ -98,8 +113,14 @@ export function localeTag(): string {
   return LOCALES[composer.locale.value].tag
 }
 
-/** Switches the language and remembers it on this device. */
-export function setLocale(next: Locale) {
+let wanted: Locale | undefined
+
+/** Switches the language, once its messages are loaded, and remembers it on this device. */
+export async function setLocale(next: Locale): Promise<void> {
+  wanted = next
+  await loadLocale(next)
+  // Another language was chosen meanwhile.
+  if (wanted !== next) return
   composer.locale.value = next
   try {
     localStorage.setItem(STORAGE_KEY, next)

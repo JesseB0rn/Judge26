@@ -4,6 +4,8 @@ import { ClientResponseError } from 'pocketbase'
 import { buttonByText, click, fill, makeEvent, makeRole, mountView } from '@/test/utils'
 import type { MailOutboxRecord, MailTemplateRecord } from '@/shared/types/records'
 import EventDetailView from '@/modules/events/views/EventDetailView.vue'
+import type { getReviewCount } from '@/modules/judging/api'
+import type { getSetupStatus } from '@/modules/templates/api'
 import * as eventsApi from '@/modules/events/api'
 import * as api from '../api'
 import EmailsView from '../views/EmailsView.vue'
@@ -13,6 +15,14 @@ import TemplateEditor from '../components/TemplateEditor.vue'
 
 vi.mock('../api')
 vi.mock('@/modules/events/api')
+// The Overview's own requests.
+vi.mock('@/modules/live/api')
+vi.mock('@/modules/templates/api', () => ({
+  getSetupStatus: vi.fn<typeof getSetupStatus>(async () => ({ complete: false, steps: [] })),
+}))
+vi.mock('@/modules/judging/api', () => ({
+  getReviewCount: vi.fn<typeof getReviewCount>(async () => ({ waiting: 0, events: [] })),
+}))
 const mocked = vi.mocked(api)
 
 const base = {

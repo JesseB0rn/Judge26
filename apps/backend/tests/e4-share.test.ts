@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -25,6 +25,8 @@ describe('E4-03 share cards', () => {
   beforeAll(async () => {
     const pub = mkdtempSync(join(tmpdir(), 'judge26-public-'))
     writeFileSync(join(pub, 'index.html'), INDEX)
+    mkdirSync(join(pub, 'assets'))
+    writeFileSync(join(pub, 'assets', 'index-abc123.js'), 'export {}')
     server = await startPocketBase({ publicDir: pub, env: { JUDGE26_PUBLIC_DIR: pub } })
     fx = await Fixtures.create(server)
   })
@@ -43,6 +45,24 @@ describe('E4-03 share cards', () => {
     const res = await fetch(`${server.url}${path}`)
     return { status: res.status, html: await res.text() }
   }
+
+  it('browsers keep the assets; missing ones are errors that are not kept', async () => {
+    const found = await fetch(`${server.url}/assets/index-abc123.js`)
+    expect(found.status).toBe(200)
+    expect(await found.text()).toBe('export {}')
+    expect(found.headers.get('content-type')).toContain('javascript')
+    expect(found.headers.get('cache-control')).toBe('public, max-age=31536000, immutable')
+
+    for (const path of ['index-old999.js', '', '..%2findex.html']) {
+      const missing = await fetch(`${server.url}/assets/${path}`)
+      expect(missing.status, path).toBe(404)
+      expect(missing.headers.get('cache-control'), path).toBe('no-store')
+    }
+    // Other paths are pages of the app.
+    const other = await fetch(`${server.url}/events`)
+    expect(other.status).toBe(200)
+    expect(other.headers.get('cache-control') ?? '').not.toContain('immutable')
+  })
 
   it('managers store one card per event and category; others may not', async () => {
     const event = await fx.event({ name: 'Swiss Final', venue: 'Bern' })

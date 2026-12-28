@@ -95,6 +95,7 @@ async function reload() {
 }
 
 const live = useLiveUpdates(() => props.id, reload, {
+  spread: true,
   shownRevision: () => {
     const revisions = [
       event.data.value?.revision,

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { canonicalJson, EXAMPLE_RULESET, validateRuleset } from '@judge26/scoring-engine'
 import {

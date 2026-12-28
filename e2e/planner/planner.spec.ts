@@ -89,7 +89,10 @@ test.describe('Schedule planner', () => {
     const edge = { x: box.x + box.width / 2, y: box.y + box.height - 3 }
     await drag(page, edge, { x: edge.x, y: edge.y + 15 * PX_PER_MINUTE })
     await expect(scoring).toContainText('10:00–11:15')
-    expect((await getRoundPhases(round.id)).scoring!.duration_minutes).toBe(75)
+    // The planner shows the change before it is saved.
+    await expect
+      .poll(async () => (await getRoundPhases(round.id)).scoring!.duration_minutes)
+      .toBe(75)
 
     // Create a block by dragging on empty space on day 2 (M4-14-15).
     await drag(page, await point(page, day2.id, '11:00'), await point(page, day2.id, '12:00'))

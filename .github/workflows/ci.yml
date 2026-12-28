@@ -58,8 +58,13 @@ jobs:
       - run: pnpm test:integration
 
   e2e:
-    name: End-to-end tests
+    name: End-to-end tests (${{ matrix.shard }}/2)
     runs-on: ubuntu-latest
+    # Two machines, each with its own backend: more workers on one would overload that backend.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -74,11 +79,11 @@ jobs:
           key: pocketbase-${{ runner.os }}-${{ hashFiles('apps/backend/pocketbase.version') }}
       - run: pnpm setup:backend
       - run: pnpm --filter @judge26/e2e install-browsers
-      - run: pnpm test:e2e
+      - run: pnpm test:e2e --shard=${{ matrix.shard }}/2
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: e2e/playwright-report
 
   docker:

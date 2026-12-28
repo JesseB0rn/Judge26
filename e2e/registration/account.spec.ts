@@ -42,7 +42,8 @@ test.describe('M1 account lifecycle', () => {
         await signOut(page)
       }
     }
-    await expect(page.getByText(/must be unique|already/i)).toBeVisible()
+    // The field's error, not the page's "Already registered?".
+    await expect(page.getByText('This value is already in use.')).toBeVisible()
   })
 
   test('M1-T03: invalid password is denied', async ({ page }) => {

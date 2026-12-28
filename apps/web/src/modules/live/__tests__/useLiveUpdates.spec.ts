@@ -98,6 +98,26 @@ describe('useLiveUpdates', () => {
     expect(reload).toHaveBeenCalledTimes(2)
   })
 
+  it('spread: waits a random time; changes meanwhile are part of the same reload', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.5)
+    const reload = vi.fn<() => void>()
+    const { stop } = run(() => useLiveUpdates(() => 'event1', reload, { spread: true }))
+    await flushPromises()
+    push!(4)
+    push!(5)
+    await vi.advanceTimersByTimeAsync(1499)
+    expect(reload).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    expect(reload).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(reload).toHaveBeenCalledTimes(1)
+    // Nothing is loaded for a page that was left while waiting.
+    push!(6)
+    stop()
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(reload).toHaveBeenCalledTimes(1)
+  })
+
   it('resubscribes when the event changes', async () => {
     const id = ref('event1')
     run(() => useLiveUpdates(() => id.value, vi.fn<() => void>()))

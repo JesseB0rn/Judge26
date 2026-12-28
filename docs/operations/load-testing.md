@@ -140,16 +140,37 @@ than in the real profiles. Before, it broke four limits; now it passes (p95):
 
 The run ended before any score was approved, so it covers starting and submitting sheets only.
 
+### Done: improvements 3 and 4
+
+3. **Public pages spread their reloads** (`spread` in `useLiveUpdates.ts`): each waits a random 0–3 s,
+   and changes meanwhile are part of the same reload. Pages of judges and managers reload at once as
+   before.
+4. **Browsers keep the assets** (`hooks/http.pb.js`): `Cache-Control: public, max-age=31536000,
+immutable` for `/assets/*`, whose names contain a content hash. A missing asset is now a 404 error
+   instead of `index.html`.
+
+Also, a page load fetches the messages of one language instead of four: 84 kB instead of 198 kB of
+compressed script (`apps/web/src/i18n`).
+
+Spreading, measured on 2026-12-27: with and without it at the same time on two local servers limited
+to one CPU each, 50 s, 80 viewers, 3 TVs, 12 judges, 2 head judges. The laptop was busy with other work,
+so compare the columns only with each other; one run each (p95, median where noted):
+
+|                          | At once | Spread |
+| ------------------------ | ------- | ------ |
+| Autosave draft           | 0.91 s  | 0.21 s |
+| Public event             | 2.3 s   | 0.41 s |
+| Public ranking           | 2.6 s   | 0.49 s |
+| Change on screen         | 3.4 s   | 2.6 s  |
+| Change on screen, median | 0.89 s  | 1.1 s  |
+
+The price: with few viewers a change appears about 1.5 s later than it could.
+
 ### Next, in this order
 
-1. **Spread the public reloads** (`useLiveUpdates.ts`): wait a random 0–3 s on public pages before
-   reloading, not on judges' pages. Flattens the burst so judges get in between. Not measured.
-2. **Build once per change**: requests that arrive while the first one is still building build the
+1. **Build once per change**: requests that arrive while the first one is still building build the
    payload too. Not measured.
-3. **Let browsers keep the assets**: `Cache-Control: public, max-age=31536000, immutable` for
-   `/assets/*`; all their names contain a content hash. Saves returning visitors 25 requests. Not
-   measured.
-4. **Then size the server** with `regional`, `final` and `stress` on the real host. Memory is the thing
+2. **Then size the server** with `regional`, `final` and `stress` on the real host. Memory is the thing
    to watch on 1 GB.
 
 **Not worth it:** more prewarmed hook runtimes. `--hooksPool=60` instead of 15 left the CPU per change
