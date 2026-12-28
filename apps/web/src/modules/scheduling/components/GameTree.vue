@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FoldOut from '@/shared/components/FoldOut.vue'
 import { t } from '@/i18n'
 import { computed, nextTick, reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -267,7 +268,7 @@ const attemptLabel = (game: GameRecord, category: CategoryRecord) =>
               @click="toggle(c.category.id, inUse(c))"
             >
               <ChevronRightIcon
-                class="size-4 shrink-0 transition-transform"
+                class="j-chevron size-4 shrink-0"
                 :class="{ 'rotate-90': isOpen(c.category.id, inUse(c)) }"
                 aria-hidden="true"
               /><span class="flex min-w-0 flex-wrap items-baseline gap-x-2">
@@ -316,221 +317,224 @@ const attemptLabel = (game: GameRecord, category: CategoryRecord) =>
             </li>
           </ul>
 
-          <div v-if="isOpen(c.category.id, inUse(c))" class="border-t pb-1">
-            <p v-if="!c.rounds.length" class="px-8 py-2 text-sm text-muted-foreground">
-              {{ t('scheduling.tree.noRounds') }}
-              <RouterLink v-if="editable" :to="tab('categories')" class="underline">{{
-                t('scheduling.fix.round')
-              }}</RouterLink>
-            </p>
-            <ul>
-              <li
-                v-for="(r, index) in c.rounds"
-                :key="r.round.id"
-                class="pl-4"
-                :data-tree-round="r.round.key"
-              >
-                <div class="flex flex-wrap items-center gap-2 py-1 pr-2">
-                  <button
-                    type="button"
-                    class="flex min-h-8 min-w-0 flex-1 basis-40 pointer-coarse:min-h-11 items-center gap-2 text-left"
-                    :aria-expanded="isOpen(r.round.id, index === 0)"
-                    @click="toggle(r.round.id, index === 0)"
-                  >
-                    <ChevronRightIcon
-                      class="size-4 shrink-0 transition-transform"
-                      :class="{ 'rotate-90': isOpen(r.round.id, index === 0) }"
-                      aria-hidden="true"
-                    /><span class="flex min-w-0 flex-wrap items-baseline gap-x-2">
-                      <span class="font-medium">{{ r.round.name }}</span>
-                      <span class="text-sm text-muted-foreground">{{
-                        t('scheduling.tree.count', r.games.length)
-                      }}</span>
-                      <span v-if="withoutJudge(r.games)" class="text-sm text-warning-ink">{{
-                        t('scheduling.tree.withoutJudge', withoutJudge(r.games))
-                      }}</span>
-                    </span>
-                  </button>
-                  <Button
-                    v-if="
-                      editable &&
-                      !onlyMissing &&
-                      formatOf(c.category) !== 'runs' &&
-                      !isDeliberation(c.category, r.round)
-                    "
-                    :variant="r.games.length ? 'ghost' : 'default'"
-                    size="sm"
-                    data-testid="create-round-games"
-                    @click="openGenerator(r.round)"
-                  >
-                    <ShuffleIcon />{{
-                      r.games.length
-                        ? t('headToHead.games.regenerate')
-                        : formatOf(c.category) === 'judged'
-                          ? t('judged.visits.generate')
-                          : t('headToHead.games.generate')
-                    }}
-                  </Button>
-                  <JudgeMenu
-                    v-if="editable && r.games.length"
-                    :label="`${c.category.code} ${r.round.name}`"
-                    :games="r.games.filter(isOpenGame)"
-                    :all="games"
-                    :tables="tableById"
-                    :judges="judges"
-                    @change="(...args) => emit('judge', ...args)"
-                  />
-                </div>
-
-                <ul v-if="isOpen(r.round.id, index === 0)" class="ml-2 border-l pl-4">
-                  <li v-if="!r.games.length" class="py-1 text-sm text-muted-foreground">
-                    <template v-if="isDeliberation(c.category, r.round)">{{
-                      t('scheduling.tree.deliberation')
-                    }}</template>
-                    <template v-else-if="teamCounts[c.category.id]">{{
-                      t('scheduling.tree.noGames')
-                    }}</template>
-                    <template v-else>
-                      {{ t('scheduling.tree.noTeams') }}
-                      <RouterLink v-if="editable" :to="tab('teams')" class="underline">{{
-                        t('scheduling.fix.teams')
-                      }}</RouterLink>
-                    </template>
-                  </li>
-                  <li v-for="x in r.tables" :key="x.id" :data-tree-table="x.table?.name ?? ''">
-                    <div class="flex flex-wrap items-center gap-2 py-1 pr-2">
-                      <button
-                        type="button"
-                        class="flex min-h-8 min-w-0 flex-1 basis-40 pointer-coarse:min-h-11 items-center gap-2 text-left text-sm"
-                        :aria-expanded="isOpen(tableKey(r.round.id, x.id), true)"
-                        @click="toggle(tableKey(r.round.id, x.id), true)"
-                      >
-                        <ChevronRightIcon
-                          class="size-4 shrink-0 transition-transform"
-                          :class="{ 'rotate-90': isOpen(tableKey(r.round.id, x.id), true) }"
-                          aria-hidden="true"
-                        /><span class="flex min-w-0 flex-wrap items-baseline gap-x-2">
-                          <span class="font-medium">{{
-                            x.table?.name ?? t('scheduling.tree.noTable')
-                          }}</span>
-                          <span class="text-muted-foreground">{{
-                            t('scheduling.tree.count', x.games.length)
-                          }}</span>
-                          <span
-                            v-if="x.table?.judges.length"
-                            class="min-w-0 truncate text-muted-foreground"
-                            >· {{ x.table.judges.map(nameOf).join(', ') }}</span
-                          >
-                        </span>
-                      </button>
-                      <JudgeMenu
-                        v-if="editable"
-                        :label="`${r.round.name}, ${x.table?.name ?? t('scheduling.tree.noTable')}`"
-                        :games="x.games.filter(isOpenGame)"
-                        :all="games"
-                        :tables="tableById"
-                        :judges="judges"
-                        @change="(...args) => emit('judge', ...args)"
-                      />
-                    </div>
-
-                    <ul
-                      v-if="isOpen(tableKey(r.round.id, x.id), true)"
-                      class="mb-1 ml-2 divide-y border-l pl-4"
+          <FoldOut :open="isOpen(c.category.id, inUse(c))"
+            ><div class="border-t pb-1">
+              <p v-if="!c.rounds.length" class="px-8 py-2 text-sm text-muted-foreground">
+                {{ t('scheduling.tree.noRounds') }}
+                <RouterLink v-if="editable" :to="tab('categories')" class="underline">{{
+                  t('scheduling.fix.round')
+                }}</RouterLink>
+              </p>
+              <ul>
+                <li
+                  v-for="(r, index) in c.rounds"
+                  :key="r.round.id"
+                  class="pl-4"
+                  :data-tree-round="r.round.key"
+                >
+                  <div class="flex flex-wrap items-center gap-2 py-1 pr-2">
+                    <button
+                      type="button"
+                      class="flex min-h-8 min-w-0 flex-1 basis-40 pointer-coarse:min-h-11 items-center gap-2 text-left"
+                      :aria-expanded="isOpen(r.round.id, index === 0)"
+                      @click="toggle(r.round.id, index === 0)"
                     >
-                      <li
-                        v-for="game in x.games"
-                        :key="game.id"
-                        class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-sm py-1 pr-2 text-sm"
-                        :data-game="game.id"
-                      >
-                        <span class="w-7 shrink-0 text-muted-foreground tabular-nums">{{
-                          game.sequence ? `#${game.sequence}` : '–'
+                      <ChevronRightIcon
+                        class="j-chevron size-4 shrink-0"
+                        :class="{ 'rotate-90': isOpen(r.round.id, index === 0) }"
+                        aria-hidden="true"
+                      /><span class="flex min-w-0 flex-wrap items-baseline gap-x-2">
+                        <span class="font-medium">{{ r.round.name }}</span>
+                        <span class="text-sm text-muted-foreground">{{
+                          t('scheduling.tree.count', r.games.length)
                         }}</span>
-                        <span class="flex min-w-48 flex-1 items-center gap-2">
-                          <RouterLink
-                            v-if="editable && isPlaced(game)"
-                            :to="{
-                              name: 'judging-game',
-                              params: { id: game.id },
-                              query: { from: $route.fullPath },
-                            }"
-                            class="underline-offset-2 hover:underline"
-                            >{{ gameTeams(game) }}</RouterLink
+                        <span v-if="withoutJudge(r.games)" class="text-sm text-warning-ink">{{
+                          t('scheduling.tree.withoutJudge', withoutJudge(r.games))
+                        }}</span>
+                      </span>
+                    </button>
+                    <Button
+                      v-if="
+                        editable &&
+                        !onlyMissing &&
+                        formatOf(c.category) !== 'runs' &&
+                        !isDeliberation(c.category, r.round)
+                      "
+                      :variant="r.games.length ? 'ghost' : 'default'"
+                      size="sm"
+                      data-testid="create-round-games"
+                      @click="openGenerator(r.round)"
+                    >
+                      <ShuffleIcon />{{
+                        r.games.length
+                          ? t('headToHead.games.regenerate')
+                          : formatOf(c.category) === 'judged'
+                            ? t('judged.visits.generate')
+                            : t('headToHead.games.generate')
+                      }}
+                    </Button>
+                    <JudgeMenu
+                      v-if="editable && r.games.length"
+                      :label="`${c.category.code} ${r.round.name}`"
+                      :games="r.games.filter(isOpenGame)"
+                      :all="games"
+                      :tables="tableById"
+                      :judges="judges"
+                      @change="(...args) => emit('judge', ...args)"
+                    />
+                  </div>
+
+                  <FoldOut :open="isOpen(r.round.id, index === 0)"
+                    ><ul class="ml-2 border-l pl-4">
+                      <li v-if="!r.games.length" class="py-1 text-sm text-muted-foreground">
+                        <template v-if="isDeliberation(c.category, r.round)">{{
+                          t('scheduling.tree.deliberation')
+                        }}</template>
+                        <template v-else-if="teamCounts[c.category.id]">{{
+                          t('scheduling.tree.noGames')
+                        }}</template>
+                        <template v-else>
+                          {{ t('scheduling.tree.noTeams') }}
+                          <RouterLink v-if="editable" :to="tab('teams')" class="underline">{{
+                            t('scheduling.fix.teams')
+                          }}</RouterLink>
+                        </template>
+                      </li>
+                      <li v-for="x in r.tables" :key="x.id" :data-tree-table="x.table?.name ?? ''">
+                        <div class="flex flex-wrap items-center gap-2 py-1 pr-2">
+                          <button
+                            type="button"
+                            class="flex min-h-8 min-w-0 flex-1 basis-40 pointer-coarse:min-h-11 items-center gap-2 text-left text-sm"
+                            :aria-expanded="isOpen(tableKey(r.round.id, x.id), true)"
+                            @click="toggle(tableKey(r.round.id, x.id), true)"
                           >
-                          <span v-else>{{ gameTeams(game) }}</span>
-                          <span
-                            v-if="attemptLabel(game, c.category)"
-                            class="text-xs text-muted-foreground"
-                            >{{ attemptLabel(game, c.category) }}</span
-                          >
-                          <span
-                            v-if="!isOpenGame(game)"
-                            class="rounded-full border px-2 text-xs text-muted-foreground"
-                            >{{ t(`scheduling.gameStatus.${game.status}`) }}</span
-                          >
-                          <IssueMark :reasons="issuesOf.get(game.id) ?? []" />
-                        </span>
-                        <span class="flex flex-wrap items-center gap-1" data-testid="game-judges">
-                          <span
-                            v-for="id in judgesOf(game, tableById).table"
-                            :key="id"
-                            class="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground"
-                            :title="t('scheduling.tree.viaTable')"
-                            >{{ nameOf(id) }}</span
-                          >
-                          <span
-                            v-for="id in judgesOf(game, tableById).own"
-                            :key="id"
-                            class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium"
-                            >{{ nameOf(id)
-                            }}<button
-                              v-if="editable"
-                              type="button"
-                              class="-mr-1 inline-flex items-center justify-center rounded-full p-0.5 pointer-coarse:size-11 text-muted-foreground hover:bg-muted hover:text-foreground"
-                              :aria-label="
-                                t('scheduling.tree.remove', {
-                                  judge: nameOf(id),
-                                  game: gameTeams(game),
-                                })
-                              "
-                              @click="emit('judge', [game], id, false)"
-                            >
-                              <XIcon class="size-3" aria-hidden="true" /></button
-                          ></span>
-                          <span v-if="needsJudge(game)" class="text-xs text-warning-ink">{{
-                            t('scheduling.tree.noJudge')
-                          }}</span>
-                        </span>
-                        <span v-if="editable" class="flex items-center">
+                            <ChevronRightIcon
+                              class="j-chevron size-4 shrink-0"
+                              :class="{ 'rotate-90': isOpen(tableKey(r.round.id, x.id), true) }"
+                              aria-hidden="true"
+                            /><span class="flex min-w-0 flex-wrap items-baseline gap-x-2">
+                              <span class="font-medium">{{
+                                x.table?.name ?? t('scheduling.tree.noTable')
+                              }}</span>
+                              <span class="text-muted-foreground">{{
+                                t('scheduling.tree.count', x.games.length)
+                              }}</span>
+                              <span
+                                v-if="x.table?.judges.length"
+                                class="min-w-0 truncate text-muted-foreground"
+                                >· {{ x.table.judges.map(nameOf).join(', ') }}</span
+                              >
+                            </span>
+                          </button>
                           <JudgeMenu
-                            compact
-                            :label="gameTeams(game)"
-                            :games="[game]"
+                            v-if="editable"
+                            :label="`${r.round.name}, ${x.table?.name ?? t('scheduling.tree.noTable')}`"
+                            :games="x.games.filter(isOpenGame)"
                             :all="games"
                             :tables="tableById"
                             :judges="judges"
                             @change="(...args) => emit('judge', ...args)"
                           />
-                          <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            :aria-label="
-                              t('scheduling.games.setSequence', { team: gameTeams(game) })
-                            "
-                            :title="t('scheduling.tree.move')"
-                            @click="place(game)"
-                          >
-                            <PencilIcon />
-                          </Button>
-                        </span>
-                      </li>
-                    </ul>
-                  </li>
-                </ul>
-              </li>
-            </ul>
-          </div>
+                        </div>
+
+                        <FoldOut :open="isOpen(tableKey(r.round.id, x.id), true)"
+                          ><ul class="mb-1 ml-2 divide-y border-l pl-4">
+                            <li
+                              v-for="game in x.games"
+                              :key="game.id"
+                              class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-sm py-1 pr-2 text-sm"
+                              :data-game="game.id"
+                            >
+                              <span class="w-7 shrink-0 text-muted-foreground tabular-nums">{{
+                                game.sequence ? `#${game.sequence}` : '–'
+                              }}</span>
+                              <span class="flex min-w-48 flex-1 items-center gap-2">
+                                <RouterLink
+                                  v-if="editable && isPlaced(game)"
+                                  :to="{
+                                    name: 'judging-game',
+                                    params: { id: game.id },
+                                    query: { from: $route.fullPath },
+                                  }"
+                                  class="underline-offset-2 hover:underline"
+                                  >{{ gameTeams(game) }}</RouterLink
+                                >
+                                <span v-else>{{ gameTeams(game) }}</span>
+                                <span
+                                  v-if="attemptLabel(game, c.category)"
+                                  class="text-xs text-muted-foreground"
+                                  >{{ attemptLabel(game, c.category) }}</span
+                                >
+                                <span
+                                  v-if="!isOpenGame(game)"
+                                  class="rounded-full border px-2 text-xs text-muted-foreground"
+                                  >{{ t(`scheduling.gameStatus.${game.status}`) }}</span
+                                >
+                                <IssueMark :reasons="issuesOf.get(game.id) ?? []" />
+                              </span>
+                              <span
+                                class="flex flex-wrap items-center gap-1"
+                                data-testid="game-judges"
+                              >
+                                <span
+                                  v-for="id in judgesOf(game, tableById).table"
+                                  :key="id"
+                                  class="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+                                  :title="t('scheduling.tree.viaTable')"
+                                  >{{ nameOf(id) }}</span
+                                >
+                                <span
+                                  v-for="id in judgesOf(game, tableById).own"
+                                  :key="id"
+                                  class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium"
+                                  >{{ nameOf(id)
+                                  }}<button
+                                    v-if="editable"
+                                    type="button"
+                                    class="-mr-1 inline-flex items-center justify-center rounded-full p-0.5 pointer-coarse:size-11 text-muted-foreground hover:bg-muted hover:text-foreground"
+                                    :aria-label="
+                                      t('scheduling.tree.remove', {
+                                        judge: nameOf(id),
+                                        game: gameTeams(game),
+                                      })
+                                    "
+                                    @click="emit('judge', [game], id, false)"
+                                  >
+                                    <XIcon class="size-3" aria-hidden="true" /></button
+                                ></span>
+                                <span v-if="needsJudge(game)" class="text-xs text-warning-ink">{{
+                                  t('scheduling.tree.noJudge')
+                                }}</span>
+                              </span>
+                              <span v-if="editable" class="flex items-center">
+                                <JudgeMenu
+                                  compact
+                                  :label="gameTeams(game)"
+                                  :games="[game]"
+                                  :all="games"
+                                  :tables="tableById"
+                                  :judges="judges"
+                                  @change="(...args) => emit('judge', ...args)"
+                                />
+                                <Button
+                                  variant="ghost"
+                                  size="icon-sm"
+                                  :aria-label="
+                                    t('scheduling.games.setSequence', { team: gameTeams(game) })
+                                  "
+                                  :title="t('scheduling.tree.move')"
+                                  @click="place(game)"
+                                >
+                                  <PencilIcon />
+                                </Button>
+                              </span>
+                            </li></ul
+                        ></FoldOut>
+                      </li></ul
+                  ></FoldOut>
+                </li>
+              </ul></div
+          ></FoldOut>
         </li>
       </ul>
 

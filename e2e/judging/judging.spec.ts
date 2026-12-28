@@ -152,6 +152,8 @@ test.describe('M5 judge interface and scoring workflow', () => {
     // M10-T07 / M10-T08: the team slides to confirm; letting go halfway confirms nothing.
     const submitButton = dialog.getByRole('button', { name: 'Submit score' })
     await expect(submitButton).toBeDisabled()
+    // Measured once the dialog has grown to its size.
+    await page.waitForFunction(`!document.querySelector('[role=dialog]').getAnimations().length`)
     const track = (await dialog.getByTestId('slide-to-confirm').boundingBox())!
     const thumb = (await dialog.getByTestId('slide-thumb').boundingBox())!
     const y = thumb.y + thumb.height / 2

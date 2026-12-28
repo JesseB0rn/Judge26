@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { glide, scrollBehavior } from '@/shared/motion'
 import { t } from '@/i18n'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { AlertTriangleIcon, EyeOffIcon, GripVerticalIcon, PencilIcon } from '@lucide/vue'
@@ -234,6 +235,45 @@ function fit() {
   if (el) fitText(el.querySelectorAll<HTMLElement>('[data-fit]'))
 }
 watch([layouts, geometry, () => props.columns], fit, { flush: 'post' })
+/**
+ * Blocks glide to their new place, whoever moved them: a drop, Undo, "move later items too" or
+ * someone else. Measured against the scrolled grid, so the page around it may shift.
+ */
+let dropped = ''
+let places = new Map<string, { x: number; y: number }>()
+function measureItems() {
+  const grid = scroller.value
+  const found = new Map<string, { x: number; y: number; el: HTMLElement }>()
+  if (!grid) return found
+  const origin = grid.getBoundingClientRect()
+  for (const el of grid.querySelectorAll<HTMLElement>('[data-item]')) {
+    const box = el.getBoundingClientRect()
+    found.set(el.dataset.item!, { x: box.x - origin.x, y: box.y - origin.y, el })
+  }
+  // A block that was just dropped comes from where it was let go.
+  const shown = grid.querySelector('[data-testid=planner-preview]')?.getBoundingClientRect()
+  for (const [key, place] of found)
+    if (shown && dropped && key.startsWith(dropped)) {
+      place.x = shown.x - origin.x
+      place.y = shown.y - origin.y
+    }
+  dropped = ''
+  return found
+}
+watch(layouts, () => (places = measureItems()), { flush: 'pre' })
+watch(
+  layouts,
+  () => {
+    const before = places
+    for (const el of scroller.value?.querySelectorAll<HTMLElement>('[data-item]') ?? [])
+      for (const running of el.getAnimations?.() ?? []) running.cancel()
+    for (const [key, now] of measureItems()) {
+      const was = before.get(key)
+      if (was) glide(now.el, was.x - now.x, was.y - now.y)
+    }
+  },
+  { flush: 'post' },
+)
 onMounted(() => {
   fit()
   void document.fonts?.ready.then(fit)
@@ -609,6 +649,7 @@ function cancel() {
 function onUp(event: PointerEvent) {
   const d = drag.value
   const p = preview.value
+  if (d?.active && d.mode === 'move' && d.ref) dropped = refKey(d.ref)
   finish()
   if (!d) return
   if (!d.active) {
@@ -733,7 +774,7 @@ watch(
 
 function scrollToItem(ref: ItemRef) {
   const el = scroller.value?.querySelector<HTMLElement>(`[data-item^="${refKey(ref)}"]`)
-  el?.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' })
+  el?.scrollIntoView({ block: 'center', inline: 'center', behavior: scrollBehavior() })
 }
 
 function scrollToDay(dayId: string) {
@@ -1026,7 +1067,7 @@ function dayShade(day: PlannerDay) {
                 <!-- Drag preview -->
                 <div
                   v-if="preview && preview.day === day.id"
-                  class="pointer-events-none absolute z-10 flex items-start rounded-md border-2 border-dashed border-ring bg-ring/15 px-1.5 py-0.5 text-xs font-medium"
+                  class="pointer-events-none absolute z-10 flex items-start rounded-md border-2 border-dashed border-ring bg-ring/15 px-1.5 py-0.5 text-xs font-medium shadow-lg transition-[top,left,width,height] duration-(--motion-fast) ease-standard motion-reduce:transition-none"
                   :style="{
                     ...itemStyle({ col: preview.col, span: preview.span, lane: 0, lanes: 1 }),
                     top: y(preview.start),

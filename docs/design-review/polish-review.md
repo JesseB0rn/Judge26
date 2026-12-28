@@ -131,7 +131,8 @@ and E3 can run in parallel after gate 1. Effort sizes are relative estimates.
   fixed action bars stay in place; keyed by route record, so query and parameter changes do
   not remount). TV ranking rows glide to their new place. Not done: other reorderable lists
   (the public and admin `RankingTable` renders an expandable row per entry, which needs its
-  own treatment: E2-03). Dialogs already animate through `tw-animate-css`.
+  own treatment: E2-03). Correction (2026-12-27): dialogs did not animate, their classes never
+  matched; fixed with the [motion review](motion-review.md).
 - **Menus (2026-12-26):** a menu unfolds from the edge of its button and folds back into it
   (`j-menu` in `main.css`, `dropdown-menu/morph.ts`); the button dims when pressed, the chosen
   item blinks once. The menu's text never moves: a first version that slid out of the button

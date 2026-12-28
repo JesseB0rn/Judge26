@@ -421,7 +421,7 @@ async function removeTemplate() {
             >
           </div>
           <ErrorAlert :error="templateError ?? saveTemplate.error.value" />
-          <details class="text-sm">
+          <details class="j-details text-sm">
             <summary class="cursor-pointer font-medium">
               {{ t('print.template.placeholders') }}
             </summary>
@@ -437,7 +437,7 @@ async function removeTemplate() {
 
         <details
           v-if="shownKind !== 'qr'"
-          class="rounded-lg border p-3"
+          class="j-details rounded-lg border p-3"
           data-testid="print-selection"
         >
           <summary class="cursor-pointer text-sm font-medium">

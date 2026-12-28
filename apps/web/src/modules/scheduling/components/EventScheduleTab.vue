@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { scrollBehavior } from '@/shared/motion'
 import { t } from '@/i18n'
 import { computed, onMounted, ref, watch } from 'vue'
 import { snack } from '@/shared/snack'
@@ -145,7 +146,7 @@ async function locate(issue: ScheduleIssue) {
       ? document.querySelector<HTMLElement>(selector)
       : null
   if (!el) return
-  el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' })
+  el.scrollIntoView({ block: 'center', inline: 'center', behavior: scrollBehavior() })
   el.classList.remove('j-attention')
   void el.offsetWidth
   el.classList.add('j-attention')

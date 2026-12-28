@@ -46,6 +46,9 @@ import PresentationTimer from '@/modules/judged/components/PresentationTimer.vue
 import { Textarea } from '@/components/ui/textarea'
 import SubmitDialog from '../components/SubmitDialog.vue'
 import SubmittedMoment from '../components/SubmittedMoment.vue'
+import RollingNumber from '@/shared/components/RollingNumber.vue'
+import SegmentThumb from '@/shared/components/SegmentThumb.vue'
+import { nudge, scrollBehavior } from '@/shared/motion'
 import HeadToHeadSheet from '../components/HeadToHeadSheet.vue'
 import StepSheet from '../components/StepSheet.vue'
 import type { TeamSignOff } from '../types'
@@ -272,7 +275,8 @@ function scrollToMissing() {
   showMissing.value = true
   const id = missingIds.value[0]
   const el = id ? document.querySelector(`[data-node="${id}"], #manual-points`) : null
-  el?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+  el?.scrollIntoView?.({ block: 'center', behavior: scrollBehavior() })
+  nudge(el)
 }
 
 function requestSubmit() {
@@ -291,9 +295,10 @@ async function confirmSubmit(signOff: TeamSignOff | undefined) {
 
 const moment = ref<{ team: string; total: number | null }>()
 async function momentDone() {
-  moment.value = undefined
-  // The next open item is marked on the dashboard (M10-02).
-  if (afterSubmit.value) await router.push(afterSubmit.value)
+  // The next open item is marked on the dashboard (M10-02). The moment covers the sheet until
+  // the dashboard takes over; if it does not come, the sheet is shown again.
+  const failed = !afterSubmit.value || (await router.push(afterSubmit.value).catch(() => true))
+  if (failed) moment.value = undefined
 }
 
 // After a review decision the head judge's next task is the next sheet in the queue, so the
@@ -432,8 +437,9 @@ useBottomBar(() => bottomBar.value)
                 class="display-number text-5xl font-bold"
                 data-testid="live-total"
                 aria-live="polite"
-                >{{ h2h ? h2hScore : (s.total.value ?? '–') }}</span
-              >
+                aria-atomic="true"
+                ><RollingNumber :value="h2h ? h2hScore : (s.total.value ?? '–')"
+              /></span>
             </div>
           </div>
           <div class="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -624,18 +630,20 @@ useBottomBar(() => bottomBar.value)
 
         <div
           v-if="s.ruleset.value && s.result.value"
-          class="inline-flex self-end rounded-lg border p-0.5"
+          class="relative isolate inline-flex self-end rounded-lg border p-0.5"
           role="group"
           :aria-label="t('judging.steps.view')"
           data-testid="sheet-view"
         >
+          <SegmentThumb :current="sheetView" class="inset-y-0.5 rounded-md bg-primary" />
           <button
             v-for="view in ['list', 'steps'] as const"
             :key="view"
             type="button"
-            class="min-h-9 rounded-md px-3 text-sm font-medium"
-            :class="sheetView === view ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'"
+            class="min-h-9 rounded-md px-3 text-sm font-medium transition-colors"
+            :class="sheetView === view ? 'text-primary-foreground' : 'hover:bg-muted'"
             :aria-pressed="sheetView === view"
+            :data-current="sheetView === view ? '' : undefined"
             @click="sheetView = view"
           >
             {{ view === 'list' ? t('judging.steps.views.list') : t('judging.steps.views.steps') }}
@@ -644,6 +652,7 @@ useBottomBar(() => bottomBar.value)
         <StepSheet
           v-if="s.ruleset.value && s.result.value && sheetView === 'steps'"
           v-model="values"
+          class="j-appear"
           :ruleset="s.ruleset.value"
           :result="s.result.value"
           :disabled="!s.editable.value"
@@ -654,6 +663,7 @@ useBottomBar(() => bottomBar.value)
         />
         <ScoreSheet
           v-else-if="s.ruleset.value && s.result.value"
+          class="j-appear"
           v-model="values"
           :ruleset="s.ruleset.value"
           :result="s.result.value"
@@ -710,7 +720,10 @@ useBottomBar(() => bottomBar.value)
           <p class="text-sm text-muted-foreground">{{ t('judged.awards.nominateHint') }}</p>
         </fieldset>
       </template>
-      <p v-else class="rounded-lg border border-dashed p-4 text-center text-muted-foreground">
+      <p
+        v-else
+        class="j-appear rounded-lg border border-dashed p-4 text-center text-muted-foreground"
+      >
         {{
           s.input.value.outcome === 'absent'
             ? t('judging.sheet.noSheetAbsent')
@@ -731,7 +744,7 @@ useBottomBar(() => bottomBar.value)
         </Button>
       </div>
 
-      <details class="group rounded-lg border p-3" data-testid="history">
+      <details class="j-details group rounded-lg border p-3" data-testid="history">
         <summary class="flex min-h-8 cursor-pointer items-center gap-2 text-sm font-medium">
           <HistoryIcon class="size-4" /> {{ t('judging.sheet.history') }} ({{ p.history.length }})
         </summary>

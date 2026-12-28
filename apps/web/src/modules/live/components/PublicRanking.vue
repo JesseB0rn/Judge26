@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import FoldOut from '@/shared/components/FoldOut.vue'
+import { scrollBehavior } from '@/shared/motion'
 import { StarIcon } from '@lucide/vue'
 import { useFollowed } from '../follow'
 import { t } from '@/i18n'
@@ -33,7 +35,7 @@ const pinned = computed(() =>
 function scrollTo(name: string) {
   document
     .querySelector(`[data-testid=ranking] [data-team="${CSS.escape(name)}"]`)
-    ?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    ?.scrollIntoView({ block: 'center', behavior: scrollBehavior() })
 }
 const both = computed(() => !!props.ranking.official && !!props.ranking.live)
 const provisional = computed(
@@ -122,28 +124,31 @@ const sourceModel = computed({
       </Alert>
       <ProgressBar v-if="shown.source === 'live'" class="max-sm:order-last" :progress="progress" />
       <!-- E4-04: the teams this device follows, with their place, above the ranking. -->
-      <section v-if="pinned.length" class="flex flex-col gap-2" data-testid="following">
-        <h3 class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          {{ t('live.follow.title') }}
-        </h3>
-        <ul class="flex flex-wrap gap-2">
-          <li v-for="entry in pinned" :key="entry.team">
-            <button
-              type="button"
-              class="flex min-h-11 items-center gap-3 rounded-xl border bg-card px-3 py-2 text-left hover:bg-muted"
-              :data-team="entry.name"
-              @click="scrollTo(entry.name)"
-            >
-              <StarIcon
-                class="size-4 fill-highlight text-highlight-foreground"
-                aria-hidden="true"
-              />
-              <span class="numeral text-lg font-bold">{{ entry.rank ?? '–' }}</span>
-              <span class="font-medium">{{ entry.name }}</span>
-            </button>
-          </li>
-        </ul>
-      </section>
+      <!-- -mb-4: the gap after it unfolds with it. -->
+      <FoldOut :open="!!pinned.length" class="-mb-4"
+        ><section class="flex flex-col gap-2 pb-4" data-testid="following">
+          <h3 class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+            {{ t('live.follow.title') }}
+          </h3>
+          <ul class="flex flex-wrap gap-2">
+            <li v-for="entry in pinned" :key="entry.team">
+              <button
+                type="button"
+                class="flex min-h-11 items-center gap-3 rounded-xl border bg-card px-3 py-2 text-left hover:bg-muted"
+                :data-team="entry.name"
+                @click="scrollTo(entry.name)"
+              >
+                <StarIcon
+                  class="size-4 fill-highlight text-highlight-foreground"
+                  aria-hidden="true"
+                />
+                <span class="numeral text-lg font-bold">{{ entry.rank ?? '–' }}</span>
+                <span class="font-medium">{{ entry.name }}</span>
+              </button>
+            </li>
+          </ul>
+        </section></FoldOut
+      >
       <template v-if="standings">
         <template v-if="standings.placing">
           <PlacingTable :placing="standings.placing" :mine="mine" />

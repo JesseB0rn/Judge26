@@ -23,8 +23,9 @@ export async function confirmDialog(page: Page, name?: string | RegExp) {
  * (D2-02), or with a page's own Sign out button.
  */
 export async function signOut(page: Page) {
-  // A menu that is still closing hides the header from roles.
+  // A menu or a dialog that is still closing hides the header from roles.
   await expect(page.getByRole('menu')).toHaveCount(0)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   const button = page.getByRole('button', { name: 'Sign out' }).first()
   if (await button.isVisible()) await button.click()
   else {

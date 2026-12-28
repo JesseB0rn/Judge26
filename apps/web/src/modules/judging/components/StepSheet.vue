@@ -4,6 +4,9 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ArrowLeftIcon, ArrowRightIcon, CircleAlertIcon, SendIcon } from '@lucide/vue'
 import type { CompiledRuleset, EvaluationResult, ScoreValues } from '@judge26/scoring-engine'
 import { Button } from '@/components/ui/button'
+import RollingNumber from '@/shared/components/RollingNumber.vue'
+import { beginDrag, endDrag } from '@/shared/dragSelection'
+import { calm, enterFrom, glide, scrollBehavior } from '@/shared/motion'
 import ScoreSheet from '@/modules/scoring/components/ScoreSheet.vue'
 
 /**
@@ -42,11 +45,17 @@ const missingSteps = computed(() => {
 
 const sheet = ref<HTMLElement>()
 
-function go(to: number) {
+function go(to: number, swiped = false) {
   const next = Math.max(0, Math.min(steps.value.length, to))
   if (next === index.value) return
+  const forward = next > index.value
   index.value = next
-  void nextTick(toTop)
+  void nextTick(() => {
+    toTop()
+    // After a swipe the next step continues the finger's movement; a button needs less.
+    const way = swiped ? (step.value?.offsetWidth ?? 0) / 3 : 32
+    enterFrom(step.value, forward ? way : -way)
+  })
 }
 
 /**
@@ -61,23 +70,58 @@ function toTop() {
   // Already in view: do not move the page.
   if (el.getBoundingClientRect().top >= offset) return
   el.style.scrollMarginTop = `${offset}px`
-  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  el.scrollIntoView?.({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
+  el.scrollIntoView?.({ block: 'start', behavior: scrollBehavior() })
 }
 
-// Swipe left/right on the step.
-let swipeX: number | null = null
+/**
+ * Swipe left/right: the step follows the finger, with resistance where there is no further step,
+ * and goes back to its place when let go too early. Reduce Motion: it stays; the swipe works.
+ */
+const step = ref<HTMLElement>()
+let swipe: { x: number; y: number; dx: number; following: boolean } | null = null
 function onDown(event: PointerEvent) {
+  endSwipe()
   const target = event.target as HTMLElement
-  swipeX = target.closest('button, input, select, textarea, [role=slider]') ? null : event.clientX
+  if (target.closest('button, input, select, textarea, [role=slider]')) return
+  swipe = { x: event.clientX, y: event.clientY, dx: 0, following: false }
+  window.addEventListener('pointermove', onMove)
+  window.addEventListener('pointerup', onUp)
+  window.addEventListener('pointercancel', endSwipe)
+}
+function onMove(event: PointerEvent) {
+  if (!swipe || calm()) return
+  const dx = event.clientX - swipe.x
+  if (!swipe.following) {
+    if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(event.clientY - swipe.y)) return
+    swipe.following = true
+    beginDrag()
+  }
+  const atEnd = dx > 0 ? index.value === 0 : onSummary.value
+  swipe.dx = atEnd ? dx / 4 : dx
+  if (step.value) step.value.style.transform = `translateX(${swipe.dx}px)`
 }
 function onUp(event: PointerEvent) {
-  if (swipeX === null) return
-  const dx = event.clientX - swipeX
-  swipeX = null
-  if (Math.abs(dx) < 60) return
-  go(index.value + (dx < 0 ? 1 : -1))
+  if (!swipe) return
+  const dx = event.clientX - swipe.x
+  const to = index.value + (dx < 0 ? 1 : -1)
+  const turns = Math.abs(dx) >= 60 && to >= 0 && to <= steps.value.length
+  endSwipe(turns)
+  if (turns) go(to, true)
 }
+function endSwipe(turns: unknown = false) {
+  window.removeEventListener('pointermove', onMove)
+  window.removeEventListener('pointerup', onUp)
+  window.removeEventListener('pointercancel', endSwipe)
+  if (swipe?.following) {
+    endDrag()
+    if (step.value) {
+      step.value.style.transform = ''
+      if (turns !== true) glide(step.value, swipe.dx, 0)
+    }
+  }
+  swipe = null
+}
+onBeforeUnmount(() => endSwipe(true))
 
 function onKey(event: KeyboardEvent) {
   const target = event.target
@@ -94,10 +138,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 <template>
   <section
     ref="sheet"
-    class="flex min-h-[60vh] touch-pan-y flex-col gap-4 rounded-xl border p-4"
+    class="flex min-h-[60vh] overflow-x-clip touch-pan-y flex-col gap-4 rounded-xl border p-4"
     data-testid="step-sheet"
     @pointerdown="onDown"
-    @pointerup="onUp"
   >
     <!-- Position: one dot per step, then the summary. -->
     <nav
@@ -108,7 +151,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         v-for="(step, i) in steps"
         :key="step.id"
         type="button"
-        class="h-2.5 rounded-full transition-all"
+        class="h-2.5 rounded-full transition-all duration-(--motion-slow) ease-standard motion-reduce:transition-none"
         :class="[
           i === index ? 'w-8 bg-primary' : 'w-2.5 bg-muted-foreground/30',
           missingSteps.has(step.id) && i !== index ? 'bg-destructive/60' : '',
@@ -119,7 +162,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       />
       <button
         type="button"
-        class="h-2.5 rounded-full transition-all"
+        class="h-2.5 rounded-full transition-all duration-(--motion-slow) ease-standard motion-reduce:transition-none"
         :class="onSummary ? 'w-8 bg-primary' : 'w-2.5 bg-muted-foreground/30'"
         :aria-label="t('judging.steps.summary')"
         :aria-current="onSummary ? 'step' : undefined"
@@ -132,7 +175,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       >
     </nav>
 
-    <div class="flex-1">
+    <div ref="step" class="flex-1">
       <ScoreSheet
         v-if="current"
         :key="current.id"
@@ -166,7 +209,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         </ul>
         <p class="flex items-center justify-between text-lg">
           <span class="font-medium">{{ t('judging.sheet.total') }}</span>
-          <span class="text-3xl font-bold tabular-nums">{{ result.total }}</span>
+          <RollingNumber class="text-3xl font-bold tabular-nums" :value="result.total" />
         </p>
         <Button v-if="!disabled" size="touch" @click="emit('submit')">
           <SendIcon /> {{ t('judging.steps.toSubmit') }}

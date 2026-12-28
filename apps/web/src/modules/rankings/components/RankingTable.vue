@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import FoldCell from '@/shared/components/FoldCell.vue'
+import { scrollBehavior } from '@/shared/motion'
 import { t } from '@/i18n'
 import { computed, ref } from 'vue'
-import { ChevronDownIcon, ChevronRightIcon, StarIcon } from '@lucide/vue'
+import { ChevronRightIcon, StarIcon } from '@lucide/vue'
 import { decimalsOfResolution, type Ranking, type RankingConfig } from '@judge26/ranking-engine'
 import { Button } from '@/components/ui/button'
 import {
@@ -44,7 +46,7 @@ function reveal(el: unknown) {
   const row = (el as { $el?: Element } | null)?.$el ?? (el as Element | null)
   if (revealed || !(row instanceof Element)) return
   revealed = true
-  requestAnimationFrame(() => row.scrollIntoView?.({ block: 'center', behavior: 'smooth' }))
+  requestAnimationFrame(() => row.scrollIntoView?.({ block: 'center', behavior: scrollBehavior() }))
 }
 const { change } = useRankChanges(
   () => props.changesKey,
@@ -108,6 +110,7 @@ const decided = (d: number | 'name' | null, rank: number | null) =>
           :ref="(el) => entry.team === mine && reveal(el)"
           :data-team="entry.name"
           :data-mine="entry.team === mine || undefined"
+          :data-rising="(change(entry.team)?.moved ?? 0) > 0 || undefined"
           :aria-current="entry.team === mine ? 'true' : undefined"
           :class="[
             change(entry.team)?.scored && 'j-flash',
@@ -131,7 +134,9 @@ const decided = (d: number | 'name' | null, rank: number | null) =>
             >
               <StarIcon
                 class="size-4"
-                :class="followed.includes(entry.team) && 'fill-highlight text-highlight-foreground'"
+                :class="
+                  followed.includes(entry.team) && 'j-land fill-highlight text-highlight-foreground'
+                "
                 aria-hidden="true"
               />
             </button>
@@ -178,13 +183,15 @@ const decided = (d: number | 'name' | null, rank: number | null) =>
               :aria-expanded="expanded.has(entry.team)"
               @click="toggle(entry.team)"
             >
-              <ChevronDownIcon v-if="expanded.has(entry.team)" />
-              <ChevronRightIcon v-else />
+              <ChevronRightIcon
+                class="j-chevron"
+                :class="expanded.has(entry.team) && 'rotate-90'"
+              />
             </Button>
           </TableCell>
         </TableRow>
-        <TableRow v-if="expanded.has(entry.team)">
-          <TableCell :colspan="ranking.keys.length + 4" class="bg-muted/30 whitespace-normal">
+        <TableRow v-if="expanded.has(entry.team)" class="j-fold-row">
+          <FoldCell :colspan="ranking.keys.length + 4" class="bg-muted/30 whitespace-normal">
             <ul class="flex flex-col gap-2 text-sm" :data-testid="`explain-${entry.name}`">
               <ResultTree
                 v-for="id in sources()"
@@ -194,7 +201,7 @@ const decided = (d: number | 'name' | null, rank: number | null) =>
                 :seconds-only="secondsOnly"
               />
             </ul>
-          </TableCell>
+          </FoldCell>
         </TableRow>
       </template>
       <TableEmpty v-if="!ranking.entries.length" key="empty" :colspan="ranking.keys.length + 4">{{

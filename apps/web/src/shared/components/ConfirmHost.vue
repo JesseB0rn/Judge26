@@ -10,6 +10,7 @@ import {
   AlertDialogTitle,
 } from 'reka-ui'
 import { buttonVariants } from '@/components/ui/button'
+import { DialogOrigin } from '@/components/ui/dialog/origin'
 import { cancelLabel, setConfirmHandler, type ConfirmOptions } from '@/shared/confirm'
 
 /**
@@ -48,16 +49,15 @@ onBeforeUnmount(() => {
 <template>
   <AlertDialogRoot :open="open" @update:open="(value) => !value && settle(false)">
     <AlertDialogPortal>
-      <AlertDialogOverlay
-        class="fixed inset-0 z-[60] bg-black/30 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0"
-      />
+      <AlertDialogOverlay class="j-overlay fixed inset-0 z-[60] bg-black/30" />
       <AlertDialogContent
-        class="fixed top-1/2 left-1/2 z-[60] grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-5 text-sm text-popover-foreground ring-1 ring-foreground/10 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 sm:max-w-md"
+        class="j-dialog fixed top-1/2 left-1/2 z-[60] grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-5 text-sm text-popover-foreground ring-1 ring-foreground/10 outline-none sm:max-w-md"
         data-testid="confirm-dialog"
         @open-auto-focus.prevent="
           ($event.target as HTMLElement)?.querySelector<HTMLElement>('[data-cancel]')?.focus()
         "
       >
+        <DialogOrigin />
         <AlertDialogTitle class="text-base font-semibold">{{ options.title }}</AlertDialogTitle>
         <AlertDialogDescription v-if="options.description" class="text-muted-foreground">{{
           options.description

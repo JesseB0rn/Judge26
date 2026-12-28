@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import FoldCell from '@/shared/components/FoldCell.vue'
 import { t, translatedLabels } from '@/i18n'
 import { computed, onMounted, ref } from 'vue'
 import { watchDebounced } from '@vueuse/core'
-import { ChevronDownIcon, ChevronRightIcon } from '@lucide/vue'
+import { ChevronRightIcon } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
@@ -147,8 +148,7 @@ watchDebounced([area, search], () => load(), { debounce: 300 })
                 :aria-expanded="open.has(entry.id)"
                 @click="toggle(entry.id)"
               >
-                <ChevronDownIcon v-if="open.has(entry.id)" />
-                <ChevronRightIcon v-else />
+                <ChevronRightIcon class="j-chevron" :class="open.has(entry.id) && 'rotate-90'" />
               </Button>
             </TableCell>
             <TableCell class="whitespace-nowrap">{{ formatDateTime(entry.created) }}</TableCell>
@@ -171,20 +171,26 @@ watchDebounced([area, search], () => load(), { debounce: 300 })
               >
             </TableCell>
           </TableRow>
-          <TableRow v-if="open.has(entry.id)" :data-testid="`changes-${entry.id}`">
-            <TableCell />
-            <TableCell colspan="3" class="whitespace-normal">
-              <table class="text-xs">
-                <tbody>
-                  <tr v-for="row in changeRows(entry)" :key="row[0]">
-                    <th class="pr-3 text-left font-medium">{{ row[0] }}</th>
-                    <td class="pr-3 break-all">{{ row[1] }}</td>
-                    <td v-if="row.length === 3" class="break-all">→ {{ row[2] }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </TableCell>
-          </TableRow>
+          <Transition name="j-row">
+            <TableRow
+              v-if="open.has(entry.id)"
+              class="j-fold-row"
+              :data-testid="`changes-${entry.id}`"
+            >
+              <TableCell />
+              <FoldCell colspan="3" class="whitespace-normal">
+                <table class="text-xs">
+                  <tbody>
+                    <tr v-for="row in changeRows(entry)" :key="row[0]">
+                      <th class="pr-3 text-left font-medium">{{ row[0] }}</th>
+                      <td class="pr-3 break-all">{{ row[1] }}</td>
+                      <td v-if="row.length === 3" class="break-all">→ {{ row[2] }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </FoldCell>
+            </TableRow>
+          </Transition>
         </template>
         <TableEmpty v-if="!loading && !entries.length" :colspan="4">{{
           t('administration.audit.empty')

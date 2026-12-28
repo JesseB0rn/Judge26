@@ -62,9 +62,10 @@ const decimals = computed(() => decimalsOfResolution(props.ranking.config.timeRe
       <tr
         v-for="entry in rows"
         :key="entry.team"
-        class="bg-slate-800/70"
+        class="bg-slate-800/70 [--row-surface:var(--color-slate-800)]"
         :class="change(entry.team)?.scored && 'j-flash'"
         :data-team="entry.name"
+        :data-rising="(change(entry.team)?.moved ?? 0) > 0 || undefined"
         data-testid="tv-ranking-row"
       >
         <td class="rounded-l-lg px-4 py-[0.35em] font-bold tabular-nums">
