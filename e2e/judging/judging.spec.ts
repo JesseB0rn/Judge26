@@ -134,9 +134,8 @@ test.describe('M5 judge interface and scoring workflow', () => {
 
     // M5-T06: stopwatch.
     await page.getByRole('button', { name: 'Start' }).click()
-    await page.waitForTimeout(1200)
-    await page.getByRole('button', { name: 'Stop' }).click()
     await expect(page.getByTestId('stopwatch-display')).not.toHaveText('0:00.00')
+    await page.getByRole('button', { name: 'Stop' }).click()
     const recorded = await page.getByTestId('stopwatch-display').textContent()
 
     // M5-T07: the draft survives a reload.
@@ -162,7 +161,9 @@ test.describe('M5 judge interface and scoring workflow', () => {
     await expect(submitButton).toBeDisabled()
     // The handle springs back to the start.
     await expect(dialog.getByTestId('slide-thumb')).toHaveAttribute('aria-valuenow', '0')
-    await page.waitForTimeout(300)
+    await expect
+      .poll(async () => Math.round((await dialog.getByTestId('slide-thumb').boundingBox())!.x))
+      .toBe(Math.round(thumb.x))
     await page.mouse.move(thumb.x + thumb.width / 2, y)
     await page.mouse.down()
     await page.mouse.move(track.x + track.width, y, { steps: 8 })
@@ -192,11 +193,14 @@ test.describe('M5 judge interface and scoring workflow', () => {
     // A snack bar says so: one compact bar, centered, above the bottom of the screen.
     const snack = page.locator('[data-sonner-toast]')
     await expect(snack).toContainText(`${ctx.alpha}: score approved and final.`)
-    await page.waitForTimeout(500)
-    const [bar, screen] = [(await snack.boundingBox())!, page.viewportSize()!]
-    expect(Math.abs(bar.x + bar.width / 2 - screen.width / 2)).toBeLessThan(10)
-    expect(bar.height).toBeLessThan(80)
-    expect(bar.y + bar.height).toBeLessThanOrEqual(screen.height - 12)
+    const screen = page.viewportSize()!
+    // Once it has slid in.
+    await expect(async () => {
+      const bar = (await snack.boundingBox())!
+      expect(Math.abs(bar.x + bar.width / 2 - screen.width / 2)).toBeLessThan(10)
+      expect(bar.height).toBeLessThan(80)
+      expect(bar.y + bar.height).toBeLessThanOrEqual(screen.height - 12)
+    }).toPass({ timeout: 5000 })
     // On a phone it keeps to the screen, above the tab bar.
     await page.setViewportSize({ width: 390, height: 700 })
     await expect(page.getByTestId('tab-bar')).toBeVisible()
@@ -206,7 +210,7 @@ test.describe('M5 judge interface and scoring workflow', () => {
       expect(phone.x).toBeGreaterThanOrEqual(12)
       expect(phone.x + phone.width).toBeLessThanOrEqual(378)
       expect(phone.y + phone.height).toBeLessThanOrEqual(tabs.y - 12)
-    }).toPass({ timeout: 2000 })
+    }).toPass({ timeout: 5000 })
     await page.setViewportSize(screen)
     await snack.getByRole('button', { name: 'Dismiss' }).click()
     await expect(snack).toHaveCount(0)

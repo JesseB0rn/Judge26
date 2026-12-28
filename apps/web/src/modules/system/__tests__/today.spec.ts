@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { makeAssignment } from '@/modules/judging/__tests__/fixtures'
 import type { EventCheckProgress, RoundProgress } from '@/modules/judging/types'

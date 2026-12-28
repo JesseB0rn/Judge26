@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { toCsv } from '@/shared/export/csv'
 import { makeCategory, makeGame, makeRound, makeTable, makeTeam } from '@/test/utils'

@@ -8,6 +8,7 @@ import { makeAssignment } from './fixtures'
 
 vi.mock('../api')
 vi.mock('@/modules/events/api')
+vi.mock('@/modules/live/api')
 const mocked = vi.mocked(api)
 const events = vi.mocked(eventsApi)
 

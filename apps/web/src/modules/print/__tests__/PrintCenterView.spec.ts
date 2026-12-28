@@ -16,6 +16,9 @@ import type { PrintData } from '../types'
 import PrintCenterView from '../views/PrintCenterView.vue'
 
 vi.mock('../api')
+// The page's frame loads the event for its header.
+vi.mock('@/modules/events/api')
+vi.mock('@/modules/live/api')
 const mocked = vi.mocked(api)
 
 const sat = { id: 'sat', date: '2026-06-13', label: 'Saturday' }

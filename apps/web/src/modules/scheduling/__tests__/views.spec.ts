@@ -10,9 +10,12 @@ import {
   mountView,
 } from '@/test/utils'
 import * as api from '../api'
+import { listEventDays } from '@/modules/rankings/api'
 import EventScheduleTab from '../components/EventScheduleTab.vue'
 
 vi.mock('../api')
+vi.mock('@/modules/rankings/api')
+vi.mock('@/modules/headToHead/api')
 const mocked = vi.mocked(api)
 vi.mock('@/modules/board/api', async (original) => ({
   ...(await original<typeof import('@/modules/board/api')>()),
@@ -48,6 +51,7 @@ beforeEach(() => {
   vi.resetAllMocks()
   mocked.listTables.mockResolvedValue([makeTable({ id: 't1', name: 'Table 1', judges: ['grace'] })])
   mocked.listEventCategories.mockResolvedValue([makeCategory()])
+  vi.mocked(listEventDays).mockResolvedValue([])
   mocked.listEventRounds.mockResolvedValue([round])
   mocked.listEventJudges.mockResolvedValue([
     { id: 'grace', name: 'Grace' },

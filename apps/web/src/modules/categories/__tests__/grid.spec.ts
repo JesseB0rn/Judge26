@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { buildGrid, categoryRulesState, cellLabel, gameRulesState } from '../grid'
 import { game, phase, rme, rmj, rms, round, ruleset, sat, sun } from './gridFixtures'

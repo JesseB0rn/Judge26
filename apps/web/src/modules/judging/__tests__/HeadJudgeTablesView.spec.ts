@@ -4,6 +4,8 @@ import * as api from '../api'
 import HeadJudgeTablesView from '../views/HeadJudgeTablesView.vue'
 
 vi.mock('../api')
+vi.mock('@/modules/events/api')
+vi.mock('@/modules/live/api')
 const mocked = vi.mocked(api)
 
 beforeEach(() => {

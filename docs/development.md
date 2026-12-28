@@ -2,11 +2,11 @@
 
 ## Environments (M0-04)
 
-| Environment | Frontend mode / env file            | Backend (`PB_ENV`)                        | Data directory             |
-| ----------- | ----------------------------------- | ----------------------------------------- | -------------------------- |
-| development | `vite --mode development`           | `development` → `127.0.0.1:8090`, `--dev` | `apps/backend/pb_data`     |
-| test        | `vitest` / `vite build --mode test` | `test` → `127.0.0.1:8091`                 | temporary dir per test run |
-| production  | `vite build` (`.env.production`)    | unset → `production` (Docker image)       | `/pb/pb_data` volume       |
+| Environment | Frontend mode / env file            | Backend (`PB_ENV`)                             | Data directory             |
+| ----------- | ----------------------------------- | ---------------------------------------------- | -------------------------- |
+| development | `vite --mode development`           | `development` → `127.0.0.1:8090`, `--dev`      | `apps/backend/pb_data`     |
+| test        | `vitest` / `vite build --mode test` | `test` → `127.0.0.1:8091` (e2e: any free port) | temporary dir per test run |
+| production  | `vite build` (`.env.production`)    | unset → `production` (Docker image)            | `/pb/pb_data` volume       |
 
 Frontend variables live in `apps/web/.env*` and are typed in `apps/web/env.d.ts`. Put
 machine-specific overrides in `apps/web/.env.<mode>.local` (git-ignored).
@@ -169,13 +169,18 @@ The app ships in German, French, Italian and English; each user picks one
 
 - Integration tests start an isolated PocketBase per test file via
   `startPocketBase()` (`apps/backend/tests/support/pocketbase.ts`) with a temporary data
-  directory and a test superuser. `Fixtures` (`tests/support/fixtures.ts`) creates users with
+  directory and a test superuser. Its users get cheap password hashes (bcrypt cost 4): hashing
+  took most of the suite's time. `Fixtures` (`tests/support/fixtures.ts`) creates users with
   roles, events, categories and teams; `expectDenied` / `expectFieldError` assert API
   rejections.
 - Component tests mount views with `mountView()` (`apps/web/src/test/utils.ts`), which sets up
-  Pinia, a memory router and a pre-populated session; module `api.ts` files are mocked.
-- E2E tests build the frontend in `test` mode, start PocketBase on port 8091 with a fresh
+  Pinia, a memory router and a pre-populated session; module `api.ts` files are mocked. A request
+  that is not mocked fails its test (`src/test/setup.ts`).
+- Spec files that need no DOM start with `// @vitest-environment node`, which starts much faster.
+- E2E tests build the frontend in `test` mode, start PocketBase with a fresh
   database and a seeding superuser, and run in desktop and tablet (768 × 1024) viewports.
+  Every run uses its own free ports, so runs in several checkouts do not disturb each other
+  (`e2e/support/servers.ts`; `JUDGE26_E2E_API_PORT` and `JUDGE26_E2E_WEB_PORT` fix them).
   `e2e/support/backend.ts` seeds users and events through the API.
 - Name tests after roadmap IDs (e.g. `M0-T04: ...`) so they can be traced from the test plans in
   `docs/test-plans/`.
@@ -186,5 +191,5 @@ The app ships in German, French, Italian and English; each user picks one
 
 1. **checks** – format check, lint, type-check, unit tests with coverage, production build
 2. **integration** – backend integration tests against the pinned PocketBase
-3. **e2e** – Playwright tests (report uploaded on failure)
+3. **e2e** – Playwright tests on two machines, half of them each (report uploaded on failure)
 4. **docker** – production image build

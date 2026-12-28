@@ -1,7 +1,7 @@
 import PocketBase, { type RecordModel } from 'pocketbase'
+import { API_URL } from './servers'
 
-// Must match playwright.config.ts (webServer) and apps/web/.env.test.
-export const API_URL = 'http://127.0.0.1:8091'
+export { API_URL }
 export const SUPERUSER = { email: 'e2e-superuser@test.local', password: 'e2e-superuser-password' }
 export const PASSWORD = 'e2e-password-123'
 
@@ -9,11 +9,29 @@ let counter = 0
 export const unique = (prefix: string) =>
   `${prefix}-${Date.now().toString(36)}-${process.pid}-${++counter}`
 
-async function superuser() {
-  const pb = new PocketBase(API_URL)
-  pb.autoCancellation(false)
-  await pb.collection('_superusers').authWithPassword(SUPERUSER.email, SUPERUSER.password)
-  return pb
+let session: Promise<PocketBase> | undefined
+
+/** The seeding superuser, signed in once per worker: every sign-in hashes the password. */
+function superuser() {
+  session ??= (async () => {
+    const pb = new PocketBase(API_URL)
+    pb.autoCancellation(false)
+    await pb.collection('_superusers').authWithPassword(SUPERUSER.email, SUPERUSER.password)
+    return pb
+  })()
+  return session
+}
+
+/**
+ * Playwright's global setup: gives test users cheap password hashes. With the real bcrypt cost,
+ * the workers' sign-ins keep the one shared server busy and other requests waiting.
+ */
+export default async function cheapPasswords() {
+  const pb = await superuser()
+  const { fields } = await pb.collections.getOne('users')
+  await pb.collections.update('users', {
+    fields: fields.map((f) => (f.type === 'password' ? { ...f, cost: 4 } : f)),
+  })
 }
 
 export interface SeededUser {

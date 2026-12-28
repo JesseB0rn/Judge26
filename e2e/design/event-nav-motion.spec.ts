@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { createEvent, createUser } from '../support/backend'
 import { login, section } from '../support/pages'
 
@@ -55,6 +55,14 @@ async function record(page: Page) {
     })) as Frame[]
 }
 
+/** Waits until a highlight has arrived. */
+const arrived = (highlight: Locator) =>
+  expect.poll(() => highlight.evaluate((el) => el.getAnimations().length)).toBe(0)
+
+/** Slides take longer than usual, so that a busy machine still draws enough of their frames. */
+const slowSlides = (page: Page) =>
+  page.addStyleTag({ content: ':root { --motion-slow: 640ms !important }' })
+
 async function openEvent(page: Page) {
   const { event } = await createEvent()
   const manager = await createUser({ roles: [{ role: 'event_manager', event: event.id }] })
@@ -72,11 +80,14 @@ async function openEvent(page: Page) {
 test('the event navigation stays in place and its line slides', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await openEvent(page)
+  await slowSlides(page)
   for (const name of ['Planner', 'Print', 'Teams', 'Planner', 'Overview']) {
     const stop = await record(page)
     await section(page, name).click()
     await expect(section(page, name)).toHaveAttribute('aria-current', 'page')
+    // Also what happens while the page's data loads.
     await page.waitForTimeout(900)
+    await arrived(page.getByTestId('event-nav-sliver'))
     const frames = await stop()
     expect(new Set(frames.map((f) => f.title)).size, `${name}: title`).toBe(1)
     expect(new Set(frames.map((f) => f.links)).size, `${name}: places`).toBe(1)
@@ -100,6 +111,7 @@ test('Reduce Motion: the line fades in at the new place', async ({ page }) => {
   await section(page, 'Planner').click()
   await expect(section(page, 'Planner')).toHaveAttribute('aria-current', 'page')
   await page.waitForTimeout(500)
+  await arrived(page.getByTestId('event-nav-sliver'))
   const frames = await stop()
   expect(new Set(frames.map((f) => Math.round(f.line.left))).size).toBe(2)
   expect(Math.min(...frames.map((f) => f.line.opacity))).toBeLessThan(1)
@@ -119,17 +131,18 @@ test('the fill behind the current place slides in the header', async ({ page }) 
     Admin: () => page.getByTestId('admin-menu'),
   }
   await expect(nav.locator('[data-current]')).toHaveText(/Review/)
-  await page.waitForTimeout(500)
+  await slowSlides(page)
+  await arrived(fill)
   for (const [name, place] of Object.entries(places)) {
     const target = (await place().boundingBox())!
     await place().click()
     if (name === 'Admin') await page.getByRole('menuitem', { name: 'Users' }).click()
     await expect(nav.locator('[data-current]')).toHaveText(name)
-    // Sampled in the page, one position per frame.
+    // Sampled in the page, one position per frame until it has arrived.
     const lefts = await fill.evaluate(async (el) => {
       const w = el.ownerDocument.defaultView!
       const seen: number[] = []
-      for (let i = 0; i < 40; i++) {
+      for (let i = 0; i < 10 || el.getAnimations().length; i++) {
         seen.push(el.getBoundingClientRect().x)
         await new Promise((done) => w.requestAnimationFrame(done))
       }

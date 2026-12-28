@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { EXAMPLE_RANKING_CONFIG } from '@judge26/ranking-engine'
 import { makeGame, makeRound, makeTeam } from '@/test/utils'
