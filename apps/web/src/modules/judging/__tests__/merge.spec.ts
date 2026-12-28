@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { mergeInputs } from '../merge'
 import type { SheetInput } from '../types'

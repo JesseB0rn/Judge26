@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { computePlacing, computeStandings, WRO_2026_ROBOSPORTS } from '@judge26/match-engine'
 import { standingsAsRanking, withStandings } from '../lib'

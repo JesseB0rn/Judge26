@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { makeCategory, makeGame, makeRound, makeTable } from '@/test/utils'
 import { buildTree, filterTree, judgeChoices, judgesOf } from '../matchTree'

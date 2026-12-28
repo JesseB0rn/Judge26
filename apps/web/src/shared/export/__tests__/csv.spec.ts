@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { csvBlob, toCsv } from '../csv'
 import type { ExportTable } from '../table'

@@ -78,8 +78,9 @@ export const useSessionStore = defineStore('session', () => {
   async function syncLanguage() {
     if (!user.value || viewAs.value) return
     const saved = user.value.language
-    if (isLocale(saved)) setLocale(saved)
-    else await saveLanguage(locale.value)
+    if (!isLocale(saved)) return saveLanguage(locale.value)
+    // Without a connection the current language stays; that must not end the session.
+    await setLocale(saved).catch(() => undefined)
   }
 
   async function saveLanguage(language: Locale) {
@@ -93,7 +94,7 @@ export const useSessionStore = defineStore('session', () => {
 
   /** Switches the UI language and, when signed in, saves it on the account. */
   async function setLanguage(language: Locale) {
-    setLocale(language)
+    await setLocale(language)
     await saveLanguage(language)
   }
 

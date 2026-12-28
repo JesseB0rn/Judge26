@@ -31,6 +31,8 @@ import PageHeader from '@/shared/components/PageHeader.vue'
 import { toAppError, type AppError } from '@/shared/api/errors'
 import { useSessionStore } from '@/shared/auth/session'
 import { useSubmit } from '@/shared/composables/useSubmit'
+import { useUnsavedChanges } from '@/shared/composables/useUnsavedChanges'
+import { defaultEditorMode, type EditorMode } from '@/shared/diagram/types'
 import { eventBackTarget, useQueryRefs } from '@/shared/composables/useQueryRefs'
 import { formatDateTime } from '@/shared/format'
 import type { CategoryRecord, GameRuleRecord, RulesetRecord } from '@/shared/types/records'
@@ -51,8 +53,6 @@ import { activeVersion, parseRuleset, toEditorText } from '../lib'
 import GameRuleDialog from '../components/GameRuleDialog.vue'
 import ExplanationTree from '../components/ExplanationTree.vue'
 import RulesetBuilder from '../components/RulesetBuilder.vue'
-import RulesetEditor from '../components/RulesetEditor.vue'
-import EditorModeToggle from '@/shared/diagram/EditorModeToggle.vue'
 import ScoreSheet from '../components/ScoreSheet.vue'
 import { confirmAction } from '@/shared/confirm'
 
@@ -77,7 +77,7 @@ const editingRule = ref<GameRuleRecord>()
 const text = ref('')
 const values = ref<ScoreValues>({})
 const tab = ref('preview')
-const editor = ref<'visual' | 'json'>('visual')
+const editor = ref<EditorMode>(defaultEditorMode())
 const loading = ref(true)
 const loadError = ref<AppError>()
 
@@ -161,7 +161,20 @@ function applyLocal(next: RulesetRecord[], select?: string) {
   if (select !== undefined) selectedId.value = select
 }
 
+// Edits of a draft are lost when another version is shown or the page is left: ask first.
+const { confirmDiscard } = useUnsavedChanges(() => editable.value && dirty.value)
+/** Redraws the selects with the shown game and version after "Cancel". */
+const choice = ref(0)
+async function show(kind: 'game' | 'version', id: string) {
+  if (await confirmDiscard()) {
+    text.value = selected.value ? toEditorText(selected.value.definition) : ''
+    if (kind === 'game') game.value = id
+    else selectedId.value = id
+  } else choice.value++
+}
+
 const newDraft = useSubmit(async () => {
+  if (!(await confirmDiscard())) return
   const base = selected.value ?? active.value
   const draft = await createDraft(
     props.id,
@@ -181,6 +194,10 @@ const save = useSubmit(
     applyLocal(versions.value.map((v) => (v.id === saved.id ? saved : v)))
   },
   { success: () => t('scoring.view.draftSaved') },
+)
+
+const canSave = computed(
+  () => editable.value && dirty.value && !parsed.value.syntaxError && !save.pending.value,
 )
 
 const publishSubmit = useSubmit(
@@ -313,7 +330,13 @@ onMounted(() => load())
       data-testid="game-rules"
     >
       <span class="text-sm font-medium">{{ t('rankings.rounds.game') }}</span>
-      <NativeSelect v-if="rules.length" v-model="game" :aria-label="t('rankings.rounds.game')">
+      <NativeSelect
+        v-if="rules.length"
+        :key="`game-${choice}`"
+        :model-value="selectedRule?.id"
+        :aria-label="t('rankings.rounds.game')"
+        @update:model-value="show('game', String($event))"
+      >
         <NativeSelectOption v-for="r in rules" :key="r.id" :value="r.id">{{
           r.name
         }}</NativeSelectOption>
@@ -367,7 +390,12 @@ onMounted(() => load())
 
     <template v-else>
       <div class="mb-4 flex flex-wrap items-center gap-2">
-        <NativeSelect v-model="selectedId" :aria-label="t('scoring.view.version')">
+        <NativeSelect
+          :key="`version-${choice}`"
+          :model-value="selectedId"
+          :aria-label="t('scoring.view.version')"
+          @update:model-value="show('version', String($event))"
+        >
           <NativeSelectOption v-for="v in shown" :key="v.id" :value="v.id">{{
             label(v)
           }}</NativeSelectOption>
@@ -387,11 +415,7 @@ onMounted(() => load())
           {{ selected.fingerprint }}
         </span>
         <div v-if="editable" class="ml-auto flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            :disabled="!dirty || !!parsed.syntaxError || save.pending.value"
-            @click="save.run()"
-          >
+          <Button variant="outline" :disabled="!canSave" @click="save.run()">
             <SaveIcon /> {{ t('teams.form.saveDraft') }}
           </Button>
           <Button
@@ -451,14 +475,15 @@ onMounted(() => load())
               {{ t('scoring.view.readOnly') }}
             </AlertDescription>
           </Alert>
-          <EditorModeToggle v-model="editor" class="mb-3" />
+          <!-- One editor per version: undo never brings back the text of another one. -->
           <RulesetBuilder
-            v-if="editor === 'visual'"
+            :key="selectedId"
             v-model="text"
+            v-model:mode="editor"
             :readonly="!editable"
             :explanation="Object.keys(values).length ? result?.explanation : undefined"
+            @save="canSave && save.run()"
           />
-          <RulesetEditor v-else v-model="text" :readonly="!editable" />
         </TabsContent>
 
         <TabsContent value="history">

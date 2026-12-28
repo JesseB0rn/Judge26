@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import type { RouteMeta } from 'vue-router'
 import { resolveAccess, type AccessContext } from '../guards'

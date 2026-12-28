@@ -22,8 +22,10 @@ test.describe('D2 phone navigation', () => {
     await page.getByRole('link', { name: event.name }).click()
     // M11-19: an event page still belongs to Events.
     await expect(tabs.getByRole('link', { name: 'Events' })).toHaveAttribute('aria-current', 'page')
-    const heading = await page.getByRole('heading', { level: 1 }).boundingBox()
-    expect(heading!.y).toBeLessThan(200)
+    // By name: the page before it may still be fading out.
+    const heading = page.getByRole('heading', { level: 1, name: event.name })
+    await expect(heading).toBeVisible()
+    expect((await heading.boundingBox())!.y).toBeLessThan(200)
 
     // Sign out from the account menu (D2-02).
     await logout(page)

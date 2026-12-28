@@ -11,6 +11,12 @@ export type LiveStatus = 'connecting' | 'live' | 'polling' | 'offline'
 export const POLL_MS = 20_000
 
 /**
+ * `spread`, for the public pages: hundreds of visitors hear of a change at the same moment.
+ * Without it they all reload at once, and judges saving scores wait behind them.
+ */
+const SPREAD_MS = 3000
+
+/**
  * Calls `reload` whenever the public data of the event changes (M6-01).
  *
  * The server increases a per-event revision on every committed change. This subscribes to it
@@ -20,11 +26,13 @@ export const POLL_MS = 20_000
  *
  * `shownRevision` is the revision of the data on screen (from the last response), so a change
  * that happened between loading the data and subscribing is not missed.
+ *
+ * With `spread`, each reload waits a random time up to SPREAD_MS; changes meanwhile are part of it.
  */
 export function useLiveUpdates(
   eventId: () => string | undefined,
   reload: () => Promise<unknown> | unknown,
-  options: { shownRevision?: () => number | undefined; pollMs?: number } = {},
+  options: { shownRevision?: () => number | undefined; pollMs?: number; spread?: boolean } = {},
 ) {
   const status = ref<LiveStatus>('connecting')
   const lastChecked = ref<Date>()
@@ -35,6 +43,7 @@ export function useLiveUpdates(
   let unsubscribe: (() => Promise<void>) | undefined
   let timer: ReturnType<typeof setInterval> | undefined
   let generation = 0
+  let disposed = false
 
   async function runReload() {
     if (running) {
@@ -44,6 +53,11 @@ export function useLiveUpdates(
     running = true
     try {
       do {
+        if (options.spread) {
+          const wait = Math.random() * SPREAD_MS
+          await new Promise((resolve) => setTimeout(resolve, wait))
+          if (disposed) return
+        }
         again = false
         await reload()
       } while (again)
@@ -125,6 +139,7 @@ export function useLiveUpdates(
   watch(eventId, (id) => void start(id), { immediate: true })
 
   onScopeDispose(() => {
+    disposed = true
     window.removeEventListener('online', onOnline)
     document.removeEventListener('visibilitychange', onVisible)
     void stop()

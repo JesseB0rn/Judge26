@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { isLocale, t, type Locale } from '@/i18n'
+import { isLocale, loadLocale, t, type Locale } from '@/i18n'
 import { computed, ref, watch } from 'vue'
 import { SaveIcon } from '@lucide/vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -45,6 +45,8 @@ const unknown = computed(() => unknownVariables(`${subject.value} ${body.value}`
 const language = computed<Locale>(() =>
   isLocale(props.template.language) ? props.template.language : 'en',
 )
+// The sample values are in the template's language, which may not be the one of the app.
+watch(language, (l) => void loadLocale(l).catch(() => undefined), { immediate: true })
 const samples = computed(() => sampleValues(language.value))
 const previewSubject = computed(() => renderTemplate(subject.value, samples.value, false))
 const preview = computed(() => previewDocument(renderTemplate(body.value, samples.value, true)))

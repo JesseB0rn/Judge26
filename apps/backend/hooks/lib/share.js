@@ -132,4 +132,4 @@ function livePage(e, eventId) {
   return e.html(200, meta ? injectMeta(html, meta, url) : html)
 }
 
-module.exports = { uploadCard, livePage, pageMeta, injectMeta, escapeHtml }
+module.exports = { publicDir, uploadCard, livePage, pageMeta, injectMeta, escapeHtml }

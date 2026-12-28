@@ -113,6 +113,18 @@ export async function mountView<C extends Component>(
   return { wrapper, router, session }
 }
 
+/** Opens a dropdown menu by its button and chooses the item whose text starts with `item`. */
+export async function chooseFromMenu(button: HTMLElement, item: string) {
+  button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+  await flushPromises()
+  const found = [...document.querySelectorAll<HTMLElement>('[role=menuitem]')].find((el) =>
+    el.textContent?.trim().startsWith(item),
+  )
+  if (!found) throw new Error(`No menu item "${item}"`)
+  found.click()
+  await flushPromises()
+}
+
 const base = (id: string, collectionName: string) => ({
   id,
   collectionId: collectionName,

@@ -7,11 +7,14 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)]
 // Both public payloads carry it once; parsing hundreds of kB per viewer would slow this process.
 const revisionOf = (text) => Number(/"revision":(\d+)/.exec(text)?.[1] ?? 0)
 
+/** SPREAD_MS in useLiveUpdates.ts: public pages wait up to this long before reloading. */
+const SPREAD_MS = 3000
+
 /**
  * Reloads as the app does: never twice at the same time; changes during a reload cause exactly
  * one more (useLiveUpdates.ts).
  */
-function reloader(load) {
+function reloader(load, wait = async () => {}) {
   let running = false
   let again = false
   return async () => {
@@ -22,6 +25,7 @@ function reloader(load) {
     running = true
     try {
       do {
+        await wait()
         again = false
         await load()
       } while (again)
@@ -43,15 +47,18 @@ async function watchEvent(client, eventId, load) {
   const { ctx } = client
   let shown = await load()
   let wanted = 0
-  const reload = reloader(async () => {
-    const target = wanted
-    const revision = await load()
-    if (!revision) return // failed: the old data stays; the next poll tries again
-    shown = revision
-    if (shown >= target) {
-      ctx.metrics.timing('change on screen', performance.now() - ctx.firstSeen.get(target))
-    }
-  })
+  const reload = reloader(
+    async () => {
+      const target = wanted
+      const revision = await load()
+      if (!revision) return // failed: the old data stays; the next poll tries again
+      shown = revision
+      if (shown >= target) {
+        ctx.metrics.timing('change on screen', performance.now() - ctx.firstSeen.get(target))
+      }
+    },
+    () => client.sleep(Math.random() * SPREAD_MS),
+  )
   client.follow(eventId, (revision) => {
     if (!ctx.firstSeen.has(revision)) ctx.firstSeen.set(revision, performance.now())
     if (revision <= shown) return

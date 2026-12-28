@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { expect, it } from 'vitest'
 
 // E1-T03 (docs/design-review/polish-review.md, ANI-75): one typeface. Monospace is kept for
@@ -9,9 +10,6 @@ const MONO_ALLOWED = [
   'modules/scoring/components/RulesetEditor.vue',
   'modules/scoring/components/ScoringInspector.vue',
   'modules/communication/components/TemplateEditor.vue',
-  // Glyph tokens of the visual rule builders.
-  'modules/rankings/components/RankingBuilder.vue',
-  'modules/scoring/components/RulesetBuilder.vue',
   // Fingerprints (hashes).
   'modules/rankings/views/RankingView.vue',
   'modules/rankings/views/RankingReportView.vue',

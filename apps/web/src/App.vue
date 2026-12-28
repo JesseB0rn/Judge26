@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from 'vue'
+import { onBeforeUnmount, ref, watch } from 'vue'
 import { ConfigProvider } from 'reka-ui'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import AppShell from '@/shared/components/AppShell.vue'
@@ -7,6 +7,8 @@ import ConfirmHost from '@/shared/components/ConfirmHost.vue'
 import { useDocumentTitle } from '@/shared/composables/useDocumentTitle'
 import { config } from '@/shared/config/env'
 import { sharesEventFrame } from '@/shared/navigation'
+import { useSessionStore } from '@/shared/auth/session'
+import { loadAllLocales } from '@/i18n'
 
 const route = useRoute()
 // Between pages of an event only the content below its header and navigation fades (main.css).
@@ -18,6 +20,20 @@ onBeforeUnmount(
 )
 // D1-08: the title names the page, e.g. "Planner · WRO Demo Final 2026 · Judge26".
 useDocumentTitle(config.appName)
+
+// Judges can switch languages offline (M5). Not for visitors: they rarely switch and are often on
+// mobile data. After the page's own requests.
+const session = useSessionStore()
+let preload: ReturnType<typeof setTimeout> | undefined
+watch(
+  () => session.isAuthenticated,
+  (signedIn) => {
+    clearTimeout(preload)
+    if (signedIn) preload = setTimeout(() => void loadAllLocales(), 2000)
+  },
+  { immediate: true },
+)
+onBeforeUnmount(() => clearTimeout(preload))
 </script>
 
 <template>

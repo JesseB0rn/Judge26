@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import { click, eventNav, makeEvent, makeRole, mountView } from '@/test/utils'
+import type { getReviewCount } from '@/modules/judging/api'
+import type { getSetupStatus } from '@/modules/templates/api'
 import * as eventsApi from '@/modules/events/api'
 import EventDetailView from '@/modules/events/views/EventDetailView.vue'
 import type { AuditLogRecord } from '@/shared/types/records'
@@ -10,6 +12,14 @@ import AuditLogView from '../views/AuditLogView.vue'
 
 vi.mock('../api')
 vi.mock('@/modules/events/api')
+// The Overview's own requests.
+vi.mock('@/modules/live/api')
+vi.mock('@/modules/templates/api', () => ({
+  getSetupStatus: vi.fn<typeof getSetupStatus>(async () => ({ complete: false, steps: [] })),
+}))
+vi.mock('@/modules/judging/api', () => ({
+  getReviewCount: vi.fn<typeof getReviewCount>(async () => ({ waiting: 0, events: [] })),
+}))
 const mocked = vi.mocked(api)
 
 function entry(overrides: Partial<AuditLogRecord> = {}): AuditLogRecord {

@@ -22,7 +22,14 @@ export class Fixtures {
   ) {}
 
   static async create(server: TestServer) {
-    return new Fixtures(server, await server.superuserClient())
+    const su = await server.superuserClient()
+    // Most tests create and sign in several users: with the real bcrypt cost, hashing takes most
+    // of the suite's CPU time. Only this test server's database changes.
+    const { fields } = await su.collections.getOne('users')
+    await su.collections.update('users', {
+      fields: fields.map((f) => (f.type === 'password' ? { ...f, cost: 4 } : f)),
+    })
+    return new Fixtures(server, su)
   }
 
   async user(

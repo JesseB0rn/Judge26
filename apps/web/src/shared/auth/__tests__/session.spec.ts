@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { pb } from '@/shared/api/pocketbase'
@@ -128,7 +129,7 @@ describe('session store', () => {
       const user = makeUser()
       users.authWithPassword.mockImplementation(async () => signIn(user))
       roleAssignments.getFullList.mockResolvedValue([])
-      setLocale('it')
+      await setLocale('it')
       await useSessionStore().login('a@b.c', 'pw')
       expect(users.update).toHaveBeenCalledWith(user.id, { language: 'it' })
     })

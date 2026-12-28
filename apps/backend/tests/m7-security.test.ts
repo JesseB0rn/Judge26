@@ -54,6 +54,8 @@ function hasTopLevelOr(rule: string) {
 /** Custom routes and who may call them. Must list every routerAdd in hooks/ (checked below). */
 const ROUTES: { method: string; path: string; access: 'public' | 'dev' | 'auth' }[] = [
   { method: 'GET', path: '/api/app/info', access: 'public' },
+  // The built app's scripts, styles and fonts.
+  { method: 'GET', path: '/assets/{path...}', access: 'public' },
   // Catch-all 404 for unknown API paths (M7-14).
   { method: 'GET', path: '/api/{path...}', access: 'public' },
   { method: 'GET', path: '/api/public/events', access: 'public' },

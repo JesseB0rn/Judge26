@@ -22,14 +22,10 @@ interface Monitoring {
 
 const ALERT_TO = 'ops@test.local'
 
-/**
- * PocketBase writes logs in batches, 3 s after the last entry (each request is an entry), so
- * log-based results appear only when the server has been quiet that long: poll slowly.
- */
 async function eventually<T>(
   read: () => Promise<T>,
   ok: (value: T) => boolean,
-  interval = 3500,
+  interval = 100,
   ms = 15_000,
 ) {
   const deadline = Date.now() + ms
@@ -56,6 +52,18 @@ describe('M7 monitoring', () => {
   afterAll(() => server?.dispose())
 
   const monitoring = () => admin.pb.send<Monitoring>('/api/app/monitoring', {})
+  /**
+   * The monitoring result once the logs it is based on are written. PocketBase writes them in
+   * batches: of 200 entries, or when there was no entry for 3 s. Each request is an entry, so a
+   * full batch is quicker than waiting.
+   */
+  const logged = (ok: (m: Monitoring) => boolean) =>
+    eventually(async () => {
+      for (let i = 0; i < 10; i++) {
+        await Promise.all(Array.from({ length: 20 }, () => fetch(`${server.url}/api/health`)))
+      }
+      return monitoring()
+    }, ok)
   const check = (m: Monitoring, id: string) => m.checks.find((c) => c.id === id)!
   const post = (path: string, body: unknown = {}) =>
     fetch(`${server.url}${path}`, {
@@ -165,17 +173,20 @@ describe('M7 monitoring', () => {
       .collection('users')
       .authWithPassword('x@test.local', 'wrong')
       .catch(() => {})
-    // Give the log writer time to flush before checking that nothing was counted.
-    await new Promise((r) => setTimeout(r, 4000))
-    expect(check(await monitoring(), 'errors')).toMatchObject({ status: 'ok' })
+    // Written after them: once this one is counted, the requests above were looked at too.
+    await post('/api/dev/monitoring/error', { message: 'Marker' })
+    const m = await logged((v) => check(v, 'errors').status === 'warn')
+    expect(check(m, 'errors').detail).toBe('1 server error in the last 60 minutes')
+    expect(m.recent_errors.map((e) => e.message)).toEqual(['Marker'])
   })
 
   it('M7-13: server errors are counted and listed', async () => {
     await fetch(`${server.url}/api/dev/monitoring/crash`)
     await post('/api/dev/monitoring/error', { message: 'Ranking job failed' })
-    const m = await eventually(monitoring, (v) => check(v, 'errors').status === 'warn')
+    const m = await logged((v) => check(v, 'errors').detail.startsWith('3 '))
     expect(m.status).toBe('degraded')
-    expect(check(m, 'errors').detail).toBe('2 server errors in the last 60 minutes')
+    // With the marker of the test before.
+    expect(check(m, 'errors').detail).toBe('3 server errors in the last 60 minutes')
     expect(m.recent_errors.map((e) => e.message)).toEqual(
       expect.arrayContaining(['Ranking job failed', 'GET /api/dev/monitoring/crash']),
     )
@@ -185,11 +196,6 @@ describe('M7 monitoring', () => {
   })
 
   it('M7-13: browser errors are logged, validated and rate-limited', async () => {
-    // The limit counts per calendar minute; start early in one so the window cannot roll over
-    // between the first reports and the spam below (the test takes several seconds).
-    const intoMinute = Date.now() % 60000
-    if (intoMinute > 30000) await new Promise((r) => setTimeout(r, 60000 - intoMinute + 100))
-
     const res = await post('/api/app/client-errors', {
       message: 'TypeError: rounds is undefined',
       stack: 'at RankingView.vue:42',
@@ -203,10 +209,7 @@ describe('M7 monitoring', () => {
         .status,
     ).toBe(204)
 
-    const m = await eventually(
-      monitoring,
-      (v) => v.recent_errors.filter((e) => e.source === 'browser').length >= 2,
-    )
+    const m = await logged((v) => v.recent_errors.filter((e) => e.source === 'browser').length >= 2)
     expect(check(m, 'errors').detail).toContain('2 browser errors')
     expect(m.recent_errors.find((e) => e.message.startsWith('TypeError'))).toMatchObject({
       message: 'TypeError: rounds is undefined',
@@ -216,15 +219,26 @@ describe('M7 monitoring', () => {
     const long = m.recent_errors.find((e) => e.message.startsWith('xxx'))!
     expect(long.message).toHaveLength(500)
     expect(long.detail).toHaveLength(2000)
+  })
 
-    // 10 per client per minute; the three reports above count too.
-    const statuses: number[] = []
-    for (let i = 0; i < 10; i++) {
-      statuses.push((await post('/api/app/client-errors', { message: `Spam ${i}` })).status)
-    }
-    expect(statuses.filter((s) => s === 204)).toHaveLength(7)
-    expect(statuses.at(-1)).toBe(429)
-  }, 90_000)
+  it('M7-13: a client can report 10 browser errors per minute', async () => {
+    // The limit counts per calendar minute: when one ends during the reports, try in the next.
+    const minute = () => Math.floor(Date.now() / 60_000)
+    let started: number
+    let statuses: number[]
+    do {
+      started = minute()
+      statuses = []
+      for (let i = 0; i < 11; i++) {
+        statuses.push((await post('/api/app/client-errors', { message: `Spam ${i}` })).status)
+      }
+    } while (minute() !== started)
+    // Reports of the test before may count too, if they were in the same minute.
+    const accepted = statuses.filter((s) => s === 204).length
+    expect(accepted).toBeGreaterThanOrEqual(7)
+    expect(accepted).toBeLessThanOrEqual(10)
+    expect(statuses).toEqual(statuses.map((_, i) => (i < accepted ? 204 : 429)))
+  })
 })
 
 describe('M7 monitoring in production', () => {

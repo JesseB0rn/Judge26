@@ -29,6 +29,8 @@ import PageHeader from '@/shared/components/PageHeader.vue'
 import { toAppError, type AppError } from '@/shared/api/errors'
 import { useSessionStore } from '@/shared/auth/session'
 import { useSubmit } from '@/shared/composables/useSubmit'
+import { useUnsavedChanges } from '@/shared/composables/useUnsavedChanges'
+import { defaultEditorMode, type EditorMode } from '@/shared/diagram/types'
 import { eventBackTarget, useQueryRefs } from '@/shared/composables/useQueryRefs'
 import { formatDateTime } from '@/shared/format'
 import type {
@@ -54,8 +56,6 @@ import { parseRankingConfig, toTeamInputs } from '../lib'
 import { rankingTable, resultsTable } from '../export'
 import GameDialog from '../components/GameDialog.vue'
 import RankingBuilder from '../components/RankingBuilder.vue'
-import RankingConfigEditor from '../components/RankingConfigEditor.vue'
-import EditorModeToggle from '@/shared/diagram/EditorModeToggle.vue'
 import RankingTable from '../components/RankingTable.vue'
 import ResultsMatrix from '../components/ResultsMatrix.vue'
 import RoundsPanel from '../components/RoundsPanel.vue'
@@ -100,7 +100,7 @@ const editRound = computed(() =>
 // M11-08: Back returns to the page this one was opened from, else to the event's Categories tab.
 const fromBack = computed(() => eventBackTarget(route.query.from))
 const fromPlanner = computed(() => !!fromBack.value?.split('?')[0]?.endsWith('/planner'))
-const editor = ref<'visual' | 'json'>('visual')
+const editor = ref<EditorMode>(defaultEditorMode())
 
 // M12: a head-to-head category shows standings, its games and the match configuration instead.
 const isH2h = computed(() => category.value?.format === 'head_to_head')
@@ -271,6 +271,16 @@ const saveConfig = useSubmit(
   },
   { success: () => t('rankings.view.configSaved') },
 )
+
+const canSaveConfig = computed(
+  () =>
+    canManage.value &&
+    dirty.value &&
+    !parsed.value.syntaxError &&
+    !parsed.value.issues.length &&
+    !saveConfig.pending.value,
+)
+useUnsavedChanges(() => canManage.value && dirty.value)
 
 function useTemplate(config: RankingConfig) {
   text.value = JSON.stringify(config, null, 2)
@@ -629,13 +639,7 @@ onMounted(load)
           <Button variant="outline" @click="useTemplate(EXAMPLE_RANKING_CONFIG)">{{
             t('rankings.view.example')
           }}</Button>
-          <Button
-            class="ml-auto"
-            :disabled="
-              !dirty || !!parsed.syntaxError || parsed.issues.length > 0 || saveConfig.pending.value
-            "
-            @click="saveConfig.run()"
-          >
+          <Button class="ml-auto" :disabled="!canSaveConfig" @click="saveConfig.run()">
             {{ t('rankings.view.saveConfig') }}
           </Button>
         </div>
@@ -645,14 +649,14 @@ onMounted(load)
             {{ t('rankings.view.unknownRounds', { rounds: unknownRounds.join(', ') }) }}
           </AlertDescription>
         </Alert>
-        <EditorModeToggle v-model="editor" />
         <RankingBuilder
-          v-if="editor === 'visual'"
           v-model="text"
+          v-model:mode="editor"
           :readonly="!canManage"
           :ranking="ranking"
+          :rounds="rounds.map((r) => ({ key: r.key, label: r.name }))"
+          @save="canSaveConfig && saveConfig.run()"
         />
-        <RankingConfigEditor v-else v-model="text" :readonly="!canManage" />
       </TabsContent>
 
       <TabsContent v-if="!isTemplate" value="snapshots" class="flex flex-col gap-3">

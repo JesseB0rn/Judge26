@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import type { RoundPairing, RoundRecord } from '@/shared/types/records'
 import { makeRound } from '@/test/utils'

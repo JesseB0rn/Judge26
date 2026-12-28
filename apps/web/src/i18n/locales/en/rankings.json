@@ -1,8 +1,4 @@
 {
-  "fields": {
-    "points": "points",
-    "time": "time"
-  },
   "ops": {
     "ADD": {
       "label": "Sum",
@@ -10,11 +6,11 @@
     },
     "MAX": {
       "label": "Maximum",
-      "hint": "Highest points (no time)"
+      "hint": "Highest points, without the time"
     },
     "MIN": {
       "label": "Minimum",
-      "hint": "Lowest points (no time)"
+      "hint": "Lowest points, without the time"
     },
     "DIFFERENCE": {
       "label": "Difference",
@@ -22,11 +18,11 @@
     },
     "BEST_BY": {
       "label": "Best",
-      "hint": "Best whole result, keeps its time"
+      "hint": "Best, with its time"
     },
     "WORST_BY": {
       "label": "Worst",
-      "hint": "Worst whole result"
+      "hint": "Worst, with its time"
     },
     "SUM_BEST_N": {
       "label": "Sum of best N",
@@ -41,24 +37,32 @@
     "roundLabel": "Round {n}",
     "noOutput": "The ranking has no output to wire.",
     "noInputs": "Rounds have no inputs: wire into a calculation or the ranking.",
-    "bestAttempt": "best attempt",
+    "bestAttempt": "Best attempt counts",
     "bestNBy": "best {n} by {sort}",
     "opBy": "{op} by {sort}",
-    "wireHere": "wire here",
-    "wireToAdd": "+ wire to add",
-    "tiesName": "ties: by team name",
-    "tiesShared": "ties: shared rank",
-    "addTieBreaker": "+ tie-breaker",
-    "addKey": "+ ranking key",
+    "wireHere": "connect a block",
+    "wireToAdd": "Connect to add",
+    "tiesName": "Ties: by team name",
+    "tiesShared": "Ties: shared rank",
+    "addTieBreaker": "Connect a tie-breaker",
+    "addKey": "Connect what ranks teams",
     "empty": "No ranking configuration yet. Use \"{generate}\" or \"{example}\" to start.",
     "syntaxError": "The JSON has a syntax error ({error}). Fix it in the JSON editor first.",
     "incomplete": "The configuration needs a rounds list and ranking keys before the builder can show it. Fix it in the JSON editor first.",
-    "add": "Add {block}",
-    "probe": "Probe team",
-    "none": "None",
-    "help": "Drag from a block's ▶ output to an input terminal of a calculation, or to the ranking to add a ranking key (the first key ranks, the next ones break ties). Select a wire or block and press Delete to remove it. Choose a probe team to see its results on every wire.",
-    "selectHint": "Select a block to edit it. The ranking block holds tie-breaks and policies.",
-    "rules": "Ranking rules"
+    "probe": "Show results of",
+    "none": "No team",
+    "selectHint": "Select a block to edit it. The ranking block holds the tie-breakers and what happens to missing results.",
+    "rules": "Ranking rules",
+    "sumOfBest": "Sum of the best {n}",
+    "optional": "Optional",
+    "calculations": "Calculations",
+    "result": "Result",
+    "roundHint": "Not in the ranking yet",
+    "newRoundHint": "With a key you enter",
+    "leftOut": "{name} is not in the configuration: its results do not count. Add it with “Add block”.",
+    "unused": "{name} is not connected: it does not affect the ranking.",
+    "tipConnect": "Drag the dot on the right of a block onto a calculation to include it.",
+    "tipRank": "Drag it onto the ranking to rank by it: the first one decides, the next ones break ties."
   },
   "inspector": {
     "roundSuffix": "round",
@@ -67,33 +71,29 @@
     "keyHint": "Games reference the round by this key.",
     "attempts": "Several attempts count as",
     "bestDefault": "Best attempt (default)",
-    "nAttempts": "N (attempts)",
+    "nAttempts": "How many attempts count",
     "id": "Id",
     "idHint": "Other calculations and the ranking refer to it.",
     "operation": "Operation",
-    "nResults": "N (results)",
-    "operands": "Operands (a − b)",
+    "nResults": "How many results count",
+    "operands": "First minus second",
     "inputs": "Inputs, in order",
     "input": "Input {n}",
     "moveInputUp": "Move input up",
     "removeInput": "Remove input",
     "addInput": "Add input",
-    "addInputOption": "+ Add input…",
+    "addInputOption": "Add input…",
     "bestMeans": "\"Best\" means, in order",
-    "field": "Field",
-    "order": "Order",
-    "desc": "high first",
-    "asc": "low first",
     "removeSortKey": "Remove sort key",
     "sortKey": "Sort key",
-    "rankBy": "Rank by (first key decides, the next ones break ties)",
+    "rankBy": "Rank by (the first decides, the next ones break ties)",
     "keySource": "Key {n} source",
     "moveKeyUp": "Move key up",
     "moveKeyDown": "Move key down",
     "removeKey": "Remove key",
     "columnLabel": "Column label",
-    "addTieBreakerOption": "+ Add tie-breaker…",
-    "addKeyOption": "+ Add ranking key…",
+    "addTieBreakerOption": "Add tie-breaker…",
+    "addKeyOption": "Add criterion…",
     "ties": "When all keys are equal",
     "tiesShared": "shared rank",
     "tiesName": "order by team name",
@@ -109,7 +109,10 @@
       "unranked": "leave team unranked"
     },
     "precision": "Decimal places (0–4)",
-    "timeResolution": "Time resolution (ms)"
+    "timeResolution": "Time resolution (ms)",
+    "criterion": "Criterion",
+    "optional": "Not every team has a result here",
+    "optionalHint": "A missing one does not make the team’s rank provisional."
   },
   "game": {
     "description": "Record the result. Several attempts per round are possible.",
@@ -225,5 +228,15 @@
     "missing": "missing",
     "absent": "absent",
     "disqualified": "disqualified"
+  },
+  "criterion": {
+    "points": {
+      "desc": "most points",
+      "asc": "fewest points"
+    },
+    "time": {
+      "asc": "shortest time",
+      "desc": "longest time"
+    }
   }
 }

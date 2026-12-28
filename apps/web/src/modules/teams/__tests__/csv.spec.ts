@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { MAX_ROWS, parseTeamCsv, TEMPLATE_CSV, type ImportContext } from '../import/csv'
 

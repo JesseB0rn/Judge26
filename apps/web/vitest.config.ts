@@ -8,6 +8,9 @@ export default defineConfig((env) =>
     defineConfig({
       test: {
         environment: 'jsdom',
+        setupFiles: ['./src/test/setup.ts'],
+        // Only there to end a test that hangs: mounting a page can take seconds on a busy machine.
+        testTimeout: 15_000,
         exclude: [...configDefaults.exclude, 'e2e/**'],
         root: fileURLToPath(new URL('./', import.meta.url)),
         coverage: {
