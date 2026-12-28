@@ -213,28 +213,40 @@ in `packages/scoring-engine/tests/fixtures.test.ts`.
 
 ## Visual builders (M2-15, M3-18)
 
-Rulesets (Definition tab) and ranking configurations (Configuration tab) open in a visual,
-LabVIEW-style block diagram; a **Visual | JSON** switch shows the JSON editor of the same text.
-Both editors share one source of truth, so validation, preview and saving are identical, and
-nothing builder-specific (e.g. block positions) is stored: a definition opened and saved without
-edits is unchanged (M2-T14, M3-T16).
+Rulesets (Definition tab) and ranking configurations (Configuration tab) open in a visual editor
+with three views of the same text: **Diagram**, **List** and **JSON**. Phones start with the list,
+because a diagram that fits them is too small to read. All views share one source of truth, so
+validation, preview and saving are identical, and nothing builder-specific (e.g. block positions)
+is stored: a definition opened and saved without edits is unchanged (M2-T14, M3-T16).
 
-- **Data flows left to right.** Criteria and rounds are controls on the left, groups and
-  calculations are pale-yellow function blocks, the total and the ranking are indicators on the
-  right. Wire colours follow LabVIEW data types: green yes/no, orange numbers, blue choices,
-  brown results (points with their time); thick wires carry aggregated values.
-- **Wiring** a block's ▶ output into a group's input terminal places it there (order = terminal
-  order); into a block's ▼ enable terminal adds a condition clause (dashed). For rankings, wires
-  into a calculation add or replace operands, wires into the ranking add or replace ranking keys
-  (terminal 1 ranks, the next ones break ties). A spare terminal always accepts a new wire.
-- **The inspector** edits the selected block and offers every wiring action as a form (parent
-  group and order, condition rules, operands, ranking keys), so the canvas is never required
-  (touch, keyboard, screen readers). Conditions nested deeper than one and/or level are edited
-  as JSON in the inspector.
-- **Validation** is the engine's: blocks with issues are outlined red; the toolbar shows the error
-  count instead of LabVIEW's broken run arrow. Circular conditions or calculations can be drawn,
-  are reported on the block and block publishing / saving (M2-T15, M3-T17).
-- **Probes** show live values on each output: the score sheet values entered on the Preview tab,
-  or one chosen team's ranking calculation (M3-16).
-- Undo (Ctrl/Cmd+Z), delete (Delete key on a selected block or wire), clean up (automatic
-  layout) and zoom/fit are available; dragged block positions last until the structure changes.
+- **Values flow left to right.** Criteria and rounds are on the left, groups and calculations in
+  the middle, the total or the ranking on the right. Blocks say what they do in words ("Only the
+  highest counts", "Only if Tower is Three levels"). A color names a kind of value
+  (`shared/diagram/tones.css`): green yes/no, orange numbers, teal choices and rounds, gray groups
+  and calculations, blue the result, violet conditions.
+- **Add block** lists every kind of block with an explanation and names the group it goes into. For
+  rankings it offers the category's rounds that the configuration lacks.
+- **Connecting:** drag the dot on the right of a block onto a group to place it there, or onto the
+  diamond on top of a block to add a condition clause (dashed). For rankings, a connection into a
+  calculation adds or replaces inputs, one into the ranking adds or replaces ranking keys (the
+  first ranks, the next ones break ties). Dropping anywhere on a block uses its free input; inputs
+  that cannot take the connection are dimmed.
+- **The inspector** opens for the selected block or connection and offers every wiring action as a
+  form (parent group and order, condition rules, inputs, ranking keys), so the canvas is never
+  required (touch, keyboard, screen readers). It also sets whether a criterion must be answered
+  and whether a round is optional. Ids and rarely used settings are under _Advanced_. Conditions
+  nested deeper than one and/or level are edited as JSON in the inspector.
+- **Validation** is the engine's: blocks with issues are outlined red, the toolbar shows the error
+  count and the messages are listed below. Circular conditions or calculations can be drawn, are
+  reported on the block and block publishing / saving (M2-T15, M3-T17). Valid but probably
+  unintended rankings get a hint: a round left out, a block that leads nowhere.
+- **Live values** show on each block: the score sheet values entered on the Preview tab, or one
+  chosen team's ranking calculation (M3-16).
+- **View:** scrolling pans until the edge and then scrolls the page; pinching or Ctrl/Cmd with
+  scrolling zooms. The diagram opens at 80 % or larger so its text stays readable. Full screen,
+  fit and clean up (automatic layout) are in the toolbars; dragged block positions last until the
+  structure changes.
+- **Keys:** Ctrl/Cmd+Z undo, Shift+Ctrl/Cmd+Z (or Ctrl+Y) redo, Ctrl/Cmd+D duplicate, Ctrl/Cmd+S
+  save, Delete removes the selected block or connection, Escape clears the selection or leaves
+  full screen. "Load example" and JSON typing can be undone too.
+- **Unsaved edits:** leaving the page, or showing another version or game, asks first.

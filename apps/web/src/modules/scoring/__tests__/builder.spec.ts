@@ -4,7 +4,9 @@ import {
   addNode,
   connect,
   connectCondition,
+  conditionText,
   disconnectCondition,
+  duplicateNode,
   entries,
   flattenCondition,
   isBuildable,
@@ -198,6 +200,37 @@ describe('visual rule builder model', () => {
       any: [{ ref: 'a', op: 'set' }, { not: { ref: 'b', op: 'eq', value: true } }],
     })
     expect(flattenCondition({ all: [{ any: [{ ref: 'a', op: 'set' }] }] })).toBeNull()
+  })
+
+  it('duplicates a group with new ids; conditions inside it refer to the copies', () => {
+    const def = example()
+    const copy = duplicateNode(def, '0')!
+    expect(copy.key).toBe('1')
+    expect(new Set(ids(copy.def)).size).toBe(ids(copy.def).length)
+    expect(validateRuleset(copy.def).ok).toBe(true)
+    const [, , , tower, bonus] = (nodeAt(copy.def, '1') as { children: { id: string }[] }).children
+    expect(tower!.id).not.toBe('tower')
+    expect(bonus).toMatchObject({ condition: { ref: tower!.id } })
+    // A condition on a block outside the copy keeps referring to it.
+    const single = duplicateNode(def, '0.4')!
+    expect(nodeAt(single.def, single.key)?.condition).toEqual(nodeAt(def, '0.4')?.condition)
+    expect(duplicateNode(def, '')).toBeNull()
+  })
+
+  it('says conditions and options in words', () => {
+    const def = example()
+    expect(conditionText(def, nodeAt(def, '0.4')?.condition)).toBe('Only if Tower is Three levels')
+    expect(conditionText(def, { ref: 'blocks', op: 'gte', value: 3 })).toBe(
+      'Only if Blocks in the storage area ≥ 3',
+    )
+    expect(conditionText(def, { ref: 'flag', op: 'eq', value: true })).toBe(
+      'Only if Flag raised is yes',
+    )
+    // A reference to a block that does not exist (invalid, but shown).
+    expect(conditionText(def, { ref: 'ghost', op: 'gt', value: 1 })).toBe('Only if ghost > 1')
+    const badgesOf = (key: string) => toDiagram(def).nodes.find((n) => n.id === key)!.badges
+    expect(badgesOf('0.2')).toEqual(['Choose exactly 1'])
+    expect(badgesOf('0.0')).toEqual(['Required'])
   })
 
   it('M2-16: the distribution block starts as a valid 6-object distribution', () => {

@@ -1,4 +1,15 @@
 import { t } from '@/i18n'
+import type { Component } from 'vue'
+import {
+  ArrowDownToLineIcon,
+  ArrowUpToLineIcon,
+  CheckIcon,
+  HashIcon,
+  ListChecksIcon,
+  SigmaIcon,
+  SplitIcon,
+  StarIcon,
+} from '@lucide/vue'
 /**
  * Visual rule builder model (M2-15): maps a ruleset definition onto a block diagram and
  * applies edits to the definition. Every edit is a pure function returning a new definition
@@ -14,6 +25,7 @@ import {
   nodeHeight,
   type DiagramNode,
   type DiagramWire,
+  type OutlineRow,
   type Tone,
 } from '@/shared/diagram/types'
 
@@ -101,29 +113,64 @@ function uniqueId(def: Draft, base: string, taken: string[] = []) {
   for (let i = 1; ; i++) if (!ids.has(`${base}${i}`)) return `${base}${i}`
 }
 
-export const PALETTE: {
+const TONE: Record<NodeType, Tone> = {
+  boolean: 'boolean',
+  number: 'number',
+  select: 'select',
+  grade: 'number',
+  group: 'group',
+}
+
+/** Icon of a block; groups show how they combine their parts. */
+const ICONS = {
+  boolean: CheckIcon,
+  number: HashIcon,
+  select: ListChecksIcon,
+  grade: StarIcon,
+  sum: SigmaIcon,
+  max: ArrowUpToLineIcon,
+  min: ArrowDownToLineIcon,
+  distribute: SplitIcon,
+} satisfies Record<string, Component>
+
+export function appearance(node: ScoringNode, root = false): { icon: Component; tone: Tone } {
+  const kind =
+    node.type !== 'group' ? node.type : node.distribute ? 'distribute' : (node.aggregate ?? 'sum')
+  return { icon: ICONS[kind] ?? SigmaIcon, tone: root ? 'sink' : (TONE[node.type] ?? 'number') }
+}
+
+export interface PaletteItem {
   type: NodeType
   aggregate?: Group['aggregate']
   /** Starts as a distribution (M2-16) with two counted outcomes. */
   distribute?: boolean
+  icon: Component
+  tone: Tone
   label: string
-  glyph: string
-}[] = (
+  hint: string
+}
+
+export const PALETTE: PaletteItem[] = (
   [
-    { type: 'boolean', glyph: 'TF', key: 'boolean' },
-    { type: 'number', glyph: '123', key: 'number' },
-    { type: 'select', glyph: '▾', key: 'select' },
-    { type: 'grade', glyph: '0–10', key: 'grade' },
-    { type: 'group', aggregate: 'sum', glyph: 'Σ', key: 'sum' },
-    { type: 'group', aggregate: 'max', glyph: 'MAX', key: 'max' },
-    { type: 'group', aggregate: 'min', glyph: 'MIN', key: 'min' },
-    { type: 'group', aggregate: 'sum', distribute: true, glyph: 'N→', key: 'distribute' },
+    { type: 'boolean', key: 'boolean' },
+    { type: 'number', key: 'number' },
+    { type: 'select', key: 'select' },
+    { type: 'grade', key: 'grade' },
+    { type: 'group', aggregate: 'sum', key: 'sum' },
+    { type: 'group', aggregate: 'max', key: 'max' },
+    { type: 'group', aggregate: 'min', key: 'min' },
+    { type: 'group', aggregate: 'sum', distribute: true, key: 'distribute' },
   ] as const
 ).map(({ key, ...block }) => ({
   ...block,
+  icon: ICONS[key],
+  tone: TONE[block.type],
   // Read in the current language.
   get label() {
     return t(`scoring.palette.${key}`)
+  },
+  get hint() {
+    return t(`scoring.paletteHint.${key}`)
   },
 }))
 
@@ -270,6 +317,42 @@ export function removeNode(def: Draft, key: string): Draft {
   return next
 }
 
+function mapRefs(c: Condition, rename: (ref: string) => string): Condition {
+  if ('ref' in c) return { ...c, ref: rename(c.ref) }
+  if ('all' in c) return { all: c.all.map((x) => mapRefs(x, rename)) }
+  if ('any' in c) return { any: c.any.map((x) => mapRefs(x, rename)) }
+  return { not: mapRefs(c.not, rename) }
+}
+
+/**
+ * Inserts a copy of a node (with its subtree) after it. The copies get new ids; conditions
+ * between them refer to the copies, conditions on other blocks stay as they are.
+ */
+export function duplicateNode(def: Draft, key: string): { def: Draft; key: string } | null {
+  const source = nodeAt(def, key)
+  if (key === '' || !source) return null
+  const next = clone(def)
+  const copy = clone(source)
+  const ids = new Map<string, string>()
+  const nodes: ScoringNode[] = []
+  const collect = (n: ScoringNode) => {
+    nodes.push(n)
+    if (n.type === 'group') n.children.forEach(collect)
+  }
+  collect(copy)
+  for (const n of nodes) {
+    const id = uniqueId(next, `${String(n.id ?? 'block').replace(/\d+$/, '')}`, [...ids.values()])
+    ids.set(n.id, id)
+    n.id = id
+  }
+  for (const n of nodes)
+    if (n.condition) n.condition = mapRefs(n.condition, (ref) => ids.get(ref) ?? ref)
+  copy.label = t('diagram.copyOf', { label: source.label })
+  const at = Number(key.split('.').pop()) + 1
+  ;(nodeAt(next, parentKey(key)) as Group).children.splice(at, 0, copy)
+  return { def: next, key: parentKey(key) === '' ? `${at}` : `${parentKey(key)}.${at}` }
+}
+
 /**
  * Sets (or with `undefined` removes) properties of a node. Renaming an id also renames the
  * condition references to it.
@@ -284,13 +367,9 @@ export function updateNode(def: Draft, key: string, patch: Record<string, unknow
     else node[k] = v
   }
   if ('id' in patch && typeof patch.id === 'string' && oldId !== patch.id) {
-    const rename = (c: Condition): Condition => {
-      if ('ref' in c) return c.ref === oldId ? { ...c, ref: patch.id as string } : c
-      if ('all' in c) return { all: c.all.map(rename) }
-      if ('any' in c) return { any: c.any.map(rename) }
-      return { not: rename(c.not) }
-    }
-    for (const e of entries(next)) if (e.node.condition) e.node.condition = rename(e.node.condition)
+    const rename = (ref: string) => (ref === oldId ? (patch.id as string) : ref)
+    for (const e of entries(next))
+      if (e.node.condition) e.node.condition = mapRefs(e.node.condition, rename)
   }
   return next
 }
@@ -405,35 +484,24 @@ export function unflattenCondition(flat: FlatCondition): Condition | undefined {
 
 // --- Diagram ---
 
-const TONE: Record<NodeType, Tone> = {
-  boolean: 'boolean',
-  number: 'number',
-  select: 'select',
-  grade: 'number',
-  group: 'group',
-}
-const GLYPH = {
-  boolean: 'TF',
-  number: '123',
-  select: '▾',
-  grade: '0–10',
-  sum: 'Σ',
-  max: 'MAX',
-  min: 'MIN',
-}
-
 const fmt = (n: unknown) => (typeof n === 'number' ? String(n) : '?')
+
+/** A range in words: "0–6", "at least 0", "at most 6". */
+function rangeText(min: number | undefined, max: number | undefined) {
+  if (min !== undefined && max !== undefined) return min === max ? `${min}` : `${min}–${max}`
+  if (min !== undefined) return t('scoring.summary.atLeast', { n: min })
+  return max !== undefined ? t('scoring.summary.atMost', { n: max }) : ''
+}
 
 function summary(node: ScoringNode): string {
   switch (node.type) {
     case 'boolean':
       return t('scoring.summary.boolean', { points: fmt(node.points) })
     case 'number': {
-      const range =
-        node.min !== undefined || node.max !== undefined
-          ? ` · ${node.min ?? '−∞'}…${node.max ?? '∞'}`
-          : ''
-      return `× ${t('scoring.summary.points', { points: fmt(node.pointsPerUnit) })}${node.unit ? `/${node.unit}` : ''}${range}`
+      const each = node.unit
+        ? `${t('scoring.summary.points', { points: fmt(node.pointsPerUnit) })} / ${node.unit}`
+        : t('scoring.summary.each', { points: fmt(node.pointsPerUnit) })
+      return [each, rangeText(node.min, node.max)].filter(Boolean).join(' · ')
     }
     case 'select':
       return t('scoring.summary.options', Array.isArray(node.options) ? node.options.length : 0)
@@ -449,28 +517,71 @@ function summary(node: ScoringNode): string {
   }
 }
 
-function badges(node: ScoringNode): string[] {
+const COMPARE: Record<string, string> = {
+  gt: '>',
+  gte: '≥',
+  lt: '<',
+  lte: '≤',
+  eq: '=',
+  neq: '≠',
+}
+
+/** A condition in words, e.g. "Only if Tower is Three levels"; null without one. */
+export function conditionText(def: Draft, condition: Condition | undefined): string | null {
+  if (!condition) return null
+  const flat = flattenCondition(condition)
+  const [clause] = flat?.clauses ?? []
+  if (!flat || !clause || flat.clauses.length > 1 || clause.negated)
+    return t('scoring.badge.conditions', new Set(conditionRefs(condition)).size)
+  const target = entries(def).find((e) => e.node.id === clause.ref)?.node
+  // "Tower is Built", but "Blocks = 3".
+  const worded =
+    !COMPARE[clause.op] ||
+    (['eq', 'neq'].includes(clause.op) && ['boolean', 'select'].includes(target?.type ?? ''))
+  const op = worded ? t(`scoring.inspector.ops.${clause.op as 'eq'}`) : COMPARE[clause.op]
+  const option = (id: unknown) =>
+    (target?.type === 'select' && target.options.find((o) => o.id === id)?.label) || String(id)
+  const value =
+    clause.value === undefined
+      ? ''
+      : typeof clause.value === 'boolean'
+        ? t(clause.value ? 'common.yes' : 'common.no')
+        : Array.isArray(clause.value)
+          ? clause.value.map(option).join(', ')
+          : option(clause.value)
+  return t('scoring.badge.onlyIf', {
+    rule: [target?.label || clause.ref, op, value].filter(Boolean).join(' '),
+  })
+}
+
+function badges(def: Draft, node: ScoringNode): string[] {
   const list: string[] = []
+  const condition = conditionText(def, node.condition)
+  if (condition) list.push(condition)
+  if (node.deduction) list.push(t('scoring.badge.deducted'))
   if ('required' in node && node.required) list.push(t('scoring.badge.required'))
   if (node.type === 'group') {
     const s = node.selection
-    if (s && (s.min !== undefined || s.max !== undefined)) {
+    if (s && (s.min !== undefined || s.max !== undefined))
       list.push(
         s.min === s.max
-          ? `=${s.min}`
-          : s.min !== undefined && s.max !== undefined
-            ? `${s.min}–${s.max}`
-            : s.max !== undefined
-              ? `≤${s.max}`
-              : `≥${s.min}`,
+          ? t('scoring.field.chooseExactly', { n: s.min! })
+          : s.max === undefined
+            ? t('scoring.field.chooseAtLeast', { n: s.min! })
+            : s.min === undefined
+              ? t('scoring.field.chooseAtMost', { n: s.max })
+              : t('scoring.field.chooseRange', { min: s.min, max: s.max }),
       )
-    }
     if (node.distribute) list.push(t('scoring.badge.objects', { n: fmt(node.distribute.objects) }))
-    const c = node.clamp
-    if (c && (c.min !== undefined || c.max !== undefined))
-      list.push(`[${c.min ?? '−∞'},${c.max ?? '∞'}]`)
+    const clamp = rangeText(node.clamp?.min, node.clamp?.max)
+    if (clamp) list.push(t('scoring.badge.score', { range: clamp }))
   }
   return list
+}
+
+/** The list view: the total first, every group followed by its parts. */
+export function toRows(def: Draft): OutlineRow[] {
+  return entries(def).map((e) => ({ id: e.key, depth: e.depth }))
 }
 
 function explanationMap(explanation: Explanation | undefined) {
@@ -524,10 +635,9 @@ export function toDiagram(
       x: 0,
       y: 0,
       shape: e.key === '' ? 'indicator' : isGroup ? 'function' : 'control',
-      tone: TONE[n.type] ?? 'number',
-      glyph: isGroup ? (GLYPH[n.aggregate] ?? '?') : (GLYPH[n.type] ?? '?'),
-      title: e.key === '' ? `${t('judging.sheet.total')} · ${n.label ?? ''}` : (n.label ?? n.id),
-      subtitle: `${n.id ?? '?'} · ${summary(n)}`,
+      ...appearance(n, e.key === ''),
+      title: n.label || n.id || (e.key === '' ? t('judging.sheet.total') : '?'),
+      subtitle: summary(n),
       inputs: isGroup
         ? [
             ...n.children.map((c, i) => ({ id: `in${i}`, label: c.label ?? c.id })),
@@ -536,7 +646,7 @@ export function toDiagram(
         : [],
       output: e.key !== '',
       enable: e.key !== '',
-      badges: badges(n),
+      badges: badges(def, n),
       negated: n.deduction === true,
       inactive: probe ? !probe.active : false,
       probe: probe?.active ? String(probe.points) : undefined,
@@ -553,7 +663,6 @@ export function toDiagram(
         to: e.parent,
         port: `in${e.index}`,
         tone: TONE[e.node.type] ?? 'number',
-        thick: e.node.type === 'group',
       })
     }
     for (const ref of new Set(conditionRefs(e.node.condition))) {
@@ -564,7 +673,7 @@ export function toDiagram(
         from: source.key,
         to: e.key,
         port: 'enable',
-        tone: 'boolean',
+        tone: 'condition',
         dashed: true,
         error: errors.get(e.key)?.some((m) => m.startsWith('Circular')),
       })

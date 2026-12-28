@@ -1,16 +1,20 @@
 <script setup lang="ts">
 import { t } from '@/i18n'
 import { computed } from 'vue'
-import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon, XIcon } from '@lucide/vue'
+import { ArrowDownIcon, ArrowUpIcon, CopyIcon, PlusIcon, Trash2Icon, XIcon } from '@lucide/vue'
 import type { Aggregation, CalcOp, Operand, SortKey } from '@judge26/ranking-engine'
 import { Button } from '@/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import BlockIcon from '@/shared/diagram/BlockIcon.vue'
 import InspectorField from '@/shared/diagram/InspectorField.vue'
 import {
   connect,
+  criterionText,
   moveKey,
   moveOperand,
   OPS,
+  RANKING_ICON,
+  ROUND_ICON,
   opPatch,
   refOf,
   removeBlock,
@@ -27,7 +31,7 @@ import {
 
 /** Properties of the selected block; every wire of the canvas can be made here as well. */
 const props = defineProps<{ def: Draft; block: string; readonly?: boolean; errors?: string[] }>()
-const emit = defineEmits<{ apply: [def: Draft, select?: string | null] }>()
+const emit = defineEmits<{ apply: [def: Draft, select?: string | null]; duplicate: [] }>()
 
 const kind = computed(() => props.block.split(':')[0] as 'round' | 'calc' | 'ranking')
 const index = computed(() => Number(props.block.split(':')[1]))
@@ -35,6 +39,28 @@ const round = computed(() => (kind.value === 'round' ? props.def.rounds[index.va
 const calc = computed(() =>
   kind.value === 'calc' ? props.def.calculations?.[index.value] : undefined,
 )
+
+const look = computed(() =>
+  kind.value === 'round'
+    ? { icon: ROUND_ICON, tone: 'round' as const }
+    : kind.value === 'ranking'
+      ? { icon: RANKING_ICON, tone: 'sink' as const }
+      : {
+          icon: (OPS.find((o) => o.op === calc.value?.op) ?? OPS[0]!).icon,
+          tone: 'calc' as const,
+        },
+)
+
+/** Field and order as one choice in words, e.g. "shortest time". */
+const CRITERIA: SortKey[] = [
+  { field: 'points', order: 'desc' },
+  { field: 'points', order: 'asc' },
+  { field: 'time', order: 'asc' },
+  { field: 'time', order: 'desc' },
+]
+const criterionValue = (k: SortKey) => `${k.field}:${k.order}`
+const criterion = (value: unknown) =>
+  CRITERIA.find((k) => criterionValue(k) === value) ?? CRITERIA[0]!
 
 /** Everything that can be wired: rounds and calculations (not the calculation itself). */
 const sources = computed(() => [
@@ -111,9 +137,10 @@ const ordered = (op: CalcOp | undefined) =>
 
 <template>
   <div class="flex flex-col gap-4" data-testid="inspector">
-    <div class="flex items-start justify-between gap-2">
-      <div>
-        <p class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+    <div class="flex items-center gap-2">
+      <BlockIcon v-bind="look" />
+      <div class="min-w-0 flex-1">
+        <p class="text-xs text-muted-foreground">
           {{
             kind === 'round'
               ? t('teams.mine.round')
@@ -127,10 +154,20 @@ const ordered = (op: CalcOp | undefined) =>
         </p>
       </div>
       <Button
+        v-if="kind === 'calc' && !readonly"
+        variant="ghost"
+        size="icon-sm"
+        :aria-label="t('diagram.duplicate')"
+        :title="t('diagram.duplicate')"
+        @click="emit('duplicate')"
+        ><CopyIcon
+      /></Button>
+      <Button
         v-if="kind !== 'ranking' && !readonly"
         variant="ghost"
         size="icon-sm"
         :aria-label="t('rankings.inspector.deleteBlock')"
+        :title="t('rankings.inspector.deleteBlock')"
         @click="emit('apply', removeBlock(def, block), null)"
         ><Trash2Icon
       /></Button>
@@ -160,6 +197,7 @@ const ordered = (op: CalcOp | undefined) =>
           }}</label>
           <NativeSelect
             :id="`att-${block}`"
+            class="w-full"
             :model-value="round.attempts?.op ?? ''"
             :aria-label="t('rankings.inspector.attempts')"
             @update:model-value="
@@ -188,6 +226,28 @@ const ordered = (op: CalcOp | undefined) =>
         />
       </template>
 
+      <label v-if="round" class="flex items-start gap-2 text-sm pointer-coarse:min-h-11">
+        <input
+          type="checkbox"
+          class="mt-0.5 size-4 accent-primary"
+          :checked="round.optional === true"
+          @change="
+            emit(
+              'apply',
+              updateRound(def, index, {
+                optional: ($event.target as HTMLInputElement).checked || undefined,
+              }),
+            )
+          "
+        />
+        <span class="flex flex-col"
+          >{{ t('rankings.inspector.optional') }}
+          <span class="text-xs text-muted-foreground">{{
+            t('rankings.inspector.optionalHint')
+          }}</span></span
+        >
+      </label>
+
       <!-- Calculation -->
       <template v-if="calc">
         <InspectorField
@@ -195,18 +255,13 @@ const ordered = (op: CalcOp | undefined) =>
           :model-value="calc.label"
           @commit="emit('apply', updateCalculation(def, index, { label: $event }))"
         />
-        <InspectorField
-          :label="t('rankings.inspector.id')"
-          :model-value="calc.id"
-          :hint="t('rankings.inspector.idHint')"
-          @commit="emit('apply', updateCalculation(def, index, { id: $event }))"
-        />
         <div class="flex flex-col gap-1">
           <label class="text-xs font-medium text-muted-foreground" :for="`op-${block}`">{{
             t('rankings.inspector.operation')
           }}</label>
           <NativeSelect
             :id="`op-${block}`"
+            class="w-full"
             :model-value="calc.op"
             :aria-label="t('rankings.inspector.operation')"
             @update:model-value="
@@ -295,32 +350,20 @@ const ordered = (op: CalcOp | undefined) =>
           class="flex items-center gap-1"
         >
           <NativeSelect
-            :model-value="k.field"
-            :aria-label="t('rankings.inspector.field')"
+            class="min-w-0 flex-1"
+            :model-value="criterionValue(k)"
+            :aria-label="t('rankings.inspector.criterion')"
             size="sm"
             @update:model-value="
-              setBy(calc ? 'calc' : 'attempts', calc ?? round?.attempts, j, {
-                field: String($event) as 'points' | 'time',
-              })
+              setBy(calc ? 'calc' : 'attempts', calc ?? round?.attempts, j, criterion($event))
             "
           >
-            <NativeSelectOption value="points">{{
-              t('rankings.fields.points')
-            }}</NativeSelectOption>
-            <NativeSelectOption value="time">{{ t('rankings.fields.time') }}</NativeSelectOption>
-          </NativeSelect>
-          <NativeSelect
-            :model-value="k.order"
-            :aria-label="t('rankings.inspector.order')"
-            size="sm"
-            @update:model-value="
-              setBy(calc ? 'calc' : 'attempts', calc ?? round?.attempts, j, {
-                order: String($event) as 'asc' | 'desc',
-              })
-            "
-          >
-            <NativeSelectOption value="desc">{{ t('rankings.inspector.desc') }}</NativeSelectOption>
-            <NativeSelectOption value="asc">{{ t('rankings.inspector.asc') }}</NativeSelectOption>
+            <NativeSelectOption
+              v-for="c in CRITERIA"
+              :key="criterionValue(c)"
+              :value="criterionValue(c)"
+              >{{ criterionText(c) }}</NativeSelectOption
+            >
           </NativeSelect>
           <Button
             variant="ghost"
@@ -395,30 +438,18 @@ const ordered = (op: CalcOp | undefined) =>
             </div>
             <div class="grid grid-cols-2 gap-1 pl-6">
               <NativeSelect
-                :model-value="k.field"
-                :aria-label="t('rankings.inspector.field')"
+                class="col-span-2 w-full"
+                :model-value="criterionValue(k)"
+                :aria-label="t('rankings.inspector.criterion')"
                 size="sm"
-                @update:model-value="emit('apply', updateKey(def, j, { field: $event }))"
+                @update:model-value="emit('apply', updateKey(def, j, { ...criterion($event) }))"
               >
-                <NativeSelectOption value="points">{{
-                  t('rankings.fields.points')
-                }}</NativeSelectOption>
-                <NativeSelectOption value="time">{{
-                  t('rankings.fields.time')
-                }}</NativeSelectOption>
-              </NativeSelect>
-              <NativeSelect
-                :model-value="k.order"
-                :aria-label="t('rankings.inspector.order')"
-                size="sm"
-                @update:model-value="emit('apply', updateKey(def, j, { order: $event }))"
-              >
-                <NativeSelectOption value="desc">{{
-                  t('rankings.inspector.desc')
-                }}</NativeSelectOption>
-                <NativeSelectOption value="asc">{{
-                  t('rankings.inspector.asc')
-                }}</NativeSelectOption>
+                <NativeSelectOption
+                  v-for="c in CRITERIA"
+                  :key="criterionValue(c)"
+                  :value="criterionValue(c)"
+                  >{{ criterionText(c) }}</NativeSelectOption
+                >
               </NativeSelect>
               <InspectorField
                 class="col-span-2"
@@ -488,24 +519,38 @@ const ordered = (op: CalcOp | undefined) =>
             </NativeSelect>
           </div>
         </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <InspectorField
-            :label="t('rankings.inspector.precision')"
-            type="number"
-            :model-value="def.precision"
-            placeholder="2"
-            @commit="emit('apply', updateSettings(def, { precision: $event }))"
-          />
-          <InspectorField
-            :label="t('rankings.inspector.timeResolution')"
-            type="number"
-            :model-value="def.timeResolutionMs"
-            placeholder="1"
-            @commit="emit('apply', updateSettings(def, { timeResolutionMs: $event }))"
-          />
-        </div>
       </template>
+
+      <details v-if="!round" class="border-t pt-3">
+        <summary class="cursor-pointer text-sm font-medium pointer-coarse:min-h-11">
+          {{ t('diagram.advanced') }}
+        </summary>
+        <div class="mt-3">
+          <InspectorField
+            v-if="calc"
+            :label="t('rankings.inspector.id')"
+            :model-value="calc.id"
+            :hint="t('rankings.inspector.idHint')"
+            @commit="emit('apply', updateCalculation(def, index, { id: $event }))"
+          />
+          <div v-else class="grid grid-cols-2 gap-2">
+            <InspectorField
+              :label="t('rankings.inspector.precision')"
+              type="number"
+              :model-value="def.precision"
+              placeholder="2"
+              @commit="emit('apply', updateSettings(def, { precision: $event }))"
+            />
+            <InspectorField
+              :label="t('rankings.inspector.timeResolution')"
+              type="number"
+              :model-value="def.timeResolutionMs"
+              placeholder="1"
+              @commit="emit('apply', updateSettings(def, { timeResolutionMs: $event }))"
+            />
+          </div>
+        </div>
+      </details>
     </fieldset>
   </div>
 </template>

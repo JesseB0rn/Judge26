@@ -12,6 +12,8 @@ import {
   asDraft,
   connect,
   disconnect,
+  duplicateBlock,
+  hints,
   isBuildable,
   moveKey,
   opPatch,
@@ -169,10 +171,10 @@ describe('visual aggregation builder model', () => {
     expect(x('calc:0')).toBeLessThan(x('ranking'))
     const ranking = nodes.find((n) => n.id === 'ranking')!
     expect(ranking.inputs.map((p) => p.label)).toEqual([
-      '1. Best · points ↓',
-      '2. Time of best · time ↑',
-      '3. Total · points ↓',
-      '+ tie-breaker',
+      '1. Most points · Best round',
+      '2. Shortest time · Best round',
+      '3. Most points · Total of all rounds',
+      'Connect a tie-breaker',
     ])
     expect(wires.filter((w) => w.to === 'ranking')).toHaveLength(3)
   })
@@ -201,6 +203,30 @@ describe('visual aggregation builder model', () => {
     expect(def.calculations![0]!.operands[0]).toEqual({ round: 'Q1' })
     def = updateCalculation(def, 0, { id: 'top' })
     expect(def.ranking.keys[0]!.source).toEqual({ calc: 'top' })
+  })
+
+  it('duplicates a calculation with its inputs, under a new id', () => {
+    const copy = duplicateBlock(asDraft(EXAMPLE_RANKING_CONFIG), 'calc:0')!
+    expect(copy.key).toBe('calc:1')
+    const [source, added] = copy.def.calculations!
+    expect(added).toEqual({ ...source, id: 'best1', label: `${source!.label} copy` })
+    expect(validateRankingConfig(copy.def).ok).toBe(true)
+    expect(duplicateBlock(copy.def, 'round:0')).toBeNull()
+    expect(duplicateBlock(copy.def, 'ranking')).toBeNull()
+  })
+
+  it('adds a round of the category with its key and name', () => {
+    const { def } = addRound(asDraft(EXAMPLE_RANKING_CONFIG), { key: 'F', label: 'Final' })
+    expect(def.rounds.at(-1)).toEqual({ key: 'F', label: 'Final' })
+  })
+
+  it('points out rounds left out and blocks that lead nowhere', () => {
+    const def = asDraft(EXAMPLE_RANKING_CONFIG)
+    const known = def.rounds.map((r) => ({ key: r.key }))
+    expect(hints(def, known)).toEqual([])
+    expect(hints(def, [...known, { key: 'F', label: 'Final' }])[0]!.text).toContain('Final')
+    const added = addRound(def, { key: 'F', label: 'Final' })
+    expect(hints(added.def, known).map((h) => h.block)).toEqual([added.key])
   })
 
   it('reorders tie-breakers and drops options the new operator does not use', () => {

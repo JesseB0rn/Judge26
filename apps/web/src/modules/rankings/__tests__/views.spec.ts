@@ -211,7 +211,7 @@ describe('RankingView', () => {
     expect(buttonByText('Save configuration').disabled).toBe(true)
 
     // Undo restores the valid configuration.
-    await click(buttonByText('Undo', builder.element as HTMLElement))
+    await click(builder.get('button[aria-label=Undo]').element as HTMLElement)
     expect(wrapper.get('[data-testid=builder-status]').text()).toContain('Valid')
   })
 
