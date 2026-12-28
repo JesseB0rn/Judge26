@@ -2,6 +2,7 @@
 import { t } from '@/i18n'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { CheckIcon, ChevronsRightIcon } from '@lucide/vue'
+import { haptic } from '@/shared/device'
 import { beginDrag, endDrag } from '@/shared/dragSelection'
 
 /**
@@ -32,6 +33,7 @@ function set(value: number) {
   progress.value = Math.min(1, Math.max(0, value))
   if (progress.value >= 1) {
     confirmed.value = true
+    haptic('stop')
     stop()
   }
 }
@@ -87,7 +89,7 @@ function onKey(event: KeyboardEvent) {
 <template>
   <div
     ref="track"
-    class="relative flex h-16 items-center overflow-hidden rounded-full border-2 select-none"
+    class="relative flex h-16 items-center overflow-hidden rounded-full border-2 transition-colors duration-(--motion-base) select-none"
     :class="[
       confirmed
         ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950'
@@ -99,18 +101,21 @@ function onKey(event: KeyboardEvent) {
   >
     <!-- Filled part behind the handle -->
     <div
-      class="absolute inset-y-0 left-0 bg-primary/15"
-      :class="dragging ? '' : 'transition-[width] duration-200'"
+      class="j-slide absolute inset-y-0 left-0"
+      :class="[confirmed ? 'bg-emerald-600/15' : 'bg-primary/15', dragging && 'j-held']"
       :style="{ width: `${shown * 100}%` }"
       aria-hidden="true"
     />
     <!-- Clear of the handle on its side only (left, then right once confirmed), and up to two lines:
          a long team name stays readable on a phone instead of being cut off on both sides. -->
+    <!-- The label gives way to the handle instead of showing through on both sides of it. -->
     <span
-      class="pointer-events-none relative line-clamp-2 w-full text-center text-sm leading-tight font-medium break-words"
+      :key="String(confirmed)"
+      :style="{ opacity: confirmed ? undefined : Math.max(0, 1 - shown * 2) }"
+      class="j-slide-label pointer-events-none relative line-clamp-2 w-full text-center text-sm leading-tight font-medium break-words"
       :class="
         confirmed
-          ? 'pr-[4.25rem] pl-4 text-emerald-900 dark:text-emerald-100'
+          ? 'j-appear pr-[4.25rem] pl-4 text-emerald-900 dark:text-emerald-100'
           : 'pr-4 pl-[4.25rem] text-muted-foreground'
       "
     >
@@ -126,17 +131,17 @@ function onKey(event: KeyboardEvent) {
       :aria-valuenow="Math.round(shown * 100)"
       :aria-valuetext="confirmed ? t('judging.confirm.confirmed') : `${Math.round(shown * 100)} %`"
       :aria-disabled="disabled || confirmed || undefined"
-      class="absolute top-1 flex size-13 touch-none items-center justify-center rounded-full shadow-md outline-none focus-visible:ring-4 focus-visible:ring-ring/70"
+      class="j-slide absolute top-1 flex size-13 touch-none items-center justify-center rounded-full shadow-md outline-none focus-visible:ring-4 focus-visible:ring-ring/70"
       :class="[
         confirmed ? 'bg-emerald-600 text-white' : 'cursor-grab bg-primary text-primary-foreground',
-        dragging ? '' : 'transition-[left] duration-200',
+        dragging && 'j-held',
       ]"
       :style="{ left: `calc(${shown} * (100% - 3.75rem) + 0.25rem)` }"
       data-testid="slide-thumb"
       @pointerdown="onDown"
       @keydown="onKey"
     >
-      <CheckIcon v-if="confirmed" class="size-6" />
+      <CheckIcon v-if="confirmed" class="j-land size-6" />
       <ChevronsRightIcon v-else class="size-6" />
     </div>
   </div>

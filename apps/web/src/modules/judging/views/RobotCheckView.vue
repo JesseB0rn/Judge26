@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { enterFrom } from '@/shared/motion'
 import { t } from '@/i18n'
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
   ArrowLeftIcon,
@@ -234,8 +235,12 @@ function programSaved(value: string) {
 
 function go(to: number) {
   const team = teams.value[Math.max(0, Math.min(teams.value.length - 1, to))]
-  if (team) teamId.value = team.id
+  if (!team || team.id === teamId.value) return
+  const forward = to > index.value
+  teamId.value = team.id
+  void nextTick(() => enterFrom(teamCard.value, forward ? 32 : -32))
 }
+const teamCard = ref<HTMLElement>()
 
 function findBlock(rows: Parameters<typeof robotChecks>[0]) {
   return robotChecks(rows).find(
@@ -463,6 +468,7 @@ useBottomBar(() => bottomBar.value)
 
       <section
         v-if="current"
+        ref="teamCard"
         class="flex flex-col gap-4 rounded-2xl border-2 border-foreground/80 p-4"
         data-testid="check-current"
       >

@@ -23,7 +23,7 @@ const model = defineModel<string>({ required: true })
       type="button"
       role="radio"
       :aria-checked="model === option.value"
-      class="min-h-10 pointer-coarse:min-h-11 rounded-full border px-4 text-sm font-medium transition-colors"
+      class="j-press min-h-10 pointer-coarse:min-h-11 rounded-full border px-4 text-sm font-medium transition-[color,background-color,border-color,scale]"
       :class="
         model === option.value
           ? 'border-primary bg-primary/10 text-primary'

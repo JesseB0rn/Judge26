@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { t } from '@/i18n'
 import type { Outcome } from '../types'
+import SegmentThumb from '@/shared/components/SegmentThumb.vue'
 
 /** Did the run happen? Most games are "Scored"; the other two skip the score sheet. */
 const props = defineProps<{
@@ -26,22 +27,32 @@ const hint = (value: Outcome) =>
   <div
     role="radiogroup"
     :aria-label="t('judging.outcome.label')"
-    class="grid grid-cols-3 gap-1 rounded-xl border bg-muted/50 p-1"
+    class="relative isolate grid grid-cols-3 gap-1 rounded-xl border bg-muted/50 p-1"
     data-testid="outcome"
   >
+    <SegmentThumb
+      :current="modelValue"
+      class="inset-y-1 rounded-lg ring-1 transition-colors"
+      :class="
+        modelValue === 'completed'
+          ? 'bg-background shadow-sm ring-border'
+          : 'bg-destructive/10 ring-destructive/40'
+      "
+    />
     <button
       v-for="value in OUTCOMES"
       :key="value"
       type="button"
       role="radio"
       :aria-checked="modelValue === value"
+      :data-current="modelValue === value ? '' : undefined"
       :disabled="disabled"
       class="flex min-h-12 flex-col items-center justify-center rounded-lg px-2 py-1.5 text-center transition-colors disabled:cursor-not-allowed disabled:opacity-60"
       :class="
         modelValue === value
           ? value === 'completed'
-            ? 'bg-background font-semibold shadow-sm ring-1 ring-border'
-            : 'bg-destructive/10 font-semibold text-destructive ring-1 ring-destructive/40'
+            ? 'font-semibold'
+            : 'font-semibold text-destructive'
           : 'text-muted-foreground hover:bg-background/60'
       "
       @click="emit('update:modelValue', value)"

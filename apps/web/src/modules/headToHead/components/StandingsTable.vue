@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import FoldCell from '@/shared/components/FoldCell.vue'
 import { t } from '@/i18n'
 import { ref } from 'vue'
-import { ChevronDownIcon, ChevronRightIcon } from '@lucide/vue'
+import { ChevronRightIcon } from '@lucide/vue'
 import type { Standings, StandingsKey } from '@judge26/match-engine'
 import { Button } from '@/components/ui/button'
 import {
@@ -83,9 +84,9 @@ const decided = (key: StandingsKey | 'additionalMatches' | null, rank: number) =
               :aria-expanded="expanded.has(entry.team)"
               @click="toggle(entry.team)"
             >
-              <component
-                :is="expanded.has(entry.team) ? ChevronDownIcon : ChevronRightIcon"
-                class="size-4 shrink-0"
+              <ChevronRightIcon
+                class="j-chevron size-4 shrink-0"
+                :class="expanded.has(entry.team) && 'rotate-90'"
               />
               {{ entry.name }}
             </Button>
@@ -111,31 +112,37 @@ const decided = (key: StandingsKey | 'additionalMatches' | null, rank: number) =
             decided(entry.decidedBy, entry.rank)
           }}</TableCell>
         </TableRow>
-        <TableRow v-if="expanded.has(entry.team)" data-testid="standings-games">
-          <TableCell />
-          <TableCell colspan="7">
-            <p v-if="!entry.games.length" class="text-sm text-muted-foreground">
-              {{ t('headToHead.standings.noGames') }}
-            </p>
-            <ul v-else class="flex flex-col gap-1 text-sm">
-              <li v-for="g in entry.games" :key="g.game" class="flex flex-wrap gap-x-3">
-                <span class="min-w-40 font-medium">{{
-                  t('headToHead.standings.against', { team: names().get(g.opponent) ?? '' })
-                }}</span>
-                <span>{{ t('headToHead.standings.gamePoints', { points: g.points }) }}</span>
-                <span class="text-muted-foreground">{{
-                  t('headToHead.standings.ballScores', {
-                    own: formatScore(g.ballScore),
-                    opponent: formatScore(g.opponentBallScore),
-                  })
-                }}</span>
-                <span v-if="g.violations" class="text-destructive">{{
-                  t('headToHead.standings.violations', g.violations)
-                }}</span>
-              </li>
-            </ul>
-          </TableCell>
-        </TableRow>
+        <Transition name="j-row">
+          <TableRow
+            v-if="expanded.has(entry.team)"
+            class="j-fold-row"
+            data-testid="standings-games"
+          >
+            <TableCell />
+            <FoldCell colspan="7">
+              <p v-if="!entry.games.length" class="text-sm text-muted-foreground">
+                {{ t('headToHead.standings.noGames') }}
+              </p>
+              <ul v-else class="flex flex-col gap-1 text-sm">
+                <li v-for="g in entry.games" :key="g.game" class="flex flex-wrap gap-x-3">
+                  <span class="min-w-40 font-medium">{{
+                    t('headToHead.standings.against', { team: names().get(g.opponent) ?? '' })
+                  }}</span>
+                  <span>{{ t('headToHead.standings.gamePoints', { points: g.points }) }}</span>
+                  <span class="text-muted-foreground">{{
+                    t('headToHead.standings.ballScores', {
+                      own: formatScore(g.ballScore),
+                      opponent: formatScore(g.opponentBallScore),
+                    })
+                  }}</span>
+                  <span v-if="g.violations" class="text-destructive">{{
+                    t('headToHead.standings.violations', g.violations)
+                  }}</span>
+                </li>
+              </ul>
+            </FoldCell>
+          </TableRow>
+        </Transition>
       </template>
     </TableBody>
   </Table>

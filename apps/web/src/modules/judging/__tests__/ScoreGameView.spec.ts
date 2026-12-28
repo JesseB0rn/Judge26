@@ -34,16 +34,15 @@ const pressed = (w: Wrapper, id: string, text: string) =>
 
 /**
  * E2-04: after submitting, the "Submitted" moment shows the total and the team; a tap hands
- * over to the next screen.
+ * over to the next screen. It covers the sheet until that screen has replaced it.
  */
 async function momentShows(team: string, total: string) {
   const moment = document.querySelector<HTMLElement>('[data-testid=submitted-moment]')!
   expect(moment.querySelector('[data-testid=moment-team]')!.textContent!.trim()).toBe(team)
   expect(moment.querySelector('[data-testid=moment-total]')!.textContent!.trim()).toBe(total)
   moment.click()
-  await vi.advanceTimersByTimeAsync(450)
   await flushPromises()
-  expect(document.querySelector('[data-testid=submitted-moment]')).toBeNull()
+  expect(document.querySelector('[data-testid=submitted-moment]')).not.toBeNull()
 }
 
 /** The team slides to confirm in the submit dialog (M10-06), here with the keyboard. */
@@ -290,6 +289,8 @@ describe('ScoreGameView', () => {
     expect(router.currentRoute.value.fullPath).toBe('/judging')
     expect(readDraft('game1')).toBeNull()
     expect((choice(wrapper, 'flag', 'Yes').element as HTMLButtonElement).disabled).toBe(true)
+    wrapper.unmount()
+    expect(document.querySelector('[data-testid=submitted-moment]')).toBeNull()
   })
 
   it('absent and disqualified games need no score sheet', async () => {

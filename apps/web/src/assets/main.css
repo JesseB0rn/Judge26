@@ -95,6 +95,8 @@
   --motion-fast: 120ms;
   --motion-base: 200ms;
   --motion-slow: 320ms;
+  /* What the eye has to follow over a distance: rows that change rank. */
+  --motion-travel: 480ms;
   /* Snack bars: dark in both appearances, so they stand off the page. */
   --snack: oklch(0.24 0.016 266);
   --snack-foreground: oklch(0.97 0.004 266);
@@ -362,7 +364,19 @@ html:has(#main) {
 }
 
 .j-list-move {
-  transition: transform var(--motion-slow) var(--ease-standard);
+  transition: transform var(--motion-travel) var(--ease-standard);
+}
+/* Rows that pass each other are opaque, and a team that climbs passes above the others. */
+tr.j-list-move {
+  position: relative;
+  background: var(--row-surface, var(--background));
+}
+tr.j-list-move[data-mine] {
+  background: color-mix(in oklab, var(--primary) 8%, var(--background));
+}
+tr.j-list-move[data-rising] {
+  z-index: 1;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.18);
 }
 .j-list-enter-active {
   transition: opacity var(--motion-base) var(--ease-standard);
@@ -642,10 +656,238 @@ html:has(#main) {
   }
 }
 
+/*
+ * Dialogs grow out of the button that opened them and shrink back into it
+ * (components/ui/dialog/origin.ts sets transform-origin); no overshoot, as with menus. Keyed on
+ * `data-state`: Reka UI sets no `data-open`, so Tailwind's `data-open:` never matches. Reduce
+ * Motion: they fade.
+ */
+@keyframes j-dialog-open {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  /* Solid early on, so the page does not show through the text while it grows. */
+  25% {
+    opacity: 1;
+  }
+}
+@keyframes j-dialog-close {
+  to {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+.j-dialog[data-state='open'] {
+  animation: j-dialog-open var(--motion-slow) var(--ease-standard);
+}
+.j-dialog[data-state='closed'] {
+  animation: j-dialog-close var(--motion-fast) var(--ease-standard) forwards;
+}
+.j-overlay[data-state='open'] {
+  animation: j-fade-in var(--motion-base) var(--ease-standard);
+}
+.j-overlay[data-state='closed'] {
+  animation: j-fade-out var(--motion-fast) var(--ease-standard) forwards;
+}
+/*
+ * A closing dialog gives the page back at once: the next tap must not wait for its animation.
+ * Reka UI blocks the page (inline, hence `!important`) until the overlay is gone.
+ */
+:is(.j-dialog, .j-overlay)[data-state='closed'] {
+  pointer-events: none !important;
+}
+body:has(> .j-overlay[data-state='closed']):not(:has(> .j-overlay[data-state='open'])) #app {
+  pointer-events: auto;
+}
+
+/* Buttons give way under the finger. Not those that open a menu: it is placed against them. */
+.j-press:active:not([aria-haspopup], :disabled) {
+  scale: 0.97;
+}
+
+/* Content that takes the place of other content on the same page. */
+.j-appear {
+  animation: j-fade-in var(--motion-base) var(--ease-standard);
+}
+
+/*
+ * Things that open in place unfold (shared/components/FoldOut.vue; `j-fold-row` for table rows,
+ * inside a Transition named j-row or the j-list of a ranking). Two boxes: the grid row has the
+ * height, the box in it cuts. Reduce Motion: open at once, with a fade.
+ */
+.j-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.j-fold > * {
+  min-width: 0;
+  min-height: 0;
+}
+/* The unfolding box has the padding (FoldCell.vue). */
+.j-fold-row > td {
+  padding-block: 0;
+}
+.j-fold-enter-active,
+.j-fold-row:is(.j-row-enter-active, .j-list-enter-active),
+.j-fold-row:is(.j-row-enter-active, .j-list-enter-active) .j-fold {
+  transition:
+    grid-template-rows var(--motion-slow) var(--ease-standard),
+    opacity var(--motion-slow) var(--ease-standard);
+}
+.j-fold-leave-active,
+.j-fold-row:is(.j-row-leave-active, .j-list-leave-active),
+.j-fold-row:is(.j-row-leave-active, .j-list-leave-active) .j-fold {
+  pointer-events: none;
+  transition:
+    grid-template-rows var(--motion-base) var(--ease-standard),
+    opacity var(--motion-base) var(--ease-standard);
+}
+/* Cut only on the way: once open, focus rings may stand out. */
+:is(.j-fold-enter-active, .j-fold-leave-active) > *,
+.j-fold-row:is([class*='-enter-active'], [class*='-leave-active']) .j-fold > * {
+  overflow: hidden;
+}
+.j-fold-enter-from,
+.j-fold-leave-to,
+.j-fold-row:is(.j-row-enter-from, .j-row-leave-to, .j-list-enter-from, .j-list-leave-to) {
+  opacity: 0;
+}
+.j-fold-enter-from,
+.j-fold-leave-to,
+.j-fold-row:is(.j-row-enter-from, .j-row-leave-to, .j-list-enter-from, .j-list-leave-to) .j-fold {
+  grid-template-rows: 0fr;
+}
+/* The same for <details>, where the browser can animate it; elsewhere it opens at once. */
+.j-details {
+  interpolate-size: allow-keywords;
+}
+.j-details::details-content {
+  block-size: 0;
+  opacity: 0;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+  transition:
+    block-size var(--motion-slow) var(--ease-standard),
+    opacity var(--motion-slow) var(--ease-standard),
+    content-visibility var(--motion-slow) var(--ease-standard) allow-discrete;
+}
+.j-details[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+/* The chevron of whatever opens in place turns with it. */
+.j-chevron {
+  transition: rotate var(--motion-slow) var(--ease-standard);
+}
+
+/*
+ * A number that changed rolls (shared/components/RollingNumber.vue): the old digits leave and the
+ * new ones come in the direction it went. Reduce Motion: they fade.
+ */
+@keyframes j-roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--roll));
+  }
+}
+@keyframes j-roll-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--roll)));
+  }
+}
+.j-roll {
+  --roll: 60%;
+  position: relative;
+  display: inline-block;
+  /* Digits come and go at the edge of the line, not over what is above it; a longer old number
+     may stand out on the left. */
+  clip-path: inset(0 0 0 -3em);
+}
+.j-roll-down {
+  --roll: -60%;
+}
+.j-roll > span {
+  display: inline-block;
+  animation: j-roll-in var(--motion-slow) var(--ease-standard);
+}
+.j-roll::before {
+  /* No alternative text: only the new number is read out. */
+  content: attr(data-old) / '';
+  position: absolute;
+  right: 0;
+  opacity: 0;
+  animation: j-roll-out var(--motion-base) var(--ease-standard);
+}
+
+/* Slide to confirm: held, the handle is at the finger; let go, it travels to an end. */
+.j-slide {
+  transition:
+    left var(--motion-slow) var(--ease-standard),
+    width var(--motion-slow) var(--ease-standard),
+    background-color var(--motion-base) var(--ease-standard);
+}
+.j-slide.j-held {
+  transition: background-color var(--motion-base) var(--ease-standard);
+}
+.j-slide-label {
+  transition: opacity var(--motion-fast) var(--ease-standard);
+}
+
+/* A confirmation lands: the check on the slide, the star of a followed team. */
+@keyframes j-land {
+  from {
+    transform: scale(0.5);
+  }
+}
+.j-land {
+  animation: j-land var(--motion-slow) var(--ease-spring);
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-base: var(--motion-fast);
     --motion-slow: var(--motion-fast);
+    --motion-travel: var(--motion-fast);
+  }
+  .j-dialog[data-state='open'] {
+    animation-name: j-fade-in;
+  }
+  .j-dialog[data-state='closed'] {
+    animation-name: j-fade-out;
+  }
+  .j-press:active:not([aria-haspopup], :disabled) {
+    scale: none;
+    opacity: 0.7;
+  }
+  .j-fold-enter-from,
+  .j-fold-leave-to,
+  .j-fold-row:is(.j-row-enter-from, .j-row-leave-to, .j-list-enter-from, .j-list-leave-to) .j-fold {
+    grid-template-rows: 1fr;
+  }
+  .j-details::details-content {
+    transition: opacity var(--motion-fast) var(--ease-standard);
+  }
+  .j-chevron {
+    transition: none;
+  }
+  .j-roll {
+    --roll: 0%;
+  }
+  .j-land {
+    animation-name: j-fade-in;
+  }
+  .j-slide {
+    transition: background-color var(--motion-fast) var(--ease-standard);
+  }
+  /* Placeholders and dots that pulse all the time stand still. */
+  .animate-pulse {
+    animation: none;
   }
   .j-list-move {
     transition: none;

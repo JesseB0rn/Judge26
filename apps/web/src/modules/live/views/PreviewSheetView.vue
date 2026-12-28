@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { scrollBehavior } from '@/shared/motion'
 import { t } from '@/i18n'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -85,7 +86,7 @@ function finish() {
     showMissing.value = true
     document
       .querySelector(`[data-node="${missingIds.value[0]}"]`)
-      ?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+      ?.scrollIntoView?.({ behavior: scrollBehavior(), block: 'center' })
     return
   }
   moment.value = result.value?.total ?? 0
@@ -102,7 +103,7 @@ function reset() {
   showMissing.value = false
   resetOpen.value = false
   finishedTotal.value = null
-  window.scrollTo?.({ top: 0, behavior: 'smooth' })
+  window.scrollTo?.({ top: 0, behavior: scrollBehavior() })
 }
 </script>
 

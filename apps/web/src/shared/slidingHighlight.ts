@@ -1,3 +1,5 @@
+import { calm, timing } from '@/shared/motion'
+
 /**
  * The highlight of the current place in a navigation (the line in the event navigation, the
  * fill in the header) slides from place to place. Pages of an event each render their own
@@ -16,13 +18,6 @@ interface Slide {
   scroll: number
 }
 const slides = new Map<string, Slide>()
-
-const token = (name: string) =>
-  getComputedStyle(document.documentElement).getPropertyValue(name).trim()
-/** In ms, whichever unit the built stylesheet uses (`320ms` becomes `.32s`). */
-export const milliseconds = (value: string) =>
-  (parseFloat(value) || 0) * (value.endsWith('ms') ? 1 : 1000)
-const calm = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 export const lastScroll = (name: string) => slides.get(name)?.scroll ?? 0
 export function keepScroll(name: string, scroll: number) {
@@ -65,14 +60,14 @@ export function moveHighlight(el: HTMLElement, name: string, to: Stretch) {
   } else if (running) return // Already on its way there in this very element.
   running?.cancel()
 
-  const duration = milliseconds(token(calm() ? '--motion-fast' : '--motion-slow'))
+  const { duration, easing } = timing(calm() ? 'fast' : 'slow')
   const elapsed = now - slide.startedAt
   if (elapsed >= duration || !el.animate) return
   const animation = el.animate(
     calm()
       ? [{ opacity: 0 }, { opacity: 1 }]
       : [slide.from, to].map((s) => ({ left: `${s.left}px`, width: `${s.width}px` })),
-    { duration, easing: token('--ease-standard') || 'ease-out' },
+    { duration, easing },
   )
   animation.currentTime = elapsed
 }
