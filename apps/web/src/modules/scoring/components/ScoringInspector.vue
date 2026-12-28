@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { t } from '@/i18n'
 import { computed, ref, watch } from 'vue'
-import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon, XIcon } from '@lucide/vue'
+import { ArrowDownIcon, ArrowUpIcon, CopyIcon, PlusIcon, Trash2Icon, XIcon } from '@lucide/vue'
 import {
   DEFAULT_ZERO_POINTS_TIME_MS,
   type Condition,
@@ -11,8 +11,10 @@ import {
 import { Button } from '@/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
+import BlockIcon from '@/shared/diagram/BlockIcon.vue'
 import InspectorField from '@/shared/diagram/InspectorField.vue'
 import {
+  appearance,
   defaultClause,
   entries,
   flattenCondition,
@@ -27,7 +29,7 @@ import {
 
 /** Properties of the selected block. Every wiring action of the canvas is available here too. */
 const props = defineProps<{ def: Draft; nodeKey: string; readonly?: boolean; errors?: string[] }>()
-const emit = defineEmits<{ apply: [def: Draft, key?: string | null] }>()
+const emit = defineEmits<{ apply: [def: Draft, key?: string | null]; duplicate: [] }>()
 
 const node = computed(() => nodeAt(props.def, props.nodeKey))
 const isRoot = computed(() => props.nodeKey === '')
@@ -67,6 +69,27 @@ function setNested(key: 'selection' | 'clamp', field: 'min' | 'max', value: unkn
   if (value === undefined) delete current[field]
   else current[field] = value
   set({ [key]: Object.keys(current).length ? current : undefined })
+}
+
+/** How many parts of a group may be answered: the common cases by name, else a range. */
+type Choice = 'any' | 'one' | 'atMostOne' | 'atLeastOne' | 'range'
+const customRange = ref(false)
+const choice = computed<Choice>(() => {
+  const s = node.value?.type === 'group' ? node.value.selection : undefined
+  if (customRange.value) return 'range'
+  if (!s || (s.min === undefined && s.max === undefined)) return 'any'
+  if (s.max === 1) return s.min === 1 ? 'one' : s.min === undefined ? 'atMostOne' : 'range'
+  return s.min === 1 && s.max === undefined ? 'atLeastOne' : 'range'
+})
+const CHOICES: Record<Exclude<Choice, 'range'>, object | undefined> = {
+  any: undefined,
+  one: { min: 1, max: 1 },
+  atMostOne: { max: 1 },
+  atLeastOne: { min: 1 },
+}
+function setChoice(value: Choice) {
+  customRange.value = value === 'range'
+  if (value !== 'range') set({ selection: CHOICES[value] })
 }
 function move(parentKey: string, at: number) {
   const result = moveNode(props.def, props.nodeKey, parentKey, at)
@@ -209,9 +232,10 @@ function setZeroTime(ms: number | undefined) {
 
 <template>
   <div v-if="node" class="flex flex-col gap-4" data-testid="inspector">
-    <div class="flex items-start justify-between gap-2">
-      <div>
-        <p class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+    <div class="flex items-center gap-2">
+      <BlockIcon v-bind="appearance(node, isRoot)" />
+      <div class="min-w-0 flex-1">
+        <p class="text-xs text-muted-foreground">
           {{
             isRoot
               ? t('scoring.inspector.root')
@@ -222,14 +246,24 @@ function setZeroTime(ms: number | undefined) {
         </p>
         <p class="font-semibold">{{ node.label || node.id }}</p>
       </div>
-      <Button
-        v-if="!isRoot && !readonly"
-        variant="ghost"
-        size="icon-sm"
-        :aria-label="t('rankings.inspector.deleteBlock')"
-        @click="remove"
-        ><Trash2Icon
-      /></Button>
+      <template v-if="!isRoot && !readonly">
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          :aria-label="t('diagram.duplicate')"
+          :title="t('diagram.duplicate')"
+          @click="emit('duplicate')"
+          ><CopyIcon
+        /></Button>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          :aria-label="t('rankings.inspector.deleteBlock')"
+          :title="t('rankings.inspector.deleteBlock')"
+          @click="remove"
+          ><Trash2Icon
+        /></Button>
+      </template>
     </div>
 
     <ul v-if="errors?.length" class="text-sm text-destructive" role="alert">
@@ -243,62 +277,10 @@ function setZeroTime(ms: number | undefined) {
         @commit="set({ label: $event })"
       />
       <InspectorField
-        :label="t('rankings.inspector.id')"
-        :model-value="node.id"
-        :hint="t('scoring.inspector.idHint')"
-        @commit="set({ id: $event })"
-      />
-      <InspectorField
         :label="t('scoring.inspector.instructions')"
         :model-value="node.description"
         @commit="set({ description: $event || undefined })"
       />
-
-      <!-- Placement: the inspector equivalent of rewiring the output -->
-      <div v-if="!isRoot" class="flex flex-col gap-1">
-        <label class="text-xs font-medium text-muted-foreground" :for="`parent-${nodeKey}`">{{
-          t('scoring.inspector.parent')
-        }}</label>
-        <div class="flex gap-1">
-          <NativeSelect
-            :id="`parent-${nodeKey}`"
-            class="min-w-0 flex-1"
-            :model-value="parent ?? ''"
-            :aria-label="t('scoring.inspector.parent')"
-            @update:model-value="move(String($event), Number.MAX_SAFE_INTEGER)"
-          >
-            <NativeSelectOption v-for="g in groups" :key="g.key" :value="g.key">
-              {{ g.key === '' ? t('judging.sheet.total') : g.node.label || g.node.id }}
-            </NativeSelectOption>
-          </NativeSelect>
-          <Button
-            variant="outline"
-            size="icon-sm"
-            :aria-label="t('scoring.inspector.moveUp')"
-            :disabled="index === 0"
-            @click="move(parent!, index - 1)"
-            ><ArrowUpIcon
-          /></Button>
-          <Button
-            variant="outline"
-            size="icon-sm"
-            :aria-label="t('scoring.inspector.moveDown')"
-            :disabled="index >= siblings - 1"
-            @click="move(parent!, index + 2)"
-            ><ArrowDownIcon
-          /></Button>
-        </div>
-      </div>
-
-      <label v-if="!isRoot" class="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          class="size-4"
-          :checked="node.deduction === true"
-          @change="set({ deduction: ($event.target as HTMLInputElement).checked || undefined })"
-        />
-        {{ t('scoring.inspector.deduction') }}
-      </label>
 
       <!-- Type-specific -->
       <template v-if="node.type === 'boolean'">
@@ -358,7 +340,7 @@ function setZeroTime(ms: number | undefined) {
         <label class="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
-            class="size-4"
+            class="size-4 accent-primary"
             :checked="node.integer === true"
             @change="set({ integer: ($event.target as HTMLInputElement).checked || undefined })"
           />
@@ -413,22 +395,37 @@ function setZeroTime(ms: number | undefined) {
           }}</label>
           <NativeSelect
             :id="`agg-${nodeKey}`"
+            class="w-full"
             :model-value="node.aggregate"
             :aria-label="t('scoring.inspector.aggregate')"
             @update:model-value="set({ aggregate: $event })"
           >
-            <NativeSelectOption value="sum"
-              >{{ t('scoring.inspector.sum') }} (Σ)</NativeSelectOption
-            >
-            <NativeSelectOption value="max"
-              >{{ t('scoring.inspector.highest') }} (MAX)</NativeSelectOption
-            >
-            <NativeSelectOption value="min"
-              >{{ t('scoring.inspector.lowest') }} (MIN)</NativeSelectOption
+            <NativeSelectOption value="sum">{{ t('scoring.inspector.sum') }}</NativeSelectOption>
+            <NativeSelectOption value="max">{{
+              t('scoring.inspector.highest')
+            }}</NativeSelectOption>
+            <NativeSelectOption value="min">{{ t('scoring.inspector.lowest') }}</NativeSelectOption>
+          </NativeSelect>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-medium text-muted-foreground" :for="`choice-${nodeKey}`">{{
+            t('scoring.inspector.choice')
+          }}</label>
+          <NativeSelect
+            :id="`choice-${nodeKey}`"
+            class="w-full"
+            :model-value="choice"
+            @update:model-value="setChoice(String($event) as Choice)"
+          >
+            <NativeSelectOption
+              v-for="c in ['any', 'one', 'atMostOne', 'atLeastOne', 'range'] as const"
+              :key="c"
+              :value="c"
+              >{{ t(`scoring.inspector.choices.${c}`) }}</NativeSelectOption
             >
           </NativeSelect>
         </div>
-        <div class="grid grid-cols-2 gap-2">
+        <div v-if="choice === 'range'" class="grid grid-cols-2 gap-2">
           <InspectorField
             :label="t('scoring.inspector.selectionMin')"
             type="number"
@@ -439,9 +436,10 @@ function setZeroTime(ms: number | undefined) {
             :label="t('scoring.inspector.selectionMax')"
             type="number"
             :model-value="node.selection?.max"
-            :hint="t('scoring.inspector.exclusive')"
             @commit="setNested('selection', 'max', $event)"
           />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
           <InspectorField
             :label="t('scoring.inspector.clampMin')"
             type="number"
@@ -455,13 +453,6 @@ function setZeroTime(ms: number | undefined) {
             @commit="setNested('clamp', 'max', $event)"
           />
         </div>
-        <InspectorField
-          :label="t('scoring.inspector.empty')"
-          type="number"
-          :model-value="node.empty"
-          placeholder="0"
-          @commit="set({ empty: $event })"
-        />
         <div class="grid grid-cols-2 gap-2">
           <InspectorField
             :label="t('scoring.inspector.objects')"
@@ -479,6 +470,64 @@ function setZeroTime(ms: number | undefined) {
           />
         </div>
       </template>
+
+      <label
+        v-if="node.type !== 'group'"
+        class="flex items-center gap-2 text-sm pointer-coarse:min-h-11"
+      >
+        <input
+          type="checkbox"
+          class="size-4 accent-primary"
+          :checked="node.required === true"
+          @change="set({ required: ($event.target as HTMLInputElement).checked || undefined })"
+        />
+        {{ t('scoring.inspector.required') }}
+      </label>
+      <label v-if="!isRoot" class="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          class="size-4 accent-primary"
+          :checked="node.deduction === true"
+          @change="set({ deduction: ($event.target as HTMLInputElement).checked || undefined })"
+        />
+        {{ t('scoring.inspector.deduction') }}
+      </label>
+
+      <!-- Placement: the inspector equivalent of rewiring the output -->
+      <div v-if="!isRoot" class="flex flex-col gap-1">
+        <label class="text-xs font-medium text-muted-foreground" :for="`parent-${nodeKey}`">{{
+          t('scoring.inspector.parent')
+        }}</label>
+        <div class="flex gap-1">
+          <NativeSelect
+            :id="`parent-${nodeKey}`"
+            class="min-w-0 flex-1"
+            :model-value="parent ?? ''"
+            :aria-label="t('scoring.inspector.parent')"
+            @update:model-value="move(String($event), Number.MAX_SAFE_INTEGER)"
+          >
+            <NativeSelectOption v-for="g in groups" :key="g.key" :value="g.key">
+              {{ g.key === '' ? t('judging.sheet.total') : g.node.label || g.node.id }}
+            </NativeSelectOption>
+          </NativeSelect>
+          <Button
+            variant="outline"
+            size="icon-sm"
+            :aria-label="t('scoring.inspector.moveUp')"
+            :disabled="index === 0"
+            @click="move(parent!, index - 1)"
+            ><ArrowUpIcon
+          /></Button>
+          <Button
+            variant="outline"
+            size="icon-sm"
+            :aria-label="t('scoring.inspector.moveDown')"
+            :disabled="index >= siblings - 1"
+            @click="move(parent!, index + 2)"
+            ><ArrowDownIcon
+          /></Button>
+        </div>
+      </div>
 
       <template v-if="isRoot">
         <InspectorField
@@ -542,7 +591,7 @@ function setZeroTime(ms: number | undefined) {
             class="flex flex-wrap items-center gap-1"
             :data-clause="i"
           >
-            <label class="flex items-center gap-1 text-xs">
+            <label v-if="c.negated || c.op === 'in'" class="flex items-center gap-1 text-xs">
               <input
                 type="checkbox"
                 :checked="c.negated"
@@ -654,6 +703,28 @@ function setZeroTime(ms: number | undefined) {
           <p v-if="rawError" class="text-xs text-destructive">{{ rawError }}</p>
         </template>
       </div>
+
+      <details class="group border-t pt-3">
+        <summary class="cursor-pointer text-sm font-medium pointer-coarse:min-h-11">
+          {{ t('diagram.advanced') }}
+        </summary>
+        <div class="mt-3 flex flex-col gap-3">
+          <InspectorField
+            :label="t('rankings.inspector.id')"
+            :model-value="node.id"
+            :hint="t('scoring.inspector.idHint')"
+            @commit="set({ id: $event })"
+          />
+          <InspectorField
+            v-if="node.type === 'group'"
+            :label="t('scoring.inspector.empty')"
+            type="number"
+            :model-value="node.empty"
+            placeholder="0"
+            @commit="set({ empty: $event })"
+          />
+        </div>
+      </details>
     </fieldset>
   </div>
 </template>

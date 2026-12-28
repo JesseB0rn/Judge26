@@ -4,6 +4,7 @@ import { ClientResponseError } from 'pocketbase'
 import { EXAMPLE_RULESET } from '@judge26/scoring-engine'
 import {
   buttonByText,
+  chooseFromMenu,
   click,
   fill,
   makeCategory,
@@ -181,7 +182,7 @@ describe('RulesetsView', () => {
     ])
 
     // Palette: a count block goes into the root group.
-    await click(buttonByText('Count', builder.element as HTMLElement))
+    await chooseFromMenu(buttonByText('Add block'), 'Count')
     expect(builder.findAll('[data-block]')).toHaveLength(3)
     // Inspector: the new block is selected; give it 3 points per unit.
     const inspector = wrapper.get('[data-testid=inspector]')
@@ -204,7 +205,7 @@ describe('RulesetsView', () => {
     await openTab(wrapper, 'Definition')
     await wrapper
       .findAll('[role=radio]')
-      .find((r) => r.text() === 'Visual')!
+      .find((r) => r.text() === 'Diagram')!
       .trigger('click')
     await flushPromises()
     expect(buttonByText('Publish').disabled).toBe(false)
@@ -215,6 +216,62 @@ describe('RulesetsView', () => {
     expect(wrapper.get('[data-testid=builder-status]').text()).toContain('1 error')
     expect(wrapper.get('[data-block="0.3"]').attributes('aria-label')).toContain('Circular')
     expect(buttonByText('Publish').disabled).toBe(true)
+  })
+
+  it('asks before unsaved edits are lost to another version', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    const { wrapper, router } = await mountView(RulesetsView, {
+      props: { id: 'cat1' },
+      session: manager,
+    })
+    const select = () => wrapper.get('select[aria-label=Version]')
+    await select().setValue('rs2')
+    await flushPromises()
+    expect(confirm).not.toHaveBeenCalled()
+    await openJson(wrapper)
+    await wrapper.get('textarea').setValue(JSON.stringify(simple(77)))
+
+    await select().setValue('rs1')
+    await flushPromises()
+    expect(confirm).toHaveBeenCalledTimes(1)
+    expect((select().element as HTMLSelectElement).value).toBe('rs2')
+    expect((wrapper.get('textarea').element as HTMLTextAreaElement).value).toContain('77')
+    await router.push('/elsewhere')
+    expect(router.currentRoute.value.path).toBe('/')
+
+    confirm.mockReturnValue(true)
+    await select().setValue('rs1')
+    await flushPromises()
+    // The other version starts without an undo history: undo cannot bring the first one's text.
+    expect((wrapper.get('textarea').element as HTMLTextAreaElement).value).not.toContain('77')
+  })
+
+  it('shows the blocks as a list and saves with Ctrl+S', async () => {
+    mocked.saveDraft.mockImplementation(async (id, data) =>
+      version({ id, version: 2, status: 'draft', definition: data.definition }),
+    )
+    const { wrapper } = await mountView(RulesetsView, { props: { id: 'cat1' }, session: manager })
+    await wrapper.get('select[aria-label=Version]').setValue('rs2')
+    await flushPromises()
+    await openTab(wrapper, 'Definition')
+    await wrapper
+      .findAll('[role=radio]')
+      .find((r) => r.text() === 'List')!
+      .trigger('click')
+    const rows = wrapper.findAll('[data-testid=block-list] [data-row]')
+    expect(rows.map((r) => r.attributes('data-row'))).toEqual(['', '0'])
+    await rows[1]!.trigger('click')
+    // The option the inspector used to lack.
+    const required = wrapper
+      .findAll('[data-testid=inspector] label')
+      .find((l) => l.text() === 'Must be answered')!
+    await required.get('input').setValue(true)
+    await wrapper
+      .get('[data-testid=ruleset-builder]')
+      .trigger('keydown', { key: 's', ctrlKey: true })
+    await flushPromises()
+    const saved = mocked.saveDraft.mock.calls[0]![1].definition as typeof EXAMPLE_RULESET
+    expect(saved.root.children[0]).toMatchObject({ type: 'boolean', required: true })
   })
 
   it('deletes drafts', async () => {

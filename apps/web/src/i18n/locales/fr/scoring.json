@@ -3,9 +3,9 @@
     "boolean": "Oui / non",
     "number": "Nombre",
     "select": "Choix",
-    "sum": "Somme",
-    "max": "Maximum",
-    "min": "Minimum",
+    "sum": "Groupe somme",
+    "max": "Le plus haut de",
+    "min": "Le plus bas de",
     "distribute": "Répartition",
     "grade": "Note 0–10"
   },
@@ -24,14 +24,21 @@
     "boolean": "{points} pts si oui",
     "points": "{points} pts",
     "options": "aucune option | une option | {count} options",
-    "sum": "Somme",
-    "max": "Le plus élevé",
-    "min": "Le plus bas",
-    "grade": "0 – {scale} → max. {points} pts"
+    "sum": "Additionne ses éléments",
+    "max": "Seul le plus haut compte",
+    "min": "Seul le plus bas compte",
+    "grade": "0–{scale}, max. {points} pts",
+    "each": "{points} pts chacun",
+    "atLeast": "au moins {n}",
+    "atMost": "au plus {n}"
   },
   "badge": {
-    "required": "OBL",
-    "objects": "{n} obj."
+    "required": "Obligatoire",
+    "objects": "{n} obj.",
+    "deducted": "Déduit",
+    "score": "Score {range}",
+    "onlyIf": "Seulement si {rule}",
+    "conditions": "Conditionnel | Une condition | {count} conditions"
   },
   "wire": {
     "notConditional": "Ce bloc ne peut pas être rendu conditionnel.",
@@ -90,9 +97,13 @@
   },
   "builder": {
     "noRoot": "La définition n’a pas de groupe racine que l’éditeur puisse afficher. Corrigez-la d’abord dans l’éditeur JSON.",
-    "help": "Faites glisser la sortie ▶ d’un bloc vers une entrée d’un groupe pour l’y placer, ou vers le connecteur ▼ d’un bloc pour rendre ce bloc conditionnel. Sélectionnez un lien ou un bloc et appuyez sur Suppr pour le retirer. Les nouveaux blocs vont dans le groupe sélectionné. Les valeurs témoins (en jaune) viennent de l’onglet « Aperçu ».",
     "selectHint": "Sélectionnez un bloc pour le modifier.",
-    "mustBeWired": "Chaque bloc doit être relié à un groupe. Reliez-le à un autre groupe ou supprimez le bloc."
+    "mustBeWired": "Chaque bloc appartient à un groupe. Pour le déplacer, reliez-le à un autre groupe, ou supprimez le bloc.",
+    "addTo": "Ajouter à « {group} »",
+    "tipConnect": "Faites glisser le point à droite d’un bloc sur un groupe pour l’y déplacer.",
+    "tipCondition": "Faites-le glisser sur le losange en haut d’un bloc pour rendre ce bloc conditionnel.",
+    "tipValues": "Remplissez la feuille de score sous « Aperçu » pour voir les points sur chaque bloc.",
+    "conditionNote": "Modifiez la condition dans l’inspecteur du second bloc."
   },
   "inspector": {
     "optionN": "Option {n}",
@@ -103,12 +114,12 @@
       "neq": "n’est pas",
       "in": "est l’un de"
     },
-    "root": "Total (groupe racine)",
+    "root": "Total",
     "group": "Groupe",
     "criterion": "Critère",
     "idHint": "Lettres, chiffres, _ et -. Les conditions y font référence.",
     "instructions": "Instructions pour les juges",
-    "parent": "Relié au groupe",
+    "parent": "Dans le groupe",
     "moveUp": "Monter",
     "moveDown": "Descendre",
     "deduction": "Déduction (les points sont soustraits)",
@@ -121,19 +132,18 @@
     "integer": "Nombres entiers uniquement",
     "removeOption": "Retirer l’option {option}",
     "option": "Option",
-    "aggregate": "Combiner les éléments par",
-    "sum": "Somme",
-    "highest": "Le plus élevé",
-    "lowest": "Le plus bas",
-    "selectionMin": "Éléments renseignés, min.",
-    "selectionMax": "Éléments renseignés, max.",
-    "exclusive": "1 = mutuellement exclusifs",
+    "aggregate": "Score du groupe",
+    "sum": "Somme de tous les éléments",
+    "highest": "Seulement l’élément le plus haut",
+    "lowest": "Seulement l’élément le plus bas",
+    "selectionMin": "Au moins",
+    "selectionMax": "Au plus",
     "clampMin": "Score au moins",
     "clampMax": "Score au plus",
     "empty": "Score si rien n’est renseigné",
     "precision": "Décimales de tous les scores (0–4)",
     "onlyWhen": "Compte seulement si",
-    "always": "Toujours. Reliez un critère au connecteur ▼ en haut, ou ajoutez une règle.",
+    "always": "Toujours. Ajoutez une règle pour poser une condition.",
     "combineRules": "Combiner les règles",
     "all": "toutes ces règles s’appliquent",
     "any": "l’une de ces règles s’applique",
@@ -149,10 +159,19 @@
     "zeroPointsSeconds": "Temps pour 0 point (s)",
     "zeroPointsHint": "Une manche terminée avec 0 point est classée comme si elle avait duré ce temps ; le temps mesuré reste sur la feuille.",
     "objects": "Objets à répartir",
-    "objectsHint": "Les enfants comptent les objets par résultat",
+    "objectsHint": "Ses nombres se partagent autant d’objets",
     "remainder": "Les objets restants sont",
     "gradeScale": "Note maximale",
-    "gradePoints": "Points de la note maximale"
+    "gradePoints": "Points de la note maximale",
+    "required": "Réponse obligatoire",
+    "choice": "Combien d’éléments peuvent être renseignés",
+    "choices": {
+      "any": "N’importe quel nombre",
+      "one": "Exactement un",
+      "atMostOne": "Au plus un",
+      "atLeastOne": "Au moins un",
+      "range": "Autre plage…"
+    }
   },
   "view": {
     "draftSaved": "Brouillon enregistré.",
@@ -182,5 +201,15 @@
     "readOnly": "Les versions publiées sont en lecture seule. Créez un nouveau brouillon pour faire des modifications ; les résultats existants gardent la version avec laquelle ils ont été évalués.",
     "fingerprint": "Empreinte",
     "notes": "Notes"
+  },
+  "paletteHint": {
+    "boolean": "Des points si c’est réussi",
+    "number": "Des points par élément compté",
+    "select": "Un résultat parmi plusieurs",
+    "grade": "Une note qui donne des points",
+    "sum": "Additionne ses éléments",
+    "max": "Seul l’élément le plus haut compte",
+    "min": "Seul l’élément le plus bas compte",
+    "distribute": "Répartit un nombre fixe d’objets"
   }
 }

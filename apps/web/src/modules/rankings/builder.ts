@@ -1,4 +1,17 @@
 import { t } from '@/i18n'
+import type { Component } from 'vue'
+import {
+  ArrowDownToLineIcon,
+  ArrowUpToLineIcon,
+  AwardIcon,
+  DiffIcon,
+  DivideIcon,
+  FlagIcon,
+  ListOrderedIcon,
+  SigmaIcon,
+  ThumbsDownIcon,
+  TrophyIcon,
+} from '@lucide/vue'
 /**
  * Visual aggregation builder model (M3-18): maps a ranking configuration onto a block diagram
  * (rounds → calculations → ranking) and applies edits. Pure functions over the same format as
@@ -20,7 +33,15 @@ import type {
   RoundConfig,
 } from '@judge26/ranking-engine'
 import { formatTime } from '@judge26/ranking-engine'
-import { gridLayout, nodeHeight, type DiagramNode, type DiagramWire } from '@/shared/diagram/types'
+import {
+  gridLayout,
+  nodeHeight,
+  OUTPUT_Y,
+  type BuilderHint,
+  type DiagramNode,
+  type DiagramWire,
+  type OutlineRow,
+} from '@/shared/diagram/types'
 
 export interface Draft {
   rounds: RoundConfig[]
@@ -46,23 +67,25 @@ export function isBuildable(config: unknown): config is Draft {
   return isObject(config.ranking) && Array.isArray(config.ranking.keys)
 }
 
-const GLYPHS: Record<CalcOp, string> = {
-  ADD: 'Σ',
-  MAX: 'MAX',
-  MIN: 'MIN',
-  DIFFERENCE: 'a−b',
-  BEST_BY: 'BEST',
-  WORST_BY: 'WRST',
-  SUM_BEST_N: 'ΣN',
-  AVG: 'AVG',
+export const ROUND_ICON = FlagIcon
+export const RANKING_ICON = TrophyIcon
+const ICONS: Record<CalcOp, Component> = {
+  BEST_BY: AwardIcon,
+  ADD: SigmaIcon,
+  SUM_BEST_N: ListOrderedIcon,
+  AVG: DivideIcon,
+  MAX: ArrowUpToLineIcon,
+  MIN: ArrowDownToLineIcon,
+  DIFFERENCE: DiffIcon,
+  WORST_BY: ThumbsDownIcon,
 }
 
-/** Calculations of the builder palette; label and hint are read in the current language. */
-export const OPS: readonly { op: CalcOp; label: string; glyph: string; hint: string }[] = (
-  Object.keys(GLYPHS) as CalcOp[]
+/** Calculations, the common ones first; label and hint are read in the current language. */
+export const OPS: readonly { op: CalcOp; label: string; icon: Component; hint: string }[] = (
+  Object.keys(ICONS) as CalcOp[]
 ).map((op) => ({
   op,
-  glyph: GLYPHS[op],
+  icon: ICONS[op],
   get label() {
     return t(`rankings.ops.${op}.label`)
   },
@@ -109,8 +132,16 @@ export function operandOf(def: Draft, block: string): Operand | undefined {
 
 // --- Edits ---
 
-export function addRound(def: Draft): { def: Draft; key: string } {
+/** Adds one of the category's rounds, or without `round` a new key to be filled in. */
+export function addRound(
+  def: Draft,
+  round?: { key: string; label?: string },
+): { def: Draft; key: string } {
   const next = clone(def)
+  if (round) {
+    next.rounds.push({ key: round.key, ...(round.label ? { label: round.label } : {}) })
+    return { def: next, key: `round:${next.rounds.length - 1}` }
+  }
   const key = unique(next, 'R')
   next.rounds.push({ key, label: t('rankings.builder.roundLabel', { n: key.slice(1) }) })
   return { def: next, key: `round:${next.rounds.length - 1}` }
@@ -128,6 +159,20 @@ export function addCalculation(def: Draft, op: CalcOp): { def: Draft; key: strin
   if (op === 'SUM_BEST_N') calc.n = 1
   next.calculations = [...(next.calculations ?? []), calc]
   return { def: next, key: `calc:${next.calculations.length - 1}` }
+}
+
+/** Inserts a copy of a calculation after it, with the same inputs. Rounds exist only once. */
+export function duplicateBlock(def: Draft, block: string): { def: Draft; key: string } | null {
+  const [kind, i] = block.split(':')
+  const source = kind === 'calc' ? def.calculations?.[Number(i)] : undefined
+  if (!source) return null
+  const next = clone(def)
+  next.calculations!.splice(Number(i) + 1, 0, {
+    ...clone(source),
+    id: unique(next, String(source.id ?? 'calc').replace(/\d+$/, '')),
+    label: t('diagram.copyOf', { label: source.label || source.id }),
+  })
+  return { def: next, key: `calc:${Number(i) + 1}` }
 }
 
 /** Removes every operand and ranking key that references `ref`. */
@@ -314,6 +359,14 @@ export function disconnect(def: Draft, wire: string): Draft {
 
 // --- Diagram ---
 
+/** "most points", "shortest time": a sort key in words. */
+export const criterionText = (k: Pick<RankingKey, 'field' | 'order'>) =>
+  t(
+    `rankings.criterion.${k.field === 'time' ? 'time' : 'points'}.${k.order === 'asc' ? 'asc' : 'desc'}`,
+  )
+
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+
 const sortText = (by: Aggregation['by']) =>
   (
     by ?? [
@@ -321,8 +374,8 @@ const sortText = (by: Aggregation['by']) =>
       { field: 'time', order: 'asc' },
     ]
   )
-    .map((k) => `${k.field === 'points' ? 'pts' : 't'}${k.order === 'desc' ? '↓' : '↑'}`)
-    .join(' ')
+    .map(criterionText)
+    .join(', ')
 
 export function describeAggregation(agg: Partial<Aggregation> | undefined) {
   if (!agg) return t('rankings.builder.bestAttempt')
@@ -335,9 +388,6 @@ export function describeAggregation(agg: Partial<Aggregation> | undefined) {
     return t('rankings.builder.opBy', { op: meta.label, sort: sortText(agg.by) })
   return meta.label
 }
-
-const fieldText = (k: Pick<RankingKey, 'field' | 'order'>) =>
-  `${k.field === 'time' ? t('rankings.fields.time') : t('rankings.fields.points')} ${k.order === 'asc' ? '↑' : '↓'}`
 
 export function issuesByBlock(def: Draft, issues: Issue[]) {
   const map = new Map<string, string[]>()
@@ -363,6 +413,69 @@ function probeText(entry: RankingEntry | undefined, id: string) {
   return `${r.points ?? '–'}${time}`
 }
 
+function operandLabel(def: Draft, o: Operand | undefined) {
+  const block = blockOf(def, o)
+  if (!block || !o) return o && isObject(o) ? `? ${refOf(o)}` : '?'
+  const [kind, i] = block.split(':')
+  if (kind === 'round') return def.rounds[Number(i)]!.label ?? def.rounds[Number(i)]!.key
+  const calc = def.calculations![Number(i)]!
+  return calc.label || calc.id
+}
+
+/** The ranking keys in words and order, e.g. "1. Most points · Best round". */
+const keyLines = (def: Draft) =>
+  def.ranking.keys.map(
+    (k, j) => `${j + 1}. ${capital(criterionText(k))} · ${operandLabel(def, k.source)}`,
+  )
+
+/** The list view: rounds, calculations with their inputs, then what ranks the teams. */
+export function toRows(def: Draft): OutlineRow[] {
+  const first = (i: number, section: string) => (i === 0 ? { section } : {})
+  return [
+    ...def.rounds.map((_, i) => ({
+      id: `round:${i}`,
+      depth: 0,
+      ...first(i, t('administration.audit.areas.rounds')),
+    })),
+    ...(def.calculations ?? []).map((c, i) => ({
+      id: `calc:${i}`,
+      depth: 0,
+      ...first(i, t('rankings.builder.calculations')),
+      details: c.operands?.length ? [c.operands.map((o) => operandLabel(def, o)).join(', ')] : [],
+    })),
+    { id: 'ranking', depth: 0, section: t('rankings.builder.result'), details: keyLines(def) },
+  ]
+}
+
+/**
+ * Valid but probably not intended: rounds and calculations that lead nowhere, and rounds of the
+ * category that the configuration leaves out.
+ */
+export function hints(
+  def: Draft,
+  categoryRounds: { key: string; label?: string }[] = [],
+): BuilderHint[] {
+  const used = new Set<string | undefined>([
+    ...(def.calculations ?? []).flatMap((c) => (c.operands ?? []).map((o) => blockOf(def, o))),
+    ...def.ranking.keys.map((k) => blockOf(def, k.source)),
+  ])
+  const unused = (block: string, name: string) =>
+    used.has(block) ? [] : [{ block, text: t('rankings.builder.unused', { name }) }]
+  return [
+    ...missingRounds(def, categoryRounds).map((r) => ({
+      text: t('rankings.builder.leftOut', { name: r.label || r.key }),
+    })),
+    ...def.rounds.flatMap((r, i) => unused(`round:${i}`, r.label || r.key)),
+    ...(def.calculations ?? []).flatMap((c, i) => unused(`calc:${i}`, c.label || c.id)),
+  ]
+}
+
+/** Rounds of the category that the configuration does not mention. */
+export function missingRounds<T extends { key: string }>(def: Draft, categoryRounds: T[]): T[] {
+  const known = new Set(def.rounds.map((r) => r.key))
+  return categoryRounds.filter((r) => !known.has(r.key))
+}
+
 export function toDiagram(
   def: Draft,
   options: {
@@ -373,14 +486,7 @@ export function toDiagram(
 ): { nodes: DiagramNode[]; wires: DiagramWire[] } {
   const errors = issuesByBlock(def, options.issues ?? []).map
   const calcs = def.calculations ?? []
-  const label = (o: Operand | undefined) => {
-    const block = blockOf(def, o)
-    if (!block || !o) return o && isObject(o) ? `? ${refOf(o)}` : '?'
-    const [kind, i] = block.split(':')
-    return kind === 'round'
-      ? (def.rounds[Number(i)]!.label ?? def.rounds[Number(i)]!.key)
-      : calcs[Number(i)]!.label || calcs[Number(i)]!.id
-  }
+  const label = (o: Operand | undefined) => operandLabel(def, o)
 
   const nodes: DiagramNode[] = [
     ...def.rounds.map((r, i) => ({
@@ -389,9 +495,10 @@ export function toDiagram(
       y: 0,
       shape: 'control' as const,
       tone: 'round' as const,
-      glyph: String(r.key ?? '?').slice(0, 4),
+      icon: ROUND_ICON,
       title: r.label || String(r.key ?? '?'),
-      subtitle: `${r.key} · ${describeAggregation(r.attempts)}`,
+      subtitle: describeAggregation(r.attempts),
+      badges: r.optional ? [t('rankings.builder.optional')] : undefined,
       inputs: [],
       output: true,
       probe: probeText(options.probe, r.key),
@@ -414,17 +521,21 @@ export function toDiagram(
               { id: `in${operands.length}`, label: t('rankings.builder.wireToAdd'), spare: true },
             ]
       const badges: string[] = []
-      if (c.op === 'SUM_BEST_N') badges.push(`n=${c.n ?? '?'}`)
-      if (ORDERED.includes(c.op)) badges.push(sortText(c.by))
+      if (ORDERED.includes(c.op)) badges.push(capital(sortText(c.by)))
       return {
         id: `calc:${i}`,
         x: 0,
         y: 0,
         shape: 'function' as const,
         tone: 'calc' as const,
-        glyph: meta?.glyph ?? '?',
+        icon: meta?.icon ?? SigmaIcon,
         title: c.label || c.id,
-        subtitle: `${c.id} · ${meta?.label ?? c.op}`,
+        subtitle:
+          c.op === 'SUM_BEST_N'
+            ? t('rankings.builder.sumOfBest', { n: c.n ?? '?' })
+            : c.op === 'BEST_BY' || c.op === 'WORST_BY'
+              ? meta!.hint
+              : (meta?.label ?? String(c.op ?? '?')),
         inputs,
         output: true,
         badges,
@@ -438,17 +549,14 @@ export function toDiagram(
       y: 0,
       shape: 'indicator',
       tone: 'sink',
-      glyph: '#',
+      icon: RANKING_ICON,
       title: t('categories.ranking'),
       subtitle:
         def.ranking.ties === 'name'
           ? t('rankings.builder.tiesName')
           : t('rankings.builder.tiesShared'),
       inputs: [
-        ...def.ranking.keys.map((k, j) => ({
-          id: `in${j}`,
-          label: `${j + 1}. ${k.label ?? label(k.source)} · ${fieldText(k)}`,
-        })),
+        ...keyLines(def).map((line, j) => ({ id: `in${j}`, label: line })),
         {
           id: `in${def.ranking.keys.length}`,
           label: def.ranking.keys.length
@@ -476,7 +584,6 @@ export function toDiagram(
         to: `calc:${i}`,
         port: `in${j}`,
         tone: from.startsWith('calc') ? 'calc' : 'round',
-        thick: from.startsWith('calc'),
         error: circular.has(`calc:${i}`),
       })
     })
@@ -490,7 +597,6 @@ export function toDiagram(
       to: 'ranking',
       port: `in${j}`,
       tone: 'sink',
-      thick: true,
     })
   })
 
@@ -525,7 +631,7 @@ export function toDiagram(
       const ys = (incoming.get(id) ?? [])
         .map((src) => positions.get(src))
         .filter((p): p is { x: number; y: number } => !!p)
-        .map((p) => p.y + 40)
+        .map((p) => p.y + OUTPUT_Y)
       if (ys.length) centres.set(id, ys.reduce((a, b) => a + b, 0) / ys.length)
     }
     const ids = [...columns[c]!].sort((a, b) => (centres.get(a) ?? 0) - (centres.get(b) ?? 0))

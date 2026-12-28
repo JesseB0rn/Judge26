@@ -1,8 +1,4 @@
 {
-  "fields": {
-    "points": "points",
-    "time": "temps"
-  },
   "ops": {
     "ADD": {
       "label": "Somme",
@@ -10,11 +6,11 @@
     },
     "MAX": {
       "label": "Maximum",
-      "hint": "Points les plus élevés (sans temps)"
+      "hint": "Points les plus élevés, sans le temps"
     },
     "MIN": {
       "label": "Minimum",
-      "hint": "Points les plus bas (sans temps)"
+      "hint": "Points les plus bas, sans le temps"
     },
     "DIFFERENCE": {
       "label": "Différence",
@@ -22,11 +18,11 @@
     },
     "BEST_BY": {
       "label": "Meilleur",
-      "hint": "Meilleur résultat complet, avec son temps"
+      "hint": "Meilleur et son temps"
     },
     "WORST_BY": {
       "label": "Moins bon",
-      "hint": "Moins bon résultat complet"
+      "hint": "Moins bon et son temps"
     },
     "SUM_BEST_N": {
       "label": "Somme des N meilleurs",
@@ -41,24 +37,32 @@
     "roundLabel": "Tour {n}",
     "noOutput": "Le classement n’a pas de sortie à relier.",
     "noInputs": "Les tours n’ont pas d’entrées : reliez à un calcul ou au classement.",
-    "bestAttempt": "meilleur essai",
+    "bestAttempt": "Le meilleur essai compte",
     "bestNBy": "{n} meilleurs selon {sort}",
     "opBy": "{op} selon {sort}",
-    "wireHere": "relier ici",
-    "wireToAdd": "+ relier pour ajouter",
-    "tiesName": "égalités : par nom d’équipe",
-    "tiesShared": "égalités : rang partagé",
-    "addTieBreaker": "+ critère de départage",
-    "addKey": "+ critère de classement",
+    "wireHere": "relier un bloc",
+    "wireToAdd": "Relier pour ajouter",
+    "tiesName": "Égalités : par nom d’équipe",
+    "tiesShared": "Égalités : rang partagé",
+    "addTieBreaker": "Relier un départage",
+    "addKey": "Relier un critère",
     "empty": "Pas encore de configuration de classement. Commencez avec « {generate} » ou « {example} ».",
     "syntaxError": "Le JSON contient une erreur de syntaxe ({error}). Corrigez-la d’abord dans l’éditeur JSON.",
     "incomplete": "La configuration doit contenir une liste de tours et des critères de classement pour que l’éditeur puisse l’afficher. Corrigez-la d’abord dans l’éditeur JSON.",
-    "add": "Ajouter {block}",
-    "probe": "Équipe témoin",
-    "none": "Aucune",
-    "help": "Faites glisser la sortie ▶ d’un bloc vers une entrée d’un calcul, ou vers le classement pour ajouter un critère (le premier critère classe, les suivants départagent). Sélectionnez un lien ou un bloc et appuyez sur Suppr pour le retirer. Choisissez une équipe témoin pour voir ses résultats sur chaque lien.",
-    "selectHint": "Sélectionnez un bloc pour le modifier. Le bloc de classement contient les départages et les règles.",
-    "rules": "Règles de classement"
+    "probe": "Afficher les résultats de",
+    "none": "Aucune équipe",
+    "selectHint": "Sélectionnez un bloc pour le modifier. Le bloc de classement contient les départages et le sort des résultats manquants.",
+    "rules": "Règles de classement",
+    "sumOfBest": "Somme des {n} meilleurs",
+    "optional": "Facultatif",
+    "calculations": "Calculs",
+    "result": "Résultat",
+    "roundHint": "Pas encore dans le classement",
+    "newRoundHint": "Avec un code que vous saisissez",
+    "leftOut": "{name} ne figure pas dans la configuration : ses résultats ne comptent pas. Ajoutez-le avec « Ajouter un bloc ».",
+    "unused": "{name} n’est pas relié : sans effet sur le classement.",
+    "tipConnect": "Faites glisser le point à droite d’un bloc sur un calcul pour l’y inclure.",
+    "tipRank": "Faites-le glisser sur le classement pour classer selon lui : le premier décide, les suivants départagent."
   },
   "inspector": {
     "roundSuffix": "tour",
@@ -67,33 +71,29 @@
     "keyHint": "Les manches font référence au tour par ce code.",
     "attempts": "Plusieurs essais comptent comme",
     "bestDefault": "Meilleur essai (par défaut)",
-    "nAttempts": "N (essais)",
+    "nAttempts": "Nombre d’essais qui comptent",
     "id": "ID",
     "idHint": "Les autres calculs et le classement y font référence.",
     "operation": "Opération",
-    "nResults": "N (résultats)",
-    "operands": "Opérandes (a − b)",
+    "nResults": "Nombre de résultats qui comptent",
+    "operands": "Le premier moins le second",
     "inputs": "Entrées, dans l’ordre",
     "input": "Entrée {n}",
     "moveInputUp": "Monter l’entrée",
     "removeInput": "Retirer l’entrée",
     "addInput": "Ajouter une entrée",
-    "addInputOption": "+ Ajouter une entrée…",
+    "addInputOption": "Ajouter une entrée…",
     "bestMeans": "« Meilleur » signifie, dans l’ordre",
-    "field": "Champ",
-    "order": "Ordre",
-    "desc": "élevés d’abord",
-    "asc": "bas d’abord",
     "removeSortKey": "Retirer le critère de tri",
     "sortKey": "Critère de tri",
-    "rankBy": "Classer selon (le premier critère décide, les suivants départagent)",
+    "rankBy": "Classer selon (le premier décide, les suivants départagent)",
     "keySource": "Source du critère {n}",
     "moveKeyUp": "Monter le critère",
     "moveKeyDown": "Descendre le critère",
     "removeKey": "Retirer le critère",
     "columnLabel": "Libellé de colonne",
-    "addTieBreakerOption": "+ Ajouter un critère de départage…",
-    "addKeyOption": "+ Ajouter un critère de classement…",
+    "addTieBreakerOption": "Ajouter un départage…",
+    "addKeyOption": "Ajouter un critère…",
     "ties": "Si tous les critères sont égaux",
     "tiesShared": "rang partagé",
     "tiesName": "trier par nom d’équipe",
@@ -109,7 +109,10 @@
       "unranked": "ne pas classer l’équipe"
     },
     "precision": "Décimales (0–4)",
-    "timeResolution": "Résolution du temps (ms)"
+    "timeResolution": "Résolution du temps (ms)",
+    "criterion": "Critère",
+    "optional": "Toutes les équipes n’ont pas de résultat ici",
+    "optionalHint": "Un résultat manquant ne rend pas le rang provisoire."
   },
   "game": {
     "description": "Enregistrez le résultat. Plusieurs essais par tour sont possibles.",
@@ -225,5 +228,15 @@
     "missing": "manquant",
     "absent": "absent",
     "disqualified": "disqualifié"
+  },
+  "criterion": {
+    "points": {
+      "desc": "le plus de points",
+      "asc": "le moins de points"
+    },
+    "time": {
+      "asc": "temps le plus court",
+      "desc": "temps le plus long"
+    }
   }
 }

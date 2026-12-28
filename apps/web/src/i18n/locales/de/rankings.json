@@ -1,8 +1,4 @@
 {
-  "fields": {
-    "points": "Punkte",
-    "time": "Zeit"
-  },
   "ops": {
     "ADD": {
       "label": "Summe",
@@ -10,11 +6,11 @@
     },
     "MAX": {
       "label": "Maximum",
-      "hint": "Höchste Punktzahl (ohne Zeit)"
+      "hint": "Höchste Punktzahl, ohne die Zeit"
     },
     "MIN": {
       "label": "Minimum",
-      "hint": "Tiefste Punktzahl (ohne Zeit)"
+      "hint": "Tiefste Punktzahl, ohne die Zeit"
     },
     "DIFFERENCE": {
       "label": "Differenz",
@@ -22,11 +18,11 @@
     },
     "BEST_BY": {
       "label": "Bestes",
-      "hint": "Bestes Gesamtresultat, behält seine Zeit"
+      "hint": "Bestes mit Zeit"
     },
     "WORST_BY": {
       "label": "Schlechtestes",
-      "hint": "Schlechtestes Gesamtresultat"
+      "hint": "Schlechtestes mit Zeit"
     },
     "SUM_BEST_N": {
       "label": "Summe der besten N",
@@ -41,24 +37,32 @@
     "roundLabel": "Runde {n}",
     "noOutput": "Die Rangliste hat keinen Ausgang zum Verbinden.",
     "noInputs": "Runden haben keine Eingänge: Verbinden Sie mit einer Berechnung oder der Rangliste.",
-    "bestAttempt": "bester Versuch",
+    "bestAttempt": "Bester Versuch zählt",
     "bestNBy": "beste {n} nach {sort}",
     "opBy": "{op} nach {sort}",
-    "wireHere": "hier verbinden",
-    "wireToAdd": "+ zum Hinzufügen verbinden",
+    "wireHere": "Block verbinden",
+    "wireToAdd": "Zum Hinzufügen verbinden",
     "tiesName": "Gleichstand: nach Teamname",
     "tiesShared": "Gleichstand: geteilter Rang",
-    "addTieBreaker": "+ Stichkriterium",
-    "addKey": "+ Ranglistenkriterium",
+    "addTieBreaker": "Stichkriterium verbinden",
+    "addKey": "Kriterium verbinden",
     "empty": "Noch keine Ranglistenkonfiguration. Beginnen Sie mit «{generate}» oder «{example}».",
     "syntaxError": "Das JSON hat einen Syntaxfehler ({error}). Beheben Sie ihn zuerst im JSON-Editor.",
     "incomplete": "Die Konfiguration braucht eine Rundenliste und Ranglistenkriterien, bevor der Editor sie anzeigen kann. Beheben Sie das zuerst im JSON-Editor.",
-    "add": "{block} hinzufügen",
-    "probe": "Testteam",
-    "none": "Keines",
-    "help": "Ziehen Sie vom ▶-Ausgang eines Blocks zu einem Eingang einer Berechnung oder zur Rangliste, um ein Ranglistenkriterium hinzuzufügen (das erste Kriterium entscheidet, die weiteren lösen Gleichstände). Wählen Sie eine Verbindung oder einen Block und drücken Sie Entf, um ihn zu entfernen. Wählen Sie ein Testteam, um seine Resultate an jeder Verbindung zu sehen.",
-    "selectHint": "Wählen Sie einen Block, um ihn zu bearbeiten. Der Ranglisten-Block enthält Stichkriterien und Regeln.",
-    "rules": "Ranglistenregeln"
+    "probe": "Resultate zeigen von",
+    "none": "Kein Team",
+    "selectHint": "Wählen Sie einen Block, um ihn zu bearbeiten. Der Ranglisten-Block enthält die Stichkriterien und was mit fehlenden Resultaten geschieht.",
+    "rules": "Ranglistenregeln",
+    "sumOfBest": "Summe der besten {n}",
+    "optional": "Optional",
+    "calculations": "Berechnungen",
+    "result": "Ergebnis",
+    "roundHint": "Noch nicht in der Rangliste",
+    "newRoundHint": "Mit einem Kürzel, das Sie eingeben",
+    "leftOut": "{name} fehlt in der Konfiguration: Die Resultate zählen nicht. Fügen Sie sie mit «Block hinzufügen» hinzu.",
+    "unused": "{name} ist nicht verbunden: ohne Einfluss auf die Rangliste.",
+    "tipConnect": "Ziehen Sie den Punkt rechts an einem Block auf eine Berechnung, um ihn einzubeziehen.",
+    "tipRank": "Ziehen Sie ihn auf die Rangliste, um danach zu rangieren: Das erste Kriterium entscheidet, die weiteren lösen Gleichstände."
   },
   "inspector": {
     "roundSuffix": "Runde",
@@ -67,33 +71,29 @@
     "keyHint": "Läufe verweisen über dieses Kürzel auf die Runde.",
     "attempts": "Mehrere Versuche zählen als",
     "bestDefault": "Bester Versuch (Standard)",
-    "nAttempts": "N (Versuche)",
+    "nAttempts": "So viele Versuche zählen",
     "id": "ID",
     "idHint": "Andere Berechnungen und die Rangliste verweisen darauf.",
     "operation": "Operation",
-    "nResults": "N (Resultate)",
-    "operands": "Operanden (a − b)",
+    "nResults": "So viele Resultate zählen",
+    "operands": "Erstes minus zweites",
     "inputs": "Eingänge, in Reihenfolge",
     "input": "Eingang {n}",
     "moveInputUp": "Eingang nach oben",
     "removeInput": "Eingang entfernen",
     "addInput": "Eingang hinzufügen",
-    "addInputOption": "+ Eingang hinzufügen …",
+    "addInputOption": "Eingang hinzufügen …",
     "bestMeans": "«Bestes» bedeutet, in Reihenfolge",
-    "field": "Feld",
-    "order": "Reihenfolge",
-    "desc": "hohe zuerst",
-    "asc": "tiefe zuerst",
     "removeSortKey": "Sortierkriterium entfernen",
     "sortKey": "Sortierkriterium",
-    "rankBy": "Rangieren nach (erstes Kriterium entscheidet, die weiteren lösen Gleichstände)",
+    "rankBy": "Rangieren nach (das erste entscheidet, die weiteren lösen Gleichstände)",
     "keySource": "Quelle von Kriterium {n}",
     "moveKeyUp": "Kriterium nach oben",
     "moveKeyDown": "Kriterium nach unten",
     "removeKey": "Kriterium entfernen",
     "columnLabel": "Spaltenbezeichnung",
-    "addTieBreakerOption": "+ Stichkriterium hinzufügen …",
-    "addKeyOption": "+ Ranglistenkriterium hinzufügen …",
+    "addTieBreakerOption": "Stichkriterium hinzufügen …",
+    "addKeyOption": "Kriterium hinzufügen …",
     "ties": "Wenn alle Kriterien gleich sind",
     "tiesShared": "geteilter Rang",
     "tiesName": "nach Teamname ordnen",
@@ -109,7 +109,10 @@
       "unranked": "Team nicht rangieren"
     },
     "precision": "Dezimalstellen (0–4)",
-    "timeResolution": "Zeitauflösung (ms)"
+    "timeResolution": "Zeitauflösung (ms)",
+    "criterion": "Kriterium",
+    "optional": "Nicht jedes Team hat hier ein Resultat",
+    "optionalHint": "Ein fehlendes macht den Rang des Teams nicht provisorisch."
   },
   "game": {
     "description": "Erfassen Sie das Resultat. Mehrere Versuche pro Runde sind möglich.",
@@ -225,5 +228,15 @@
     "missing": "fehlt",
     "absent": "nicht angetreten",
     "disqualified": "disqualifiziert"
+  },
+  "criterion": {
+    "points": {
+      "desc": "meiste Punkte",
+      "asc": "wenigste Punkte"
+    },
+    "time": {
+      "asc": "kürzeste Zeit",
+      "desc": "längste Zeit"
+    }
   }
 }

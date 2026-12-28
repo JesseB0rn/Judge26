@@ -3,9 +3,9 @@
     "boolean": "Yes / no",
     "number": "Count",
     "select": "Choice",
-    "sum": "Sum",
-    "max": "Maximum",
-    "min": "Minimum",
+    "sum": "Sum group",
+    "max": "Highest of",
+    "min": "Lowest of",
     "distribute": "Distribution",
     "grade": "Grade 0–10"
   },
@@ -24,14 +24,21 @@
     "boolean": "{points} pts if yes",
     "points": "{points} pts",
     "options": "no options | one option | {count} options",
-    "sum": "Sum",
-    "max": "Highest",
-    "min": "Lowest",
-    "grade": "0 – {scale} → max. {points} pts"
+    "sum": "Adds its parts up",
+    "max": "Only the highest counts",
+    "min": "Only the lowest counts",
+    "grade": "0–{scale}, up to {points} pts",
+    "each": "{points} pts each",
+    "atLeast": "at least {n}",
+    "atMost": "at most {n}"
   },
   "badge": {
-    "required": "REQ",
-    "objects": "{n} obj."
+    "required": "Required",
+    "objects": "{n} obj.",
+    "deducted": "Deducted",
+    "score": "Score {range}",
+    "onlyIf": "Only if {rule}",
+    "conditions": "Conditional | One condition | {count} conditions"
   },
   "wire": {
     "notConditional": "This block cannot be made conditional.",
@@ -90,9 +97,13 @@
   },
   "builder": {
     "noRoot": "The definition has no root group the builder can show. Fix it in the JSON editor first.",
-    "help": "Drag from a block's ▶ output to a group's input terminal to place it there, or to a block's ▼ terminal to make that block conditional. Select a wire or block and press Delete to remove it. New blocks go into the selected group. Probe values (yellow) come from the Preview tab.",
     "selectHint": "Select a block to edit it.",
-    "mustBeWired": "Every block must be wired into a group. Wire it into another group, or delete the block."
+    "mustBeWired": "Every block belongs to a group. To move it, connect it to another group, or delete the block.",
+    "addTo": "Add to “{group}”",
+    "tipConnect": "Drag the dot on the right of a block onto a group to move it there.",
+    "tipCondition": "Drag it onto the diamond on top of a block to make that block conditional.",
+    "tipValues": "Fill in the score sheet under Preview to see its points on every block.",
+    "conditionNote": "Edit the condition in the inspector of the second block."
   },
   "inspector": {
     "optionN": "Option {n}",
@@ -103,12 +114,12 @@
       "neq": "is not",
       "in": "is one of"
     },
-    "root": "Total (root group)",
+    "root": "Total",
     "group": "Group",
     "criterion": "Criterion",
     "idHint": "Letters, digits, _ and -. Conditions refer to it.",
     "instructions": "Instructions for judges",
-    "parent": "Wired into group",
+    "parent": "In group",
     "moveUp": "Move up",
     "moveDown": "Move down",
     "deduction": "Deduction (points are subtracted)",
@@ -121,19 +132,18 @@
     "integer": "Whole numbers only",
     "removeOption": "Remove option {option}",
     "option": "Option",
-    "aggregate": "Combine children by",
-    "sum": "Sum",
-    "highest": "Highest",
-    "lowest": "Lowest",
-    "selectionMin": "Answered children, min",
-    "selectionMax": "Answered children, max",
-    "exclusive": "1 = mutually exclusive",
+    "aggregate": "Score of the group",
+    "sum": "Sum of all parts",
+    "highest": "Highest part only",
+    "lowest": "Lowest part only",
+    "selectionMin": "At least",
+    "selectionMax": "At most",
     "clampMin": "Score at least",
     "clampMax": "Score at most",
     "empty": "Score when nothing is answered",
     "precision": "Decimal places of all scores (0–4)",
     "onlyWhen": "Only counts when",
-    "always": "Always. Wire a criterion into the ▼ terminal on top, or add a rule.",
+    "always": "Always. Add a rule to make it conditional.",
     "combineRules": "Combine rules",
     "all": "all of these hold",
     "any": "any of these holds",
@@ -149,10 +159,19 @@
     "zeroPointsSeconds": "Time for zero points (s)",
     "zeroPointsHint": "A completed run with 0 points ranks as if it took this long; the measured time stays on the score sheet.",
     "objects": "Distribute objects",
-    "objectsHint": "Children count objects per outcome",
+    "objectsHint": "Its counts share this many objects",
     "remainder": "Remaining objects are",
     "gradeScale": "Highest grade",
-    "gradePoints": "Points of the highest grade"
+    "gradePoints": "Points of the highest grade",
+    "required": "Must be answered",
+    "choice": "How many parts may be answered",
+    "choices": {
+      "any": "Any number",
+      "one": "Exactly one",
+      "atMostOne": "At most one",
+      "atLeastOne": "At least one",
+      "range": "Other range…"
+    }
   },
   "view": {
     "draftSaved": "Draft saved.",
@@ -182,5 +201,15 @@
     "readOnly": "Published versions are read-only. Create a new draft to make changes; existing results keep using the version they were scored with.",
     "fingerprint": "Fingerprint",
     "notes": "Notes"
+  },
+  "paletteHint": {
+    "boolean": "Points when it is achieved",
+    "number": "Points for each one counted",
+    "select": "One of several results",
+    "grade": "A judge’s grade, worth points",
+    "sum": "Adds its parts up",
+    "max": "Only the highest part counts",
+    "min": "Only the lowest part counts",
+    "distribute": "Splits a fixed number of objects"
   }
 }

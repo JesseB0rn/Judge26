@@ -1,8 +1,4 @@
 {
-  "fields": {
-    "points": "punti",
-    "time": "tempo"
-  },
   "ops": {
     "ADD": {
       "label": "Somma",
@@ -10,11 +6,11 @@
     },
     "MAX": {
       "label": "Massimo",
-      "hint": "Punteggio più alto (senza tempo)"
+      "hint": "Punteggio più alto, senza il tempo"
     },
     "MIN": {
       "label": "Minimo",
-      "hint": "Punteggio più basso (senza tempo)"
+      "hint": "Punteggio più basso, senza il tempo"
     },
     "DIFFERENCE": {
       "label": "Differenza",
@@ -22,11 +18,11 @@
     },
     "BEST_BY": {
       "label": "Migliore",
-      "hint": "Miglior risultato completo, con il suo tempo"
+      "hint": "Migliore con tempo"
     },
     "WORST_BY": {
       "label": "Peggiore",
-      "hint": "Peggior risultato completo"
+      "hint": "Peggiore con tempo"
     },
     "SUM_BEST_N": {
       "label": "Somma dei migliori N",
@@ -41,24 +37,32 @@
     "roundLabel": "Turno {n}",
     "noOutput": "La classifica non ha un’uscita da collegare.",
     "noInputs": "I turni non hanno ingressi: colleghi a un calcolo o alla classifica.",
-    "bestAttempt": "miglior tentativo",
+    "bestAttempt": "Conta il miglior tentativo",
     "bestNBy": "migliori {n} per {sort}",
     "opBy": "{op} per {sort}",
-    "wireHere": "collegare qui",
-    "wireToAdd": "+ collegare per aggiungere",
-    "tiesName": "parità: per nome della squadra",
-    "tiesShared": "parità: rango condiviso",
-    "addTieBreaker": "+ criterio di spareggio",
-    "addKey": "+ criterio di classifica",
+    "wireHere": "collegare un blocco",
+    "wireToAdd": "Colleghi per aggiungere",
+    "tiesName": "Parità: per nome della squadra",
+    "tiesShared": "Parità: rango condiviso",
+    "addTieBreaker": "Colleghi uno spareggio",
+    "addKey": "Colleghi un criterio",
     "empty": "Ancora nessuna configurazione della classifica. Inizi con «{generate}» o «{example}».",
     "syntaxError": "Il JSON contiene un errore di sintassi ({error}). Lo corregga prima nell’editor JSON.",
     "incomplete": "La configurazione deve contenere un elenco di turni e criteri di classifica prima che l’editor possa mostrarla. La corregga prima nell’editor JSON.",
-    "add": "Aggiungi {block}",
-    "probe": "Squadra di prova",
-    "none": "Nessuna",
-    "help": "Trascini dall’uscita ▶ di un blocco a un ingresso di un calcolo, o alla classifica per aggiungere un criterio (il primo criterio classifica, i successivi spareggiano). Selezioni un collegamento o un blocco e prema Canc per rimuoverlo. Scelga una squadra di prova per vederne i risultati su ogni collegamento.",
-    "selectHint": "Selezioni un blocco per modificarlo. Il blocco della classifica contiene spareggi e regole.",
-    "rules": "Regole della classifica"
+    "probe": "Mostra i risultati di",
+    "none": "Nessuna squadra",
+    "selectHint": "Selezioni un blocco per modificarlo. Il blocco della classifica contiene gli spareggi e il trattamento dei risultati mancanti.",
+    "rules": "Regole della classifica",
+    "sumOfBest": "Somma dei migliori {n}",
+    "optional": "Facoltativo",
+    "calculations": "Calcoli",
+    "result": "Risultato",
+    "roundHint": "Non ancora nella classifica",
+    "newRoundHint": "Con un codice da inserire",
+    "leftOut": "{name} non è nella configurazione: i suoi risultati non contano. Lo aggiunga con «Aggiungi blocco».",
+    "unused": "{name} non è collegato: non influisce sulla classifica.",
+    "tipConnect": "Trascini il punto a destra di un blocco su un calcolo per includerlo.",
+    "tipRank": "Lo trascini sulla classifica per usarlo come criterio: il primo decide, i successivi spareggiano."
   },
   "inspector": {
     "roundSuffix": "turno",
@@ -67,33 +71,29 @@
     "keyHint": "Le manche fanno riferimento al turno con questo codice.",
     "attempts": "Più tentativi contano come",
     "bestDefault": "Miglior tentativo (predefinito)",
-    "nAttempts": "N (tentativi)",
+    "nAttempts": "Quanti tentativi contano",
     "id": "ID",
     "idHint": "Altri calcoli e la classifica vi fanno riferimento.",
     "operation": "Operazione",
-    "nResults": "N (risultati)",
-    "operands": "Operandi (a − b)",
+    "nResults": "Quanti risultati contano",
+    "operands": "Il primo meno il secondo",
     "inputs": "Ingressi, in ordine",
     "input": "Ingresso {n}",
     "moveInputUp": "Sposta l’ingresso in alto",
     "removeInput": "Rimuovi l’ingresso",
     "addInput": "Aggiungi ingresso",
-    "addInputOption": "+ Aggiungi ingresso…",
+    "addInputOption": "Aggiungi ingresso…",
     "bestMeans": "«Migliore» significa, in ordine",
-    "field": "Campo",
-    "order": "Ordine",
-    "desc": "alti prima",
-    "asc": "bassi prima",
     "removeSortKey": "Rimuovi il criterio di ordinamento",
     "sortKey": "Criterio di ordinamento",
-    "rankBy": "Classificare per (il primo criterio decide, i successivi spareggiano)",
+    "rankBy": "Classificare per (il primo decide, i successivi spareggiano)",
     "keySource": "Origine del criterio {n}",
     "moveKeyUp": "Sposta il criterio in alto",
     "moveKeyDown": "Sposta il criterio in basso",
     "removeKey": "Rimuovi il criterio",
     "columnLabel": "Etichetta della colonna",
-    "addTieBreakerOption": "+ Aggiungi criterio di spareggio…",
-    "addKeyOption": "+ Aggiungi criterio di classifica…",
+    "addTieBreakerOption": "Aggiungi spareggio…",
+    "addKeyOption": "Aggiungi criterio…",
     "ties": "Se tutti i criteri sono uguali",
     "tiesShared": "rango condiviso",
     "tiesName": "ordinare per nome della squadra",
@@ -109,7 +109,10 @@
       "unranked": "non classificare la squadra"
     },
     "precision": "Decimali (0–4)",
-    "timeResolution": "Risoluzione del tempo (ms)"
+    "timeResolution": "Risoluzione del tempo (ms)",
+    "criterion": "Criterio",
+    "optional": "Non tutte le squadre hanno un risultato qui",
+    "optionalHint": "Se manca, il rango della squadra non diventa provvisorio."
   },
   "game": {
     "description": "Registri il risultato. Sono possibili più tentativi per turno.",
@@ -225,5 +228,15 @@
     "missing": "mancante",
     "absent": "assente",
     "disqualified": "squalificato"
+  },
+  "criterion": {
+    "points": {
+      "desc": "più punti",
+      "asc": "meno punti"
+    },
+    "time": {
+      "asc": "tempo più breve",
+      "desc": "tempo più lungo"
+    }
   }
 }

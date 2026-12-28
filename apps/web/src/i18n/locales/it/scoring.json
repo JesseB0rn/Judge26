@@ -3,9 +3,9 @@
     "boolean": "Sì / no",
     "number": "Quantità",
     "select": "Scelta",
-    "sum": "Somma",
-    "max": "Massimo",
-    "min": "Minimo",
+    "sum": "Gruppo somma",
+    "max": "Il più alto tra",
+    "min": "Il più basso tra",
     "distribute": "Distribuzione",
     "grade": "Voto 0–10"
   },
@@ -24,14 +24,21 @@
     "boolean": "{points} pt se sì",
     "points": "{points} pt",
     "options": "nessuna opzione | un’opzione | {count} opzioni",
-    "sum": "Somma",
-    "max": "Il più alto",
-    "min": "Il più basso",
-    "grade": "0 – {scale} → max. {points} pt"
+    "sum": "Somma i suoi elementi",
+    "max": "Conta solo il più alto",
+    "min": "Conta solo il più basso",
+    "grade": "0–{scale}, fino a {points} pt",
+    "each": "{points} pt ciascuno",
+    "atLeast": "almeno {n}",
+    "atMost": "al massimo {n}"
   },
   "badge": {
-    "required": "OBB",
-    "objects": "{n} ogg."
+    "required": "Obbligatorio",
+    "objects": "{n} ogg.",
+    "deducted": "Detratto",
+    "score": "Punteggio {range}",
+    "onlyIf": "Solo se {rule}",
+    "conditions": "Condizionale | Una condizione | {count} condizioni"
   },
   "wire": {
     "notConditional": "Questo blocco non può essere reso condizionale.",
@@ -90,9 +97,13 @@
   },
   "builder": {
     "noRoot": "La definizione non ha un gruppo radice che l’editor possa mostrare. La corregga prima nell’editor JSON.",
-    "help": "Trascini dall’uscita ▶ di un blocco a un ingresso di un gruppo per inserirlo lì, o al connettore ▼ di un blocco per renderlo condizionale. Selezioni un collegamento o un blocco e prema Canc per rimuoverlo. I nuovi blocchi vanno nel gruppo selezionato. I valori di prova (in giallo) provengono dalla scheda «Anteprima».",
     "selectHint": "Selezioni un blocco per modificarlo.",
-    "mustBeWired": "Ogni blocco deve essere collegato a un gruppo. Lo colleghi a un altro gruppo o elimini il blocco."
+    "mustBeWired": "Ogni blocco appartiene a un gruppo. Per spostarlo, lo colleghi a un altro gruppo oppure elimini il blocco.",
+    "addTo": "Aggiungi a «{group}»",
+    "tipConnect": "Trascini il punto a destra di un blocco su un gruppo per spostarlo lì.",
+    "tipCondition": "Lo trascini sul rombo in cima a un blocco per renderlo condizionale.",
+    "tipValues": "Compili il foglio di punteggio in «Anteprima» per vedere i punti su ogni blocco.",
+    "conditionNote": "Modifichi la condizione nelle proprietà del secondo blocco."
   },
   "inspector": {
     "optionN": "Opzione {n}",
@@ -103,12 +114,12 @@
       "neq": "non è",
       "in": "è uno di"
     },
-    "root": "Totale (gruppo radice)",
+    "root": "Totale",
     "group": "Gruppo",
     "criterion": "Criterio",
     "idHint": "Lettere, cifre, _ e -. Le condizioni vi fanno riferimento.",
     "instructions": "Istruzioni per i giudici",
-    "parent": "Collegato al gruppo",
+    "parent": "Nel gruppo",
     "moveUp": "Sposta in alto",
     "moveDown": "Sposta in basso",
     "deduction": "Detrazione (i punti vengono sottratti)",
@@ -121,19 +132,18 @@
     "integer": "Solo numeri interi",
     "removeOption": "Rimuovi l’opzione {option}",
     "option": "Opzione",
-    "aggregate": "Combinare gli elementi con",
-    "sum": "Somma",
-    "highest": "Il più alto",
-    "lowest": "Il più basso",
-    "selectionMin": "Elementi compilati, min.",
-    "selectionMax": "Elementi compilati, max.",
-    "exclusive": "1 = mutuamente esclusivi",
+    "aggregate": "Punteggio del gruppo",
+    "sum": "Somma di tutti gli elementi",
+    "highest": "Solo l’elemento più alto",
+    "lowest": "Solo l’elemento più basso",
+    "selectionMin": "Almeno",
+    "selectionMax": "Al massimo",
     "clampMin": "Punteggio almeno",
     "clampMax": "Punteggio al massimo",
     "empty": "Punteggio se nulla è compilato",
     "precision": "Decimali di tutti i punteggi (0–4)",
     "onlyWhen": "Conta solo se",
-    "always": "Sempre. Colleghi un criterio al connettore ▼ in alto, o aggiunga una regola.",
+    "always": "Sempre. Aggiunga una regola per porre una condizione.",
     "combineRules": "Combinare le regole",
     "all": "valgono tutte queste",
     "any": "ne vale almeno una",
@@ -149,10 +159,19 @@
     "zeroPointsSeconds": "Tempo per 0 punti (s)",
     "zeroPointsHint": "Una manche completata con 0 punti viene classificata come se fosse durata così; il tempo misurato resta sul foglio.",
     "objects": "Oggetti da distribuire",
-    "objectsHint": "I figli contano gli oggetti per risultato",
+    "objectsHint": "Le sue quantità si dividono questi oggetti",
     "remainder": "Gli oggetti rimanenti sono",
     "gradeScale": "Voto massimo",
-    "gradePoints": "Punti del voto massimo"
+    "gradePoints": "Punti del voto massimo",
+    "required": "Risposta obbligatoria",
+    "choice": "Quanti elementi si possono compilare",
+    "choices": {
+      "any": "Quanti si vuole",
+      "one": "Esattamente uno",
+      "atMostOne": "Al massimo uno",
+      "atLeastOne": "Almeno uno",
+      "range": "Altro intervallo…"
+    }
   },
   "view": {
     "draftSaved": "Bozza salvata.",
@@ -182,5 +201,15 @@
     "readOnly": "Le versioni pubblicate sono di sola lettura. Crei una nuova bozza per apportare modifiche; i risultati esistenti mantengono la versione con cui sono stati valutati.",
     "fingerprint": "Impronta",
     "notes": "Note"
+  },
+  "paletteHint": {
+    "boolean": "Punti se è riuscito",
+    "number": "Punti per ogni elemento contato",
+    "select": "Un risultato tra diversi",
+    "grade": "Un voto che dà punti",
+    "sum": "Somma i suoi elementi",
+    "max": "Conta solo l’elemento più alto",
+    "min": "Conta solo l’elemento più basso",
+    "distribute": "Ripartisce un numero fisso di oggetti"
   }
 }

@@ -1,0 +1,44 @@
+/*
+ * Colors of the visual builders (diagram, list, menus, inspector), light and dark. A color names
+ * a kind of value and nothing else: green yes/no, orange numbers, teal choices and rounds, gray
+ * groups and calculations, blue the final result. Violet is kept for conditions. White (light)
+ * or near-black (dark) icons on each are at least 4.5:1; as lines on the canvas at least 3:1.
+ */
+:root {
+  --bd-boolean: #15803d;
+  --bd-number: #c2410c;
+  --bd-choice: #0f766e;
+  --bd-group: #475569;
+  --bd-condition: #7c3aed;
+  --bd-on-tone: #ffffff;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --bd-boolean: #4ade80;
+    --bd-number: #fb923c;
+    --bd-choice: #2dd4bf;
+    --bd-group: #94a3b8;
+    --bd-condition: #a78bfa;
+    --bd-on-tone: #0b0d12;
+  }
+}
+.bd-tone-boolean {
+  --tone: var(--bd-boolean);
+}
+.bd-tone-number {
+  --tone: var(--bd-number);
+}
+.bd-tone-select,
+.bd-tone-round {
+  --tone: var(--bd-choice);
+}
+.bd-tone-group,
+.bd-tone-calc {
+  --tone: var(--bd-group);
+}
+.bd-tone-sink {
+  --tone: var(--primary);
+}
+.bd-tone-condition {
+  --tone: var(--bd-condition);
+}

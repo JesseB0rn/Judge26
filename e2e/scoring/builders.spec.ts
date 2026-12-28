@@ -12,11 +12,11 @@ const status = (page: Page) => page.getByTestId('builder-status')
  * Drags a wire with the mouse from a block's output terminal to a terminal. The drop target is
  * hit-tested with `elementFromPoint`, so both terminals must be on screen: editing inspector
  * fields (below the diagram on tablets) or switching tabs scrolls the page, so the whole
- * diagram (640 px, shorter than both viewports) is centered first.
+ * diagram (shorter than both viewports) is centered first.
  */
 async function wire(page: Page, from: string, to: Locator) {
   await page
-    .getByRole('application', { name: 'Block diagram' })
+    .getByRole('application', { name: 'Diagram' })
     .evaluate((el) => el.scrollIntoView({ block: 'center' }))
   const start = await page.locator(`[data-output="${from}"]`).boundingBox()
   const end = await to.boundingBox()
@@ -28,6 +28,12 @@ async function wire(page: Page, from: string, to: Locator) {
 }
 const port = (page: Page, node: string, id: string) =>
   page.locator(`[data-node="${node}"][data-port="${id}"]`)
+
+/** Adds a block from the Add menu. */
+async function addBlock(page: Page, name: RegExp) {
+  await page.getByRole('button', { name: 'Add block' }).click()
+  await page.getByRole('menuitem', { name }).click()
+}
 
 /** Commits an inspector field (fields commit on change). */
 async function setField(page: Page, label: string, value: string) {
@@ -48,9 +54,10 @@ test.describe('Visual builders', () => {
 
     // Palette: a yes/no task goes into the selected group (Missions, 0).
     await block(page, '0').click()
-    await page.getByRole('button', { name: 'Add Yes / no' }).click()
+    await addBlock(page, /^Yes \/ no/)
     await expect(page.getByTestId('inspector')).toContainText('Criterion')
     await setField(page, 'Label', 'Ramp crossed')
+    await page.getByTestId('inspector').getByText('Advanced').click()
     await setField(page, 'Id', 'ramp')
     await setField(page, 'Points if yes', '7')
     await expect(block(page, '0.5')).toHaveAttribute('aria-label', /Ramp crossed/)
@@ -89,13 +96,13 @@ test.describe('Visual builders', () => {
     await page.getByRole('button', { name: 'Load example' }).click()
     await expect(status(page)).toHaveText(/Valid/)
 
-    await page.getByRole('button', { name: 'Add Sum of best N' }).click()
+    await addBlock(page, /^Sum of best N/)
     await expect(status(page)).toHaveText(/error/) // no inputs yet
     await page.getByRole('button', { name: 'Fit diagram' }).click()
     await wire(page, 'round:0', port(page, 'calc:2', 'in0'))
     await wire(page, 'round:1', port(page, 'calc:2', 'in1'))
     await wire(page, 'round:2', port(page, 'calc:2', 'in2'))
-    await setField(page, 'N (results)', '2')
+    await setField(page, 'How many results count', '2')
     await setField(page, 'Label', 'Best two')
     await expect(status(page)).toHaveText(/Valid/)
     await wire(page, 'calc:2', port(page, 'ranking', 'in3'))

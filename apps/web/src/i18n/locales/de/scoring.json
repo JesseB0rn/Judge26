@@ -3,9 +3,9 @@
     "boolean": "Ja / nein",
     "number": "Anzahl",
     "select": "Auswahl",
-    "sum": "Summe",
-    "max": "Maximum",
-    "min": "Minimum",
+    "sum": "Summengruppe",
+    "max": "Höchstes von",
+    "min": "Tiefstes von",
     "distribute": "Verteilung",
     "grade": "Note 0–10"
   },
@@ -24,14 +24,21 @@
     "boolean": "{points} Pkt. bei Ja",
     "points": "{points} Pkt.",
     "options": "keine Optionen | eine Option | {count} Optionen",
-    "sum": "Summe",
-    "max": "Höchster",
-    "min": "Tiefster",
-    "grade": "0 – {scale} → max. {points} Pkt."
+    "sum": "Zählt die Teile zusammen",
+    "max": "Nur das Höchste zählt",
+    "min": "Nur das Tiefste zählt",
+    "grade": "0–{scale}, bis {points} Pkt.",
+    "each": "je {points} Pkt.",
+    "atLeast": "mind. {n}",
+    "atMost": "höchstens {n}"
   },
   "badge": {
-    "required": "PFL",
-    "objects": "{n} Obj."
+    "required": "Pflicht",
+    "objects": "{n} Obj.",
+    "deducted": "Abzug",
+    "score": "Punkte {range}",
+    "onlyIf": "Nur wenn {rule}",
+    "conditions": "Bedingt | Eine Bedingung | {count} Bedingungen"
   },
   "wire": {
     "notConditional": "Dieser Block kann nicht bedingt gemacht werden.",
@@ -90,9 +97,13 @@
   },
   "builder": {
     "noRoot": "Die Definition hat keine Wurzelgruppe, die der Editor anzeigen kann. Beheben Sie das zuerst im JSON-Editor.",
-    "help": "Ziehen Sie vom ▶-Ausgang eines Blocks zu einem Eingang einer Gruppe, um ihn dort einzufügen, oder zum ▼-Anschluss eines Blocks, um diesen bedingt zu machen. Wählen Sie eine Verbindung oder einen Block und drücken Sie Entf, um ihn zu entfernen. Neue Blöcke kommen in die gewählte Gruppe. Testwerte (gelb) stammen aus dem Reiter «Vorschau».",
     "selectHint": "Wählen Sie einen Block, um ihn zu bearbeiten.",
-    "mustBeWired": "Jeder Block muss mit einer Gruppe verbunden sein. Verbinden Sie ihn mit einer anderen Gruppe oder löschen Sie den Block."
+    "mustBeWired": "Jeder Block gehört zu einer Gruppe. Verbinden Sie ihn mit einer anderen Gruppe, um ihn zu verschieben, oder löschen Sie den Block.",
+    "addTo": "Hinzufügen zu «{group}»",
+    "tipConnect": "Ziehen Sie den Punkt rechts an einem Block auf eine Gruppe, um ihn dorthin zu verschieben.",
+    "tipCondition": "Ziehen Sie ihn auf die Raute oben an einem Block, damit dieser nur unter einer Bedingung zählt.",
+    "tipValues": "Füllen Sie unter «Vorschau» den Bewertungsbogen aus, um die Punkte an jedem Block zu sehen.",
+    "conditionNote": "Bearbeiten Sie die Bedingung in den Eigenschaften des zweiten Blocks."
   },
   "inspector": {
     "optionN": "Option {n}",
@@ -103,12 +114,12 @@
       "neq": "ist nicht",
       "in": "ist eines von"
     },
-    "root": "Total (Wurzelgruppe)",
+    "root": "Total",
     "group": "Gruppe",
     "criterion": "Kriterium",
     "idHint": "Buchstaben, Ziffern, _ und -. Bedingungen verweisen darauf.",
     "instructions": "Anweisungen für Schiedsrichter",
-    "parent": "Verbunden mit Gruppe",
+    "parent": "In Gruppe",
     "moveUp": "Nach oben",
     "moveDown": "Nach unten",
     "deduction": "Abzug (Punkte werden abgezogen)",
@@ -121,19 +132,18 @@
     "integer": "Nur ganze Zahlen",
     "removeOption": "Option {option} entfernen",
     "option": "Option",
-    "aggregate": "Unterelemente kombinieren mit",
-    "sum": "Summe",
-    "highest": "Höchster",
-    "lowest": "Tiefster",
-    "selectionMin": "Beantwortete Unterelemente, min.",
-    "selectionMax": "Beantwortete Unterelemente, max.",
-    "exclusive": "1 = schliessen sich gegenseitig aus",
+    "aggregate": "Punkte der Gruppe",
+    "sum": "Summe aller Teile",
+    "highest": "Nur der höchste Teil",
+    "lowest": "Nur der tiefste Teil",
+    "selectionMin": "Mindestens",
+    "selectionMax": "Höchstens",
     "clampMin": "Mindestpunktzahl",
     "clampMax": "Höchstpunktzahl",
     "empty": "Punkte, wenn nichts beantwortet ist",
     "precision": "Dezimalstellen aller Punkte (0–4)",
     "onlyWhen": "Zählt nur, wenn",
-    "always": "Immer. Verbinden Sie ein Kriterium mit dem ▼-Anschluss oben oder fügen Sie eine Regel hinzu.",
+    "always": "Immer. Fügen Sie eine Regel hinzu, um eine Bedingung zu setzen.",
     "combineRules": "Regeln kombinieren",
     "all": "alle diese gelten",
     "any": "eine davon gilt",
@@ -149,10 +159,19 @@
     "zeroPointsSeconds": "Zeit bei 0 Punkten (s)",
     "zeroPointsHint": "Ein abgeschlossener Lauf mit 0 Punkten wird gewertet, als hätte er so lange gedauert; die gemessene Zeit bleibt auf dem Bewertungsbogen.",
     "objects": "Objekte verteilen",
-    "objectsHint": "Kinder zählen Objekte pro Ergebnis",
+    "objectsHint": "Die Anzahlen teilen sich so viele Objekte",
     "remainder": "Übrige Objekte sind",
     "gradeScale": "Höchste Note",
-    "gradePoints": "Punkte der höchsten Note"
+    "gradePoints": "Punkte der höchsten Note",
+    "required": "Muss beantwortet werden",
+    "choice": "Wie viele Teile beantwortet werden dürfen",
+    "choices": {
+      "any": "Beliebig viele",
+      "one": "Genau einer",
+      "atMostOne": "Höchstens einer",
+      "atLeastOne": "Mindestens einer",
+      "range": "Anderer Bereich …"
+    }
   },
   "view": {
     "draftSaved": "Entwurf gespeichert.",
@@ -182,5 +201,15 @@
     "readOnly": "Veröffentlichte Versionen können nur gelesen werden. Erstellen Sie für Änderungen einen neuen Entwurf; bestehende Resultate behalten die Version, mit der sie bewertet wurden.",
     "fingerprint": "Fingerabdruck",
     "notes": "Notizen"
+  },
+  "paletteHint": {
+    "boolean": "Punkte, wenn es erreicht ist",
+    "number": "Punkte pro gezähltem Stück",
+    "select": "Eines von mehreren Ergebnissen",
+    "grade": "Eine Note, die Punkte ergibt",
+    "sum": "Zählt die Teile zusammen",
+    "max": "Nur der höchste Teil zählt",
+    "min": "Nur der tiefste Teil zählt",
+    "distribute": "Teilt eine feste Anzahl Objekte auf"
   }
 }
