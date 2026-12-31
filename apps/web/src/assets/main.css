@@ -346,6 +346,80 @@
   opacity: 0;
 }
 
+/*
+ * A page opens out of its entry in a list and closes back into it (shared/zoom.ts): the window
+ * onto the page grows from the entry's box (`--zoom-entry`, an inset) over the dimmed list, and
+ * the page moves with its title (`--zoom-shift`), which grows from the entry's. The page can be used from the first frame. Not with Reduce
+ * Motion: pages cross-fade then.
+ */
+@keyframes j-zoom-open {
+  from {
+    clip-path: inset(var(--zoom-entry) round var(--radius-xl));
+    transform: translateY(var(--zoom-shift));
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    clip-path: inset(0 round 0);
+  }
+}
+@keyframes j-zoom-close {
+  from {
+    clip-path: inset(0 round 0);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    clip-path: inset(var(--zoom-entry) round var(--radius-xl));
+    transform: translateY(var(--zoom-shift));
+    opacity: 0;
+  }
+}
+@keyframes j-zoom-dim {
+  to {
+    opacity: 0.85;
+  }
+}
+::view-transition {
+  pointer-events: none;
+}
+:is(.j-zoom-in, .j-zoom-out)::view-transition {
+  background: black;
+}
+.j-zoom-in::view-transition-group(*),
+.j-zoom-in::view-transition-old(*),
+.j-zoom-in::view-transition-new(*) {
+  animation-duration: var(--motion-travel);
+  animation-timing-function: var(--ease-standard);
+}
+.j-zoom-out::view-transition-group(*),
+.j-zoom-out::view-transition-old(*),
+.j-zoom-out::view-transition-new(*) {
+  animation-duration: var(--motion-slow);
+  animation-timing-function: var(--ease-standard);
+}
+:is(.j-zoom-in, .j-zoom-out)::view-transition-old(root),
+:is(.j-zoom-in, .j-zoom-out)::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+.j-zoom-in::view-transition-new(root) {
+  animation-name: j-zoom-open;
+}
+.j-zoom-in::view-transition-old(root) {
+  animation-name: j-zoom-dim;
+}
+.j-zoom-out::view-transition-old(root) {
+  z-index: 1;
+  animation-name: j-zoom-close;
+}
+.j-zoom-out::view-transition-new(root) {
+  animation-name: j-zoom-dim;
+  animation-direction: reverse;
+}
+
 /* The scrollbar's space stays reserved, so centered pages do not shift between long and short. */
 html:has(#main) {
   scrollbar-gutter: stable;

@@ -20,6 +20,7 @@ defineProps<{
     class="flex min-h-16 items-center gap-3 rounded-xl border px-3 py-2 hover:bg-muted/60 focus-visible:bg-muted focus-visible:outline-none"
     :class="{ 'bg-info-surface/70': highlight }"
     :data-check="block.key"
+    data-zoom="row"
     :data-done="done"
     :aria-label="`${t('judging.check.title')} ${block.round.name} ${block.category.code}`"
   >

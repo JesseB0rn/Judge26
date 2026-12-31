@@ -34,6 +34,8 @@ import {
   syncPendingChecks,
   syncPendingDrafts,
 } from '../drafts'
+import { lastList, rememberList } from '../lastList'
+import { zoom } from '@/shared/zoom'
 import { useLiveUpdates } from '@/modules/live/useLiveUpdates'
 import {
   buildTimeline,
@@ -88,6 +90,21 @@ const { day, table, show } = useQueryRefs({ day: '', table: '', show: '' })
 const seat = computed(() => (typeof route.query.seat === 'string' ? route.query.seat : ''))
 /** The device copy of the games: the judge's own, or of the table a head judge is at. */
 const cacheKey = () => `${session.user?.id ?? ''}${seat.value ? `@${seat.value}` : ''}`
+
+// A game closes back into its entry: the list is there from the first frame, then loads as usual.
+const kept = zoom.value === 'out' ? lastList(cacheKey()) : undefined
+if (kept) {
+  rows.value = kept.rows
+  partsChecks.value = kept.parts
+}
+watch([rows, partsChecks], () =>
+  rememberList({
+    user: session.user?.id ?? '',
+    key: cacheKey(),
+    rows: rows.value,
+    parts: partsChecks.value,
+  }),
+)
 
 const days = computed(() => dayOptions(rows.value))
 const tables = computed(() => tableOptions(rows.value))
@@ -355,6 +372,7 @@ const context = (row: Assignment) =>
       :to="checkRoute(nextCheck, route.fullPath, seat)"
       class="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border-2 border-foreground/80 p-4 hover:bg-muted/50"
       data-testid="up-next"
+      data-zoom="next"
     >
       <span class="min-w-0 flex-1 basis-52">
         <span class="block text-xs font-semibold tracking-wider text-muted-foreground uppercase">{{
@@ -379,14 +397,16 @@ const context = (row: Assignment) =>
       :to="{ name: 'judging-game', params: { id: nextGame.id }, query: { from: route.fullPath } }"
       class="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border-2 border-foreground/80 p-4 hover:bg-muted/50"
       data-testid="up-next"
+      data-zoom="next"
     >
       <span class="min-w-0 flex-1 basis-52">
         <span class="block text-xs font-semibold tracking-wider text-muted-foreground uppercase">{{
           t('judging.dashboard.upNext')
         }}</span>
         <span
-          class="block text-xl font-bold break-words hyphens-auto sm:text-2xl"
+          class="block w-fit max-w-full text-xl font-bold break-words hyphens-auto sm:text-2xl"
           data-testid="up-next-name"
+          data-zoom-title
           >{{
             nextGame.opponent
               ? t('headToHead.vs', { a: nextGame.team.name, b: nextGame.opponent.name })

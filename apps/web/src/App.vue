@@ -7,14 +7,18 @@ import ConfirmHost from '@/shared/components/ConfirmHost.vue'
 import { useDocumentTitle } from '@/shared/composables/useDocumentTitle'
 import { config } from '@/shared/config/env'
 import { sharesEventFrame } from '@/shared/navigation'
+import { installZoom, zoom } from '@/shared/zoom'
 import { useSessionStore } from '@/shared/auth/session'
 import { loadAllLocales } from '@/i18n'
 
 const route = useRoute()
 // Between pages of an event only the content below its header and navigation fades (main.css).
 const framed = ref(false)
+const router = useRouter()
+// A game or check opens out of its entry in the judge's list, and closes back into it.
+onBeforeUnmount(installZoom(router, 'judging', ['judging-game', 'judging-check']))
 onBeforeUnmount(
-  useRouter().afterEach((to, from) => {
+  router.afterEach((to, from) => {
     framed.value = sharesEventFrame(to, from)
   }),
 )
@@ -48,7 +52,8 @@ onBeforeUnmount(() => clearTimeout(preload))
     -->
       <div :class="framed && 'j-framed'">
         <RouterView v-slot="{ Component, route: current }">
-          <Transition name="j-page" mode="out-in">
+          <!-- While a page zooms, the browser animates; the pages change places at once. -->
+          <Transition name="j-page" :mode="zoom ? undefined : 'out-in'" :css="!zoom">
             <div :key="current.matched.at(-1)?.path ?? current.path">
               <component :is="Component" />
             </div>

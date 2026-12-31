@@ -97,7 +97,12 @@ test.describe('judge', () => {
     await page.goto('/judging')
     await expect(page.getByTestId('up-next')).toBeVisible()
     await strip(page, '01-open-sheet', () => tap(page, '[data-testid=up-next]'), { width: 340 })
-    await expect(page.getByTestId('team-name')).toBeVisible()
+    await expect(page.getByTestId('live-total')).toBeVisible()
+    await strip(page, '01b-close-sheet', () => tap(page, '[data-testid=back-link]'), { width: 340 })
+    await strip(page, '01c-open-from-row', () => tap(page, '[data-game]:nth-of-type(1) >> nth=3'), {
+      width: 340,
+    })
+    await expect(page.getByTestId('live-total')).toBeVisible()
 
     const top = { x: 0, y: 0, width: 768, height: 760 }
     await strip(

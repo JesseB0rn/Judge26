@@ -142,6 +142,11 @@ and E3 can run in parallel after gate 1. Effort sizes are relative estimates.
   current place slides to the next one, as does the fill in the header
   (`useSlidingHighlight`). Labels reserve their medium-weight width and pages the scrollbar's
   space. Reduce Motion: the line fades in at its new place.
+- **Into a game (2026-12-31):** a game or robot check opens out of its entry in the judge's list
+  and closes back into it, with the list where it was (`shared/zoom.ts`, `j-zoom-*`; 480 ms in,
+  320 ms out, usable from the first frame). The sheet's header is filled from the list
+  (`judging/lastList.ts`) while the sheet loads. View Transitions API; without it and with
+  Reduce Motion, the pages cross-fade as before.
 - **Snack bars (2026-12-26):** `shared/snack.ts` for all of them: one dark bar, centered above
   whatever bar is at the bottom (`useBottomBar`), with a Dismiss button; 5 s, problems 10 s.
   Before, the toast library's stylesheet was never loaded. Reduce Motion: they fade.

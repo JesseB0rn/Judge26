@@ -75,6 +75,7 @@ function time(row: Assignment) {
               class="flex min-h-16 items-center gap-3 px-3 py-2 hover:bg-muted/60 focus-visible:bg-muted focus-visible:outline-none"
               :class="{ 'bg-info-surface/70': row.id === highlight }"
               :data-game="row.id"
+              data-zoom="row"
               :aria-label="
                 t('judging.list.score', {
                   team: row.opponent
@@ -105,11 +106,15 @@ function time(row: Assignment) {
               <span class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
                 <span class="min-w-0 sm:flex-1">
                   <!-- M10-04: the whole name; it wraps instead of being cut off. -->
-                  <span class="block text-base font-semibold break-words hyphens-auto">{{
-                    row.opponent
-                      ? t('headToHead.vs', { a: row.team.name, b: row.opponent.name })
-                      : row.team.name
-                  }}</span>
+                  <span
+                    class="block w-fit max-w-full text-base font-semibold break-words hyphens-auto"
+                    data-zoom-title
+                    >{{
+                      row.opponent
+                        ? t('headToHead.vs', { a: row.team.name, b: row.opponent.name })
+                        : row.team.name
+                    }}</span
+                  >
                   <span class="block truncate text-sm text-muted-foreground">
                     <template v-if="showTable"
                       >{{ row.table?.name ?? t('judging.noTable') }} · </template

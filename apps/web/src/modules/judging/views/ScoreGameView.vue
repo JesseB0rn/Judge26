@@ -31,6 +31,8 @@ import { formatDay } from '@/shared/format'
 import { useLiveUpdates } from '@/modules/live/useLiveUpdates'
 import { watchSheet } from '../api'
 import { cachePage, installAutoSync } from '../drafts'
+import { lastGame } from '../lastList'
+import { useSessionStore } from '@/shared/auth/session'
 import { formatTime, gateExplanation, gateLabel, scoreState } from '../lib'
 import { useScoreSheet } from '../useScoreSheet'
 import { useWakeLock } from '@/shared/device'
@@ -63,6 +65,13 @@ const s = useScoreSheet(props.id)
 // E4-01 (ANI-81): the screen stays on while a run is timed.
 useWakeLock(() => s.watchPhase.value === 'running')
 const p = computed(() => s.payload.value)
+/** Until the sheet has loaded, its header shows what the list it was opened from knows. */
+const listed = lastGame(useSessionStore().user?.id ?? '', props.id)
+const head = computed(() => {
+  if (p.value) return { ...p.value, rule: p.value.ruleset?.game_rule?.name }
+  if (!listed || !s.loading.value) return null
+  return { ...listed, game: listed, rule: undefined }
+})
 /** M13-16: the special awards the group can nominate the team for. */
 const awards = computed(() => (judged.value ? (p.value?.category.awards ?? []) : []))
 /** Decimals of the event's run times (M10-19). */
@@ -80,7 +89,10 @@ const router = useRouter()
 
 // M12: a head-to-head game has two teams and is scored match by match.
 const h2h = computed(() => p.value?.head_to_head ?? null)
-const sides = computed(() => ({ a: p.value?.team.name ?? '', b: p.value?.opponent?.name ?? '' }))
+const sides = computed(() => ({
+  a: head.value?.team.name ?? '',
+  b: head.value?.opponent?.name ?? '',
+}))
 /** Game points of both teams, "3 : 0", or "–" while incomplete. */
 const h2hScore = computed(() => {
   const points = s.game.value?.points
@@ -90,7 +102,7 @@ const h2hScore = computed(() => {
 const judged = computed(() => p.value?.category.format === 'judged')
 
 const title = computed(() =>
-  h2h.value ? t('headToHead.vs', sides.value) : (p.value?.team.name ?? ''),
+  h2h.value || (!p.value && sides.value.b) ? t('headToHead.vs', sides.value) : sides.value.a,
 )
 
 // List or step-by-step view (M10-05), remembered on this device.
@@ -221,9 +233,9 @@ const checkLink = computed(() =>
 )
 
 const context = computed(() => {
-  if (!p.value) return ''
-  const { category, round, game, ruleset } = p.value
-  if (judged.value) {
+  if (!head.value) return ''
+  const { category, round, game, rule } = head.value
+  if (category.format === 'judged') {
     return [
       category.code,
       round.name,
@@ -236,7 +248,7 @@ const context = computed(() => {
   return [
     category.code,
     round.name,
-    ruleset?.game_rule?.name,
+    rule,
     game.sequence > 0 ? `#${game.sequence}` : '',
     game.attempt > 1 ? t('judging.attempt', { attempt: game.attempt }) : '',
   ]
@@ -244,12 +256,12 @@ const context = computed(() => {
     .join(' · ')
 })
 const day = computed(() => {
-  const d = p.value?.day
+  const d = head.value?.day
   return d ? d.label || formatDay(d.date) : ''
 })
 
 const state = computed(() =>
-  p.value ? scoreState({ status: p.value.game.status, sheet: p.value.sheet }) : 'open',
+  head.value ? scoreState({ status: head.value.game.status, sheet: head.value.sheet }) : 'open',
 )
 const sheet = computed(() => p.value?.sheet ?? null)
 const values = computed({
@@ -374,6 +386,7 @@ useBottomBar(() => bottomBar.value)
       :to="back.to"
       class="-mt-4 inline-flex min-h-11 items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground"
       data-testid="back-link"
+      data-zoom-back
     >
       <ArrowLeftIcon class="size-4" />
       {{ back.review ? t('judging.reviewQueue') : t('judging.myGames') }}
@@ -385,9 +398,9 @@ useBottomBar(() => bottomBar.value)
       :to="back.review ? back.to : { name: 'judging' }"
     />
     <ErrorAlert v-else :error="s.loadError.value" />
-    <Skeleton v-if="s.loading.value && !p" class="h-28 w-full" />
+    <Skeleton v-if="s.loading.value && !head" class="h-28 w-full" />
 
-    <template v-if="p">
+    <template v-if="head">
       <!-- Who is playing, and the score: always visible. -->
       <header
         class="sticky top-0 z-20 -mx-4 border-b bg-background px-4 py-3 shadow-[0_4px_16px_rgb(0_0_0/0.04)]"
@@ -399,8 +412,9 @@ useBottomBar(() => bottomBar.value)
           <div class="min-w-0">
             <!-- M10-04: the whole name, wrapped, never cut off. -->
             <h1
-              class="text-2xl leading-tight font-bold tracking-tight break-words hyphens-auto sm:text-3xl"
+              class="w-fit max-w-full text-2xl leading-tight font-bold tracking-tight break-words hyphens-auto sm:text-3xl"
               data-testid="team-name"
+              data-zoom-title
             >
               {{ title }}
             </h1>
@@ -433,7 +447,9 @@ useBottomBar(() => bottomBar.value)
               <span class="text-xs font-semibold tracking-wider uppercase">{{
                 t('judging.sheet.total')
               }}</span>
+              <span v-if="!p" class="display-number text-5xl font-bold" aria-hidden="true">–</span>
               <span
+                v-else
                 class="display-number text-5xl font-bold"
                 data-testid="live-total"
                 aria-live="polite"
@@ -445,10 +461,10 @@ useBottomBar(() => bottomBar.value)
           <div class="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1">
             <!-- M10-01: the table, so the judge does not get lost. -->
             <span
-              v-if="p.table"
+              v-if="head.table"
               class="inline-flex items-center gap-1 rounded-full border-2 border-foreground/70 px-3 py-0.5 text-sm font-semibold"
               data-testid="sheet-table"
-              ><MapPinIcon class="size-3.5" aria-hidden="true" />{{ p.table.name }}</span
+              ><MapPinIcon class="size-3.5" aria-hidden="true" />{{ head.table.name }}</span
             >
             <ScoreStateBadge :state="state" size="lg" />
             <span
@@ -464,7 +480,10 @@ useBottomBar(() => bottomBar.value)
           </div>
         </div>
       </header>
+      <Skeleton v-if="!p" class="h-64 w-full" />
+    </template>
 
+    <template v-if="p">
       <!-- M9-B: verify the program before the start, above the stopwatch. -->
       <ProgramNameField
         v-if="!h2h && !judged"
