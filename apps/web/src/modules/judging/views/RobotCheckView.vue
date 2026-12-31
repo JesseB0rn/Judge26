@@ -340,6 +340,7 @@ useBottomBar(() => bottomBar.value)
       :to="back"
       class="-mt-4 inline-flex min-h-11 items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground"
       data-testid="back-link"
+      data-zoom-back
     >
       <ArrowLeftIcon class="size-4" /> {{ t('judging.myGames') }}
     </RouterLink>

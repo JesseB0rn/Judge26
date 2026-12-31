@@ -5,6 +5,7 @@ import base from '../playwright.config'
 export default {
   ...base,
   testDir: '.',
+  globalSetup: '../support/backend.ts',
   testMatch: '**/*.strips.ts',
   // Every frame carries the time it was really taken at, so a few at once stay truthful.
   workers: 4,

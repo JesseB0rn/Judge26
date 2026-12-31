@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import RollingNumber from '@/shared/components/RollingNumber.vue'
-import { enterFrom, glide, nudge, scrollBehavior } from '@/shared/motion'
+import { enterFrom, glide, leaveList, nudge, scrollBehavior } from '@/shared/motion'
 import { morphAxis } from '@/components/ui/dropdown-menu/morph'
 
 // E1-T02 (docs/design-review/polish-review.md, ANI-71): one motion system, and Reduce Motion
@@ -102,6 +102,20 @@ describe('scripted motion', () => {
     setCalm(true)
     enterFrom(el, 32)
     expect(animate.mock.lastCall![0][0]).toEqual({ opacity: 0, transform: 'none' })
+  })
+
+  it('a row leaves to its side and closes its gap; with Reduce Motion it only fades', () => {
+    const { el, animate } = element()
+    animate.mockReturnValue({ finished: Promise.resolve() } as unknown as Animation)
+    setCalm(false)
+    void leaveList(el, -1)
+    expect(animate.mock.lastCall![0].at(-1)).toMatchObject({
+      height: '0px',
+      transform: 'translateX(-96px)',
+    })
+    setCalm(true)
+    void leaveList(el, -1)
+    expect(animate.mock.lastCall![0]).toEqual([{ opacity: 1 }, { opacity: 0 }])
   })
 
   it('with Reduce Motion nothing glides or shakes, and scrolling arrives at once', () => {

@@ -9,7 +9,10 @@ import LiveRefresh from '@/shared/components/LiveRefresh.vue'
 import { useLiveUpdates } from '@/modules/live/useLiveUpdates'
 import { useLoader } from '@/shared/composables/useSubmit'
 import { useQueryRefs } from '@/shared/composables/useQueryRefs'
+import { useSessionStore } from '@/shared/auth/session'
+import { zoom } from '@/shared/zoom'
 import { listEventScores } from '../api'
+import { decision, lastList, rememberList, reviewKey } from '../lastList'
 import {
   filterAssignments,
   SCORE_STATE_LABELS,
@@ -17,6 +20,7 @@ import {
   tableOptions,
   type ScoreState,
 } from '../lib'
+import type { Assignment } from '../types'
 import AssignmentList from './AssignmentList.vue'
 import FilterChips from '@/shared/components/FilterChips.vue'
 
@@ -47,6 +51,14 @@ if (!props.events.some((e) => e.id === eventId.value))
   eventId.value = props.initial || props.events[0]?.id || ''
 const { data, loading, error, load } = useLoader(() => listEventScores(eventId.value))
 
+// Back from a sheet: the queue is there from the first frame, then loads as usual.
+const user = useSessionStore().user?.id ?? ''
+if (zoom.value === 'out' || decision.value)
+  data.value = lastList(user, reviewKey(eventId.value))?.rows
+watch(data, (loaded) => {
+  if (loaded) rememberList({ user, key: reviewKey(eventId.value), rows: loaded })
+})
+
 const STATES: ScoreState[] = ['submitted', 'returned', 'draft', 'open', 'final']
 const stateLabel = (state: ScoreState) =>
   state === 'submitted' ? t('judging.review.waiting') : SCORE_STATE_LABELS[state]
@@ -71,9 +83,11 @@ const eventOptions = computed(() =>
     return { value: e.id, label: n ? `${e.name} (${n})` : e.name }
   }),
 )
+const matches = (row: Assignment) => !state.value || scoreState(row) === state.value
+// A sheet just decided stays until its row has shown the decision.
 const filtered = computed(() =>
   filterAssignments(rows.value, { day: '', table: table.value }).filter(
-    (row) => !state.value || scoreState(row) === state.value,
+    (row) => matches(row) || row.id === decision.value?.id,
   ),
 )
 
@@ -113,7 +127,12 @@ watch(eventId, () => {
       :options="tables"
     />
     <Skeleton v-if="loading && !data" class="h-24 w-full" />
-    <AssignmentList :rows="filtered" show-table :from="route.fullPath" />
+    <AssignmentList
+      :rows="filtered"
+      :leaves="(row) => !matches(row)"
+      show-table
+      :from="route.fullPath"
+    />
     <!-- E3-02 (ANI-77): an empty queue says what comes next. -->
     <div
       v-if="data && !filtered.length"

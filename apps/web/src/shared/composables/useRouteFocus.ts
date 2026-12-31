@@ -1,6 +1,7 @@
 import { onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { sharesEventFrame } from '@/shared/navigation'
+import { zoom } from '@/shared/zoom'
 
 /** How long to wait for a lazily loaded page to render its heading. */
 const MAX_FRAMES = 120
@@ -35,7 +36,7 @@ export function useRouteFocus(main: () => HTMLElement | undefined) {
       return
     }
     if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
-    // The event frame stayed in place: focus must not scroll it.
+    // The event frame, or the list a page closed into, is in place: focus must not scroll it.
     heading.focus({ preventScroll: steady })
   }
 
@@ -43,7 +44,7 @@ export function useRouteFocus(main: () => HTMLElement | undefined) {
     // The first navigation is the page load itself; the browser already starts at the top.
     if (failure || !from.matched.length || to.path === from.path) return
     if (frame) cancelAnimationFrame(frame)
-    steady = sharesEventFrame(to, from)
+    steady = sharesEventFrame(to, from) || zoom.value === 'out'
     frame = requestAnimationFrame(() => focusHeading())
   })
 

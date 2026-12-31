@@ -1,3 +1,9 @@
+<script lang="ts">
+/** What the page last knew, so a sheet closes back into its queue at once (lastList.ts). */
+let known:
+  { adminEvents: { id: string; name: string }[]; waiting: Record<string, number> } | undefined
+</script>
+
 <script setup lang="ts">
 import { t } from '@/i18n'
 import { computed, onMounted, ref } from 'vue'
@@ -9,6 +15,8 @@ import ErrorAlert from '@/shared/components/ErrorAlert.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import { toAppError, type AppError } from '@/shared/api/errors'
 import { useSessionStore } from '@/shared/auth/session'
+import { decision, lastReviewEvent } from '../lastList'
+import { zoom } from '@/shared/zoom'
 import ReviewQueue from '../components/ReviewQueue.vue'
 
 /**
@@ -30,7 +38,20 @@ const events = computed(() => {
   return [...seen].map(([id, name]) => ({ id, name }))
 })
 
-const initial = computed(() => preferredReviewEvent(events.value, waiting.value, today.value))
+// Back from a sheet, the queue it was opened from is still there.
+const returned =
+  known && (zoom.value === 'out' || decision.value)
+    ? lastReviewEvent(session.user?.id ?? '')
+    : undefined
+if (known && returned) {
+  adminEvents.value = known.adminEvents
+  waiting.value = known.waiting
+  loading.value = false
+}
+
+const initial = computed(
+  () => returned ?? preferredReviewEvent(events.value, waiting.value, today.value),
+)
 
 /** Today's date as stored for competition days (local calendar date). */
 function localDate() {
@@ -53,6 +74,7 @@ onMounted(async () => {
       adminEvents.value = all
         .filter((e) => e.status !== 'archived')
         .map((e) => ({ id: e.id, name: e.name }))
+    known = { adminEvents: adminEvents.value, waiting: waiting.value }
   } catch (e) {
     error.value = toAppError(e)
   } finally {
