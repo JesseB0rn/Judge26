@@ -92,10 +92,10 @@ const seat = computed(() => (typeof route.query.seat === 'string' ? route.query.
 const cacheKey = () => `${session.user?.id ?? ''}${seat.value ? `@${seat.value}` : ''}`
 
 // A game closes back into its entry: the list is there from the first frame, then loads as usual.
-const kept = zoom.value === 'out' ? lastList(cacheKey()) : undefined
+const kept = zoom.value === 'out' ? lastList(session.user?.id ?? '', cacheKey()) : undefined
 if (kept) {
   rows.value = kept.rows
-  partsChecks.value = kept.parts
+  partsChecks.value = kept.parts ?? []
 }
 watch([rows, partsChecks], () =>
   rememberList({

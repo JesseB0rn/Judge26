@@ -7,6 +7,7 @@ import {
   createRound,
   createTable,
   createUser,
+  submitSheet,
   updateRound,
 } from '../support/backend'
 import { login } from '../support/pages'
@@ -58,4 +59,49 @@ test('a game opens from its row, can be used at once, and back returns to that r
   await expect(row).toBeInViewport()
   await expect.poll(running).toBe('')
   expect(await page.evaluate<number>('scrollY')).toBe(scrolled)
+})
+
+test('an approved or returned sheet closes into its row, which shows it and leaves', async ({
+  page,
+}) => {
+  const { event, category } = await createEvent({ name: 'Decision Cup' })
+  const judge = await createUser({ name: 'Judge', roles: [{ role: 'judge', event: event.id }] })
+  const head = await createUser({ name: 'Head', roles: [{ role: 'head_judge', event: event.id }] })
+  const day = await createDay(event.id, '2026-06-13', 'Saturday')
+  const round = await createRound(category.id, 'R1', 30, 60)
+  await updateRound(round.id, { day: day.id })
+  const table = await createTable(event.id, 'Table A', judge.id)
+  for (const [i, name] of ['Alpha', 'Bravo', 'Charlie'].entries()) {
+    const team = await createApprovedTeam(event.id, category.id, name)
+    const game = await createPlacedGame(round.id, team.id, table.id, i + 1)
+    await submitSheet(judge, game.id, 10 * (i + 1))
+  }
+  await login(page, head.email, head.password)
+  await page.goto('/review')
+  const row = (name: string) => page.getByRole('link', { name: `Score ${name}` })
+  const decided = page.locator('[data-decided]')
+
+  await row('Alpha').click()
+  await page.getByRole('button', { name: 'Approve' }).click()
+  await expect(decided).toHaveAttribute('data-decided', 'finalized')
+  await expect(decided).toContainText('Alpha')
+  await expect(decided).toContainText('Final')
+  await expect(row('Alpha')).toHaveCount(0)
+  await expect(row('Bravo')).toBeVisible()
+
+  await row('Bravo').click()
+  await page.getByRole('button', { name: 'Return' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Reason').fill('Check the time')
+  await dialog.getByRole('button', { name: 'Return' }).click()
+  await expect(decided).toHaveAttribute('data-decided', 'rejected')
+  await expect(decided).toContainText('Bravo')
+  await expect(row('Bravo')).toHaveCount(0)
+
+  // The last one takes the round's heading with it; the queue says it is empty.
+  await row('Charlie').click()
+  await page.getByRole('button', { name: 'Approve' }).click()
+  await expect(decided).toContainText('Charlie')
+  await expect(page.getByTestId('review-empty')).toBeVisible()
+  await expect(row('Charlie')).toHaveCount(0)
 })

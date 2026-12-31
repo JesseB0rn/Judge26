@@ -359,3 +359,19 @@ export async function getCategoryByCode(eventId: string, code: string) {
     .collection('categories')
     .getFirstListItem(pb.filter('event = {:event} && code = {:code}', { event: eventId, code }))
 }
+
+/** A judge submits the score sheet of a game without a ruleset, as the app does. */
+export async function submitSheet(judge: SeededUser, gameId: string, points: number) {
+  const pb = new PocketBase(API_URL)
+  await pb.collection('users').authWithPassword(judge.email, judge.password)
+  await pb.send(`/api/games/${gameId}/sheet/submit`, {
+    method: 'POST',
+    body: {
+      outcome: 'completed',
+      values: {},
+      time_ms: 60_000,
+      points,
+      team_confirmation: 'confirmed',
+    },
+  })
+}

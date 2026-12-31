@@ -147,6 +147,10 @@ and E3 can run in parallel after gate 1. Effort sizes are relative estimates.
   320 ms out, usable from the first frame). The sheet's header is filled from the list
   (`judging/lastList.ts`) while the sheet loads. View Transitions API; without it and with
   Reduce Motion, the pages cross-fade as before.
+- **Approve and return (2026-12-31):** the review queue opens and closes sheets the same way. After
+  a decision the sheet closes into its row, where a check or the arrow back to the judge lands;
+  0.9 s later the row leaves, to the right when approved, to the left when returned, and the rows
+  below close the gap (`leaveList` in `motion.ts`, `AssignmentList.vue`). Reduce Motion: fades.
 - **Snack bars (2026-12-26):** `shared/snack.ts` for all of them: one dark bar, centered above
   whatever bar is at the bottom (`useBottomBar`), with a Dismiss button; 5 s, problems 10 s.
   Before, the toast library's stylesheet was never loaded. Reduce Motion: they fade.

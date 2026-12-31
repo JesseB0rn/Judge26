@@ -47,7 +47,7 @@ beforeEach(async () => {
       { path: '/list/:id', name: 'sheet', component: page },
     ],
   })
-  stop = installZoom(router, 'list', ['sheet'])
+  stop = installZoom(router, ['list'], ['sheet'])
   await router.push('/list')
   list()
 })

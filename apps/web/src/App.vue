@@ -15,8 +15,9 @@ const route = useRoute()
 // Between pages of an event only the content below its header and navigation fades (main.css).
 const framed = ref(false)
 const router = useRouter()
-// A game or check opens out of its entry in the judge's list, and closes back into it.
-onBeforeUnmount(installZoom(router, 'judging', ['judging-game', 'judging-check']))
+// A game or check opens out of its entry in the judge's list or the review queue, and closes back
+// into it.
+onBeforeUnmount(installZoom(router, ['judging', 'review'], ['judging-game', 'judging-check']))
 onBeforeUnmount(
   router.afterEach((to, from) => {
     framed.value = sharesEventFrame(to, from)

@@ -17,16 +17,22 @@ import { calm } from '@/shared/motion'
 /** The page opens (`in`) or closes (`out`) right now. */
 export const zoom = ref<'' | 'in' | 'out'>('')
 
+/** The next navigation to the list closes the page, as its back link does. */
+let closing = false
+export const closePage = () => {
+  closing = true
+}
+
 const TITLE = 'j-zoom-title'
 const linkPath = (link: HTMLAnchorElement) => new URL(link.href, location.href).pathname
 
-/** Follows the navigation between a list and its pages, given by route name. Returns the undo. */
-export function installZoom(router: Router, list: string, pages: readonly string[]) {
+/** Follows the navigation between lists and their pages, given by route name. Returns the undo. */
+export function installZoom(router: Router, lists: readonly string[], pages: readonly string[]) {
   let clicked: HTMLAnchorElement | null = null
   /** Safari's swipe back already moved the page itself. */
   let swiped = false
   /** The entry the open page came from, and how far the list was scrolled. */
-  let origin = { path: '', kind: '', scroll: 0 }
+  let origin = { list: '', path: '', kind: '', scroll: 0 }
   /** Ends the running transition at once. */
   let end: (() => void) | undefined
   let arrived: (() => void) | undefined
@@ -50,21 +56,28 @@ export function installZoom(router: Router, list: string, pages: readonly string
 
   const stopResolve = router.beforeResolve(async (to, from) => {
     const link = clicked
+    const asked = closing
     clicked = null
+    closing = false
     end?.()
 
     const direction =
-      from.name === list && pages.includes(String(to.name))
+      lists.includes(String(from.name)) && pages.includes(String(to.name))
         ? 'in'
-        : to.name === list && pages.includes(String(from.name))
+        : lists.includes(String(to.name)) && pages.includes(String(from.name))
           ? 'out'
           : ''
     if (!direction || !document.startViewTransition || calm()) return
     const path = pathOf(direction === 'in' ? to.path : from.path)
     if (direction === 'in') {
       if (!link?.isConnected || !link.dataset.zoom || linkPath(link) !== path) return
-      origin = { path, kind: link.dataset.zoom, scroll: window.scrollY }
-    } else if (!link?.hasAttribute('data-zoom-back')) {
+      origin = {
+        list: String(from.name),
+        path,
+        kind: link.dataset.zoom,
+        scroll: window.scrollY,
+      }
+    } else if (!asked && !link?.hasAttribute('data-zoom-back')) {
       // The browser's back has changed the address already; a push does so only afterwards.
       const { pathname, search, hash } = location
       if (router.resolve(to.fullPath).href !== pathname + search + hash) return
@@ -125,7 +138,7 @@ export function installZoom(router: Router, list: string, pages: readonly string
           name(main())
           return
         }
-        if (origin.path === path) window.scrollTo(0, origin.scroll)
+        if (origin.path === path && origin.list === to.name) window.scrollTo(0, origin.scroll)
         const entry = entryOf(path)
         // Filtered out in the meantime: the pages cross-fade.
         if (!entry) return root.classList.remove('j-zoom-out')

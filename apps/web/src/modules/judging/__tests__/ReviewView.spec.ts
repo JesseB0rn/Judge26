@@ -5,6 +5,7 @@ import * as api from '../api'
 import * as eventsApi from '@/modules/events/api'
 import ReviewView from '../views/ReviewView.vue'
 import { makeAssignment } from './fixtures'
+import { decided, decision } from '../lastList'
 
 vi.mock('../api')
 vi.mock('@/modules/events/api')
@@ -65,6 +66,28 @@ describe('ReviewView', () => {
     await flushPromises()
     expect(mocked.listEventScores).toHaveBeenCalledWith('e2')
     expect(wrapper.text()).not.toContain('Last year')
+  })
+
+  it('shows a decision on its row, which then leaves the queue', async () => {
+    const options = { session: { roles: [makeRole('head_judge', 'event1')] } }
+    const first = await mountView(ReviewView, options)
+    first.wrapper.unmount()
+    vi.useFakeTimers()
+    try {
+      decided('s1', 'finalized')
+      // Still loading: the queue as it was, with the decision.
+      mocked.listEventScores.mockReturnValue(new Promise(() => {}))
+      const { wrapper } = await mountView(ReviewView, options)
+      const row = wrapper.get('[data-game=s1]')
+      expect(row.attributes('data-decided')).toBe('finalized')
+      expect(row.text()).toContain('Final')
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(decision.value).toBeUndefined()
+      expect(games(wrapper)).toEqual([])
+      expect(wrapper.find('[data-testid=review-empty]').exists()).toBe(true)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('explains when there is nothing to review', async () => {

@@ -50,3 +50,33 @@ export function nudge(el: Element | null | undefined) {
   const at = (x: number) => ({ transform: `translateX(${x}px)` })
   el?.animate?.([at(0), at(-6), at(5), at(-3), at(2), at(0)], timing('travel'))
 }
+
+/**
+ * A row that is done leaves its list: it moves off to one side (`toward` 1 right, -1 left) while
+ * the rows below close the gap. Resolves when it is gone, with the function that undoes it, to
+ * call once the row is no longer rendered. Reduce Motion: it fades.
+ */
+export async function leaveList(el: HTMLElement, toward: 1 | -1): Promise<() => void> {
+  if (!el.animate) return () => undefined
+  const gap = parseFloat(getComputedStyle(el.parentElement ?? el).rowGap) || 0
+  const before = el.style.overflow
+  el.style.overflow = 'clip'
+  const frames: Keyframe[] = calm()
+    ? [{ opacity: 1 }, { opacity: 0 }]
+    : [
+        { height: `${el.offsetHeight}px`, marginBottom: '0px', opacity: 1, transform: 'none' },
+        { opacity: 0, offset: 0.6 },
+        {
+          height: '0px',
+          marginBottom: `${-gap}px`,
+          opacity: 0,
+          transform: `translateX(${toward * 96}px)`,
+        },
+      ]
+  const animation = el.animate(frames, { ...timing('travel'), fill: 'forwards' })
+  await animation.finished.catch(() => undefined)
+  return () => {
+    animation.cancel()
+    el.style.overflow = before
+  }
+}

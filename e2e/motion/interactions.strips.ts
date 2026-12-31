@@ -14,6 +14,7 @@ import {
   recordResult,
   setPublication,
   setRanking,
+  submitSheet,
   updateRound,
 } from '../support/backend'
 import { login } from '../support/pages'
@@ -147,6 +148,44 @@ test.describe('judge', () => {
     })
     await strip(page, '07-step-back', () => tap(page, '[data-testid=step-back]'), {
       clip: { ...area, height: Math.min(clip.height, 1024 - area.y) },
+    })
+  })
+
+  test('deciding', async ({ page }) => {
+    const { event, category } = await createEvent({ name: 'Motion Cup' })
+    const judge = await createUser({ name: 'Judge', roles: [{ role: 'judge', event: event.id }] })
+    const head = await createUser({
+      name: 'Head',
+      roles: [{ role: 'head_judge', event: event.id }],
+    })
+    const day = await createDay(event.id, '2026-06-13', 'Saturday')
+    const round = await createRound(category.id, 'R1', 30, 60)
+    await updateRound(round.id, { day: day.id })
+    const table = await createTable(event.id, 'Table A', judge.id)
+    for (const [i, name] of NAMES.entries()) {
+      const team = await createApprovedTeam(event.id, category.id, name)
+      const game = await createPlacedGame(round.id, team.id, table.id, i + 1)
+      await submitSheet(judge, game.id, 10 * (i + 1))
+    }
+    await login(page, head.email, head.password)
+    await page.goto('/review')
+    const at = [60, 130, 200, 300, 450, 700, 1300, 1450, 1600, 1800, 2000]
+    await tap(page, '[data-game] >> nth=1')
+    await expect(page.getByTestId('live-total')).toBeVisible()
+    await page.waitForTimeout(600)
+    await strip(page, '15-approve', () => tap(page, '[data-testid=action-bar] button:last-child'), {
+      width: 340,
+      at,
+    })
+    await tap(page, '[data-game] >> nth=1')
+    await expect(page.getByTestId('live-total')).toBeVisible()
+    await page.waitForTimeout(600)
+    await tap(page, '[data-testid=action-bar] button:has-text("Return")')
+    await page.getByRole('dialog').getByLabel('Reason').fill('Check the time')
+    await page.waitForTimeout(400)
+    await strip(page, '16-return', () => tap(page, '[role=dialog] button[type=submit]'), {
+      width: 340,
+      at,
     })
   })
 

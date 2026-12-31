@@ -31,7 +31,7 @@ import { formatDay } from '@/shared/format'
 import { useLiveUpdates } from '@/modules/live/useLiveUpdates'
 import { watchSheet } from '../api'
 import { cachePage, installAutoSync } from '../drafts'
-import { lastGame } from '../lastList'
+import { decided, lastGame } from '../lastList'
 import { useSessionStore } from '@/shared/auth/session'
 import { formatTime, gateExplanation, gateLabel, scoreState } from '../lib'
 import { useScoreSheet } from '../useScoreSheet'
@@ -50,7 +50,8 @@ import SubmitDialog from '../components/SubmitDialog.vue'
 import SubmittedMoment from '../components/SubmittedMoment.vue'
 import RollingNumber from '@/shared/components/RollingNumber.vue'
 import SegmentThumb from '@/shared/components/SegmentThumb.vue'
-import { nudge, scrollBehavior } from '@/shared/motion'
+import { nudge, scrollBehavior, timing } from '@/shared/motion'
+import { closePage } from '@/shared/zoom'
 import HeadToHeadSheet from '../components/HeadToHeadSheet.vue'
 import StepSheet from '../components/StepSheet.vue'
 import type { TeamSignOff } from '../types'
@@ -314,11 +315,13 @@ async function momentDone() {
 }
 
 // After a review decision the head judge's next task is the next sheet in the queue, so the
-// sheet closes itself; the toast names the team so the decision can be checked at a glance.
+// sheet closes itself, back into its row, which shows the decision (AssignmentList); the toast names the team so the decision can be checked at a glance.
 async function approve() {
   const team = p.value?.team.name
   if (await s.approve()) {
     snack.success(t('judging.sheet.approved', { team: team ?? '' }))
+    decided(props.id, 'finalized')
+    closePage()
     await router.push(back.value.to)
   }
 }
@@ -328,6 +331,10 @@ async function reject(reason: string) {
   if (await s.reject(reason)) {
     rejectOpen.value = false
     snack.success(t('judging.sheet.returned', { team: team ?? '' }))
+    // The dialog is gone before the sheet moves.
+    await new Promise((resolve) => setTimeout(resolve, timing('fast').duration))
+    decided(props.id, 'rejected')
+    closePage()
     await router.push(back.value.to)
   }
 }
